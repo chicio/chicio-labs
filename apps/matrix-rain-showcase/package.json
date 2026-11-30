@@ -14,7 +14,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/react": "^7.1.9",
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.2",
     "@mermaid-js/layout-elk": "^1.0.2",
     "@typegpu/noise": "^0.12.1",
     "@typegpu/react": "^0.12.4",
