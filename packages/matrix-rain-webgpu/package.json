@@ -46,7 +46,7 @@
   "dependencies": {
     "@typegpu/noise": "0.12.1",
     "@typegpu/react": "0.12.4",
-    "typegpu": "0.12.11"
+    "typegpu": "0.12.12"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
