@@ -10,13 +10,13 @@
   },
   "dependencies": {
     "matrix-design-system": "^3.0.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@storybook/react-vite": "^10.6.4",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "cmdk": "^1.1.1",
