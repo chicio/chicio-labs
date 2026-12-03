@@ -27,6 +27,7 @@ export function useMatrixRainRenderer(args: UseMatrixRainRendererArgs): MatrixRa
   const root = useRoot();
   const graphRef = useRef<RenderGraph | null>(null);
   const latestArgsRef = useRef(args);
+  // oxlint-disable-next-line react/refs -- latest-args ref: only the rAF tick and the visibility handler read it
   latestArgsRef.current = args;
 
   const [columnCount, setColumnCount] = useState(0);
@@ -84,6 +85,7 @@ export function useMatrixRainRenderer(args: UseMatrixRainRendererArgs): MatrixRa
       lastColumnCountRef.current = 0;
       setColumnCount(0);
     };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- a cellSize change is what triggers the disposal
   }, [args.cellSize]);
 
   // Speed/tail ranges only affect per-column init, so a change re-rolls all
@@ -97,6 +99,7 @@ export function useMatrixRainRenderer(args: UseMatrixRainRendererArgs): MatrixRa
     if (!graph) {
       return;
     }
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- keyed on the endpoints above, not the objects
     graph.setParallax(args.parallax);
     graph.setTailRange(args.tailRange);
     graph.regenerate();
