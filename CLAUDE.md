@@ -168,7 +168,7 @@ See `.claude/rules/code-style.md`. Key points: 4 spaces, 120 char lines, always 
 
 ## CI/CD
 
-Six workflows:
+Seven workflows:
 
 - **`ci.yml`** — lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` + `claude plugin test` + `tsc` over every plugin in `claude-plugins/`, with no Claude credentials), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
 - **`release-package.yml`** — manual `workflow_dispatch` to publish a package, authenticated by npm OIDC trusted publishing (no `NPM_TOKEN`). Pick the package and the increment; `initial` maps to `--no-increment` for a first release.
@@ -176,8 +176,9 @@ Six workflows:
 - **`pages.yml`** — builds the Labs Hub and both Showcases and deploys them to GitHub Pages, at the custom domain `labs.fabrizioduroni.it` (a CNAME at register.it, which hosts the zone; the apex and `www` point at Vercel). The Labs Hub (`apps/labs-hub`, Astro, built entirely from `matrix-design-system`) owns the root; the Storybook sits under `/design-system/` and the rain showcase under `/matrix-rain/`, and the hub must never emit either path (the workflow fails if it does). The hub renders documents from all over the repository, so the workflow's `paths:` cover every README, CHANGELOG, glossary, ADR and plugin file, and `apps/labs-hub/turbo.json` lists the same files as the hub's turbo inputs (a cache hit must never serve a stale hub). `release-package.yml`, `release-plugin.yml` and `release-website.yml` dispatch `pages.yml` after a real release, because the pushes they make with `GITHUB_TOKEN` do not trigger it. Storybook emits relative asset paths, so nothing needs to know the subpath it is served from; the rain showcase's Astro `base` is `/matrix-rain/` and must follow the Pages path.
 - **`release-website.yml`** — manual `workflow_dispatch` to cut the site's version bump, changelog, tag and GitHub release. It publishes nothing (the site deploys continuously from `main`) and refuses to run unless `E2E (Playwright)` is green on the exact commit and `main` has not moved since dispatch.
 - **`scheduled-rebuild.yml`** — Monday 06:00 UTC, pings a Vercel deploy hook so time-dependent pages such as `/blog/stats` refresh even in a week with no site commits. Load-bearing now that unaffected commits skip their deploy: see **Vercel Deploys**.
+- **`dependabot-auto-merge.yml`** — a `workflow_run` on CI: squash-merges a Dependabot PR once CI is green on its head commit, when every update in it is a patch or a minor (read from the `update-type` lines Dependabot writes into its commit message). A PR with a major waits for a human. Its merge is a `GITHUB_TOKEN` push, which triggers nothing, so it dispatches `ci.yml` on `main` (`release-website.yml` needs E2E green on the exact commit) and `pages.yml` when a `package.json` changed.
 
-There is deliberately **no Dependabot auto-merge and no ruleset on `main`**: a required check would block `release-website.yml` from pushing as `github-actions[bot]`. See [ADR-0005](docs/adr/0005-no-dependabot-auto-merge.md).
+There is deliberately **no ruleset on `main` and no GitHub auto-merge**: a required check would block `release-website.yml` from pushing as `github-actions[bot]`, so `dependabot-auto-merge.yml` waits for CI itself. See [ADR-0009](docs/adr/0009-dependabot-merges-itself-without-a-ruleset.md), which supersedes [ADR-0005](docs/adr/0005-no-dependabot-auto-merge.md).
 
 ## Vercel Deploys
 

@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     # The hub renders documents from all over the repository, so a change to any of them must redeploy it. The
-    # release workflows dispatch this workflow by hand, because the pushes they make with GITHUB_TOKEN do not
-    # trigger it.
+    # release workflows and dependabot-auto-merge.yml dispatch this workflow by hand, because the pushes they make
+    # with GITHUB_TOKEN do not trigger it.
     paths:
       - "apps/labs-hub/**"
       - "apps/matrix-design-system-showcase/**"
