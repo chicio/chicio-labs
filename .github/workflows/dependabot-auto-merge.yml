@@ -22,9 +22,11 @@ permissions:
   pull-requests: write # merge it
   actions: write # dispatch ci.yml and pages.yml on main
 
-# One merge at a time: each changes main, and the next one must see the result.
+# Per branch, never one shared group: a group keeps a single pending run and cancels the one before it, so PRs that go
+# green together would lose their merges. Merges into main need no queue: each is atomic, and a lockfile conflict only
+# fails that PR's merge.
 concurrency:
-  group: dependabot-auto-merge
+  group: dependabot-auto-merge-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
