@@ -14,19 +14,19 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/react": "^7.1.9",
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.2",
     "@mermaid-js/layout-elk": "^1.0.2",
     "@typegpu/noise": "^0.12.1",
     "@typegpu/react": "^0.12.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "astro": "^7.4.13",
-    "astro-mermaid": "^2.2.0",
+    "astro-mermaid": "^2.2.1",
     "cookie": "2.0.2",
-    "mermaid": "^12.3.0",
+    "mermaid": "^12.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "typegpu": "^0.12.12"
   },
   "devDependencies": {
