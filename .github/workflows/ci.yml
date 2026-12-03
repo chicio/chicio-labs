@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - "**"
+  # dependabot-auto-merge.yml merges with GITHUB_TOKEN, whose push triggers nothing, so it dispatches this on main.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

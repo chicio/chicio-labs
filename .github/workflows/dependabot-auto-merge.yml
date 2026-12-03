@@ -1,0 +1,91 @@
+name: Dependabot auto-merge
+
+# Squash-merges a Dependabot PR once CI has gone green on its head commit, provided every update in it is a patch or a
+# minor. Majors stay for a human, for the reason the `others` group in dependabot.yml gives: a rendering change passes
+# every gate while shipping a visible regression.
+#
+# It waits for CI itself instead of using GitHub's auto-merge, which needs a required status check, and a required
+# check would also block release-website.yml from pushing to main (ADR-0009, which supersedes ADR-0005). It is a
+# workflow_run so that the definition always comes from main, whatever the PR branch carries.
+#
+# The merge is made with GITHUB_TOKEN, and a push made with GITHUB_TOKEN triggers no workflow. So it dispatches CI on
+# main by hand, because release-website.yml refuses to release a commit without a green E2E check, and Pages when a
+# manifest changed, because pages.yml watches every package.json.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ["dependabot/**"]
+
+permissions:
+  contents: write # squash-merge the PR into main
+  pull-requests: write # merge it
+  actions: write # dispatch ci.yml and pages.yml on main
+
+# One merge at a time: each changes main, and the next one must see the result.
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge the pull request
+        id: merge
+        run: |
+          pr=$(gh pr list --head "$BRANCH" --state open --json number,author,headRefOid --jq '.[0] // empty')
+          if [ -z "$pr" ]; then
+            echo "No open pull request for $BRANCH."
+            exit 0
+          fi
+          number=$(jq -r '.number' <<<"$pr")
+
+          # The branch prefix is not proof enough: anyone who can push can name a branch dependabot/.
+          if [ "$(jq -r '.author.login' <<<"$pr")" != "app/dependabot" ]; then
+            echo "#$number was not opened by Dependabot. Leaving it alone."
+            exit 0
+          fi
+
+          # A newer commit has its own CI run, and that run decides.
+          if [ "$(jq -r '.headRefOid' <<<"$pr")" != "$SHA" ]; then
+            echo "#$number has moved past $SHA. Its newer CI run decides."
+            exit 0
+          fi
+
+          # Dependabot writes one `update-type: version-update:semver-<kind>` line per dependency into its commit
+          # message. A grouped PR merges only if every one of them is a patch or a minor; a PR with none is left alone.
+          update_types=$(gh pr view "$number" --json commits \
+            --jq '.commits[] | select(any(.authors[]; .login == "dependabot[bot]")) | .messageBody' \
+            | sed -n 's/^ *update-type: version-update:semver-//p' | sort -u)
+          if [ -z "$update_types" ]; then
+            echo "#$number carries no update-type metadata. Leaving it for a human."
+            exit 0
+          fi
+          if grep -qvE '^(patch|minor)$' <<<"$update_types"; then
+            echo "#$number contains a $(tr '\n' ' ' <<<"$update_types")update. Leaving it for a human."
+            exit 0
+          fi
+
+          gh pr merge "$number" --squash --match-head-commit "$SHA"
+          echo "Merged #$number ($(tr '\n' ' ' <<<"$update_types"| sed 's/ $//'))."
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Run CI and Pages on main
+        if: steps.merge.outputs.number != ''
+        env:
+          NUMBER: ${{ steps.merge.outputs.number }}
+        run: |
+          gh workflow run ci.yml --ref main
+          if gh pr view "$NUMBER" --json files --jq '.files[].path' | grep -qE '(^|/)package\.json$'; then
+            gh workflow run pages.yml --ref main
+          fi

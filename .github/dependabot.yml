@@ -153,7 +153,9 @@ updates:
       # Majors are deliberately excluded and keep arriving as individual PRs. They are the updates
       # most likely to need a human: mermaid 11 -> 12 renders the diagrams in the MDX content, and a
       # rendering change passes lint, typecheck, tests and Playwright while shipping a visible
-      # regression. Nothing here asserts that a diagram still looks right.
+      # regression. Nothing here asserts that a diagram still looks right. For the same reason
+      # dependabot-auto-merge.yml merges a PR on green CI only when every update in it is a patch
+      # or a minor: a PR carrying a major, grouped or not, waits for a human.
       others:
         patterns:
           - "*"
