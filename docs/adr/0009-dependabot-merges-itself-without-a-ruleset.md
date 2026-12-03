@@ -12,9 +12,13 @@ rendering change such as a mermaid major passes every gate while shipping a visi
 - The merge is a `GITHUB_TOKEN` push, which triggers no workflow. The workflow therefore dispatches `ci.yml` on `main`,
   so the merge commit gets the green E2E check `release-website.yml` requires, and `pages.yml` when a `package.json`
   changed.
-- `rebase-strategy` stays `disabled`, so a PR can merge onto a `main` newer than the commit CI tested. The CI run on
-  `main` is what catches a bad combination; a PR whose lockfile conflicts fails to merge and waits for
-  `@dependabot rebase`.
+- `rebase-strategy` is back to `auto`. A merge usually puts the next PR's lockfile in conflict; Dependabot rebases it,
+  and that push's CI run merges it, so the queue drains unattended. It was `disabled` only because PRs piled up while
+  merged by hand, and one merge then meant a rebase, a CI run and a Vercel preview per open PR.
+- A PR that went stale without conflicting is not rebased, so it can merge onto a `main` newer than the commit CI
+  tested. The CI run on `main` is what catches a bad combination.
+- Dependabot never rebases a PR someone else has pushed to, so a PR fixed by hand has to be rebased by hand, keeping
+  Dependabot's commit: its `update-type` metadata is what the workflow reads.
 
 ## Considered Options
 

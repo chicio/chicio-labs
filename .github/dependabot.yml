@@ -12,20 +12,25 @@ updates:
       - "/"
     # Daily rather than weekly. The weekly run dumped everything outstanding into one Sunday batch:
     # 15 open PRs, and because every branch push builds, 20 Vercel deployments in ten minutes. Daily
-    # does not reduce the total volume, it spreads it — the two settings that actually cut volume are
-    # `rebase-strategy` below and the `others` group. Time and timezone are pinned so the batch lands
-    # at the start of the day here rather than at Dependabot's ~05:00 UTC default.
+    # does not reduce the total volume, it spreads it — what actually cuts volume is the `others`
+    # group, and dependabot-auto-merge.yml merging PRs before they pile up. Time and timezone are
+    # pinned so the batch lands at the start of the day here rather than at Dependabot's ~05:00 UTC
+    # default.
     schedule:
       interval: "daily"
       time: "06:00"
       timezone: "Europe/Rome"
 
-    # Dependabot rebases every open PR whenever main moves. With twenty PRs open, one merge becomes
-    # twenty force-pushes, each firing a full CI run and a Vercel preview build — that is where the
-    # bulk of those cancelled deployments came from. Disabled, PRs go stale instead: they stay
-    # mergeable unless the lockfile genuinely conflicts, and `@dependabot rebase` fixes the ones that
-    # do. This is the single largest reduction in this file, larger than the cadence change above.
-    rebase-strategy: "disabled"
+    # `auto`, the default: Dependabot rebases a PR when a push to main puts it in conflict. That is
+    # what lets dependabot-auto-merge.yml drain the queue unattended: merging one PR usually conflicts
+    # the next one's package-lock.json, Dependabot regenerates it, its push re-runs CI, and green CI
+    # merges it. The workflow cannot do that step itself: a push made with GITHUB_TOKEN runs no CI.
+    #
+    # It was `disabled` while PRs were merged by hand and piled up: with twenty open, one merge became
+    # twenty force-pushes, each a full CI run and a Vercel preview. Auto-merge keeps the queue at one
+    # to three, so that churn is gone. Dependabot never rebases a PR someone else has pushed to: rebase
+    # that one by hand, keeping Dependabot's commit, whose metadata the auto-merge reads.
+    rebase-strategy: "auto"
     assignees:
       - "chicio"
     commit-message:
