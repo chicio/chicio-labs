@@ -15,6 +15,11 @@ const TrackingOptIn = dynamic(
     { ssr: false },
 );
 
+const AnonymousPageViews = dynamic(
+    () => import("@/components/features/tracking/anonymous-page-views").then((m) => m.AnonymousPageViews),
+    { ssr: false },
+);
+
 const VercelTelemetry = dynamic(
     () => import("@/components/features/tracking/vercel-telemetry").then((m) => m.VercelTelemetry),
     { ssr: false },
@@ -96,6 +101,7 @@ export const LayoutAdditionalContent: FC = () => {
             <Lightbox />
             <CookieConsentBanner decided={decided} onAccept={acceptConsent} onReject={rejectConsent} />
             <TrackingOptIn enabled={consented} />
+            <AnonymousPageViews />
             <VercelTelemetry />
             <InstallPromptBanner />
         </>
