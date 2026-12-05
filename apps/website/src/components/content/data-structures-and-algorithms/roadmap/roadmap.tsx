@@ -22,11 +22,11 @@ export const Roadmap: FC<PropsWithChildren<DsaProps>> = async ({ roadmap }) => {
         >
             <RoadmapContent />
             <JsonLd
-                type="BlogPosting"
+                type="CollectionPage"
                 url={`${siteMetadata.siteUrl}${roadmap.slug.formatted}`}
-                imageUrl={siteMetadata.featuredImage}
+                imageUrl={roadmap.frontmatter.image}
                 title={roadmap.frontmatter.title}
-                description={siteMetadata.description}
+                description={roadmap.frontmatter.description}
                 keywords={roadmap.frontmatter.tags}
             />
         </ReadingContentPage>

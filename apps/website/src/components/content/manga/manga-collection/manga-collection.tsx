@@ -16,7 +16,7 @@ export const MangaCollection: FC = () => {
             <PageTitle>{frontmatter.title}</PageTitle>
             <MangaContent />
             <JsonLd
-                type="Website"
+                type="CollectionPage"
                 url={`${siteMetadata.siteUrl}${slugs.manga.home}`}
                 imageUrl={frontmatter.image}
                 title={frontmatter.title}

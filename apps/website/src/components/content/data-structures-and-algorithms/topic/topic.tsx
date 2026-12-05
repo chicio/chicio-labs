@@ -37,11 +37,14 @@ export const Topic: FC<PropsWithChildren<DsaProps>> = async ({ topic, previous, 
             <TopicContent />
             {(previous || next) && <CourseNavigation previousTopic={previous} nextTopic={next} />}
             <JsonLd
-                type="BlogPosting"
+                type="TechArticle"
                 url={`${siteMetadata.siteUrl}${topic.slug.formatted}`}
-                imageUrl={siteMetadata.featuredImage}
+                imageUrl={topic.frontmatter.image}
                 title={topic.frontmatter.title}
-                description={siteMetadata.description}
+                description={topic.frontmatter.description}
+                date={topic.frontmatter.date}
+                updated={topic.frontmatter.updated}
+                authors={topic.frontmatter.authors}
                 keywords={topic.frontmatter.tags}
             />
         </ReadingContentPage>

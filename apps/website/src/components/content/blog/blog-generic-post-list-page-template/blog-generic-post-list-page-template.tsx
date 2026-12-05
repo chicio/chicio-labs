@@ -5,6 +5,9 @@ import { FC } from "react";
 import { ContentPage } from "@/components/features/content/content-page";
 import { JsonLd } from "@/components/features/seo/jsond-ld";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { slugs } from "@/types/configuration/slug";
+import { generateTagSlug } from "@/lib/tags/tags";
+import { titleFor } from "@/lib/seo/page-title";
 import type { PrefetchStrategy } from "@/components/features/design-system-next/tag";
 
 export interface BlogGenericPostListPageProps {
@@ -15,6 +18,32 @@ export interface BlogGenericPostListPageProps {
     keywords?: string[];
     prefetch?: PrefetchStrategy;
 }
+
+const listingStructuredData = (title: string, keywords?: string[]) => {
+    const tag = keywords?.[0];
+
+    if (tag) {
+        const tagName = tag.replaceAll("-", " ");
+
+        return {
+            type: "CollectionPage" as const,
+            url: `${siteMetadata.siteUrl}${generateTagSlug(tag)}`,
+            imageUrl: siteMetadata.featuredImage,
+            title: titleFor(`Posts tagged ${tagName}`),
+            description: `All the Posts on Chicio Coding tagged ${tagName}.`,
+            keywords,
+        };
+    }
+
+    return {
+        type: "CollectionPage" as const,
+        url: `${siteMetadata.siteUrl}${slugs.blog.blogArchive}`,
+        imageUrl: siteMetadata.featuredImage,
+        title: titleFor(title),
+        description: "Every Post published on Chicio Coding, from the newest to the oldest.",
+        keywords,
+    };
+};
 
 export const BlogGenericPostListPageTemplate: FC<BlogGenericPostListPageProps> = ({
     title,
@@ -41,12 +70,6 @@ export const BlogGenericPostListPageTemplate: FC<BlogGenericPostListPageProps> =
                 </div>
             </div>
         ))}
-        <JsonLd
-            type="Blog"
-            url={siteMetadata.siteUrl}
-            imageUrl={siteMetadata.featuredImage}
-            title={siteMetadata.title}
-            keywords={keywords}
-        />
+        <JsonLd {...listingStructuredData(title, keywords)} />
     </ContentPage>
 );

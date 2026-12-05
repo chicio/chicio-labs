@@ -24,11 +24,11 @@ export const Exercises: FC<PropsWithChildren<ExercisesProps>> = async ({ exercis
         >
             <ExercisesContent />
             <JsonLd
-                type="BlogPosting"
+                type="CollectionPage"
                 url={`${siteMetadata.siteUrl}${exercises.slug.formatted}`}
-                imageUrl={siteMetadata.featuredImage}
+                imageUrl={exercises.frontmatter.image}
                 title={exercises.frontmatter.title}
-                description={siteMetadata.description}
+                description={exercises.frontmatter.description}
                 keywords={exercises.frontmatter.tags}
             />
         </ReadingContentPage>

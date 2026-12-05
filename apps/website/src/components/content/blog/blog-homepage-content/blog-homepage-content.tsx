@@ -2,6 +2,8 @@ import { PaginationNavigation } from "matrix-design-system";
 import { ContentPage } from "@/components/features/content/content-page";
 import { JsonLd } from "@/components/features/seo/jsond-ld";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { slugs } from "@/types/configuration/slug";
+import { titleFor } from "@/lib/seo/page-title";
 import { tracking } from "@/types/configuration/tracking";
 import { FC } from "react";
 import { PostCard } from "@/components/content/blog/post-card";
@@ -13,8 +15,21 @@ interface BlogHomeProps {
     author: string;
 }
 
+const currentPageNumber = (previousPageUrl: string | undefined): number => {
+    if (!previousPageUrl) {
+        return 1;
+    }
+
+    if (previousPageUrl === slugs.blog.home) {
+        return 2;
+    }
+
+    return Number(previousPageUrl.split("/").pop()) + 1;
+};
+
 export const BlogHomePageContent: FC<BlogHomeProps> = ({ pagination, author }) => {
     const { launchPost, postsGrouped, previousPageUrl, nextPageUrl } = pagination;
+    const page = currentPageNumber(previousPageUrl);
 
     return (
         <>
@@ -36,12 +51,23 @@ export const BlogHomePageContent: FC<BlogHomeProps> = ({ pagination, author }) =
                 ))}
                 <PaginationNavigation previousPageUrl={previousPageUrl} nextPageUrl={nextPageUrl} />
             </ContentPage>
-            <JsonLd
-                type="Blog"
-                url={siteMetadata.siteUrl}
-                imageUrl={siteMetadata.featuredImage}
-                title={siteMetadata.title}
-            />
+            {page === 1 ? (
+                <JsonLd
+                    type="Blog"
+                    url={`${siteMetadata.siteUrl}${slugs.blog.home}`}
+                    imageUrl={siteMetadata.featuredImage}
+                    title={titleFor("Blog")}
+                    description={siteMetadata.description}
+                />
+            ) : (
+                <JsonLd
+                    type="CollectionPage"
+                    url={`${siteMetadata.siteUrl}${slugs.blog.blogPostsPage}/${page}`}
+                    imageUrl={siteMetadata.featuredImage}
+                    title={titleFor(`Blog, page ${page}`)}
+                    description={`The Posts published on Chicio Coding, page ${page} of ${pagination.totalPages}.`}
+                />
+            )}
         </>
     );
 };
