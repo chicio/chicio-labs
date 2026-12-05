@@ -65,13 +65,31 @@ jobs:
           fi
 
           # Dependabot writes one `update-type: version-update:semver-<kind>` line per dependency into its commit
-          # message. A grouped PR merges only if every one of them is a patch or a minor; a PR with none is left alone.
-          update_types=$(gh pr view "$number" --json commits \
-            --jq '.commits[] | select(any(.authors[]; .login == "dependabot[bot]")) | .messageBody' \
-            | sed -n 's/^ *update-type: version-update:semver-//p' | sort -u)
+          # message. A grouped PR merges only if every one of them is a patch or a minor.
+          details=$(gh pr view "$number" --json commits,title)
+          update_types=$(jq -r '.commits[] | select(any(.authors[]; .login == "dependabot[bot]")) | .messageBody' \
+            <<<"$details" | sed -n 's/^ *update-type: version-update:semver-//p' | sort -u)
+
+          # Except for an indirect dependency (a lockfile-only bump of a transitive package): its metadata has no
+          # update-type. Such a PR bumps one package and its title carries both versions, so compare them the way
+          # Dependabot does, by position (0.74.0 -> 0.80.0 is a minor). A title without them is left for a human.
           if [ -z "$update_types" ]; then
-            echo "#$number carries no update-type metadata. Leaving it for a human."
-            exit 0
+            versions=$(jq -r '.title' <<<"$details" \
+              | sed -nE 's/.* from v?([0-9][^ ]*) to v?([0-9][^ ]*)( in .*)?$/\1 \2/p')
+            if [ -z "$versions" ]; then
+              echo "#$number has no update-type metadata and no versions in its title. Leaving it for a human."
+              exit 0
+            fi
+            IFS=. read -r from_major from_minor _ <<<"${versions% *}"
+            IFS=. read -r to_major to_minor _ <<<"${versions#* }"
+            if [ "$from_major" != "$to_major" ]; then
+              update_types=major
+            elif [ "$from_minor" != "$to_minor" ]; then
+              update_types=minor
+            else
+              update_types=patch
+            fi
+            echo "#$number has no update-type metadata; its title goes ${versions/ / -> }, a $update_types."
           fi
           if grep -qvE '^(patch|minor)$' <<<"$update_types"; then
             echo "#$number contains a $(tr '\n' ' ' <<<"$update_types")update. Leaving it for a human."
