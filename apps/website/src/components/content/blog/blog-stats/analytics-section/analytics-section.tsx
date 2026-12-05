@@ -22,7 +22,6 @@ interface AnalyticsSectionProps {
 }
 
 const TWO_COLUMN_GRID = "grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(320px,1fr))]";
-const COOKIE_COUNT_NOTE = "Since June 2026 only visitors who accept cookies are counted.";
 
 export const AnalyticsSection: FC<AnalyticsSectionProps> = ({ allTime, ga4, agents }) => {
     const { totals, byContinent, byDevice, historicalWindow, hasGa4, pageViewsTimeline } = allTime;
@@ -30,9 +29,9 @@ export const AnalyticsSection: FC<AnalyticsSectionProps> = ({ allTime, ga4, agen
         ? `Totals combine live GA4 data with estimated Universal Analytics traffic (${historicalWindow.start} – ${historicalWindow.end}). Users and sessions are approximate — Universal Analytics and GA4 count them differently. Page views, users and sessions include AI agents (Agent Fetches).`
         : `Totals are estimated from Universal Analytics (${historicalWindow.start} – ${historicalWindow.end}); live analytics is not configured yet.`;
     const sinceLabel = ga4 && ga4.since !== "" ? formatAnalyticsMonth(ga4.since) : "";
-    const viewsNote = `Page views, monthly (weekly over the last 3 months), AI agents included. The dashed line before 2022 is an estimated distribution of the archived Universal Analytics total (${historicalWindow.start} – ${historicalWindow.end}); the solid line is live GA4 data${sinceLabel !== "" ? ` since ${sinceLabel}` : ""}. ${COOKIE_COUNT_NOTE}`;
+    const viewsNote = `Page views, monthly (weekly over the last 3 months), AI agents included. The dashed line before 2022 is an estimated distribution of the archived Universal Analytics total (${historicalWindow.start} – ${historicalWindow.end}); the solid line is live GA4 data${sinceLabel !== "" ? ` since ${sinceLabel}` : ""}.`;
     const agentsSince = agents?.peopleVsAgents.all.points.find((point) => point.agents !== null)?.bucket;
-    const peopleVsAgentsNote = `Page views split into people and AI agents, starting with GA4${sinceLabel !== "" ? ` in ${sinceLabel}` : ""}. AI agents are counted${agentsSince ? ` since ${formatAnalyticsMonth(agentsSince)}` : " from the first AI agent visit on"}. ${COOKIE_COUNT_NOTE}`;
+    const peopleVsAgentsNote = `Page views split into people and AI agents, starting with GA4${sinceLabel !== "" ? ` in ${sinceLabel}` : ""}. AI agents are counted${agentsSince ? ` since ${formatAnalyticsMonth(agentsSince)}` : " from the first AI agent visit on"}.`;
     const families = agents?.families ?? null;
     const familiesNote =
         families === null || families.since === ""

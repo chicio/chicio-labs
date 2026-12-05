@@ -14,6 +14,7 @@ import { mergeAllTime } from "./merge-analytics";
 import { mergeAgentStats } from "./merge-agent-stats";
 import { HISTORICAL_ANALYTICS } from "./historical-analytics";
 import { toDateString, weeklyWindowStart } from "./periods";
+import { withoutAnonymousPageViews } from "./report-filters";
 import { type AnalyticsRow, dimensionValue, parseMetricValue } from "./report-rows";
 
 const TOP_POSTS_LIMIT = 20;
@@ -26,13 +27,16 @@ export interface PostRef {
     url: string;
 }
 
-export const mapTotals = (rows: AnalyticsRow[] | null | undefined): AnalyticsTotals => {
-    const row = rows?.[0];
+export const mapTotals = (
+    pageViewsRows: AnalyticsRow[] | null | undefined,
+    visitorsRows: AnalyticsRow[] | null | undefined,
+): AnalyticsTotals => {
+    const visitors = visitorsRows?.[0];
 
     return {
-        pageViews: parseMetricValue(row, 0),
-        users: parseMetricValue(row, 1),
-        sessions: parseMetricValue(row, 2),
+        pageViews: parseMetricValue(pageViewsRows?.[0], 0),
+        users: parseMetricValue(visitors, 0),
+        sessions: parseMetricValue(visitors, 1),
     };
 };
 
@@ -101,7 +105,8 @@ export const mapDimensionCounts = (
         .filter((entry) => entry.label !== "");
 
 export const mapReportsToAnalyticsStats = (
-    totalsRows: AnalyticsRow[] | null | undefined,
+    pageViewsRows: AnalyticsRow[] | null | undefined,
+    visitorsRows: AnalyticsRow[] | null | undefined,
     viewsPerMonthRows: AnalyticsRow[] | null | undefined,
     topPostsRows: AnalyticsRow[] | null | undefined,
     continentRows: AnalyticsRow[] | null | undefined,
@@ -114,7 +119,7 @@ export const mapReportsToAnalyticsStats = (
     const viewsPerMonth = mapViewsPerMonth(viewsPerMonthRows);
 
     return {
-        totals: mapTotals(totalsRows),
+        totals: mapTotals(pageViewsRows, visitorsRows),
         viewsPerMonth,
         viewsPerWeek: mapViewsPerWeek(viewsPerWeekRows),
         topPosts: aggregateTopPosts(topPostsRows, resolvePost),
@@ -144,10 +149,17 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
         const { client, property } = createAnalyticsClient();
         const dateRanges = [{ startDate: LIFETIME_START_DATE, endDate: TODAY }];
 
-        const [totalsResponse] = await client.runReport({
+        const [pageViewsResponse] = await client.runReport({
             property,
             dateRanges,
-            metrics: [{ name: "screenPageViews" }, { name: "totalUsers" }, { name: "sessions" }],
+            metrics: [{ name: "screenPageViews" }],
+        });
+
+        const [visitorsResponse] = await client.runReport({
+            property,
+            dateRanges,
+            metrics: [{ name: "totalUsers" }, { name: "sessions" }],
+            dimensionFilter: withoutAnonymousPageViews,
         });
 
         const [viewsPerMonthResponse] = await client.runReport({
@@ -178,6 +190,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "continent" }],
             metrics: [{ name: "totalUsers" }],
+            dimensionFilter: withoutAnonymousPageViews,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
         });
 
@@ -186,6 +199,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "deviceCategory" }],
             metrics: [{ name: "totalUsers" }],
+            dimensionFilter: withoutAnonymousPageViews,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
         });
 
@@ -194,6 +208,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "browser" }],
             metrics: [{ name: "totalUsers" }],
+            dimensionFilter: withoutAnonymousPageViews,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
             limit: DIMENSION_FETCH_LIMIT,
         });
@@ -203,6 +218,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "operatingSystem" }],
             metrics: [{ name: "totalUsers" }],
+            dimensionFilter: withoutAnonymousPageViews,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
             limit: DIMENSION_FETCH_LIMIT,
         });
@@ -216,7 +232,8 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
         });
 
         return mapReportsToAnalyticsStats(
-            totalsResponse.rows,
+            pageViewsResponse.rows,
+            visitorsResponse.rows,
             viewsPerMonthResponse.rows,
             topPostsResponse.rows,
             continentResponse.rows,
