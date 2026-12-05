@@ -10,6 +10,7 @@ import {
     serializeMonthArchive,
     writeMonthArchive,
 } from "./archive-files";
+import { missingMonths } from "./archive-months";
 
 const report = (rows: ArchiveReport["rows"] = []): ArchiveReport => ({
     dimensions: ["browser"],
@@ -165,11 +166,30 @@ describe("archive-files", () => {
     describe("committed Analytics Archive", () => {
         const committed = path.join(process.cwd(), "docs/analytics");
 
+        it("holds at least one month, with no gap from the first to the last", () => {
+            const months = listArchivedMonths(committed);
+
+            expect(months.length).toBeGreaterThan(0);
+            expect(missingMonths(months[0], months[months.length - 1], months)).toEqual([]);
+        });
+
         it("holds only valid months, each in the file named after it", () => {
-            for (const month of listArchivedMonths(committed)) {
+            const months = listArchivedMonths(committed);
+
+            expect(months.length).toBeGreaterThan(0);
+
+            for (const month of months) {
                 const parsed = parseMonthArchive(fs.readFileSync(archiveFilePath(committed, month), "utf8"));
 
                 expect(parsed.month).toBe(month);
+            }
+        });
+
+        it("is stored exactly as the serializer writes it", () => {
+            for (const month of listArchivedMonths(committed)) {
+                const text = fs.readFileSync(archiveFilePath(committed, month), "utf8");
+
+                expect(serializeMonthArchive(parseMonthArchive(text))).toBe(text);
             }
         });
     });
