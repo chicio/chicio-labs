@@ -36,9 +36,10 @@ Two Vercel tools run on every visit, whether you accept or not, and so does the 
 - Vercel Speed Insights. It measures how fast the pages load for real visitors (the Core Web Vitals), with no information about who you are.
 
 Every page view is counted, so the Service knows how many people read it.
-If you have not accepted cookies, your browser tells our server the path of the page you viewed, and nothing else.
+If you have not accepted cookies, your browser tells our server the path of the page you viewed.
+Like every request, it also carries your network address and your browser's name and version (its user agent): our server reads the user agent only to leave out search engine crawlers and AI agents, and the address only to stop abuse.
+To stop abuse, a counter of the page views coming from each network address is kept for ten minutes at Upstash, our database provider, then deleted.
 Our server passes the count to Google Analytics without cookies and without anything that identifies you: no address, no browser details, no identifier of any kind.
-To stop abuse, our server keeps a counter of the page views coming from each network address for ten minutes, then forgets it.
 
 ## What is saved in your browser
 
