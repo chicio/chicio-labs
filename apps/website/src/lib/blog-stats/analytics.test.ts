@@ -20,6 +20,7 @@ vi.mock("./analytics-config", () => ({
     readAnalyticsConfig: mockReadAnalyticsConfig,
 }));
 
+import { agentFetchParams } from "@/types/configuration/agent-fetch";
 import {
     aggregateTopPosts,
     getAnalyticsData,
@@ -198,7 +199,7 @@ describe("analytics", () => {
                     .filter(isAgentRequest);
                 const familyCalls = agentCalls.filter((request) =>
                     request.dimensions?.some((dimension) =>
-                        ["customEvent:agent_family", "date"].includes(dimension.name),
+                        [`customEvent:${agentFetchParams.agentFamily}`, "date"].includes(dimension.name),
                     ),
                 );
 

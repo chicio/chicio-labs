@@ -1,6 +1,7 @@
 import type { protos } from "@google-analytics/data";
 import {
     agentFetchEventName,
+    agentFetchParams,
     agentPurposes,
     type AgentPurpose,
     otherAgentFamily,
@@ -21,8 +22,9 @@ type FilterExpression = protos.google.analytics.data.v1beta.IFilterExpression;
 const MARKDOWN_CONTENT_TYPE = "markdown";
 const LEGACY_MARKDOWN_EVENT = "page_view";
 const DIMENSION_FETCH_LIMIT = 25;
-const FAMILY_DIMENSION = "customEvent:agent_family";
-const PURPOSE_DIMENSION = "customEvent:agent_purpose";
+const GA_UNSET_VALUE = "(not set)";
+const FAMILY_DIMENSION = `customEvent:${agentFetchParams.agentFamily}`;
+const PURPOSE_DIMENSION = `customEvent:${agentFetchParams.agentPurpose}`;
 
 const exactMatch = (fieldName: string, value: string): FilterExpression => ({
     filter: { fieldName, stringFilter: { matchType: "EXACT", value } },
@@ -34,7 +36,7 @@ const agentEventsFilter: FilterExpression = {
     orGroup: { expressions: [exactMatch("contentType", MARKDOWN_CONTENT_TYPE), agentFetchFilter] },
 };
 
-export const normalizeContinent = (label: string): string => (label === "(not set)" ? "Unknown" : label);
+export const normalizeContinent = (label: string): string => (label === GA_UNSET_VALUE ? "Unknown" : label);
 
 export const mapAgentBucketCounts = (rows: AnalyticsRow[] | null | undefined): AgentBucketCount[] => {
     const byBucket = new Map<string, AgentBucketCount>();
@@ -69,6 +71,8 @@ interface FamilyRow {
     fetches: number;
 }
 
+const toFamily = (value: string): string => (value === "" || value === GA_UNSET_VALUE ? otherAgentFamily : value);
+
 const toPurpose = (value: string): AgentPurpose =>
     (agentPurposes as readonly string[]).includes(value) ? (value as AgentPurpose) : "tool";
 
@@ -76,7 +80,7 @@ export const mapFamilyRows = (rows: AnalyticsRow[] | null | undefined): FamilyRo
     (rows ?? [])
         .map((row) => ({
             bucket: dimensionValue(row, 0),
-            family: dimensionValue(row, 1) || otherAgentFamily,
+            family: toFamily(dimensionValue(row, 1)),
             purpose: toPurpose(dimensionValue(row, 2)),
             fetches: parseMetricValue(row, 0),
         }))

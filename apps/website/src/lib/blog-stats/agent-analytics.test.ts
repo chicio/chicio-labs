@@ -51,8 +51,14 @@ describe("agent-analytics", () => {
         });
 
         it("falls back to Other and the tool purpose for an unset family or an unknown purpose", () => {
-            expect(mapFamilyRows([row(["202612", "", "(not set)"], "1")])).toEqual([
+            expect(mapFamilyRows([row(["202612", "(not set)", "(not set)"], "1")])).toEqual([
                 { bucket: "202612", family: "Other", purpose: "tool", fetches: 1 },
+            ]);
+        });
+
+        it("also folds an empty family into Other", () => {
+            expect(mapFamilyRows([row(["202612", "", "search"], "2")])).toEqual([
+                { bucket: "202612", family: "Other", purpose: "search", fetches: 2 },
             ]);
         });
     });
