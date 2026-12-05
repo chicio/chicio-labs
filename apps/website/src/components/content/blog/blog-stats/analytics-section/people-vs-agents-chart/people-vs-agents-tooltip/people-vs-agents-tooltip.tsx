@@ -14,8 +14,9 @@ export const PeopleVsAgentsTooltip: FC<PeopleVsAgentsTooltipProps> = ({ active, 
         return null;
     }
 
-    const total = point.people + point.agents;
-    const agentShare = total > 0 ? Math.round((point.agents / total) * 100) : 0;
+    const { people, agents } = point;
+    const total = people + (agents ?? 0);
+    const agentShare = agents !== null && total > 0 ? Math.round((agents / total) * 100) : 0;
     const label = granularity === "week" ? formatAnalyticsWeek(point.bucket) : formatShortAnalyticsMonth(point.bucket);
 
     return (
@@ -29,9 +30,13 @@ export const PeopleVsAgentsTooltip: FC<PeopleVsAgentsTooltipProps> = ({ active, 
             }}
         >
             <strong>{label}</strong>
-            <div>People: {point.people.toLocaleString("en-US")}</div>
-            <div>AI agents: {point.agents.toLocaleString("en-US")}</div>
-            <div>AI agents share: {agentShare}%</div>
+            <div>People: {people.toLocaleString("en-US")}</div>
+            {agents !== null && (
+                <>
+                    <div>AI agents: {agents.toLocaleString("en-US")}</div>
+                    <div>AI agents share: {agentShare}%</div>
+                </>
+            )}
         </div>
     );
 };

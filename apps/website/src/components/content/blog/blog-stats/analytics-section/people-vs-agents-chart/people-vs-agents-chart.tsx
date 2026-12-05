@@ -1,7 +1,7 @@
 "use client";
 
 import { FC } from "react";
-import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatAnalyticsWeek, formatShortAnalyticsMonth } from "@/lib/blog-stats/format-month";
 import { chartTheme } from "@/types/configuration/chart-theme";
 import type { PeopleVsAgentsPoint, PeriodSeries } from "@/types/content/analytics-stats";
@@ -15,13 +15,13 @@ export const PeopleVsAgentsChart: FC<PeopleVsAgentsChartProps> = ({ data }) => {
     const { granularity, points } = data;
 
     if (points.length === 0) {
-        return <p className="text-secondary">No AI agent traffic has been recorded in this period yet.</p>;
+        return <p className="text-secondary">No traffic has been recorded in this period yet.</p>;
     }
 
     return (
         <div className="h-100 w-full">
             <ResponsiveContainer width={"100%"} height={"100%"} initialDimension={{ width: 320, height: 300 }}>
-                <BarChart data={points}>
+                <LineChart data={points}>
                     <XAxis
                         dataKey="bucket"
                         tickFormatter={granularity === "week" ? formatAnalyticsWeek : formatShortAnalyticsMonth}
@@ -38,18 +38,26 @@ export const PeopleVsAgentsChart: FC<PeopleVsAgentsChartProps> = ({ data }) => {
                     />
                     <Tooltip
                         content={<PeopleVsAgentsTooltip granularity={granularity} />}
-                        cursor={{ fill: chartTheme.cursorFill }}
+                        cursor={{ stroke: chartTheme.cursorStroke, strokeWidth: 1 }}
                     />
                     <Legend />
-                    <Bar dataKey="people" name="People" stackId="views" fill={chartTheme.series[0]} />
-                    <Bar
+                    <Line
+                        type="monotone"
+                        dataKey="people"
+                        name="People"
+                        stroke={chartTheme.series[0]}
+                        strokeWidth={2}
+                        dot={false}
+                    />
+                    <Line
+                        type="monotone"
                         dataKey="agents"
                         name="AI agents"
-                        stackId="views"
-                        fill={chartTheme.series[1]}
-                        radius={[6, 6, 0, 0]}
+                        stroke={chartTheme.series[1]}
+                        strokeWidth={2}
+                        dot={false}
                     />
-                </BarChart>
+                </LineChart>
             </ResponsiveContainer>
         </div>
     );
