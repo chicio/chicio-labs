@@ -35,7 +35,10 @@ sandbox there also refuses `rsync`, `git -C`, runtime shell variables and heredo
 `cp`, `ln -sfn` or `sed` with spelled-out absolute paths, and create scratch test files with Write. To resolve a hoisted
 workspace package such as `labs-catalog`, mirror the monorepo layout: put the files at `<SH>/apps/website/`, symlink
 `<SH>/node_modules` to the worktree root's, and `<SH>/apps/website/node_modules` to the website's. When a lib test
-reads one page's content (about-me), copy only `src/content/<page>`, not all of it.
+reads one page's content (about-me), copy only `src/content/<page>`, not all of it. `lib/content/content.ts` resolves
+`src/content` from `process.cwd()`, not from the config, so always `cd` into the tree first: `vitest --root <dir>` run
+from elsewhere makes `createSection(...).single()` return undefined and an `app/**/page.test.ts` that reads frontmatter
+fails for no real reason.
 
 Why it works: `vitest.config.ts` aliases `@` via `resolve(__dirname, "./src")`, so with the config
 copied to the shadow root the alias re-points at the shadow `src` automatically, and

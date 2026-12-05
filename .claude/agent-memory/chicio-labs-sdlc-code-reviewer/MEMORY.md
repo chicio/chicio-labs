@@ -57,3 +57,7 @@ No per-PR facts — those go stale.
 - [run-prettier-check-in-unit-review.md](run-prettier-check-in-unit-review.md) — Unit Checks skip CI's `format` job (gates build); `npx prettier --check` the diff's files; .astro is never checked
 - [turbo-affected-head-flag-false-positive.md](turbo-affected-head-flag-false-positive.md) — `turbo query affected --head=<sha>` falsely reports website affected; inputs globs never make dependents affected
 - [hook-and-ci-changes-drift-testing-rule.md](hook-and-ci-changes-drift-testing-rule.md) — .claude/rules/testing.md quotes .husky/pre-push verbatim + the CI graph; a hook/ci.yml diff leaves it stale
+- [hand-written-meta-copy-overclaims.md](hand-written-meta-copy-overclaims.md) — new per-page meta descriptions borrow a Section feature the page lacks (DSA exercises "visualizers"); grep its MDX, prefer frontmatter
+- [lib-tested-wrapper-hop-and-call-site-literals.md](lib-tested-wrapper-hop-and-call-site-literals.md) — lib factory tested, but wrapper forwarding (JsonLd authors/updated) + call-site literals (type="Blog") survive full-suite mutants
+- [parallel-units-duplicate-page-title-source.md](parallel-units-duplicate-page-title-source.md) — page.tsx metadata unit + JsonLd unit each invent a title source; diff `<title>` vs JSON-LD name per page from .next HTML
+- [app-router-params-arrive-percent-encoded.md](app-router-params-arrive-percent-encoded.md) — Next 16 page params stay percent-encoded, so a param in JsonLd's bare JSON.stringify is no `</script>` XSS today; probe it, don't assume
