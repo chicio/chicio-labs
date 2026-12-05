@@ -101,6 +101,13 @@ The named agent behind an Agent Fetch (ChatGPT-User, ClaudeBot, curl, …), with
 behalf of a person right now, to build an AI search index, to collect training data, or as a generic tool.
 _Avoid_: user agent, which is the raw request header a family is recognized from
 
+### Traffic
+
+**Analytics Archive**:
+The site's traffic figures for every finished month, kept with the site so that they outlive the analytics service
+they were collected by. A month, once archived, never changes.
+_Avoid_: backup, snapshot, export
+
 ### Site architecture
 
 **Content Registry**:
