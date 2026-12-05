@@ -1,12 +1,12 @@
-import { Content } from "@/types/content/content";
 import { PublishDate } from "@/types/content/frontmatter";
+
+type Dated = { frontmatter: { date: PublishDate; updated?: PublishDate } };
 
 const dateFrom = ({ year, month, day }: PublishDate): Date => new Date(Date.UTC(year, month - 1, day));
 
-export const lastModifiedOf = ({ frontmatter }: Pick<Content, "frontmatter">): Date =>
-    dateFrom(frontmatter.updated ?? frontmatter.date);
+export const lastModifiedOf = ({ frontmatter }: Dated): Date => dateFrom(frontmatter.updated ?? frontmatter.date);
 
-export const newestLastModified = (items: Pick<Content, "frontmatter">[]): Date | undefined => {
+export const newestLastModified = (items: Dated[]): Date | undefined => {
     if (items.length === 0) {
         return undefined;
     }

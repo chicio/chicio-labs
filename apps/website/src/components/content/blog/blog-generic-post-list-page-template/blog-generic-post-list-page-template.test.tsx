@@ -86,4 +86,42 @@ describe("BlogGenericPostListPageTemplate", () => {
             expect(secondLink).toHaveAttribute("data-prefetch", "false");
         });
     });
+
+    describe("structured data", () => {
+        const readJsonLd = (container: HTMLElement) =>
+            JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+
+        it("describes the archive as a collection page at the archive url", () => {
+            const { container } = render(
+                <BlogGenericPostListPageTemplate
+                    title="Archive"
+                    posts={posts}
+                    author="Fabrizio Duroni"
+                    trackingCategory="blog_archive"
+                />,
+            );
+            const jsonLd = readJsonLd(container);
+
+            expect(jsonLd["@type"]).toBe("CollectionPage");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/archive");
+            expect(jsonLd.name).toBe("Archive | Chicio Coding");
+        });
+
+        it("describes a tag page as a collection page at the tag url, named after the tag", () => {
+            const { container } = render(
+                <BlogGenericPostListPageTemplate
+                    title="swift ui (2)"
+                    posts={posts}
+                    author="Fabrizio Duroni"
+                    trackingCategory="blog_tag"
+                    keywords={["swift-ui"]}
+                />,
+            );
+            const jsonLd = readJsonLd(container);
+
+            expect(jsonLd["@type"]).toBe("CollectionPage");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/tag/swift-ui/");
+            expect(jsonLd.name).toBe("Posts tagged swift ui | Chicio Coding");
+        });
+    });
 });

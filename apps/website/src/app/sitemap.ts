@@ -69,7 +69,9 @@ const contentUrls = (): MetadataRoute.Sitemap =>
         if (content) {
             return content.map((item) => ({
                 url: absoluteUrl(item.slug.formatted),
-                ...withLastModified(indexedContent[entry.slug] ? lastModifiedOfAggregate(entry.slug) : lastModifiedOf(item)),
+                ...withLastModified(
+                    indexedContent[entry.slug] ? lastModifiedOfAggregate(entry.slug) : lastModifiedOf(item),
+                ),
                 images: [absoluteUrl(item.frontmatter.image)],
             }));
         }
