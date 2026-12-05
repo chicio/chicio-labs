@@ -102,7 +102,7 @@ export interface AgentStats {
 export interface PeopleVsAgentsPoint {
     bucket: string;
     people: number;
-    agents: number;
+    agents: number | null;
 }
 
 export interface AgentAnalytics {

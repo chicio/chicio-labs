@@ -7,7 +7,7 @@ import type {
     PeopleVsAgentsPoint,
     PeriodSeries,
 } from "@/types/content/analytics-stats";
-import { enumerateMonths, recentMonths, recentWeeks, toMonthKey } from "./periods";
+import { enumerateMonths, recentMonths, recentWeeks, toIsoWeekKey, toMonthKey } from "./periods";
 
 export const agentAudienceLabel = "AI agents";
 
@@ -50,20 +50,27 @@ const peopleVsAgentsPoints = (
     buckets: string[],
     views: Map<string, number>,
     agentCounts: Map<string, AgentBucketCount>,
+    agentsStart: string | undefined,
 ): PeopleVsAgentsPoint[] =>
     buckets.map((bucket) => {
         const counts = agentCounts.get(bucket);
         const markdownViews = counts?.markdownViews ?? 0;
+        const agentsCounted = agentsStart !== undefined && bucket >= agentsStart;
 
         return {
             bucket,
             people: Math.max(0, (views.get(bucket) ?? 0) - markdownViews),
-            agents: markdownViews + (counts?.agentFetches ?? 0),
+            agents: agentsCounted ? markdownViews + (counts?.agentFetches ?? 0) : null,
         };
     });
 
 const firstAgentMonth = (monthly: AgentBucketCount[]): string | undefined =>
     monthly.find((count) => count.markdownViews + count.agentFetches > 0)?.bucket;
+
+const firstAgentWeek = (month: string | undefined): string | undefined =>
+    month === undefined
+        ? undefined
+        : toIsoWeekKey(new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(4, 6)) - 1, 1)));
 
 const buildPeopleVsAgents = (
     ga4: AnalyticsStats,
@@ -74,16 +81,21 @@ const buildPeopleVsAgents = (
     const weekViews = new Map(ga4.viewsPerWeek.map((entry) => [entry.week, entry.views]));
     const monthly = countsByBucket(agents.monthly);
     const weekly = countsByBucket(agents.weekly);
-    const first = firstAgentMonth(agents.monthly);
-    const month = (points: PeopleVsAgentsPoint[]): PeriodSeries<PeopleVsAgentsPoint> => ({
+    const firstMonth = firstAgentMonth(agents.monthly);
+    const firstWeek = firstAgentWeek(firstMonth);
+    const allMonths = ga4.since === "" ? [] : enumerateMonths(ga4.since, toMonthKey(today));
+    const month = (buckets: string[]): PeriodSeries<PeopleVsAgentsPoint> => ({
         granularity: "month",
-        points,
+        points: peopleVsAgentsPoints(buckets, monthViews, monthly, firstMonth),
     });
 
     return {
-        all: month(first ? peopleVsAgentsPoints(enumerateMonths(first, toMonthKey(today)), monthViews, monthly) : []),
-        "12m": month(peopleVsAgentsPoints(recentMonths(today), monthViews, monthly)),
-        "3m": { granularity: "week", points: peopleVsAgentsPoints(recentWeeks(today), weekViews, weekly) },
+        all: month(allMonths),
+        "12m": month(recentMonths(today)),
+        "3m": {
+            granularity: "week",
+            points: peopleVsAgentsPoints(recentWeeks(today), weekViews, weekly, firstWeek),
+        },
     };
 };
 

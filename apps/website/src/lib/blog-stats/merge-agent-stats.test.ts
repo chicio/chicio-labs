@@ -170,18 +170,55 @@ describe("mergeAgentStats", () => {
             });
         });
 
-        it("starts the all-time series on the first month with agent traffic", () => {
+        it("starts the all-time series on the first GA4 month and leaves agents empty before the first agent month", () => {
             const all = mergeAgentStats(ga4, agents, today).agents!.peopleVsAgents.all;
 
-            expect(all.points[0]).toEqual({ bucket: "202605", people: 80, agents: 20 });
+            expect(all.granularity).toBe("month");
+            expect(all.points[0]).toEqual({ bucket: "202205", people: 0, agents: null });
             expect(all.points[all.points.length - 1].bucket).toBe("202612");
-            expect(all.points).toHaveLength(8);
+            expect(all.points).toHaveLength(56);
+            expect(all.points.filter((point) => point.agents === null)).toHaveLength(48);
+            expect(all.points.find((point) => point.bucket === "202605")).toEqual({
+                bucket: "202605",
+                people: 80,
+                agents: 20,
+            });
         });
 
-        it("has an empty all-time series when no agent has been counted yet", () => {
-            const none: AgentStats = { ...agents, monthly: [], weekly: [] };
+        it("counts zero agents for a month without agent traffic after the first agent month", () => {
+            const all = mergeAgentStats(ga4, agents, today).agents!.peopleVsAgents.all;
 
-            expect(mergeAgentStats(ga4, none, today).agents!.peopleVsAgents.all.points).toEqual([]);
+            expect(all.points.find((point) => point.bucket === "202608")).toEqual({
+                bucket: "202608",
+                people: 0,
+                agents: 0,
+            });
+        });
+
+        it("has an all-time series without any agent value when no agent has been counted yet", () => {
+            const none: AgentStats = { ...agents, monthly: [], weekly: [] };
+            const all = mergeAgentStats(ga4, none, today).agents!.peopleVsAgents.all;
+
+            expect(all.points).toHaveLength(56);
+            expect(all.points.every((point) => point.agents === null)).toBe(true);
+        });
+
+        it("has an empty all-time series when GA4 has no month yet", () => {
+            const empty: AnalyticsStats = { ...ga4, since: "", viewsPerMonth: [] };
+
+            expect(mergeAgentStats(empty, agents, today).agents!.peopleVsAgents.all.points).toEqual([]);
+        });
+
+        it("leaves agents empty in the weeks before the first agent month", () => {
+            const late: AgentStats = {
+                ...agents,
+                monthly: [{ bucket: "202612", markdownViews: 0, agentFetches: 7 }],
+                weekly: [{ bucket: "202649", markdownViews: 0, agentFetches: 7 }],
+            };
+            const weeks = mergeAgentStats(ga4, late, today).agents!.peopleVsAgents["3m"];
+
+            expect(weeks.points.find((point) => point.bucket === "202648")?.agents).toBeNull();
+            expect(weeks.points.find((point) => point.bucket === "202649")?.agents).toBe(7);
         });
 
         it("splits the last three months by ISO week", () => {
