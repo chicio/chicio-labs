@@ -67,3 +67,5 @@ No per-PR facts — those go stale.
 - [privacy-copy-vs-real-storage-and-payload.md](privacy-copy-vs-real-storage-and-payload.md) — policy copy: keys carry a `fabrizioduroni_` prefix, inventory all storage, diff listed fields vs payload
 - [prose-fix-inserted-beside-old-paragraph.md](prose-fix-inserted-beside-old-paragraph.md) — re-review of a prose fix: grep the quoted wrong phrases and count headings; the fix may sit beside the old paragraph
 - [ga4-reader-not-set-and-contract-literals.md](ga4-reader-not-set-and-contract-literals.md) — GA4 readers: unset dims are "(not set)" not ""; reader hand-types customEvent:<param> instead of the sender's contract
+- [ga4-raw-data-archive-traps.md](ga4-raw-data-archive-traps.md) — saved GA4 rows: pagePath hides queries as %3F/%23 (a `?` grep lies), sessions x eventName overcount, early dispatch freezes a month
+- [utc-tests-pass-under-ci-utc.md](utc-tests-pass-under-ci-utc.md) — `...Z` month-edge tests kill a getMonth() mutant only off-UTC; CI is UTC, so replay with TZ= both sides
