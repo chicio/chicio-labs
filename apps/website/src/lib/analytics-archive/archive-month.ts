@@ -67,6 +67,7 @@ export const fetchMonthArchive = async (runReport: RunReport, month: string): Pr
     const totals = await fetchReport(runReport, specs.totals, month);
     const daily = await fetchReport(runReport, specs.daily, month);
     const pages = await fetchReport(runReport, specs.pages, month);
+    const pageAgentFetches = await fetchReport(runReport, specs.pageAgentFetches, month);
     const breakdowns = {} as MonthArchive["breakdowns"];
 
     for (const dimension of audienceDimensions) {
@@ -81,6 +82,7 @@ export const fetchMonthArchive = async (runReport: RunReport, month: string): Pr
         totals,
         daily,
         pages,
+        pageAgentFetches,
         agentFetches,
         ...audienceDimensions.flatMap((dimension) => [breakdowns[dimension].people, breakdowns[dimension].agents]),
     ];
@@ -89,7 +91,7 @@ export const fetchMonthArchive = async (runReport: RunReport, month: string): Pr
         throw new EmptyMonthError(month);
     }
 
-    return { month, totals: toTotals(totals), daily, pages, breakdowns, agentFetches };
+    return { month, totals: toTotals(totals), daily, pages, pageAgentFetches, breakdowns, agentFetches };
 };
 
 export const fetchFirstMonth = async (runReport: RunReport): Promise<string | null> => {

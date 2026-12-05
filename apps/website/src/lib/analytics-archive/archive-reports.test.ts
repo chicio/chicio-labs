@@ -17,8 +17,21 @@ describe("archive-reports", () => {
             });
         });
 
-        it("asks for every page path with no filter", () => {
-            expect(monthReportSpecs().pages).toEqual({ dimensions: ["pagePath"], metrics: ["screenPageViews"] });
+        it("asks for every page path by content type with no filter, so agents can be told apart per page", () => {
+            expect(monthReportSpecs().pages).toEqual({
+                dimensions: ["pagePath", "contentType"],
+                metrics: ["screenPageViews"],
+            });
+        });
+
+        it("reports Agent Fetches per page path, only for agent_fetch events", () => {
+            expect(monthReportSpecs().pageAgentFetches).toEqual({
+                dimensions: ["pagePath"],
+                metrics: ["eventCount"],
+                dimensionFilter: {
+                    filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value: "agent_fetch" } },
+                },
+            });
         });
 
         it("breaks users down by the four dimensions, agents filtered by markdown or agent_fetch", () => {

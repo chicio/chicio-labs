@@ -16,7 +16,8 @@ does not depend on how the Website reads them today.
 | ------------------------------- | ----------------------------------------------------------------------------------------- |
 | `totals`                        | `screenPageViews`, `totalUsers`, `sessions`, `eventCount` for the month                   |
 | `daily`                         | per `date` x `eventName` x `contentType`: `screenPageViews`, `sessions`, `eventCount`     |
-| `pages`                         | every `pagePath` of the whole site, with its `screenPageViews`                            |
+| `pages`                         | every `pagePath` of the whole site by `contentType`, with its `screenPageViews`           |
+| `pageAgentFetches`              | Agent Fetches (`agent_fetch` events) per `pagePath`, as `eventCount`                      |
 | `breakdowns.<dimension>.people` | `totalUsers` by `continent`, `deviceCategory`, `browser`, `operatingSystem`, people only  |
 | `breakdowns.<dimension>.agents` | the same, for agent traffic                                                               |
 | `agentFetches`                  | Agent Fetches (`agent_fetch` events) by `agent_family` x `agent_purpose`, as `eventCount` |
@@ -28,6 +29,8 @@ How to tell the traffic apart:
 - Agents are events with `contentType = markdown` or `eventName = agent_fetch`; people are everything else.
 - Past agent views are the `page_view` rows of `daily` with `contentType = markdown`. Agent Fetches, from the
   deployment that introduced them, are the `agent_fetch` rows.
+- Per page, the same split lives in `pages` (the `contentType` of its page views: `markdown` for past agent views) and
+  `pageAgentFetches` (Agent Fetches).
 - Weekly figures and the date of the first Agent Fetch can be rebuilt from `daily`.
 
 The raw agent string of a request is not archived.

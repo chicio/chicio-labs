@@ -27,6 +27,7 @@ export interface MonthArchive {
     totals: ArchiveTotals;
     daily: ArchiveReport;
     pages: ArchiveReport;
+    pageAgentFetches: ArchiveReport;
     breakdowns: Record<AudienceDimension, ArchiveAudienceSplit>;
     agentFetches: ArchiveReport;
 }

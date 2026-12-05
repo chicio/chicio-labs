@@ -16,6 +16,7 @@ export interface MonthReportSpecs {
     totals: ReportSpec;
     daily: ReportSpec;
     pages: ReportSpec;
+    pageAgentFetches: ReportSpec;
     breakdowns: Record<AudienceDimension, { people: ReportSpec; agents: ReportSpec }>;
     agentFetches: ReportSpec;
 }
@@ -46,7 +47,8 @@ export const monthReportSpecs = (): MonthReportSpecs => ({
         dimensions: ["date", "eventName", "contentType"],
         metrics: ["screenPageViews", "sessions", "eventCount"],
     },
-    pages: { dimensions: ["pagePath"], metrics: ["screenPageViews"] },
+    pages: { dimensions: ["pagePath", "contentType"], metrics: ["screenPageViews"] },
+    pageAgentFetches: { dimensions: ["pagePath"], metrics: ["eventCount"], dimensionFilter: agentFetchFilter },
     breakdowns: Object.fromEntries(
         audienceDimensions.map((dimension) => [dimension, breakdownSpec(dimension)]),
     ) as MonthReportSpecs["breakdowns"],

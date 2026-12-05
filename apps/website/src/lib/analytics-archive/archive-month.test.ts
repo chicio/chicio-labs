@@ -20,8 +20,10 @@ const withData: RunReport = async (request) => {
                     row(["20260101", "page_view", "(not set)"], [7, 4, 20]),
                 ],
             };
+        case "pagePath,contentType":
+            return { rows: [row(["/b", "(not set)"], [1]), row(["/a", "markdown"], [5])] };
         case "pagePath":
-            return { rows: [row(["/b"], [1]), row(["/a"], [5])] };
+            return { rows: [row(["/b"], [2]), row(["/a"], [3])] };
         case "customEvent:agent_family,customEvent:agent_purpose":
             return { rows: [] };
         default:
@@ -48,9 +50,10 @@ describe("archive-month", () => {
             ]);
             expect(archive.daily.dimensions).toEqual(["date", "eventName", "contentType"]);
             expect(archive.daily.metrics).toEqual(["screenPageViews", "sessions", "eventCount"]);
+            expect(archive.pages.dimensions).toEqual(["pagePath", "contentType"]);
             expect(archive.pages.rows).toEqual([
-                [["/a"], [5]],
-                [["/b"], [1]],
+                [["/a", "markdown"], [5]],
+                [["/b", "(not set)"], [1]],
             ]);
             expect(archive.agentFetches.rows).toEqual([]);
         });
@@ -84,7 +87,7 @@ describe("archive-month", () => {
 
             await fetchMonthArchive(runReport, "2026-02");
 
-            expect(requests).toHaveLength(12);
+            expect(requests).toHaveLength(13);
             expect(maxInFlight).toBe(1);
             expect(requests.every((request) => request.dateRanges?.[0]?.endDate === "2026-02-28")).toBe(true);
         });

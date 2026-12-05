@@ -47,6 +47,7 @@ const isMonthArchive = (value: unknown): value is MonthArchive =>
     TOTALS_KEYS.every((key) => typeof (value.totals as Record<string, unknown>)[key] === "number") &&
     isArchiveReport(value.daily) &&
     isArchiveReport(value.pages) &&
+    isArchiveReport(value.pageAgentFetches) &&
     isArchiveReport(value.agentFetches) &&
     isRecord(value.breakdowns) &&
     audienceDimensions.every((dimension) => {

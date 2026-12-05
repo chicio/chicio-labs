@@ -36,7 +36,12 @@ const archive = (month = "2026-01"): MonthArchive => ({
             ],
         ],
     },
-    pages: { dimensions: ["pagePath"], metrics: ["screenPageViews"], rows: [[["/a"], [5]]] },
+    pages: {
+        dimensions: ["pagePath", "contentType"],
+        metrics: ["screenPageViews"],
+        rows: [[["/a", "(not set)"], [5]]],
+    },
+    pageAgentFetches: { dimensions: ["pagePath"], metrics: ["eventCount"], rows: [] },
     breakdowns: { continent: split(), deviceCategory: split(), browser: split(), operatingSystem: split() },
     agentFetches: { dimensions: ["customEvent:agent_family"], metrics: ["eventCount"], rows: [] },
 });
@@ -114,9 +119,26 @@ describe("archive-files", () => {
         });
 
         it("rejects a row whose width does not match its report", () => {
-            const broken = { ...archive(), pages: { ...archive().pages, rows: [[["/a"], [1, 2]]] } };
+            const broken = {
+                ...archive(),
+                pages: {
+                    ...archive().pages,
+                    rows: [
+                        [
+                            ["/a", "(not set)"],
+                            [1, 2],
+                        ],
+                    ],
+                },
+            };
 
             expect(() => parseMonthArchive(JSON.stringify(broken))).toThrow();
+        });
+
+        it("rejects a month without its per-page Agent Fetches", () => {
+            const { pageAgentFetches: _pageAgentFetches, ...rest } = archive();
+
+            expect(() => parseMonthArchive(JSON.stringify(rest))).toThrow();
         });
 
         it("rejects a missing breakdown", () => {
