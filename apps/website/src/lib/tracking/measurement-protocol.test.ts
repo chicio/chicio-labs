@@ -107,6 +107,28 @@ describe("trackAgentFetch", () => {
             expect(sentBody().client_id).toBe("agent.go-http-client.20261205");
         });
 
+        it("settles only after the Measurement Protocol request settles, so waitUntil keeps it alive", async () => {
+            let finishRequest: (response: { ok: boolean }) => void = () => {};
+            mockFetch.mockReturnValueOnce(
+                new Promise((resolve) => {
+                    finishRequest = resolve;
+                }),
+            );
+            const settled = vi.fn();
+
+            const tracking = trackAgentFetch(agentFetch).then(settled);
+            await Promise.resolve();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(mockFetch).toHaveBeenCalledOnce();
+            expect(settled).not.toHaveBeenCalled();
+
+            finishRequest({ ok: true });
+            await tracking;
+
+            expect(settled).toHaveBeenCalledOnce();
+        });
+
         it("does not throw when fetch rejects", async () => {
             mockFetch.mockRejectedValueOnce(new Error("network error"));
 

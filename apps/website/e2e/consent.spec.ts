@@ -1,21 +1,29 @@
 import { test, expect, type Page } from "./fixtures";
 
 const vercelScripts = ["**/_vercel/insights/script.js", "**/_vercel/speed-insights/script.js"];
-const googleTagManager = "**/googletagmanager.com/**";
+const googleTagManager = "https://www.googletagmanager.com/**";
 
 const trackRequests = async (page: Page) => {
     const requested: string[] = [];
+    const googleTagManagerHits: string[] = [];
     page.on("request", (request) => requested.push(request.url()));
 
     for (const pattern of vercelScripts) {
         await page.route(pattern, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
     }
-    await page.route(googleTagManager, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+    await page.route(googleTagManager, (route) => {
+        googleTagManagerHits.push(route.request().url());
+        return route.fulfill({ contentType: "text/javascript", body: "" });
+    });
 
     return {
         requestedVercelInsights: () => requested.some((url) => url.includes("/_vercel/insights/script.js")),
         requestedVercelSpeedInsights: () => requested.some((url) => url.includes("/_vercel/speed-insights/script.js")),
-        requestedGoogleTagManager: () => requested.some((url) => url.includes("googletagmanager.com")),
+        requestedGoogleTagManager: () =>
+            requested.some((url) => url.includes("googletagmanager.com")) || googleTagManagerHits.length > 0,
+        mockedGoogleTagManagerHits: () => googleTagManagerHits.length,
+        unmockedGoogleTagManagerRequests: () =>
+            requested.filter((url) => url.includes("googletagmanager.com")).length - googleTagManagerHits.length,
     };
 };
 
@@ -53,6 +61,7 @@ test.describe("Consent and analytics scripts", () => {
 
         await accept.click();
 
-        await expect.poll(requests.requestedGoogleTagManager).toBe(true);
+        await expect.poll(requests.mockedGoogleTagManagerHits).toBeGreaterThan(0);
+        expect(requests.unmockedGoogleTagManagerRequests()).toBe(0);
     });
 });
