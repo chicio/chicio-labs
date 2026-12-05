@@ -147,6 +147,66 @@ describe("useSearch", () => {
             expect(getResultsFromSearchResult(result.current.search)).toHaveLength(0);
         });
     });
+    describe("when a query is typed before the index has finished loading", () => {
+        const deferredIndexFetch = () => {
+            let resolveJson!: (data: unknown) => void;
+            const json = new Promise<unknown>((resolve) => {
+                resolveJson = resolve;
+            });
+            vi.spyOn(globalThis, "fetch").mockResolvedValue({ json: () => json } as Response);
+            return resolveJson;
+        };
+
+        it("runs that query once the index arrives instead of leaving the results empty", async () => {
+            const resolveJson = deferredIndexFetch();
+            const { result } = await renderLoadedSearch();
+
+            await act(async () => {
+                result.current.handleSearch({ target: { value: "matrix" } } as ChangeEvent<HTMLInputElement>);
+            });
+            expect(getResultsFromSearchResult(result.current.search)).toHaveLength(0);
+
+            await act(async () => {
+                resolveJson({ index: "data" });
+            });
+
+            expect(mockSearch).toHaveBeenCalledWith("matrix", { expand: true });
+            expect(getResultsFromSearchResult(result.current.search)).toHaveLength(1);
+        });
+
+        it("searches only for the latest query when several were typed before the index arrived", async () => {
+            const resolveJson = deferredIndexFetch();
+            const { result } = await renderLoadedSearch();
+
+            await act(async () => {
+                result.current.handleSearch({ target: { value: "rea" } } as ChangeEvent<HTMLInputElement>);
+                result.current.handleSearch({ target: { value: "react" } } as ChangeEvent<HTMLInputElement>);
+            });
+            await act(async () => {
+                resolveJson({ index: "data" });
+            });
+
+            expect(mockSearch).toHaveBeenCalledTimes(1);
+            expect(mockSearch).toHaveBeenCalledWith("react", { expand: true });
+        });
+
+        it("does not search for a query that was reset before the index arrived", async () => {
+            const resolveJson = deferredIndexFetch();
+            const { result } = await renderLoadedSearch();
+
+            await act(async () => {
+                result.current.handleSearch({ target: { value: "matrix" } } as ChangeEvent<HTMLInputElement>);
+                result.current.resetSearch();
+            });
+            await act(async () => {
+                resolveJson({ index: "data" });
+            });
+
+            expect(mockSearch).not.toHaveBeenCalled();
+            expect(getResultsFromSearchResult(result.current.search)).toHaveLength(0);
+        });
+    });
+
     describe("when the index cannot be loaded", () => {
         it("does not reject, and reports no results rather than throwing", async () => {
             const unhandled = vi.fn();
