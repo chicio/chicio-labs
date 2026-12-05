@@ -23,14 +23,12 @@ const listingStructuredData = (title: string, keywords?: string[]) => {
     const tag = keywords?.[0];
 
     if (tag) {
-        const tagName = tag.replaceAll("-", " ");
-
         return {
             type: "CollectionPage" as const,
             url: `${siteMetadata.siteUrl}${generateTagSlug(tag)}`,
             imageUrl: siteMetadata.featuredImage,
-            title: titleFor(`Posts tagged ${tagName}`),
-            description: `All the Posts on Chicio Coding tagged ${tagName}.`,
+            title: titleFor(`Posts tagged ${tag}`),
+            description: `All the Posts on Chicio Coding tagged ${tag}.`,
             keywords,
         };
     }

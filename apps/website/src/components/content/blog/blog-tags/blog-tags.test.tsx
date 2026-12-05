@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { ReactNode } from "react";
-import { render, nextLinkMock } from "@/test-utils";
+import { render, screen, nextLinkMock } from "@/test-utils";
+import { generateTagSlug, tagSlugText } from "@/lib/tags/tags";
 import { BlogTags } from "./index";
 import type { Tag } from "@/types/content/tag";
 
@@ -17,6 +18,26 @@ const tags: Tag[] = [
 ];
 
 describe("BlogTags", () => {
+    describe("tag chips", () => {
+        it("link to the Tag URL, without a trailing slash", () => {
+            const hyphenated: Tag[] = [
+                {
+                    tagValue: "react native",
+                    tagSlugText: tagSlugText("react native"),
+                    slug: generateTagSlug("react native"),
+                    count: 2,
+                },
+            ];
+
+            render(<BlogTags author="Fabrizio Duroni" tags={hyphenated} />);
+
+            expect(screen.getByRole("link", { name: /react native \(2\)/ })).toHaveAttribute(
+                "href",
+                "/blog/tag/react-native",
+            );
+        });
+    });
+
     describe("structured data", () => {
         it("describes the page as a collection page with its own id", () => {
             const { container } = render(<BlogTags author="Fabrizio Duroni" tags={tags} />);
