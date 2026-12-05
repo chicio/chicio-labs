@@ -1,4 +1,3 @@
-import type { protos } from "@google-analytics/data";
 import {
     agentFetchEventName,
     agentFetchParams,
@@ -14,10 +13,9 @@ import type {
     DimensionCount,
 } from "@/types/content/analytics-stats";
 import { type AnalyticsClient, LIFETIME_START_DATE, TODAY } from "./analytics-client";
+import { exactMatch, type FilterExpression } from "./report-filters";
 import { recentMonths, toDateString, weeklyWindowStart } from "./periods";
 import { type AnalyticsRow, dimensionValue, parseMetricValue } from "./report-rows";
-
-type FilterExpression = protos.google.analytics.data.v1beta.IFilterExpression;
 
 const MARKDOWN_CONTENT_TYPE = "markdown";
 const LEGACY_MARKDOWN_EVENT = "page_view";
@@ -25,10 +23,6 @@ const DIMENSION_FETCH_LIMIT = 25;
 const GA_UNSET_VALUE = "(not set)";
 const FAMILY_DIMENSION = `customEvent:${agentFetchParams.agentFamily}`;
 const PURPOSE_DIMENSION = `customEvent:${agentFetchParams.agentPurpose}`;
-
-const exactMatch = (fieldName: string, value: string): FilterExpression => ({
-    filter: { fieldName, stringFilter: { matchType: "EXACT", value } },
-});
 
 const agentFetchFilter: FilterExpression = exactMatch("eventName", agentFetchEventName);
 
