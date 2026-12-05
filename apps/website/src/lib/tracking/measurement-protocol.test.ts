@@ -210,7 +210,6 @@ describe("trackAnonymousPageView", () => {
                 page_location: "https://www.fabrizioduroni.it/blog/stats",
                 page_title: "/blog/stats",
                 content_type: "anonymous",
-                engagement_time_msec: 1,
             });
         });
 

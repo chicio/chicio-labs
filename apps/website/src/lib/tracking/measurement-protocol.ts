@@ -6,6 +6,7 @@ import {
     AgentPurpose,
     AgentRepresentation,
 } from "@/types/configuration/agent-fetch";
+import { googleAnalyticsPageParams } from "@/types/configuration/google-analytics-params";
 
 const GA_MEASUREMENT_ID = "G-B992TEM300";
 const GA_ENDPOINT = "https://www.google-analytics.com/mp/collect";
@@ -61,8 +62,8 @@ export const trackAgentFetch = async ({ pagePath, family, representation, userAg
     await sendToMeasurementProtocol(`agent.${slugify(family.name)}.${day}`, {
         name: agentFetchEventName,
         params: {
-            [agentFetchParams.pageLocation]: `https://www.fabrizioduroni.it${pagePath}`,
-            [agentFetchParams.pageTitle]: pagePath,
+            [googleAnalyticsPageParams.pageLocation]: `https://www.fabrizioduroni.it${pagePath}`,
+            [googleAnalyticsPageParams.pageTitle]: pagePath,
             [agentFetchParams.agentFamily]: family.name,
             [agentFetchParams.agentPurpose]: family.purpose,
             [agentFetchParams.representation]: representation,
@@ -84,10 +85,9 @@ export const trackAnonymousPageView = async ({ pagePath, now }: AnonymousPageVie
     await sendToMeasurementProtocol(`anonymous.${day}`, {
         name: "page_view",
         params: {
-            [agentFetchParams.pageLocation]: `https://www.fabrizioduroni.it${pagePath}`,
-            [agentFetchParams.pageTitle]: pagePath,
+            [googleAnalyticsPageParams.pageLocation]: `https://www.fabrizioduroni.it${pagePath}`,
+            [googleAnalyticsPageParams.pageTitle]: pagePath,
             content_type: anonymousPageViewContentType,
-            engagement_time_msec: 1,
         },
     });
 };
