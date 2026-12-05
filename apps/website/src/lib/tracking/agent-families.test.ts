@@ -20,12 +20,8 @@ describe("agent families", () => {
         });
 
         it("recognizes search and training families in an HTML request", () => {
-            expect(identifyAgentFamily("Mozilla/5.0 (compatible; OAI-SearchBot/1.0)", "html")?.purpose).toBe(
-                "search",
-            );
-            expect(identifyAgentFamily("Mozilla/5.0 (compatible; ClaudeBot/1.0)", "html")?.purpose).toBe(
-                "training",
-            );
+            expect(identifyAgentFamily("Mozilla/5.0 (compatible; OAI-SearchBot/1.0)", "html")?.purpose).toBe("search");
+            expect(identifyAgentFamily("Mozilla/5.0 (compatible; ClaudeBot/1.0)", "html")?.purpose).toBe("training");
         });
 
         it("keeps Claude-SearchBot apart from ClaudeBot", () => {
