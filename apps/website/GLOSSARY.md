@@ -108,6 +108,11 @@ The site's traffic figures for every finished month, kept with the site so that 
 they were collected by. A month, once archived, never changes.
 _Avoid_: backup, snapshot, export
 
+**Anonymous Page View**:
+A page view by a person who has not accepted cookies, counted without cookies and without anything that identifies
+them, so the site's traffic counts everyone who reads it.
+_Avoid_: cookieless hit, beacon, unconsented view
+
 ### Site architecture
 
 **Content Registry**:
