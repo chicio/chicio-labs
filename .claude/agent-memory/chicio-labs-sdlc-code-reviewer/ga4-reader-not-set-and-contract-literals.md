@@ -1,11 +1,11 @@
 ---
 name: ga4-reader-not-set-and-contract-literals
-description: GA4 Data API readers (lib/blog-stats) — unset custom dimensions arrive as "(not set)", never "", so `value || fallback` and ""-fixtures are dead; and the reader re-types `customEvent:<param>` literals instead of importing the sender's contract
+description: GA4 Data API readers (lib/blog-stats) — unset dims arrive as "(not set)" not ""; readers re-type `customEvent:<param>` instead of the sender contract; check filter semantics (NOT keeps "(not set)") against the Analytics Archive
 metadata:
   type: feedback
 ---
 
-Two checks for any diff that reads GA4 through `@google-analytics/data` `runReport` (today `apps/website/src/lib/blog-stats/`):
+Three checks for any diff that reads GA4 through `@google-analytics/data` `runReport` (today `apps/website/src/lib/blog-stats/`):
 
 1. **Unset values are the string `"(not set)"`.** GA4 reports an event-scoped custom dimension the event did not
    carry (sent before the dimension was registered in GA Admin, which is never retroactive) as `"(not set)"`, and the
@@ -20,8 +20,14 @@ Two checks for any diff that reads GA4 through `@google-analytics/data` `runRepo
    from the contract, a contract rename no longer breaks any test (production follows it, so that is fine); what the
    test must still catch is a reader that drops the contract again. Check that some count assertion keyed on the
    derived name would move (the agent-stats one: `familyCalls` length 3 falls to 1 if the reader re-types a literal).
+3. **Filter semantics can be checked against the Analytics Archive, so don't leave them as "unverified".** Mocked
+   `runReport` tests cannot show how GA4 evaluates a filter. `apps/website/docs/analytics/YYYY-MM.json` holds real
+   answers: its `breakdowns.*.people` reports use `notExpression` over `contentType = markdown OR eventName =
+   agent_fetch`, and they return the people users, whose events all carry contentType `"(not set)"` (2026-11:
+   totals 2871 minus agents 2578 gives about 294 people). So a `notExpression` on `contentType` keeps the "(not set)"
+   rows. Settle an implementer's "assumes NOT keeps (not set)" uncertainty this way instead of guessing.
 
-**Why:** both surfaced in the first agent-stats Unit Review (2026-12); neither is visible to lint, typecheck, knip or
+**Why:** 1 and 2 surfaced in the first agent-stats Unit Review (2026-12), 3 in the Anonymous Page Views review; none is visible to lint, typecheck, knip or
 the mocked-runReport tests, and fail-soft reports turn either bug into a quietly missing chart.
 
 **How to apply:** grep the diff for `|| ` after `dimensionValue(` and for `customEvent:`; demand `"(not set)"`

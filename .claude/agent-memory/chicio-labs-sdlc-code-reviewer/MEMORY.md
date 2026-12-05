@@ -63,9 +63,11 @@ No per-PR facts — those go stale.
 - [app-router-params-arrive-percent-encoded.md](app-router-params-arrive-percent-encoded.md) — Next 16 page params stay percent-encoded, so a param in JsonLd's bare JSON.stringify is no `</script>` XSS today; probe it, don't assume
 - [derived-field-fixture-oracle.md](derived-field-fixture-oracle.md) — consumer tests of a derived slug/URL need real-builder fixtures AND literal expectations; hand-typed ones hid the Tag slash bug
 - [e2e-route-glob-subdomain-dead-mock.md](e2e-route-glob-subdomain-dead-mock.md) — `**/host.com/**` misses `www.host.com`; request-event assertions hide the dead mock; probe globs with Playwright's own fn
-- [waituntil-promise-must-cover-the-send.md](waituntil-promise-must-cover-the-send.md) — send moved under waitUntil: test the promise settles after fetch; the old `.catch(()=>{})` form survives
+- [waituntil-promise-must-cover-the-send.md](waituntil-promise-must-cover-the-send.md) — waitUntil/after(): mutate every hop (sender, after callback, "awaited" writes); `void x.catch()` survives
 - [privacy-copy-vs-real-storage-and-payload.md](privacy-copy-vs-real-storage-and-payload.md) — policy copy: keys carry a `fabrizioduroni_` prefix, inventory all storage, diff listed fields vs payload
 - [prose-fix-inserted-beside-old-paragraph.md](prose-fix-inserted-beside-old-paragraph.md) — re-review of a prose fix: grep the quoted wrong phrases and count headings; the fix may sit beside the old paragraph
-- [ga4-reader-not-set-and-contract-literals.md](ga4-reader-not-set-and-contract-literals.md) — GA4 readers: unset dims are "(not set)" not ""; reader hand-types customEvent:<param> instead of the sender's contract
+- [ga4-reader-not-set-and-contract-literals.md](ga4-reader-not-set-and-contract-literals.md) — GA4 readers: "(not set)" not ""; contract literals; NOT filters keep "(not set)", proven by the archive
 - [ga4-raw-data-archive-traps.md](ga4-raw-data-archive-traps.md) — saved GA4 rows: pagePath hides queries as %3F/%23 (a `?` grep lies), sessions x eventName overcount, early dispatch freezes a month
 - [utc-tests-pass-under-ci-utc.md](utc-tests-pass-under-ci-utc.md) — `...Z` month-edge tests kill a getMonth() mutant only off-UTC; CI is UTC, so replay with TZ= both sides
+- [build-cache-off-in-vitest-timing.md](build-cache-off-in-vitest-timing.md) — build-cache `cached` is off unless NODE_ENV=production; vitest timings of content work overstate ~30x
+- [silent-drop-endpoint-real-chain-probe.md](silent-drop-endpoint-real-chain-probe.md) — always-204 endpoints: every check mocked + e2e-mocked; probe the real chain via a scratchpad vitest config rooted at apps/website
