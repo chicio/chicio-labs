@@ -42,6 +42,25 @@ const runAfterCallbacks = async () => {
     }
 };
 
+const deferred = <T>() => {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((done) => {
+        resolve = done;
+    });
+
+    return { promise, resolve };
+};
+
+const settlesAfter = async (pending: Promise<unknown>) => {
+    let settled = false;
+    void pending.then(() => {
+        settled = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    return () => settled;
+};
+
 const expectNothingSent = async () => {
     await runAfterCallbacks();
 
@@ -88,6 +107,43 @@ describe("POST /api/page-view", () => {
             await runAfterCallbacks();
 
             expect(mockIsCountablePagePath).toHaveBeenCalledWith("/blog/stats");
+        });
+    });
+
+    describe("keeping the function alive", () => {
+        it("returns a promise that settles only after the send settles", async () => {
+            const send = deferred<void>();
+            mockTrackAnonymousPageView.mockReturnValue(send.promise);
+
+            await post("/blog/stats");
+            const [[callback]] = mockAfter.mock.calls;
+            const isSettled = await settlesAfter(callback());
+
+            expect(mockTrackAnonymousPageView).toHaveBeenCalledOnce();
+            expect(isSettled()).toBe(false);
+
+            send.resolve();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(isSettled()).toBe(true);
+        });
+
+        it("returns a promise that settles only after the rate limit check settles", async () => {
+            const check = deferred<boolean>();
+            mockIsWithinPageViewLimit.mockReturnValue(check.promise);
+
+            await post("/blog/stats");
+            const [[callback]] = mockAfter.mock.calls;
+            const isSettled = await settlesAfter(callback());
+
+            expect(isSettled()).toBe(false);
+            expect(mockTrackAnonymousPageView).not.toHaveBeenCalled();
+
+            check.resolve(true);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(isSettled()).toBe(true);
+            expect(mockTrackAnonymousPageView).toHaveBeenCalledOnce();
         });
     });
 

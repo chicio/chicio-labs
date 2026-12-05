@@ -54,6 +54,30 @@ describe("isWithinPageViewLimit", () => {
         await expect(isWithinPageViewLimit("203.0.113.7")).resolves.toBe(false);
     });
 
+    it("stays pending until the expiry is written", async () => {
+        let resolveExpiry!: () => void;
+        mockIncrementValueByOneFor.mockResolvedValue(1);
+        mockSetExpirationFor.mockReturnValue(
+            new Promise<void>((resolve) => {
+                resolveExpiry = resolve;
+            }),
+        );
+        let settled = false;
+
+        const result = isWithinPageViewLimit("203.0.113.7").then((within) => {
+            settled = true;
+            return within;
+        });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(mockSetExpirationFor).toHaveBeenCalledOnce();
+        expect(settled).toBe(false);
+
+        resolveExpiry();
+
+        await expect(result).resolves.toBe(true);
+    });
+
     it("fails open when Redis fails to count", async () => {
         mockIncrementValueByOneFor.mockRejectedValue(new Error("redis down"));
 
