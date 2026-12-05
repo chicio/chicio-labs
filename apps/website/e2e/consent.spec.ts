@@ -38,6 +38,7 @@ test.describe("Consent and analytics scripts", () => {
 
         await expect.poll(requests.requestedVercelInsights).toBe(true);
         await expect.poll(requests.requestedVercelSpeedInsights).toBe(true);
+        await page.waitForLoadState("networkidle");
         expect(requests.requestedGoogleTagManager()).toBe(false);
     });
 
@@ -48,6 +49,7 @@ test.describe("Consent and analytics scripts", () => {
         await page.getByRole("button", { name: /sleep/i }).click();
 
         await expect.poll(requests.requestedVercelInsights).toBe(true);
+        await page.waitForLoadState("networkidle");
         expect(requests.requestedGoogleTagManager()).toBe(false);
     });
 
