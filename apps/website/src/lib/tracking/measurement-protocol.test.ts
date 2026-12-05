@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { trackAgentFetch } from "./measurement-protocol";
+import { trackAgentFetch, trackAnonymousPageView } from "./measurement-protocol";
 
 interface SentBody {
     client_id: string;
@@ -42,9 +42,21 @@ describe("trackAgentFetch", () => {
         });
     });
 
+    describe.each(["development", "preview", ""])("when VERCEL_ENV is %j", (environment) => {
+        it("does not call fetch even with the secret present", async () => {
+            vi.stubEnv("GOOGLE_ANALYTICS_API_SECRET", "test-secret");
+            vi.stubEnv("VERCEL_ENV", environment);
+
+            await trackAgentFetch(agentFetch);
+
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+    });
+
     describe("when GOOGLE_ANALYTICS_API_SECRET is present", () => {
         beforeEach(() => {
             vi.stubEnv("GOOGLE_ANALYTICS_API_SECRET", "test-secret");
+            vi.stubEnv("VERCEL_ENV", "production");
         });
 
         it("calls fetch with the GA Measurement Protocol endpoint", async () => {
@@ -133,6 +145,126 @@ describe("trackAgentFetch", () => {
             mockFetch.mockRejectedValueOnce(new Error("network error"));
 
             await expect(trackAgentFetch(agentFetch)).resolves.toBeUndefined();
+        });
+    });
+});
+
+describe("trackAnonymousPageView", () => {
+    const mockFetch = vi.fn();
+    const pageView = { pagePath: "/blog/stats", now: new Date("2026-12-05T23:59:59Z") };
+
+    const sentBody = () => {
+        const [, init] = mockFetch.mock.calls[0] as [string, RequestInit];
+        return JSON.parse(init.body as string) as SentBody;
+    };
+
+    beforeEach(() => {
+        mockFetch.mockReset();
+        vi.stubGlobal("fetch", mockFetch);
+        mockFetch.mockResolvedValue({ ok: true });
+        vi.stubEnv("GOOGLE_ANALYTICS_API_SECRET", "test-secret");
+        vi.stubEnv("VERCEL_ENV", "production");
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
+    });
+
+    describe("what stops it", () => {
+        it("sends nothing without the API secret", async () => {
+            vi.stubEnv("GOOGLE_ANALYTICS_API_SECRET", "");
+
+            await trackAnonymousPageView(pageView);
+
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+
+        it.each(["development", "preview", ""])("sends nothing when VERCEL_ENV is %j", async (environment) => {
+            vi.stubEnv("VERCEL_ENV", environment);
+
+            await trackAnonymousPageView(pageView);
+
+            expect(mockFetch).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("what it sends", () => {
+        it("posts to the Measurement Protocol endpoint of the Website's property", async () => {
+            await trackAnonymousPageView(pageView);
+
+            const [url, init] = mockFetch.mock.calls[0] as [string, RequestInit];
+            expect(url).toContain("google-analytics.com/mp/collect");
+            expect(url).toContain("measurement_id=G-B992TEM300");
+            expect(url).toContain("api_secret=test-secret");
+            expect(init.method).toBe("POST");
+        });
+
+        it("sends one page_view with the page location, the path as title and the anonymous content type", async () => {
+            await trackAnonymousPageView(pageView);
+
+            const { events } = sentBody();
+            expect(events).toHaveLength(1);
+            expect(events[0].name).toBe("page_view");
+            expect(events[0].params).toEqual({
+                page_location: "https://www.fabrizioduroni.it/blog/stats",
+                page_title: "/blog/stats",
+                content_type: "anonymous",
+                engagement_time_msec: 1,
+            });
+        });
+
+        it("uses one client id per UTC day, shared by every visitor", async () => {
+            await trackAnonymousPageView(pageView);
+
+            expect(sentBody().client_id).toBe("anonymous.20261205");
+        });
+
+        it("changes the client id when the UTC day changes", async () => {
+            await trackAnonymousPageView({ ...pageView, now: new Date("2026-12-06T00:00:01Z") });
+
+            expect(sentBody().client_id).toBe("anonymous.20261206");
+        });
+
+        it("starts no session", async () => {
+            await trackAnonymousPageView(pageView);
+
+            expect(sentBody().events[0].params).not.toHaveProperty("session_id");
+        });
+
+        it("carries nothing that identifies the visitor", async () => {
+            await trackAnonymousPageView(pageView);
+
+            const body = JSON.stringify(sentBody());
+            expect(body).not.toMatch(/user_agent|ip_override|geo|device|user_id/);
+        });
+    });
+
+    describe("settling", () => {
+        it("settles only after the Measurement Protocol request settles, so after() keeps it alive", async () => {
+            let finishRequest: (response: { ok: boolean }) => void = () => {};
+            mockFetch.mockReturnValueOnce(
+                new Promise((resolve) => {
+                    finishRequest = resolve;
+                }),
+            );
+            const settled = vi.fn();
+
+            const tracking = trackAnonymousPageView(pageView).then(settled);
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(settled).not.toHaveBeenCalled();
+
+            finishRequest({ ok: true });
+            await tracking;
+
+            expect(settled).toHaveBeenCalledOnce();
+        });
+
+        it("does not throw when fetch rejects", async () => {
+            mockFetch.mockRejectedValueOnce(new Error("network error"));
+
+            await expect(trackAnonymousPageView(pageView)).resolves.toBeUndefined();
         });
     });
 });
