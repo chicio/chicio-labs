@@ -6,21 +6,11 @@ vi.mock("@next/third-parties/google", () => ({
     GoogleAnalytics: () => <div data-testid="google-analytics" />,
 }));
 
-vi.mock("@vercel/analytics/next", () => ({
-    Analytics: () => <div data-testid="vercel-analytics" />,
-}));
-
-vi.mock("@vercel/speed-insights/next", () => ({
-    SpeedInsights: () => <div data-testid="speed-insights" />,
-}));
-
 describe("TrackingOptIn", () => {
     describe("when enabled", () => {
-        it("renders tracking providers", () => {
+        it("renders Google Analytics", () => {
             render(<TrackingOptIn enabled={true} />);
             expect(screen.getByTestId("google-analytics")).toBeInTheDocument();
-            expect(screen.getByTestId("vercel-analytics")).toBeInTheDocument();
-            expect(screen.getByTestId("speed-insights")).toBeInTheDocument();
         });
     });
 
