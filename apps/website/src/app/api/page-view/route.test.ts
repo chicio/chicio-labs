@@ -232,6 +232,16 @@ describe("POST /api/page-view", () => {
             await expectNothingSent();
         });
 
+        it("does not touch the rate limit for a crawler, so a crawler cannot use up a reader's allowance", async () => {
+            await post("/blog/stats", {
+                ...validHeaders(),
+                "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            });
+            await runAfterCallbacks();
+
+            expect(mockIsWithinPageViewLimit).not.toHaveBeenCalled();
+        });
+
         it("drops a request over the rate limit", async () => {
             mockIsWithinPageViewLimit.mockResolvedValue(false);
 
