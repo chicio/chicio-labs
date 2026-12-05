@@ -24,7 +24,7 @@ const guest: Author = {
 const publishedOn: PublishDate = { year: 2024, month: 1, day: 2, formatted: "January 2, 2024" };
 const updatedOn: PublishDate = { year: 2024, month: 5, day: 20, formatted: "May 20, 2024" };
 
-const renderJsonLd =(props: Partial<ComponentProps<typeof JsonLd>> = {}) => {
+const renderJsonLd = (props: Partial<ComponentProps<typeof JsonLd>> = {}) => {
     const { container } = render(
         <JsonLd
             type="BlogPosting"
