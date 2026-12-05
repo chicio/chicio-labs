@@ -316,6 +316,10 @@ async function mergeWave(wave, results) {
                 '`git merge --no-ff <branch> -m "chore(ai): :twisted_rightwards_arrows: merge <id> <title>"`:',
             ready.map((u) => `- ${u.id} (${u.title}): ${branchOf(u)}, worktree ${worktreeOf(u)}`).join('\n'),
             '',
+            'Before merging a branch, commit any agent memory its agents left uncommitted in its worktree: ' +
+                '`git -C <worktree> add .claude/agent-memory` and, if that staged anything, ' +
+                '`git -C <worktree> commit -m "chore(ai): :brain: agent memory from <id>"`. Removing the worktree ' +
+                'would otherwise throw that memory away.',
             'Each Work Unit owns its files, so conflicts should not happen. Resolve a conflict ONLY when it is trivial: ' +
                 'both sides add separate, independent entries (e.g. two new lines in a list or a barrel). Anything else: ' +
                 '`git merge --abort`, report it as a conflict, and carry on with the next branch.',

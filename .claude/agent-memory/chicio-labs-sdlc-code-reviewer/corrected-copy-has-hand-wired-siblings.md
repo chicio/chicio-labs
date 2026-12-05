@@ -1,6 +1,6 @@
 ---
 name: corrected-copy-has-hand-wired-siblings
-description: when a fix replaces a hardcoded section description (terminal manifest, page metadata) with frontmatter, grep the wrong phrase across the other hand-wired surfaces (app/manifest.ts PWA shortcuts, llms.txt, MCP); and a dirty public/filesystem.json after a build is prebuild output
+description: when a fix replaces a hardcoded section description (terminal manifest, page metadata) with frontmatter, grep the wrong phrase across the other hand-wired surfaces (app/manifest.ts PWA shortcuts, llms.txt, MCP); the regenerated public/filesystem.json and search-index.json belong in the PR (orchestrator commits them)
 metadata:
   type: feedback
 ---
@@ -17,7 +17,8 @@ independently; no gate compares them to the content frontmatter.
 not the exact string. If it falls outside the Approved Plan's enumerated bugs, report it non-blocking and suggest the
 follow-up; do not block on scope the Human Gate did not approve.
 
-Related: `apps/website/public/filesystem.json` is git-tracked (committed by accident in a dependabot PR, already
-stale) yet rewritten by prebuild on every build, so it shows dirty after any gate-runner build. That is build output,
-not the implementer's diff; verify with `git ls-files` / `git log -- <file>` before treating it as a finding. See
-[[next-build-injects-claude-md-block]].
+Related: `apps/website/public/filesystem.json` and `search-index.json` are git-tracked and rewritten by prebuild on
+every build, so they show dirty after any gate-runner build. Fabrizio decided (2026-12-05, PR #894) that they belong in
+the PR: the orchestrator commits them at Stage 5. A dirty copy during review is not the implementer's diff and not a
+finding; a committed copy that matches the content is expected, not a scope finding. See
+[[next-build-injects-claude-md-block]] (those untracked files DO stay out).

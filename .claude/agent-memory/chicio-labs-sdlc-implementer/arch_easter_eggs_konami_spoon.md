@@ -139,9 +139,9 @@ instruction: one egg = one component/store even when it gains a Trigger). Key de
 title lost a trailing period in the index vs. what's currently committed there (frontmatter drift from an
 earlier, separate change, unrelated to easter eggs). Reverted it with `git checkout -- apps/website/public/search-index.json`
 before committing rather than smuggling an unrelated content fix into this diff — flag it to review/writer
-agents separately if it recurs. This keeps recurring across unrelated worktree sessions — always
-`git status`/`git diff` the search index after any local `build` and revert if the only change is unrelated
-content drift.
+agents separately if it recurs. SUPERSEDED (2026-12-05, PR #894): Fabrizio decided the regenerated
+`search-index.json` and `filesystem.json` belong in the PR, and the orchestrator commits them at Stage 5. Do not
+revert them; leave them for the orchestrator.
 
 ## Round 3 (2026-07-24): MatrixTerminal + mp3 replaced by a self-hosted autoplay-with-sound video
 
