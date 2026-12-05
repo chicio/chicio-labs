@@ -39,6 +39,20 @@ describe("GET /rss.xml", () => {
             expect(body).toContain("Fabrizio Duroni");
         });
 
+        it("stamps the copyright with the current year, not a hard-coded one", async () => {
+            vi.useFakeTimers();
+            vi.setSystemTime(new Date("2031-06-15T12:00:00Z"));
+            mockGetPosts.mockReturnValue([]);
+
+            try {
+                const body = await (await GET()).text();
+
+                expect(body).toContain("<copyright>2031 Fabrizio Duroni</copyright>");
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
         it("includes a post item in the feed", async () => {
             mockGetPosts.mockReturnValue([makeFakePost("my-post", "My Great Post")]);
 

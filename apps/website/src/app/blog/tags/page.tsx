@@ -8,8 +8,8 @@ import { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
     return createMetadata({
         author: siteMetadata.author,
-        title: siteMetadata.title,
-        description: siteMetadata.description,
+        title: `Tags | ${siteMetadata.brand}`,
+        description: "Browse Fabrizio Duroni's blog by topic: every tag with the number of Posts that carry it.",
         slug: slugs.blog.tags,
         imageUrl: siteMetadata.featuredImage,
         ogPageType: "website",

@@ -43,9 +43,7 @@ export async function GET() {
 
 > ${siteMetadata.description}
 
-> Personal blog by Fabrizio Duroni, a Software Engineer passionate about computer graphics, mobile development, and software engineering best practices.
-
-This website contains technical blog posts about software engineering, computer graphics, mobile development, and web development, along with interactive tutorials on data structures and algorithms.
+This website contains Posts on mobile, web and backend engineering, computer graphics and AI-assisted development, a complete course on data structures and algorithms with interactive visualizers, the videogames and manga Collections, and an art gallery.
 
 Every page is also available as Markdown: request it with the \`Accept: text/markdown\` header, or fetch ${siteMetadata.siteUrl}/markdown followed by the page path.
 

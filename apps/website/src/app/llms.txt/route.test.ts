@@ -94,6 +94,30 @@ describe("GET /llms.txt", () => {
             expect(text).toContain("Chicio Coding");
         });
 
+        it("announces the site with a single summary blockquote carrying the site description", async () => {
+            mockListPosts.mockReturnValue([]);
+            mockGetTags.mockReturnValue([]);
+            mockListDsaTopics.mockReturnValue([]);
+
+            const text = await (await GET()).text();
+            const blockquotes = text.split("\n").filter((line) => line.startsWith(">"));
+
+            expect(blockquotes).toEqual([`> ${siteMetadata.description}`]);
+            expect(text).not.toContain("Official blog");
+            expect(text).not.toContain("Property of");
+        });
+
+        it("describes the current content of the site", async () => {
+            mockListPosts.mockReturnValue([]);
+            mockGetTags.mockReturnValue([]);
+            mockListDsaTopics.mockReturnValue([]);
+
+            const text = await (await GET()).text();
+
+            expect(text).toContain("AI-assisted development");
+            expect(text).toContain("videogames and manga Collections");
+        });
+
         it("lists blog posts with links", async () => {
             mockListPosts.mockReturnValue([makeFakePost("my-post", "Awesome React Article")]);
             mockGetTags.mockReturnValue([]);

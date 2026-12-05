@@ -7,7 +7,7 @@ import { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
     return createMetadata({
         author: siteMetadata.author,
-        title: `Contact Me | ${siteMetadata.title}`,
+        title: `Contact | ${siteMetadata.brand}`,
         description: "Send me a message. Fill out the form to contact me directly.",
         slug: slugs.contact,
         imageUrl: siteMetadata.featuredImage,

@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: NextAuthorParameters): Promis
 
     return createMetadata({
         author: siteMetadata.author,
-        title: `${entry.author.name} - ${siteMetadata.title}`,
-        description: siteMetadata.description,
+        title: `Posts by ${entry.author.name} | ${siteMetadata.brand}`,
+        description: `All the Posts written by ${entry.author.name} on Fabrizio Duroni's blog.`,
         slug: `${slugs.blog.home}/author/${authorId}`,
         imageUrl: entry.author.image,
         ogPageType: "profile",
