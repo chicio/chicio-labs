@@ -7,6 +7,24 @@ test.describe("Homepage and primary navigation", () => {
         await expect(page.locator("body")).toBeVisible();
     });
 
+    test("listing pages carry their own title and description, distinct from the homepage's", async ({ page }) => {
+        await page.goto("/");
+        const homeDescription = await page.locator('meta[name="description"]').getAttribute("content");
+
+        for (const [path, title] of [
+            ["/blog/archive", "Archive | Chicio Coding"],
+            ["/blog/tags", "Tags | Chicio Coding"],
+            ["/contact", "Contact | Chicio Coding"],
+        ]) {
+            await page.goto(path);
+            await expect(page).toHaveTitle(title);
+            await expect(page.locator('meta[name="description"]')).not.toHaveAttribute(
+                "content",
+                homeDescription ?? "",
+            );
+        }
+    });
+
     test("homepage contains a menu with navigation links", async ({ page }) => {
         await page.goto("/");
         await expect(page.getByRole("link", { name: /home/i }).first()).toBeVisible();

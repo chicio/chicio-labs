@@ -9,11 +9,12 @@ import { generateTagSlug } from "@/lib/tags/tags";
 
 export async function generateMetadata({ params }: NextTagParameters): Promise<Metadata> {
     const { tag } = await params;
+    const parsedTag = tag.replaceAll("-", " ");
 
     return createMetadata({
         author: siteMetadata.author,
-        title: siteMetadata.title,
-        description: siteMetadata.description,
+        title: `Posts tagged ${parsedTag} | ${siteMetadata.brand}`,
+        description: `All the Posts tagged ${parsedTag} on Fabrizio Duroni's blog, newest first.`,
         slug: generateTagSlug(tag),
         imageUrl: siteMetadata.featuredImage,
         ogPageType: "website",

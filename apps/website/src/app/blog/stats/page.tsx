@@ -9,7 +9,7 @@ import { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
     return createMetadata({
         author: siteMetadata.author,
-        title: `Blog Stats — ${siteMetadata.title}`,
+        title: `Blog stats | ${siteMetadata.brand}`,
         description:
             "Statistics about this blog: total posts, words written, reading time, posts per year, top tags, and posts per author.",
         slug: slugs.blog.stats,

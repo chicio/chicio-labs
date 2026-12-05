@@ -6,8 +6,8 @@ import { slugs } from "@/types/configuration/slug";
 export const metadata = {
     ...createMetadata({
         author: siteMetadata.author,
-        title: siteMetadata.title,
-        description: siteMetadata.description,
+        title: `Chat | ${siteMetadata.brand}`,
+        description: "Ask the AI assistant about Fabrizio Duroni's Posts, projects and work.",
         slug: slugs.chat,
         imageUrl: siteMetadata.featuredImage,
         ogPageType: "website",

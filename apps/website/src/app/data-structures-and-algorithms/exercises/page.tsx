@@ -6,8 +6,8 @@ import { slugs } from "@/types/configuration/slug";
 
 export const metadata = createMetadata({
     author: siteMetadata.author,
-    title: siteMetadata.title,
-    description: siteMetadata.description,
+    title: `DSA exercises | ${siteMetadata.brand}`,
+    description: "The exercises of the DSA course: practice problems for every topic, with solutions and visualizers.",
     slug: slugs.dataStructuresAndAlgorithms.exercises,
     imageUrl: siteMetadata.featuredImage,
     ogPageType: "website",

@@ -12,8 +12,8 @@ export async function generateMetadata({ params }: NextPostPaginationParameters)
 
     return createMetadata({
         author: siteMetadata.author,
-        title: siteMetadata.title,
-        description: siteMetadata.description,
+        title: `Blog, page ${page} | ${siteMetadata.brand}`,
+        description: `Page ${page} of Fabrizio Duroni's blog: older Posts on software engineering, computer graphics and AI-assisted coding.`,
         slug: `${siteMetadata.siteUrl}${slugs.blog.blogPostsPage}/${page}`,
         imageUrl: siteMetadata.featuredImage,
         ogPageType: "website",
