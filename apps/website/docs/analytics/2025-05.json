@@ -1,0 +1,90 @@
+{
+  "month": "2025-05",
+  "totals": {
+    "screenPageViews": 0,
+    "totalUsers": 1,
+    "sessions": 1,
+    "eventCount": 3
+  },
+  "daily": {
+    "dimensions": ["date","eventName","contentType"],
+    "metrics": ["screenPageViews","sessions","eventCount"],
+    "rows": [
+      [["20250523","scroll","(not set)"],[0,1,2]],
+      [["20250523","session_start","(not set)"],[0,1,1]]
+    ]
+  },
+  "pages": {
+    "dimensions": ["pagePath","contentType"],
+    "metrics": ["screenPageViews"],
+    "rows": []
+  },
+  "pageAgentFetches": {
+    "dimensions": ["pagePath"],
+    "metrics": ["eventCount"],
+    "rows": []
+  },
+  "breakdowns": {
+    "continent": {
+      "people": {
+        "dimensions": ["continent"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Europe"],[1]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["continent"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "deviceCategory": {
+      "people": {
+        "dimensions": ["deviceCategory"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["desktop"],[1]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["deviceCategory"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "browser": {
+      "people": {
+        "dimensions": ["browser"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Chrome"],[1]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["browser"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "operatingSystem": {
+      "people": {
+        "dimensions": ["operatingSystem"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Macintosh"],[1]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["operatingSystem"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    }
+  },
+  "agentFetches": {
+    "dimensions": ["customEvent:agent_family","customEvent:agent_purpose"],
+    "metrics": ["eventCount"],
+    "rows": []
+  }
+}

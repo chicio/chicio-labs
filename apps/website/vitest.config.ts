@@ -45,6 +45,7 @@ export default defineConfig({
                 "src/lib/images/copy-content-media.ts",
                 "src/lib/images/copy-labs-catalog-media.ts",
                 "src/lib/build/prebuild.ts",
+                "src/lib/analytics-archive/analytics-archive.ts",
             ],
         },
         projects: [
