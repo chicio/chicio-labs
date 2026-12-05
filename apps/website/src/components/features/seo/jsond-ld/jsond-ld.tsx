@@ -1,5 +1,6 @@
 import { createStructuredData, JsonLdType } from "@/lib/seo/seo";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { Author } from "@/types/content/author";
 import { PublishDate } from "@/types/content/frontmatter";
 import { FC } from "react";
 
@@ -11,9 +12,21 @@ type JsonLdProps = {
     keywords?: string[];
     description?: string;
     date?: PublishDate;
+    updated?: PublishDate;
+    authors?: Author[];
 };
 
-export const JsonLd: FC<JsonLdProps> = ({ type, url, imageUrl, title, date, description, keywords }) => (
+export const JsonLd: FC<JsonLdProps> = ({
+    type,
+    url,
+    imageUrl,
+    title,
+    date,
+    updated,
+    authors,
+    description,
+    keywords,
+}) => (
     <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -26,6 +39,8 @@ export const JsonLd: FC<JsonLdProps> = ({ type, url, imageUrl, title, date, desc
                     title,
                     links: siteMetadata.contacts.links,
                     date,
+                    updated,
+                    authors,
                     description,
                     keywords,
                 }),
