@@ -165,7 +165,14 @@ The workflow returns `{ status, units: [{ id, status, rounds, commits, blocking,
 Never open a PR on anything but `converged`, unless Fabrizio explicitly says to.
 
 ### Stage 5 — Pull request (automatic, no gate)
-1. Push the feature branch.
+1. Commit what the run left in the pipeline worktree that the PR needs, then push the feature branch:
+   - **Agent memory**: everything new or changed under `.claude/agent-memory/` (a `chore(ai): :brain:` commit). The
+     agents write it as they work and never commit it themselves; it is how the pipeline learns across runs.
+   - **Prebuild output**: `apps/website/public/search-index.json` and `apps/website/public/filesystem.json`, which the
+     build regenerates from the content (a `chore(content): :card_file_box:` commit). They are tracked, so leaving them
+     out keeps `main` stale.
+
+   Leave out the untracked `apps/website/AGENTS.md` / `CLAUDE.md` that `next dev`/`next build` writes: tool artifacts.
 2. Open the PR with `gh pr create` to `main`, conventional-commit + Gitmoji title, using the PR template below, with
    the Work Unit Graph as a Mermaid diagram and one line per Work Unit.
 3. Start a **non-blocking** CI watch (don't block the human on it).

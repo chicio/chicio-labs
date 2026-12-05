@@ -39,11 +39,14 @@ export const Exercise: FC<PropsWithChildren<ExerciseProps>> = async ({ exercise,
         >
             <ExerciseContent />
             <JsonLd
-                type="BlogPosting"
+                type="TechArticle"
                 url={`${siteMetadata.siteUrl}${exercise.slug.formatted}`}
-                imageUrl={siteMetadata.featuredImage}
+                imageUrl={exercise.frontmatter.image}
                 title={exercise.frontmatter.title}
-                description={siteMetadata.description}
+                description={exercise.frontmatter.description}
+                date={exercise.frontmatter.date}
+                updated={exercise.frontmatter.updated}
+                authors={exercise.frontmatter.authors}
                 keywords={exercise.frontmatter.tags}
             />
         </ReadingContentPage>

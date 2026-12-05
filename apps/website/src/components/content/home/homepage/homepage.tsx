@@ -16,10 +16,11 @@ export const Homepage: FC = () => {
                 </MatrixBackground>
             </div>
             <JsonLd
-                type="Website"
+                type="WebSite"
                 url={siteMetadata.siteUrl}
                 imageUrl={siteMetadata.featuredImage}
                 title={siteMetadata.title}
+                description={siteMetadata.description}
             />
         </>
     );

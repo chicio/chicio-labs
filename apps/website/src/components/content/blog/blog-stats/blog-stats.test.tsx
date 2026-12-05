@@ -50,6 +50,17 @@ describe("BlogStats", () => {
             expect(screen.getByRole("heading", { level: 1, name: "Blog Stats" })).toBeInTheDocument();
         });
 
+        it("describes the page as a collection page with its own id", () => {
+            const { container } = render(
+                <BlogStats author="Fabrizio Duroni" stats={stats} allTime={allTime} analytics={null} />,
+            );
+            const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+
+            expect(jsonLd["@type"]).toBe("CollectionPage");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/stats");
+            expect(jsonLd.name).toBe("Blog stats | Chicio Coding");
+        });
+
         it("renders every headline counter next to its label", () => {
             render(<BlogStats author="Fabrizio Duroni" stats={stats} allTime={allTime} analytics={null} />);
 

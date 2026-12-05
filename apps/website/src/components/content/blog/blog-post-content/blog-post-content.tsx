@@ -62,6 +62,8 @@ export const BlogPostContent: FC<PostProps> = async ({ post }) => {
                 imageUrl={frontmatter.image}
                 title={frontmatter.title}
                 date={frontmatter.date}
+                updated={frontmatter.updated}
+                authors={frontmatter.authors}
                 description={frontmatter.description}
                 keywords={frontmatter.tags}
             />

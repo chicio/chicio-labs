@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/features/seo/jsond-ld";
 import { PostsRow } from "@/components/content/blog/posts-row";
 import { AuthorSocials } from "./author-socials";
 import { groupArrayBy } from "@/lib/content/posts/posts";
+import { generateAuthorSlug } from "@/lib/content/authors/author-slug";
+import { titleFor } from "@/lib/seo/page-title";
 import { Author } from "@/types/content/author";
 import { Content } from "@/types/content/content";
 import { siteMetadata } from "@/types/configuration/site-metadata";
@@ -35,10 +37,11 @@ export const BlogAuthor: FC<BlogAuthorProps> = ({ author, posts }) => {
                 ))}
             </ContentPage>
             <JsonLd
-                type="Blog"
-                url={siteMetadata.siteUrl}
-                imageUrl={siteMetadata.featuredImage}
-                title={siteMetadata.title}
+                type="CollectionPage"
+                url={`${siteMetadata.siteUrl}${generateAuthorSlug(author.id)}`}
+                imageUrl={author.imageLarge}
+                title={titleFor(`Posts by ${author.name}`)}
+                description={`The ${posts.length === 1 ? "post" : "posts"} published by ${author.name} on Chicio Coding.`}
                 keywords={[author.name]}
             />
         </>

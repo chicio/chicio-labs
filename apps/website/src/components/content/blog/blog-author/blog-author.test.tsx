@@ -107,4 +107,16 @@ describe("BlogAuthor", () => {
             expect(slugLinks.length).toBeGreaterThan(0);
         });
     });
+
+    describe("structured data", () => {
+        it("describes the page as a collection page named after the author, with its own id", () => {
+            const { container } = render(<BlogAuthor author={baseAuthor} posts={[makePost("post-a")]} />);
+            const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+
+            expect(jsonLd["@type"]).toBe("CollectionPage");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/author/fabrizio-duroni");
+            expect(jsonLd.name).toBe("Posts by Fabrizio Duroni | Chicio Coding");
+            expect(jsonLd.isPartOf).toEqual({ "@id": "https://www.fabrizioduroni.it/#website" });
+        });
+    });
 });

@@ -1,3 +1,4 @@
+import { titleFor } from "@/lib/seo/page-title";
 import { siteMetadata } from "@/types/configuration/site-metadata";
 import { tracking } from "@/types/configuration/tracking";
 import { getPostsForTag, getTags } from "@/lib/content/posts/posts";
@@ -9,11 +10,12 @@ import { generateTagSlug } from "@/lib/tags/tags";
 
 export async function generateMetadata({ params }: NextTagParameters): Promise<Metadata> {
     const { tag } = await params;
+    const parsedTag = tag.replaceAll("-", " ");
 
     return createMetadata({
         author: siteMetadata.author,
-        title: siteMetadata.title,
-        description: siteMetadata.description,
+        title: titleFor(`Posts tagged ${parsedTag}`),
+        description: `All the Posts tagged ${parsedTag} on Fabrizio Duroni's blog, newest first.`,
         slug: generateTagSlug(tag),
         imageUrl: siteMetadata.featuredImage,
         ogPageType: "website",

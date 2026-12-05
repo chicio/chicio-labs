@@ -8,13 +8,14 @@ const formatDate = (date: Date): string => {
         day: "2-digit",
         month: "short",
         year: "numeric",
+        timeZone: "UTC",
     }).format(date);
 };
 
 const generatePublishDate = (date: Date) => ({
-    year: date.getFullYear(),
-    month: date.getMonth() + 1,
-    day: date.getDate(),
+    year: date.getUTCFullYear(),
+    month: date.getUTCMonth() + 1,
+    day: date.getUTCDate(),
     formatted: formatDate(date),
 });
 
@@ -37,6 +38,7 @@ export const grayMatterContent = <TMeta = unknown>(
             title: fileParsed.data.title,
             description: fileParsed.data.description,
             date: generatePublishDate(fileParsed.data.date),
+            ...(fileParsed.data.updated && { updated: generatePublishDate(fileParsed.data.updated) }),
             tags: fileParsed.data.tags,
             authors: fileParsed.data.authors.map((authorId: string): Author => {
                 const authorDefinition = authors[authorId];

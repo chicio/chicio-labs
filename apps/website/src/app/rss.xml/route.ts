@@ -18,7 +18,7 @@ export async function GET() {
             link: authors.fabrizio_duroni.linkedinUrl,
         },
         language: "en",
-        copyright: `2025 ${siteMetadata.author}`,
+        copyright: `${new Date().getFullYear()} ${siteMetadata.author}`,
     });
 
     allPosts.forEach((post) => {

@@ -27,12 +27,21 @@ vi.mock("matrix-design-system", async (importOriginal) => ({
 }));
 
 vi.mock("./profile-presentation", () => ({ ProfilePresentation: () => <div>profile</div> }));
-vi.mock("@/components/features/seo/jsond-ld", () => ({ JsonLd: () => null }));
 vi.mock("@/lib/tracking/tracking", () => ({ trackWith: vi.fn() }));
 
 describe("Homepage", () => {
     beforeEach(() => {
         vi.mocked(trackWith).mockClear();
+    });
+
+    describe("structured data", () => {
+        it("describes the site as the website entity every other page points at", () => {
+            const { container } = render(<Homepage />);
+            const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+
+            expect(jsonLd["@type"]).toBe("WebSite");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/#website");
+        });
     });
 
     describe("tracking", () => {

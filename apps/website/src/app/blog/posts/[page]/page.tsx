@@ -2,6 +2,7 @@ import { BlogHomePageContent } from "@/components/content/blog/blog-homepage-con
 import { getPostsPaginationFor, getPostsTotalPages } from "@/lib/content/posts/posts";
 import { createMetadata } from "@/lib/seo/seo";
 import { NextPostPaginationParameters } from "@/types/next/page-parameters";
+import { titleFor } from "@/lib/seo/page-title";
 import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 import { Metadata } from "next";
@@ -12,8 +13,8 @@ export async function generateMetadata({ params }: NextPostPaginationParameters)
 
     return createMetadata({
         author: siteMetadata.author,
-        title: siteMetadata.title,
-        description: siteMetadata.description,
+        title: titleFor(`Blog, page ${page}`),
+        description: `Page ${page} of Fabrizio Duroni's blog: older Posts on software engineering, computer graphics and AI-assisted coding.`,
         slug: `${siteMetadata.siteUrl}${slugs.blog.blogPostsPage}/${page}`,
         imageUrl: siteMetadata.featuredImage,
         ogPageType: "website",

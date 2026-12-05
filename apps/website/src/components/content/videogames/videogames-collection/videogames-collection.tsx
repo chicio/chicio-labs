@@ -16,7 +16,7 @@ export const VideogamesCollection: FC = () => {
             <PageTitle>{frontmatter.title}</PageTitle>
             <VideogamesContent />
             <JsonLd
-                type="Website"
+                type="CollectionPage"
                 url={`${siteMetadata.siteUrl}${slugs.videogames.home}`}
                 imageUrl={frontmatter.image}
                 title={frontmatter.title}

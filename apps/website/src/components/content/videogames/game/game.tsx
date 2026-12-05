@@ -74,7 +74,7 @@ export const Game: FC<PropsWithChildren<GameProps>> = async ({ game, console, pr
                 next={next ? { url: next.slug.formatted, title: next.frontmatter.title } : undefined}
             />
             <JsonLd
-                type="Website"
+                type="WebPage"
                 url={`${siteMetadata.siteUrl}${game.slug.formatted}`}
                 imageUrl={game.frontmatter.image}
                 title={game.frontmatter.title}

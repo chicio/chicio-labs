@@ -6,6 +6,8 @@ import { ChartPanel } from "matrix-design-system/chart";
 import { ContentPage } from "@/components/features/content/content-page";
 import { JsonLd } from "@/components/features/seo/jsond-ld";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { slugs } from "@/types/configuration/slug";
+import { titleFor } from "@/lib/seo/page-title";
 import { tracking } from "@/types/configuration/tracking";
 import type { BlogStats as BlogStatsData } from "@/types/content/blog-stats";
 import type { AllTimeAnalytics, AnalyticsStats } from "@/types/content/analytics-stats";
@@ -66,10 +68,11 @@ export const BlogStats: FC<BlogStatsProps> = ({ author, stats, allTime, analytic
                 </div>
             </ContentPage>
             <JsonLd
-                type="Blog"
-                url={siteMetadata.siteUrl}
+                type="CollectionPage"
+                url={`${siteMetadata.siteUrl}${slugs.blog.stats}`}
                 imageUrl={siteMetadata.featuredImage}
-                title={siteMetadata.title}
+                title={titleFor("Blog stats")}
+                description="Statistics about the Posts published on Chicio Coding: posts per year, tags and authors."
                 keywords={tagDistribution.map((entry) => entry.tag)}
             />
         </>

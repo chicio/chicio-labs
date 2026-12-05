@@ -50,7 +50,7 @@ export const Manga: FC<PropsWithChildren<MangaProps>> = async ({ manga, previous
                 next={next ? { url: next.slug.formatted, title: next.frontmatter.title } : undefined}
             />
             <JsonLd
-                type="Website"
+                type="WebPage"
                 url={`${siteMetadata.siteUrl}${manga.slug.formatted}`}
                 imageUrl={frontmatter.image}
                 title={frontmatter.title}
