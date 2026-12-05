@@ -108,7 +108,8 @@ describe("analytics", () => {
             const config = { propertyId: "123456", clientEmail: "sa@example.com", privateKey: "key" };
             type Request = { dimensionFilter?: unknown; dimensions?: { name: string }[] };
 
-            const isAgentRequest = (request: Request) => request.dimensionFilter !== undefined && !isPostsRequest(request);
+            const isAgentRequest = (request: Request) =>
+                request.dimensionFilter !== undefined && !isPostsRequest(request);
             const isPostsRequest = (request: Request) => request.dimensions?.[0]?.name === "pagePath";
             const peopleRows = (request: Request) =>
                 request.dimensions?.[0]?.name === "yearMonth"
@@ -192,9 +193,13 @@ describe("analytics", () => {
 
                 await getAnalyticsData(today);
 
-                const agentCalls = mockRunReport.mock.calls.map(([request]) => request as Request).filter(isAgentRequest);
+                const agentCalls = mockRunReport.mock.calls
+                    .map(([request]) => request as Request)
+                    .filter(isAgentRequest);
                 const familyCalls = agentCalls.filter((request) =>
-                    request.dimensions?.some((dimension) => ["customEvent:agent_family", "date"].includes(dimension.name)),
+                    request.dimensions?.some((dimension) =>
+                        ["customEvent:agent_family", "date"].includes(dimension.name),
+                    ),
                 );
 
                 expect(agentCalls).toHaveLength(10);

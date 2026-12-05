@@ -34,7 +34,9 @@ ${months.map((point) => `- ${formatAnalyticsMonth(point.bucket)}: ${point.people
             const entries = families.byPeriod.all;
             const total = entries.reduce((sum, entry) => sum + entry.fetches, 0);
             const since =
-                families.since === "" ? "No Agent Fetch recorded yet." : `Since ${formatAnalyticsDate(families.since)}.`;
+                families.since === ""
+                    ? "No Agent Fetch recorded yet."
+                    : `Since ${formatAnalyticsDate(families.since)}.`;
 
             sections.push(`## AI agents by family
 

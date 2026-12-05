@@ -33,10 +33,7 @@ const countsByBucket = (counts: AgentBucketCount[]): Map<string, AgentBucketCoun
 
 const sumFetches = (counts: AgentBucketCount[]): number => counts.reduce((sum, count) => sum + count.agentFetches, 0);
 
-const mergedViews = (
-    views: Map<string, number>,
-    agentCounts: Map<string, AgentBucketCount>,
-): Map<string, number> => {
+const mergedViews = (views: Map<string, number>, agentCounts: Map<string, AgentBucketCount>): Map<string, number> => {
     const merged = new Map(views);
 
     agentCounts.forEach((count, bucket) => {
@@ -84,9 +81,7 @@ const buildPeopleVsAgents = (
     });
 
     return {
-        all: month(
-            first ? peopleVsAgentsPoints(enumerateMonths(first, toMonthKey(today)), monthViews, monthly) : [],
-        ),
+        all: month(first ? peopleVsAgentsPoints(enumerateMonths(first, toMonthKey(today)), monthViews, monthly) : []),
         "12m": month(peopleVsAgentsPoints(recentMonths(today), monthViews, monthly)),
         "3m": { granularity: "week", points: peopleVsAgentsPoints(recentWeeks(today), weekViews, weekly) },
     };

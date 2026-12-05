@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-    formatAnalyticsBucket,
     formatAnalyticsDate,
     formatAnalyticsMonth,
     formatAnalyticsWeek,
@@ -44,13 +43,6 @@ describe("formatAnalyticsWeek", () => {
 
     it("returns the raw token when it is not a 6-digit week", () => {
         expect(formatAnalyticsWeek("26W49")).toBe("26W49");
-    });
-});
-
-describe("formatAnalyticsBucket", () => {
-    it("formats a month bucket as a short month and a week bucket as a week", () => {
-        expect(formatAnalyticsBucket("202611", "month")).toBe("Nov '26");
-        expect(formatAnalyticsBucket("202649", "week")).toBe("W49 '26");
     });
 });
 
