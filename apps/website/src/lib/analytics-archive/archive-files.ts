@@ -104,9 +104,13 @@ export const writeMonthArchive = (dir: string, archive: MonthArchive): string =>
         throw new Error(`${archive.month} is already archived: ${target}. An archived month is never rewritten.`);
     }
 
+    const text = serializeMonthArchive(archive);
+
+    parseMonthArchive(text);
+
     const partial = `${target}.partial`;
 
-    fs.writeFileSync(partial, serializeMonthArchive(archive));
+    fs.writeFileSync(partial, text);
     fs.renameSync(partial, target);
 
     return target;

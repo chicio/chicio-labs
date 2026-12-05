@@ -87,6 +87,20 @@ describe("archive-files", () => {
             expect(fs.readFileSync(target, "utf8")).toBe(serializeMonthArchive(archive("2026-03")));
         });
 
+        it("fails and writes nothing when a value would not survive the file, such as a NaN", () => {
+            const broken: MonthArchive = { ...archive("2026-03"), totals: { ...archive().totals, sessions: NaN } };
+
+            expect(() => writeMonthArchive(dir, broken)).toThrow(/valid Analytics Archive/);
+            expect(fs.readdirSync(dir)).toEqual([]);
+        });
+
+        it("fails and writes nothing when the month is not a valid archive month", () => {
+            const misnamed: MonthArchive = { ...archive("2026-03"), month: "2026-3" };
+
+            expect(() => writeMonthArchive(dir, misnamed)).toThrow();
+            expect(fs.readdirSync(dir)).toEqual([]);
+        });
+
         it("refuses to rewrite a month that is already archived", () => {
             writeMonthArchive(dir, archive("2026-03"));
             const before = fs.readFileSync(archiveFilePath(dir, "2026-03"), "utf8");
