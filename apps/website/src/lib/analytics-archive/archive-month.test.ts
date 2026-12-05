@@ -58,6 +58,33 @@ describe("archive-month", () => {
             expect(archive.agentFetches.rows).toEqual([]);
         });
 
+        it("strips query strings from page paths and merges the counts, for page views and Agent Fetches", async () => {
+            const runReport: RunReport = async (request) => {
+                switch (names(request)) {
+                    case "pagePath,contentType":
+                        return {
+                            rows: [
+                                row(["/a%3Ffbclid=1", "(not set)"], [2]),
+                                row(["/a#comment-9", "(not set)"], [3]),
+                                row(["/a", "markdown"], [4]),
+                            ],
+                        };
+                    case "pagePath":
+                        return { rows: [row(["/b?x=1"], [1]), row(["/b"], [2])] };
+                    default:
+                        return { rows: [] };
+                }
+            };
+
+            const archive = await fetchMonthArchive(runReport, "2026-01");
+
+            expect(archive.pages.rows).toEqual([
+                [["/a", "(not set)"], [5]],
+                [["/a", "markdown"], [4]],
+            ]);
+            expect(archive.pageAgentFetches.rows).toEqual([[["/b"], [3]]]);
+        });
+
         it("splits every breakdown into people and agents", async () => {
             const archive = await fetchMonthArchive(withData, "2026-01");
 

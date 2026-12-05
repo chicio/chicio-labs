@@ -8,7 +8,9 @@ import {
 import { LIFETIME_START_DATE, TODAY } from "@/lib/blog-stats/analytics-client";
 import { dimensionValue, parseMetricValue } from "@/lib/blog-stats/report-rows";
 import { fromGaYearMonth } from "./archive-months";
+import { cleanPagePaths } from "./archive-page-paths";
 import { type ArchiveRequest, monthReportSpecs, type ReportSpec, toArchiveRequest } from "./archive-reports";
+import { compareRows } from "./archive-rows";
 
 export type RunReport = (request: ArchiveRequest) => Promise<protos.google.analytics.data.v1beta.IRunReportResponse>;
 
@@ -18,17 +20,6 @@ export class EmptyMonthError extends Error {
         this.name = "EmptyMonthError";
     }
 }
-
-const compareRows = (a: ArchiveReport["rows"][number], b: ArchiveReport["rows"][number]): number => {
-    const left = a[0].join("\u0000");
-    const right = b[0].join("\u0000");
-
-    if (left < right) {
-        return -1;
-    }
-
-    return left > right ? 1 : 0;
-};
 
 const fetchReport = async (runReport: RunReport, spec: ReportSpec, month: string): Promise<ArchiveReport> => {
     const response = await runReport(toArchiveRequest(spec, month));
@@ -66,8 +57,8 @@ export const fetchMonthArchive = async (runReport: RunReport, month: string): Pr
     const specs = monthReportSpecs();
     const totals = await fetchReport(runReport, specs.totals, month);
     const daily = await fetchReport(runReport, specs.daily, month);
-    const pages = await fetchReport(runReport, specs.pages, month);
-    const pageAgentFetches = await fetchReport(runReport, specs.pageAgentFetches, month);
+    const pages = cleanPagePaths(await fetchReport(runReport, specs.pages, month));
+    const pageAgentFetches = cleanPagePaths(await fetchReport(runReport, specs.pageAgentFetches, month));
     const breakdowns = {} as MonthArchive["breakdowns"];
 
     for (const dimension of audienceDimensions) {
