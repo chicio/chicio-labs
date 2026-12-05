@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockIncrementValueByOneFor, mockSetExpirationFor } = vi.hoisted(() => ({
+const { mockIncrementValueByOneFor, mockSetExpirationIfNoneFor } = vi.hoisted(() => ({
     mockIncrementValueByOneFor: vi.fn(),
-    mockSetExpirationFor: vi.fn(),
+    mockSetExpirationIfNoneFor: vi.fn(),
 }));
 
 vi.mock("../upstash/upstash-redis", () => ({
     incrementValueByOneFor: mockIncrementValueByOneFor,
-    setExpirationFor: mockSetExpirationFor,
+    setExpirationIfNoneFor: mockSetExpirationIfNoneFor,
 }));
 
 import { isWithinPageViewLimit } from "./page-view-limit";
@@ -31,15 +31,18 @@ describe("isWithinPageViewLimit", () => {
 
         await expect(isWithinPageViewLimit("203.0.113.7")).resolves.toBe(true);
 
-        expect(mockSetExpirationFor).toHaveBeenCalledWith("page_view_limit:203.0.113.7", 600);
+        expect(mockSetExpirationIfNoneFor).toHaveBeenCalledWith("page_view_limit:203.0.113.7", 600);
     });
 
-    it("does not extend the window with later views", async () => {
-        mockIncrementValueByOneFor.mockResolvedValue(2);
+    it("asks for the window on every view, so a key that never got one gets it on the next view", async () => {
+        mockIncrementValueByOneFor.mockResolvedValueOnce(1).mockResolvedValueOnce(2);
+        mockSetExpirationIfNoneFor.mockRejectedValueOnce(new Error("redis down")).mockResolvedValueOnce(undefined);
 
-        await isWithinPageViewLimit("203.0.113.7");
+        await expect(isWithinPageViewLimit("203.0.113.7")).resolves.toBe(true);
+        await expect(isWithinPageViewLimit("203.0.113.7")).resolves.toBe(true);
 
-        expect(mockSetExpirationFor).not.toHaveBeenCalled();
+        expect(mockSetExpirationIfNoneFor).toHaveBeenCalledTimes(2);
+        expect(mockSetExpirationIfNoneFor).toHaveBeenLastCalledWith("page_view_limit:203.0.113.7", 600);
     });
 
     it("allows the thirtieth view in the window", async () => {
@@ -57,7 +60,7 @@ describe("isWithinPageViewLimit", () => {
     it("stays pending until the expiry is written", async () => {
         let resolveExpiry!: () => void;
         mockIncrementValueByOneFor.mockResolvedValue(1);
-        mockSetExpirationFor.mockReturnValue(
+        mockSetExpirationIfNoneFor.mockReturnValue(
             new Promise<void>((resolve) => {
                 resolveExpiry = resolve;
             }),
@@ -70,7 +73,7 @@ describe("isWithinPageViewLimit", () => {
         });
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        expect(mockSetExpirationFor).toHaveBeenCalledOnce();
+        expect(mockSetExpirationIfNoneFor).toHaveBeenCalledOnce();
         expect(settled).toBe(false);
 
         resolveExpiry();
@@ -86,7 +89,7 @@ describe("isWithinPageViewLimit", () => {
 
     it("fails open when Redis fails to set the expiry", async () => {
         mockIncrementValueByOneFor.mockResolvedValue(1);
-        mockSetExpirationFor.mockRejectedValue(new Error("redis down"));
+        mockSetExpirationIfNoneFor.mockRejectedValue(new Error("redis down"));
 
         await expect(isWithinPageViewLimit("203.0.113.7")).resolves.toBe(true);
     });
