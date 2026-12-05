@@ -444,7 +444,9 @@ describe("analytics", () => {
         });
 
         it("returns zeroed totals, empty arrays, and an empty since when every report is empty", () => {
-            expect(mapReportsToAnalyticsStats(null, null, null, null, null, null, null, null, null, () => null)).toEqual({
+            expect(
+                mapReportsToAnalyticsStats(null, null, null, null, null, null, null, null, null, () => null),
+            ).toEqual({
                 totals: { pageViews: 0, users: 0, sessions: 0 },
                 viewsPerMonth: [],
                 viewsPerWeek: [],
