@@ -50,6 +50,10 @@ vi.mock("next/dynamic", () => ({
         // old kebab-case path fragment is no longer in the loader source
         if (loaderString.includes("CookieConsentBanner")) {
             key = "cookie-consent-banner";
+        } else if (loaderString.includes("VercelTelemetry")) {
+            key = "vercel-telemetry";
+        } else if (loaderString.includes("TrackingOptIn")) {
+            key = "tracking-optin";
         } else {
             return () => null;
         }
@@ -73,6 +77,12 @@ MOCK_MODULES["cookie-consent-banner"] = (props: Record<string, unknown>) => {
     );
 };
 
+MOCK_MODULES["vercel-telemetry"] = () => <div data-testid="vercel-telemetry" />;
+
+MOCK_MODULES["tracking-optin"] = (props: Record<string, unknown>) => (
+    <div data-testid="tracking-optin" data-enabled={String(props.enabled)} />
+);
+
 import { LayoutAdditionalContent } from "./layout-additional-content";
 
 describe("LayoutAdditionalContent", () => {
@@ -80,6 +90,16 @@ describe("LayoutAdditionalContent", () => {
         it("renders the cookie consent banner", () => {
             render(<LayoutAdditionalContent />);
             expect(screen.getByTestId("cookie-consent-banner")).toBeInTheDocument();
+        });
+
+        it("renders the Vercel telemetry before any consent decision", () => {
+            render(<LayoutAdditionalContent />);
+            expect(screen.getByTestId("vercel-telemetry")).toBeInTheDocument();
+        });
+
+        it("keeps Google Analytics disabled until consent is accepted", () => {
+            render(<LayoutAdditionalContent />);
+            expect(screen.getByTestId("tracking-optin")).toHaveAttribute("data-enabled", "false");
         });
 
         it("passes decided=false when no consent decision has been made", () => {
