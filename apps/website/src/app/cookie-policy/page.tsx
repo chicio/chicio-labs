@@ -1,6 +1,7 @@
 import { CookiePolicy } from "@/components/content/cookie-policy/cookie-policy";
 import { createSection } from "@/lib/content/section";
 import { createMetadata } from "@/lib/seo/seo";
+import { titleFor } from "@/lib/seo/page-title";
 import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 import { Metadata } from "next";
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
     return createMetadata({
         author: siteMetadata.author,
-        title: `${frontmatter.title} | ${siteMetadata.brand}`,
+        title: titleFor(frontmatter.title),
         description: frontmatter.description,
         slug: slugs.cookiePolicy,
         imageUrl: frontmatter.image,

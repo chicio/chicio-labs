@@ -1,1 +1,3 @@
-export const titleFor = (specific: string): string => `${specific} | Chicio Coding`;
+import { siteMetadata } from "@/types/configuration/site-metadata";
+
+export const titleFor = (specific: string): string => `${specific} | ${siteMetadata.siteName}`;

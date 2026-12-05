@@ -1,6 +1,7 @@
 import { Exercises } from "@/components/content/data-structures-and-algorithms/exercises";
 import { dsaExercisesList } from "@/lib/content/data-structures-and-algorithms/data-structures-and-algorithms";
 import { createMetadata } from "@/lib/seo/seo";
+import { titleFor } from "@/lib/seo/page-title";
 import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 import { Metadata } from "next";
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
     return createMetadata({
         author: siteMetadata.author,
-        title: `DSA exercises | ${siteMetadata.brand}`,
+        title: titleFor("DSA exercises"),
         description: frontmatter.description,
         slug: slugs.dataStructuresAndAlgorithms.exercises,
         imageUrl: siteMetadata.featuredImage,

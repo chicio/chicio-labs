@@ -1,3 +1,4 @@
+import { titleFor } from "@/lib/seo/page-title";
 import { siteMetadata } from "@/types/configuration/site-metadata";
 import { tracking } from "@/types/configuration/tracking";
 import { posts } from "@/lib/content/posts/posts";
@@ -9,7 +10,7 @@ import { createMetadata } from "@/lib/seo/seo";
 export async function generateMetadata(): Promise<Metadata> {
     return createMetadata({
         author: siteMetadata.author,
-        title: `Archive | ${siteMetadata.brand}`,
+        title: titleFor("Archive"),
         description:
             "The complete archive of Fabrizio Duroni's blog: every Post ever published, in reverse chronological order.",
         slug: slugs.blog.blogArchive,

@@ -58,6 +58,7 @@ describe("BlogStats", () => {
 
             expect(jsonLd["@type"]).toBe("CollectionPage");
             expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/stats");
+            expect(jsonLd.name).toBe("Blog stats | Chicio Coding");
         });
 
         it("renders every headline counter next to its label", () => {

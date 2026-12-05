@@ -71,7 +71,7 @@ export const BlogStats: FC<BlogStatsProps> = ({ author, stats, allTime, analytic
                 type="CollectionPage"
                 url={`${siteMetadata.siteUrl}${slugs.blog.stats}`}
                 imageUrl={siteMetadata.featuredImage}
-                title={titleFor("Blog statistics")}
+                title={titleFor("Blog stats")}
                 description="Statistics about the Posts published on Chicio Coding: posts per year, tags and authors."
                 keywords={tagDistribution.map((entry) => entry.tag)}
             />

@@ -7,7 +7,7 @@ import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 
 describe("Contact page generateMetadata", () => {
-    it("has a title of its own that ends with the brand", async () => {
+    it("has a title of its own that ends with the site name", async () => {
         const metadata = await generateMetadata();
 
         expect(metadata.title).toBe("Contact | Chicio Coding");

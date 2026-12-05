@@ -7,7 +7,7 @@ import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 
 describe("Blog home page metadata", () => {
-    it("has a title of its own that ends with the brand", async () => {
+    it("has a title of its own that ends with the site name", async () => {
         const metadata = pageMetadata;
 
         expect(metadata.title).toBe("Blog | Chicio Coding");

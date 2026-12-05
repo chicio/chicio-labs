@@ -24,6 +24,7 @@ describe("BlogTags", () => {
 
             expect(jsonLd["@type"]).toBe("CollectionPage");
             expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/tags");
+            expect(jsonLd.name).toBe("Tags | Chicio Coding");
             expect(jsonLd.keywords).toEqual(["react", "node"]);
         });
     });

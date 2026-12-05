@@ -1,6 +1,6 @@
 export const siteMetadata = {
     title: "Fabrizio Duroni | Chicio Coding",
-    brand: "Chicio Coding",
+    siteName: "Chicio Coding",
     description:
         "Fabrizio Duroni's blog about software engineering: mobile, web and backend development, computer graphics, AI-assisted coding, and a complete DSA course.",
     siteUrl: "https://www.fabrizioduroni.it",

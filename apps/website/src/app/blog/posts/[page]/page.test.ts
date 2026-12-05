@@ -7,7 +7,7 @@ import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 
 describe("Blog posts page generateMetadata", () => {
-    it("has a title of its own that ends with the brand", async () => {
+    it("has a title of its own that ends with the site name", async () => {
         const metadata = await generateMetadata({ params: Promise.resolve({ page: "3" }) });
 
         expect(metadata.title).toBe("Blog, page 3 | Chicio Coding");

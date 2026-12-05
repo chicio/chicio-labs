@@ -62,6 +62,7 @@ describe("BlogAuthors", () => {
 
             expect(jsonLd["@type"]).toBe("CollectionPage");
             expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/authors");
+            expect(jsonLd.name).toBe("Authors | Chicio Coding");
         });
     });
 

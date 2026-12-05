@@ -2,6 +2,7 @@ import { BlogAuthor } from "@/components/content/blog/blog-author";
 import { authorIdToSlug, getAuthorWithPostsBySlug, getAuthorsWithPosts } from "@/lib/content/posts/posts";
 import { ownerAuthorId } from "@/lib/content/authors/author-slug";
 import { createMetadata } from "@/lib/seo/seo";
+import { titleFor } from "@/lib/seo/page-title";
 import { siteMetadata } from "@/types/configuration/site-metadata";
 import { slugs } from "@/types/configuration/slug";
 import { NextAuthorParameters } from "@/types/next/page-parameters";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: NextAuthorParameters): Promis
 
     return createMetadata({
         author: siteMetadata.author,
-        title: `Posts by ${entry.author.name} | ${siteMetadata.brand}`,
+        title: titleFor(`Posts by ${entry.author.name}`),
         description: `All the Posts written by ${entry.author.name} on Fabrizio Duroni's blog.`,
         slug: `${slugs.blog.home}/author/${authorId}`,
         imageUrl: entry.author.image,

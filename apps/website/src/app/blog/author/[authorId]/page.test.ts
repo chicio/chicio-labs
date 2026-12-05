@@ -11,7 +11,7 @@ describe("Blog author page generateMetadata", () => {
     const guestAuthor = getAuthorsWithPosts().find((entry) => entry.author.id !== ownerAuthorId)!.author;
     const params = Promise.resolve({ authorId: authorIdToSlug(guestAuthor.id) });
 
-    it("titles the page after the Author with the brand", async () => {
+    it("titles the page after the Author with the site name", async () => {
         const metadata = await generateMetadata({ params });
 
         expect(metadata.title).toBe(`Posts by ${guestAuthor.name} | Chicio Coding`);

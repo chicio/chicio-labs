@@ -48,6 +48,7 @@ describe("BlogHomePageContent", () => {
             expect(jsonLd["@type"]).toBe("Blog");
             expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/#blog");
             expect(jsonLd.url).toBe("https://www.fabrizioduroni.it/blog");
+            expect(jsonLd.name).toBe("Blog | Chicio Coding");
         });
 
         it("describes page 2, whose previous page is the blog home, as a collection page", () => {
