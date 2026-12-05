@@ -46,16 +46,21 @@
     ]
   },
   "pages": {
-    "dimensions": ["pagePath"],
+    "dimensions": ["pagePath","contentType"],
     "metrics": ["screenPageViews"],
     "rows": [
-      [["/"],[2879]],
-      [["/2021/01/27/kotlin-junit5-mockk/"],[1]],
-      [["/2023/01/10/widget-ios-swiftui-image-problem/"],[7]],
-      [["/2023/12/30/advent-of-typescript-2023-rock-paper-scissors/"],[2]],
-      [["/2024/01/04/advent-of-typescript-2023-tic-tac-toe/"],[2]],
-      [["/blog/"],[4]]
+      [["/","(not set)"],[2879]],
+      [["/2021/01/27/kotlin-junit5-mockk/","(not set)"],[1]],
+      [["/2023/01/10/widget-ios-swiftui-image-problem/","(not set)"],[7]],
+      [["/2023/12/30/advent-of-typescript-2023-rock-paper-scissors/","(not set)"],[2]],
+      [["/2024/01/04/advent-of-typescript-2023-tic-tac-toe/","(not set)"],[2]],
+      [["/blog/","(not set)"],[4]]
     ]
+  },
+  "pageAgentFetches": {
+    "dimensions": ["pagePath"],
+    "metrics": ["eventCount"],
+    "rows": []
   },
   "breakdowns": {
     "continent": {

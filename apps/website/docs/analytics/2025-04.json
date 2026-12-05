@@ -27,11 +27,16 @@
     ]
   },
   "pages": {
-    "dimensions": ["pagePath"],
+    "dimensions": ["pagePath","contentType"],
     "metrics": ["screenPageViews"],
     "rows": [
-      [["/"],[2724]]
+      [["/","(not set)"],[2724]]
     ]
+  },
+  "pageAgentFetches": {
+    "dimensions": ["pagePath"],
+    "metrics": ["eventCount"],
+    "rows": []
   },
   "breakdowns": {
     "continent": {

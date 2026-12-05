@@ -35,13 +35,18 @@
     ]
   },
   "pages": {
-    "dimensions": ["pagePath"],
+    "dimensions": ["pagePath","contentType"],
     "metrics": ["screenPageViews"],
     "rows": [
-      [["/"],[2196]],
-      [["/2017/05/10/about-me/"],[4]],
-      [["/blog/"],[2]]
+      [["/","(not set)"],[2196]],
+      [["/2017/05/10/about-me/","(not set)"],[4]],
+      [["/blog/","(not set)"],[2]]
     ]
+  },
+  "pageAgentFetches": {
+    "dimensions": ["pagePath"],
+    "metrics": ["eventCount"],
+    "rows": []
   },
   "breakdowns": {
     "continent": {

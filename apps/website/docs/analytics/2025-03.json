@@ -39,12 +39,17 @@
     ]
   },
   "pages": {
-    "dimensions": ["pagePath"],
+    "dimensions": ["pagePath","contentType"],
     "metrics": ["screenPageViews"],
     "rows": [
-      [["/"],[778]],
-      [["/2021/01/27/kotlin-junit5-mockk/"],[1]]
+      [["/","(not set)"],[778]],
+      [["/2021/01/27/kotlin-junit5-mockk/","(not set)"],[1]]
     ]
+  },
+  "pageAgentFetches": {
+    "dimensions": ["pagePath"],
+    "metrics": ["eventCount"],
+    "rows": []
   },
   "breakdowns": {
     "continent": {
