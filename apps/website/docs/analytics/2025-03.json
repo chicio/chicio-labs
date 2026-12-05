@@ -1,0 +1,139 @@
+{
+  "month": "2025-03",
+  "totals": {
+    "screenPageViews": 779,
+    "totalUsers": 424,
+    "sessions": 425,
+    "eventCount": 2762
+  },
+  "daily": {
+    "dimensions": ["date","eventName","contentType"],
+    "metrics": ["screenPageViews","sessions","eventCount"],
+    "rows": [
+      [["20250302","scroll","(not set)"],[0,1,3]],
+      [["20250302","session_start","(not set)"],[0,1,1]],
+      [["20250302","user_engagement","(not set)"],[0,1,1]],
+      [["20250304","scroll","(not set)"],[0,1,1]],
+      [["20250304","session_start","(not set)"],[0,1,1]],
+      [["20250307","scroll","(not set)"],[0,1,17]],
+      [["20250307","session_start","(not set)"],[0,1,1]],
+      [["20250307","user_engagement","(not set)"],[0,1,2]],
+      [["20250312","first_visit","(not set)"],[0,95,96]],
+      [["20250312","page_view","(not set)"],[175,95,175]],
+      [["20250312","session_start","(not set)"],[0,95,96]],
+      [["20250312","user_engagement","(not set)"],[0,90,168]],
+      [["20250312","visit_at_least_2_pages","(not set)"],[0,79,79]],
+      [["20250313","first_visit","(not set)"],[0,324,324]],
+      [["20250313","page_view","(not set)"],[603,325,603]],
+      [["20250313","session_start","(not set)"],[0,324,324]],
+      [["20250313","user_engagement","(not set)"],[0,320,584]],
+      [["20250313","visit_at_least_2_pages","(not set)"],[0,278,278]],
+      [["20250314","scroll","(not set)"],[0,1,1]],
+      [["20250314","session_start","(not set)"],[0,1,1]],
+      [["20250314","user_engagement","(not set)"],[0,1,1]],
+      [["20250324","navigate_to_home_from_posts","(not set)"],[0,1,1]],
+      [["20250324","page_view","(not set)"],[1,1,1]],
+      [["20250324","session_start","(not set)"],[0,1,1]],
+      [["20250326","scroll","(not set)"],[0,1,1]],
+      [["20250326","session_start","(not set)"],[0,1,1]]
+    ]
+  },
+  "pages": {
+    "dimensions": ["pagePath"],
+    "metrics": ["screenPageViews"],
+    "rows": [
+      [["/"],[778]],
+      [["/2021/01/27/kotlin-junit5-mockk/"],[1]]
+    ]
+  },
+  "breakdowns": {
+    "continent": {
+      "people": {
+        "dimensions": ["continent"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Americas"],[420]],
+          [["Asia"],[1]],
+          [["Europe"],[3]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["continent"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "deviceCategory": {
+      "people": {
+        "dimensions": ["deviceCategory"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["desktop"],[89]],
+          [["mobile"],[330]],
+          [["smart tv"],[2]],
+          [["tablet"],[3]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["deviceCategory"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "browser": {
+      "people": {
+        "dimensions": ["browser"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Aloha Browser"],[4]],
+          [["Android Browser"],[1]],
+          [["Android Runtime"],[1]],
+          [["Android Webview"],[92]],
+          [["Chrome"],[227]],
+          [["Coc Coc"],[2]],
+          [["Edge"],[4]],
+          [["Firefox"],[9]],
+          [["Internet Explorer"],[2]],
+          [["Opera"],[11]],
+          [["Puffin"],[7]],
+          [["Safari"],[6]],
+          [["Safari (in-app)"],[11]],
+          [["Samsung Internet"],[10]],
+          [["Seznam"],[3]],
+          [["UC Browser"],[29]],
+          [["Waterfox"],[4]],
+          [["YaBrowser"],[1]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["browser"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "operatingSystem": {
+      "people": {
+        "dimensions": ["operatingSystem"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Android"],[315]],
+          [["Chrome OS"],[1]],
+          [["Linux"],[5]],
+          [["Macintosh"],[14]],
+          [["Windows"],[70]],
+          [["iOS"],[19]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["operatingSystem"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    }
+  },
+  "agentFetches": {
+    "dimensions": ["customEvent:agent_family","customEvent:agent_purpose"],
+    "metrics": ["eventCount"],
+    "rows": []
+  }
+}

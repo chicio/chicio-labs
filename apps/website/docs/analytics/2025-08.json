@@ -1,0 +1,121 @@
+{
+  "month": "2025-08",
+  "totals": {
+    "screenPageViews": 2202,
+    "totalUsers": 73,
+    "sessions": 3,
+    "eventCount": 2379
+  },
+  "daily": {
+    "dimensions": ["date","eventName","contentType"],
+    "metrics": ["screenPageViews","sessions","eventCount"],
+    "rows": [
+      [["20250817","first_visit","(not set)"],[0,0,73]],
+      [["20250817","page_view","(not set)"],[2190,0,2190]],
+      [["20250817","session_start","(not set)"],[0,0,73]],
+      [["20250818","scroll","(not set)"],[0,1,1]],
+      [["20250818","session_start","(not set)"],[0,1,1]],
+      [["20250820","first_visit","(not set)"],[0,1,1]],
+      [["20250820","navigate_to_home_from_posts","(not set)"],[0,1,3]],
+      [["20250820","open_about_me","(not set)"],[0,1,1]],
+      [["20250820","page_view","(not set)"],[3,1,3]],
+      [["20250820","scroll","(not set)"],[0,1,1]],
+      [["20250820","session_start","(not set)"],[0,1,1]],
+      [["20250820","visit_at_least_2_pages","(not set)"],[0,1,1]],
+      [["20250821","navigate_to_home_from_posts","(not set)"],[0,1,9]],
+      [["20250821","open_about_me","(not set)"],[0,1,1]],
+      [["20250821","open_art","(not set)"],[0,1,1]],
+      [["20250821","open_blog","(not set)"],[0,1,1]],
+      [["20250821","open_home","(not set)"],[0,1,1]],
+      [["20250821","page_view","(not set)"],[9,1,9]],
+      [["20250821","scroll","(not set)"],[0,1,3]],
+      [["20250821","session_start","(not set)"],[0,1,1]],
+      [["20250821","user_engagement","(not set)"],[0,1,3]],
+      [["20250821","visit_at_least_2_pages","(not set)"],[0,1,1]]
+    ]
+  },
+  "pages": {
+    "dimensions": ["pagePath"],
+    "metrics": ["screenPageViews"],
+    "rows": [
+      [["/"],[2196]],
+      [["/2017/05/10/about-me/"],[4]],
+      [["/blog/"],[2]]
+    ]
+  },
+  "breakdowns": {
+    "continent": {
+      "people": {
+        "dimensions": ["continent"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["(not set)"],[1]],
+          [["Africa"],[7]],
+          [["Americas"],[18]],
+          [["Asia"],[30]],
+          [["Europe"],[19]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["continent"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "deviceCategory": {
+      "people": {
+        "dimensions": ["deviceCategory"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["desktop"],[73]],
+          [["mobile"],[1]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["deviceCategory"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "browser": {
+      "people": {
+        "dimensions": ["browser"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Chrome"],[73]],
+          [["Edge"],[71]],
+          [["Firefox"],[71]],
+          [["Safari"],[71]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["browser"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    },
+    "operatingSystem": {
+      "people": {
+        "dimensions": ["operatingSystem"],
+        "metrics": ["totalUsers"],
+        "rows": [
+          [["Android"],[1]],
+          [["Chrome OS"],[71]],
+          [["Linux"],[71]],
+          [["Macintosh"],[73]],
+          [["Windows"],[71]]
+        ]
+      },
+      "agents": {
+        "dimensions": ["operatingSystem"],
+        "metrics": ["totalUsers"],
+        "rows": []
+      }
+    }
+  },
+  "agentFetches": {
+    "dimensions": ["customEvent:agent_family","customEvent:agent_purpose"],
+    "metrics": ["eventCount"],
+    "rows": []
+  }
+}
