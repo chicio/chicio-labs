@@ -29,16 +29,21 @@ The first time you visit, a banner asks you to accept or reject cookies. Until y
 
 ## What runs for everyone
 
-Two Vercel tools run on every visit, whether you accept or not. They set no cookies and store nothing in your browser. The Service's own browser storage is described in the next section.
+Two Vercel tools run on every visit, whether you accept or not, and so does the count of page views described below. None of them sets cookies or stores anything in your browser. The Service's own browser storage is described in the next section.
 
 - Vercel Web Analytics. It counts page views and visitors anonymously.
   A visit is identified by a hash computed from the request, which resets every day, so it cannot follow you from one day to the next and it contains no personal data.
 - Vercel Speed Insights. It measures how fast the pages load for real visitors (the Core Web Vitals), with no information about who you are.
 
+Every page view is counted, so the Service knows how many people read it.
+If you have not accepted cookies, your browser tells our server the path of the page you viewed, and nothing else.
+Our server passes the count to Google Analytics without cookies and without anything that identifies you: no address, no browser details, no identifier of any kind.
+To stop abuse, our server keeps a counter of the page views coming from each network address for ten minutes, then forgets it.
+
 ## What is saved in your browser
 
 Your choice on the banner is saved in your browser's localStorage, under the `fabrizioduroni_cookieConsent` key (`accepted` or `rejected`).
-It is not sent to the server. Nothing else about the choice is kept.
+It is never sent to the server: a script of the Service reads it only to know whether Google Analytics already counts the page you are viewing. Nothing else about the choice is kept.
 
 The Service also keeps its own functional preferences and state in your browser's localStorage and sessionStorage, always under keys that start with `fabrizioduroni_`:
 your motion preference, the settings of the Matrix rain, the view you chose for the videogames collection, your answer to the install prompt, the Easter Eggs you have found,
