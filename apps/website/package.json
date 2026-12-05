@@ -20,7 +20,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "chat-knowledge-upload": "tsx --env-file=.env.production src/lib/chat/chat-knowledge-upload.ts"
+    "chat-knowledge-upload": "tsx --env-file=.env.production src/lib/chat/chat-knowledge-upload.ts",
+    "analytics-archive": "tsx src/lib/analytics-archive/analytics-archive.ts"
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.88",
