@@ -36,6 +36,7 @@ vi.mock("@/lib/content/registry", () => ({
 
 import { GET } from "./route";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { generateTagSlug, tagSlugText } from "@/lib/tags/tags";
 
 const makeFakePost = (slug: string, title: string) => ({
     slug: { formatted: `/blog/post/2024/01/01/${slug}` },
@@ -47,9 +48,9 @@ const makeFakePost = (slug: string, title: string) => ({
 
 const makeFakeTag = (tagValue: string, count: number) => ({
     tagValue,
-    slug: `/blog/tag/${tagValue}`,
+    slug: generateTagSlug(tagValue),
     count,
-    tagSlugText: tagValue,
+    tagSlugText: tagSlugText(tagValue),
 });
 
 const makeFakeDsaTopic = (topic: string) => ({
@@ -138,6 +139,22 @@ describe("GET /llms.txt", () => {
             const text = await response.text();
             expect(text).toContain("typescript");
             expect(text).toContain("7 posts");
+        });
+
+        it("links every tag by its URL without a trailing slash", async () => {
+            mockListPosts.mockReturnValue([]);
+            mockGetTags.mockReturnValue([makeFakeTag("typescript", 7), makeFakeTag("react native", 2)]);
+            mockListDsaTopics.mockReturnValue([]);
+
+            const response = await GET();
+            const text = await response.text();
+            const tagUrls = [...text.matchAll(/\]\((https?:\/\/[^)]*\/blog\/tag\/[^)]*)\)/g)].map((match) => match[1]);
+
+            expect(tagUrls).toEqual([
+                `${siteMetadata.siteUrl}/blog/tag/typescript`,
+                `${siteMetadata.siteUrl}/blog/tag/react-native`,
+            ]);
+            tagUrls.forEach((url) => expect(url.endsWith("/")).toBe(false));
         });
 
         it("lists every manga with its link and description", async () => {

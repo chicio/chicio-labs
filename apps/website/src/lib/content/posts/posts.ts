@@ -3,7 +3,7 @@ import { Tag } from "@/types/content/tag";
 import { Author, AuthorSummary } from "@/types/content/author";
 import { slugs } from "@/types/configuration/slug";
 import { Pagination } from "@/types/content/pagination";
-import { generateTagSlug } from "../../tags/tags";
+import { generateTagSlug, tagSlugText } from "../../tags/tags";
 import { createSection } from "../section";
 import { paginate } from "@/lib/pagination/paginate";
 import { authorSlugToId } from "../authors/author-slug";
@@ -76,12 +76,12 @@ export const getTags = () => {
 
                 tags.set(tag, { ...currentTag, count: ++currentTag.count });
             } else {
-                const tagSlugText = tag.replaceAll(" ", "-");
+                const slugText = tagSlugText(tag);
 
                 tags.set(tag, {
                     tagValue: tag,
                     count: 1,
-                    tagSlugText,
+                    tagSlugText: slugText,
                     slug: generateTagSlug(tag),
                 });
             }
