@@ -16,6 +16,7 @@ ds-bundle/
 playwright-report/
 test-results/
 public/
+apps/website/docs/analytics/*.json
 package-lock.json
 CHANGELOG.md
 

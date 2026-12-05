@@ -26,8 +26,14 @@ const archive = (month = "2026-01"): MonthArchive => ({
         dimensions: ["date", "eventName", "contentType"],
         metrics: ["screenPageViews", "sessions", "eventCount"],
         rows: [
-            [["20260101", "page_view", "(not set)"], [7, 4, 20]],
-            [["20260102", "page_view", "markdown"], [3, 0, 3]],
+            [
+                ["20260101", "page_view", "(not set)"],
+                [7, 4, 20],
+            ],
+            [
+                ["20260102", "page_view", "markdown"],
+                [3, 0, 3],
+            ],
         ],
     },
     pages: { dimensions: ["pagePath"], metrics: ["screenPageViews"], rows: [[["/a"], [5]]] },
@@ -80,9 +86,9 @@ describe("archive-files", () => {
             writeMonthArchive(dir, archive("2026-03"));
             const before = fs.readFileSync(archiveFilePath(dir, "2026-03"), "utf8");
 
-            expect(() => writeMonthArchive(dir, { ...archive("2026-03"), totals: { ...archive().totals, sessions: 1 } })).toThrow(
-                /already archived/,
-            );
+            expect(() =>
+                writeMonthArchive(dir, { ...archive("2026-03"), totals: { ...archive().totals, sessions: 1 } }),
+            ).toThrow(/already archived/);
             expect(fs.readFileSync(archiveFilePath(dir, "2026-03"), "utf8")).toBe(before);
         });
     });

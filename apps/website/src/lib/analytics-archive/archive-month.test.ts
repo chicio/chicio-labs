@@ -37,8 +37,14 @@ describe("archive-month", () => {
             expect(archive.month).toBe("2026-01");
             expect(archive.totals).toEqual({ screenPageViews: 120, totalUsers: 40, sessions: 55, eventCount: 900 });
             expect(archive.daily.rows).toEqual([
-                [["20260101", "page_view", "(not set)"], [7, 4, 20]],
-                [["20260102", "page_view", "markdown"], [3, 0, 3]],
+                [
+                    ["20260101", "page_view", "(not set)"],
+                    [7, 4, 20],
+                ],
+                [
+                    ["20260102", "page_view", "markdown"],
+                    [3, 0, 3],
+                ],
             ]);
             expect(archive.daily.dimensions).toEqual(["date", "eventName", "contentType"]);
             expect(archive.daily.metrics).toEqual(["screenPageViews", "sessions", "eventCount"]);

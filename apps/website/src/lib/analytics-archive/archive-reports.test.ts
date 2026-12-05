@@ -31,7 +31,12 @@ describe("archive-reports", () => {
                 dimensionFilter: {
                     orGroup: {
                         expressions: [
-                            { filter: { fieldName: "contentType", stringFilter: { matchType: "EXACT", value: "markdown" } } },
+                            {
+                                filter: {
+                                    fieldName: "contentType",
+                                    stringFilter: { matchType: "EXACT", value: "markdown" },
+                                },
+                            },
                             {
                                 filter: {
                                     fieldName: "eventName",

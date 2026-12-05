@@ -1,0 +1,63 @@
+# Analytics Archive
+
+The Website's traffic figures for every finished month, kept in the repository so that they outlive the analytics
+service they were collected by. Universal Analytics was shut down and took its history with it; the pre-2022 series on
+`/blog/stats` survives only as an estimate read off `historical-2017-2022.jpeg`, the one screenshot that was saved in
+time. This folder is what keeps that from happening to GA4.
+
+## What the files are
+
+One file per finished month, `YYYY-MM.json`, from the first month GA4 holds data for (2022-09) to the last finished
+month (UTC). Each file holds GA4's own answers for that month, as GA4 returned them: dimension values and metric values,
+raw (a `date` is GA4's `yyyymmdd`, a `pagePath` is the raw path), never figures computed by `/blog/stats`, so the archive
+does not depend on how the Website reads them today.
+
+| Key                             | What it holds                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `totals`                        | `screenPageViews`, `totalUsers`, `sessions`, `eventCount` for the month                   |
+| `daily`                         | per `date` x `eventName` x `contentType`: `screenPageViews`, `sessions`, `eventCount`     |
+| `pages`                         | every `pagePath` of the whole site, with its `screenPageViews`                            |
+| `breakdowns.<dimension>.people` | `totalUsers` by `continent`, `deviceCategory`, `browser`, `operatingSystem`, people only  |
+| `breakdowns.<dimension>.agents` | the same, for agent traffic                                                               |
+| `agentFetches`                  | Agent Fetches (`agent_fetch` events) by `agent_family` x `agent_purpose`, as `eventCount` |
+
+Every report is `{ dimensions, metrics, rows }`, and a row is `[dimensionValues, metricValues]` in that order.
+
+How to tell the traffic apart:
+
+- Agents are events with `contentType = markdown` or `eventName = agent_fetch`; people are everything else.
+- Past agent views are the `page_view` rows of `daily` with `contentType = markdown`. Agent Fetches, from the
+  deployment that introduced them, are the `agent_fetch` rows.
+- Weekly figures and the date of the first Agent Fetch can be rebuilt from `daily`.
+
+The raw agent string of a request is not archived.
+
+## Users do not add up
+
+`totalUsers` is a distinct count over the period it was asked for. A month's users, and every breakdown of them, are
+monthly figures: summing them over several months counts a returning visitor once per month. `screenPageViews`,
+`sessions` (a session counts in the month it started) and `eventCount` do add up.
+
+## How the files are written
+
+The `Analytics Archive` workflow (`.github/workflows/analytics-archive.yml`) runs on the 4th of every month, 06:00 UTC,
+and can be started by hand. It fills every finished month missing from this folder, so a missed run heals on the next,
+and it commits straight to `main`.
+
+- **A month is a new file, never an edit.** The job never rewrites an archived month. To redo one, delete its file in a
+  commit and run the job.
+- **All of a month or nothing.** Any GA4 error, a missing credential, a month GA4 cannot return in full, or a month for
+  which GA4 returns no rows at all (an outage must not be saved as zeros) fails the job with a non-zero exit, and
+  nothing is committed. A month with little data is saved as it is.
+- The files are generated: prettier ignores them, and a test validates every committed file against the archive type.
+
+The three secrets the workflow needs are repository secrets with the same values as in Vercel:
+`GOOGLE_ANALYTICS_PROPERTY_ID`, `GOOGLE_ANALYTICS_SA_CLIENT_EMAIL`, `GOOGLE_ANALYTICS_SA_PRIVATE_KEY`.
+
+To run it locally, from `apps/website`, with those variables in an env file:
+
+```bash
+npx tsx --env-file=.env.production src/lib/analytics-archive/analytics-archive.ts
+```
+
+The code lives in `apps/website/src/lib/analytics-archive/`.

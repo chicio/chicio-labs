@@ -1,5 +1,10 @@
 import type { protos } from "@google-analytics/data";
-import { audienceDimensions, type ArchiveReport, type ArchiveTotals, type MonthArchive } from "@/types/content/analytics-archive";
+import {
+    audienceDimensions,
+    type ArchiveReport,
+    type ArchiveTotals,
+    type MonthArchive,
+} from "@/types/content/analytics-archive";
 import { LIFETIME_START_DATE, TODAY } from "@/lib/blog-stats/analytics-client";
 import { dimensionValue, parseMetricValue } from "@/lib/blog-stats/report-rows";
 import { fromGaYearMonth } from "./archive-months";

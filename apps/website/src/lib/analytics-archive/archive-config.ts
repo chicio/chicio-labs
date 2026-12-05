@@ -11,6 +11,8 @@ export const assertAnalyticsCredentials = (env: AnalyticsEnv | NodeJS.ProcessEnv
     const missing = REQUIRED_VARIABLES.filter((name) => !variables[name]);
 
     if (missing.length > 0) {
-        throw new Error(`Missing GA4 credentials: ${missing.join(", ")}. The Analytics Archive cannot run without them.`);
+        throw new Error(
+            `Missing GA4 credentials: ${missing.join(", ")}. The Analytics Archive cannot run without them.`,
+        );
     }
 };

@@ -1,0 +1,76 @@
+name: Analytics Archive
+
+# Saves GA4's figures for every finished month into apps/website/docs/analytics/, so that they outlive GA4 the way they
+# did not outlive Universal Analytics. The job fills every month missing from the folder (a missed run heals on the next)
+# and never rewrites a saved one; it fails, and GitHub emails the owner, on any GA4 error or missing secret, and saves
+# nothing for a month it cannot get in full.
+#
+# It commits straight to main as github-actions[bot]: there is no ruleset on main (ADR-0009), and a monthly data commit is
+# not worth a pull request. A push made with GITHUB_TOKEN triggers no workflow, and release-website.yml refuses to release
+# a commit without a green E2E check, so CI is dispatched on main by hand, as dependabot-auto-merge.yml does. The commit
+# touches apps/website, so Vercel deploys it once a month, which also refreshes /blog/stats.
+on:
+  schedule:
+    - cron: "0 6 4 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the archive commit to main
+  actions: write # dispatch ci.yml on main
+
+# Two runs would race on the same months and on the push. Never cancel one in progress: it may be mid-push.
+concurrency:
+  group: analytics-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    name: Archive
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main
+        if: github.ref_name != 'main'
+        run: |
+          echo "::error::The Analytics Archive is written from main only. This run targets ${{ github.ref_name }}."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: "package.json"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Archive the finished months
+        run: npm run analytics-archive --workspace=website
+        env:
+          GOOGLE_ANALYTICS_PROPERTY_ID: ${{ secrets.GOOGLE_ANALYTICS_PROPERTY_ID }}
+          GOOGLE_ANALYTICS_SA_CLIENT_EMAIL: ${{ secrets.GOOGLE_ANALYTICS_SA_CLIENT_EMAIL }}
+          GOOGLE_ANALYTICS_SA_PRIVATE_KEY: ${{ secrets.GOOGLE_ANALYTICS_SA_PRIVATE_KEY }}
+
+      - name: Commit and push to main
+        id: commit
+        run: |
+          git add apps/website/docs/analytics
+          if git diff --cached --quiet; then
+            echo "Nothing to archive: every finished month is already saved."
+            exit 0
+          fi
+          months=$(git diff --cached --name-only | sed 's|.*/||; s|\.json$||' | paste -sd, - | sed 's/,/, /g')
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(capabilities): :bar_chart: Analytics Archive for $months"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Run CI on main
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ci.yml --ref main
