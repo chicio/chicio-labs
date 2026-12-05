@@ -55,6 +55,16 @@ describe("BlogAuthors", () => {
         });
     });
 
+    describe("structured data", () => {
+        it("describes the page as a collection page with its own id", () => {
+            const { container } = render(<BlogAuthors author="Fabrizio Duroni" authors={authors} />);
+            const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
+
+            expect(jsonLd["@type"]).toBe("CollectionPage");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/authors");
+        });
+    });
+
     describe("filtering", () => {
         it("narrows the visible authors as the user types", async () => {
             render(<BlogAuthors author="Fabrizio Duroni" authors={authors} />);
