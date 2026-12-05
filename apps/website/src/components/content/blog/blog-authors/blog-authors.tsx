@@ -3,6 +3,8 @@
 import { FilterInput, PageTitle } from "matrix-design-system";
 import { JsonLd } from "@/components/features/seo/jsond-ld";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { slugs } from "@/types/configuration/slug";
+import { titleFor } from "@/lib/seo/page-title";
 import { tracking } from "@/types/configuration/tracking";
 import { ContentPage } from "@/components/features/content/content-page";
 import { FC } from "react";
@@ -40,10 +42,11 @@ export const BlogAuthors: FC<BlogAuthorsProps> = ({ author, authors }) => {
                 </div>
             </ContentPage>
             <JsonLd
-                type="Blog"
-                url={siteMetadata.siteUrl}
+                type="CollectionPage"
+                url={`${siteMetadata.siteUrl}${slugs.blog.authors}`}
                 imageUrl={siteMetadata.featuredImage}
-                title={siteMetadata.title}
+                title={titleFor("Authors")}
+                description="The people who write the Posts published on Chicio Coding."
                 keywords={authors.map((entry) => entry.author.name)}
             />
         </>

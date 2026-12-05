@@ -96,6 +96,7 @@ authors: [fabrizio_duroni]
 - `authors` is always `[fabrizio_duroni]` (can include others like `[fabrizio_duroni, vittorio_guerriero]` for co-authored posts)
 - `tags` should match existing tags in the blog when possible — check existing posts for conventions
 - `image` uses the co-located content path: `/media/content/blog/post/YYYY/MM/DD/slug-name/featured-image.jpg`. The actual image file is placed alongside the post (see Images), NOT in `public/`.
+- `updated` is optional, with the same `YYYY-MM-DD` format as `date`. A new Post never sets it. Set it to today's date whenever you revise an existing Post in a way a reader would notice (corrections, new sections, refreshed code), and leave `date` untouched: it is the publication date and part of the Post's URL. The Website reads `updated` for the structured data `dateModified` and the sitemap `lastmod`, so a revised Post that keeps no `updated` looks unchanged to search engines
 - `math` is optional — add `math: false` only when the post uses no LaTeX; omit it otherwise (check recent posts for the current convention)
 
 ### Images
@@ -238,7 +239,7 @@ When asked to review an existing post:
    - **Issues found** (categorized by type)
    - **Suggested fixes** (specific, actionable)
    - **Overall assessment**
-8. If asked, apply the fixes directly
+8. If asked, apply the fixes directly, and add or bump the frontmatter `updated` field to today's date (see Frontmatter Schema) when the fixes change what a reader sees. A typo fix alone does not need it
 
 ---
 

@@ -13,6 +13,7 @@ export type Frontmatter<TMeta = unknown> = {
     tags: string[];
     authors: Author[];
     date: PublishDate;
+    updated?: PublishDate;
     image: string;
     metadata?: TMeta;
 };

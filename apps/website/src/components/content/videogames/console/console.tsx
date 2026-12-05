@@ -69,7 +69,7 @@ export const Console: FC<PropsWithChildren<ConsoleProps>> = async ({ console, pr
                 next={next ? { url: next.slug.formatted, title: next.frontmatter.metadata!.name } : undefined}
             />
             <JsonLd
-                type="BlogPosting"
+                type="WebPage"
                 url={`${siteMetadata.siteUrl}${console.slug.formatted}`}
                 imageUrl={console.frontmatter.image}
                 title={console.frontmatter.title}

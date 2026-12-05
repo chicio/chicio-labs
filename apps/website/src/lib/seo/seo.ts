@@ -1,6 +1,7 @@
-import { authors } from "@/types/content/author";
+import { Author, authors } from "@/types/content/author";
+import { authorHref, ownerAuthorId } from "@/lib/content/authors/author-slug";
+import { personProfile } from "@/types/configuration/person-profile";
 import { siteMetadata, SiteMetadataSocialLinks } from "@/types/configuration/site-metadata";
-import { slugs } from "@/types/configuration/slug";
 import type { Metadata } from "next";
 import { PublishDate } from "@/types/content/frontmatter";
 
@@ -63,8 +64,9 @@ export const createMetadata = ({
         canonical: url,
     },
     twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title,
+        description: description || title,
         images: [imageUrl],
         site: "@chicio86",
         creator: "@chicio86",
@@ -81,20 +83,42 @@ export const createMetadata = ({
     },
 });
 
-type WebsiteJsonLd = "Website";
-type PersonJsonLd = "Person";
-type BlogJsonLd = "Blog";
-type BlogPostingJsonLd = "BlogPosting";
-export type JsonLdType = WebsiteJsonLd | PersonJsonLd | BlogPostingJsonLd | BlogJsonLd;
+export type JsonLdType = "WebSite" | "Blog" | "CollectionPage" | "WebPage" | "TechArticle" | "BlogPosting" | "Person";
 
-const jsonLdIds: Partial<Record<JsonLdType, string>> = {
-    Person: `${siteMetadata.siteUrl}/#person`,
-    Website: `${siteMetadata.siteUrl}/#website`,
-    Blog: `${siteMetadata.siteUrl}/#blog`,
+type ArticleJsonLdType = "BlogPosting" | "TechArticle";
+
+const websiteId = `${siteMetadata.siteUrl}/#website`;
+const personId = `${siteMetadata.siteUrl}/#person`;
+const blogId = `${siteMetadata.siteUrl}/#blog`;
+
+const isArticle = (type: JsonLdType): type is ArticleJsonLdType => type === "BlogPosting" || type === "TechArticle";
+
+const entityId = (type: JsonLdType, url: string): string => {
+    switch (type) {
+        case "WebSite":
+            return websiteId;
+        case "Blog":
+            return blogId;
+        case "Person":
+            return personId;
+        default:
+            return url;
+    }
 };
+
+const absoluteUrl = (urlOrPath: string): string =>
+    /^https?:\/\//.test(urlOrPath) ? urlOrPath : `${siteMetadata.siteUrl}${urlOrPath}`;
 
 const formattedDate = (date: PublishDate): string =>
     `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}T00:00:00+00:00`;
+
+const personEntity = (author: Pick<Author, "id" | "name" | "image">) => ({
+    "@type": "Person" as const,
+    ...(author.id === ownerAuthorId && { "@id": personId }),
+    name: author.name,
+    image: absoluteUrl(author.image),
+    url: absoluteUrl(authorHref(author.id)),
+});
 
 export function createStructuredData({
     type,
@@ -106,6 +130,8 @@ export function createStructuredData({
     keywords,
     description,
     date,
+    updated,
+    authors: postAuthors,
 }: {
     type: JsonLdType;
     url: string;
@@ -116,59 +142,60 @@ export function createStructuredData({
     keywords?: string[];
     description?: string;
     date?: PublishDate;
+    updated?: PublishDate;
+    authors?: Author[];
 }) {
-    const jsonLd = {
+    const owner = personEntity({ id: ownerAuthorId, name: author, image: authors[ownerAuthorId].image });
+    const isPerson = type === "Person";
+
+    return {
         "@context": "https://schema.org",
         "@type": type,
-        "@id": jsonLdIds[type] ?? url,
-        name: author,
+        "@id": entityId(type, url),
+        name: isPerson ? author : title,
         url,
-        image: `${siteMetadata.siteUrl}${imageUrl}`,
+        image: absoluteUrl(imageUrl),
         description: description || title,
-        ...(type === "BlogPosting" &&
+        ...(type !== "WebSite" && !isPerson && { isPartOf: { "@id": websiteId } }),
+        ...(isArticle(type) &&
             date && {
                 datePublished: formattedDate(date),
-                dateModified: formattedDate(date),
+                dateModified: formattedDate(updated ?? date),
             }),
-        ...(type === "BlogPosting" && {
+        ...(isArticle(type) && {
             headline: title.length > 110 ? title.substring(0, 110) : title,
             mainEntityOfPage: {
                 "@type": "WebPage",
                 "@id": url,
             },
         }),
-        ...(type !== "Person" && {
-            author: {
-                "@id": jsonLdIds["Person"],
-                "@type": "Person",
-                name: author,
-                image: authors.fabrizio_duroni.image,
-                url: `${siteMetadata.siteUrl}${slugs.aboutMe}`,
-            },
-            publisher: {
-                "@id": jsonLdIds["Person"],
-                "@type": "Person",
-                name: author,
-                image: authors.fabrizio_duroni.image,
-                url: `${siteMetadata.siteUrl}${slugs.aboutMe}`,
-            },
-        }),
-        ...(type === "Person" &&
-            links && {
-                sameAs: [
-                    links.twitter,
-                    links.facebook,
-                    links.linkedin,
-                    links.github,
-                    links.medium,
-                    links.devto,
-                    links.instagram,
-                ],
-            }),
-        ...(type !== "Person" && {
+        ...(!isPerson && {
+            author: postAuthors && postAuthors.length > 0 ? postAuthors.map(personEntity) : [owner],
+            publisher: owner,
             keywords: keywords || defaultKeywords,
         }),
+        ...(isPerson && {
+            jobTitle: personProfile.jobTitle,
+            worksFor: {
+                "@type": "Organization" as const,
+                name: personProfile.worksFor.name,
+                url: personProfile.worksFor.url,
+            },
+            alumniOf: {
+                "@type": "CollegeOrUniversity" as const,
+                name: personProfile.alumniOf.name,
+            },
+            knowsAbout: personProfile.knowsAbout,
+            sameAs: [
+                links.twitter,
+                links.facebook,
+                links.linkedin,
+                links.github,
+                links.medium,
+                links.devto,
+                links.instagram,
+                ...personProfile.otherProfiles,
+            ],
+        }),
     };
-
-    return jsonLd;
 }
