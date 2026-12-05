@@ -25,3 +25,10 @@ flag set and replays on a later mount. The unconditional-clear ordering is only 
 
 The latch is in-memory by design; it deliberately does not survive a reload (persisting it would replay a
 surprise animation on an unrelated later page load).
+
+**Known unlatched producer (verified 2026-12-05):** the palette's "open terminal" option calls
+`openTerminalOverlay()` (`apps/website/src/lib/terminal/terminal-events.ts`), a bare `dispatchEvent` with no latch,
+and the Terminal chunk can mount after the palette's. Under e2e load the click is lost and the palette just closes.
+`e2e/terminal.spec.ts`'s `openTerminalOverlay` helper now retries the whole open inside `toPass`, which keeps the
+suite green but hides the user-facing race. If a diff touches the terminal or that helper, grep terminal-events.ts
+for a pending flag before accepting another retry as the fix.

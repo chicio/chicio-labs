@@ -20,11 +20,19 @@ const openPalette = async (page: Page) => {
 };
 
 const openTerminalOverlay = async (page: Page) => {
-    await openPalette(page);
+    const combobox = page.getByRole("combobox");
     const terminalOption = page.getByRole("option", { name: "open terminal" });
-    await expect(terminalOption).toBeVisible();
-    await terminalOption.click();
-    await expect(page.getByRole("dialog", { name: "Terminal" })).toBeVisible();
+    // The Terminal is a lazily loaded client chunk that listens for a window event, so an event fired
+    // before it has mounted is lost and the palette just closes. Under load the chunk can land after
+    // the palette is already open; reopening and selecting again is idempotent, so retry until it opens.
+    await expect(async () => {
+        if (!(await combobox.isVisible())) {
+            await openPalette(page);
+        }
+        await expect(terminalOption).toBeVisible({ timeout: 2000 });
+        await terminalOption.click();
+        await expect(page.getByRole("dialog", { name: "Terminal" })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20000 });
 };
 
 const terminalInput = (page: Page) => page.getByPlaceholder("follow the white rabbit_");

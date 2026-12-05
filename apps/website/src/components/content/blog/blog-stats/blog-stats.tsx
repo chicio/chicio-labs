@@ -10,7 +10,7 @@ import { slugs } from "@/types/configuration/slug";
 import { titleFor } from "@/lib/seo/page-title";
 import { tracking } from "@/types/configuration/tracking";
 import type { BlogStats as BlogStatsData } from "@/types/content/blog-stats";
-import type { AllTimeAnalytics, AnalyticsStats } from "@/types/content/analytics-stats";
+import type { AgentAnalytics, AllTimeAnalytics, AnalyticsStats } from "@/types/content/analytics-stats";
 import { PostsPerYearChart } from "./posts-per-year-chart";
 import { TagDistributionChart } from "./tag-distribution-chart";
 import { AuthorsChart } from "./authors-chart";
@@ -23,9 +23,10 @@ interface BlogStatsProps {
     stats: BlogStatsData;
     allTime: AllTimeAnalytics;
     analytics: AnalyticsStats | null;
+    agents: AgentAnalytics | null;
 }
 
-export const BlogStats: FC<BlogStatsProps> = ({ author, stats, allTime, analytics }) => {
+export const BlogStats: FC<BlogStatsProps> = ({ author, stats, allTime, analytics, agents }) => {
     const { headline, postsPerYear, tagDistribution, externalAuthorDistribution } = stats;
 
     return (
@@ -64,7 +65,7 @@ export const BlogStats: FC<BlogStatsProps> = ({ author, stats, allTime, analytic
                             <AuthorsChart data={externalAuthorDistribution} />
                         </ChartPanel>
                     </div>
-                    <AnalyticsSection allTime={allTime} ga4={analytics} />
+                    <AnalyticsSection allTime={allTime} ga4={analytics} agents={agents} />
                 </div>
             </ContentPage>
             <JsonLd

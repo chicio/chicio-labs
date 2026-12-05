@@ -114,14 +114,30 @@ describe("BlogGenericPostListPageTemplate", () => {
                     posts={posts}
                     author="Fabrizio Duroni"
                     trackingCategory="blog_tag"
-                    keywords={["swift-ui"]}
+                    keywords={["swift ui"]}
                 />,
             );
             const jsonLd = readJsonLd(container);
 
             expect(jsonLd["@type"]).toBe("CollectionPage");
-            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/tag/swift-ui/");
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/tag/swift-ui");
             expect(jsonLd.name).toBe("Posts tagged swift ui | Chicio Coding");
+        });
+
+        it("keeps the hyphen of a tag that has one in its name", () => {
+            const { container } = render(
+                <BlogGenericPostListPageTemplate
+                    title="objective-c (3)"
+                    posts={posts}
+                    author="Fabrizio Duroni"
+                    trackingCategory="blog_tag"
+                    keywords={["objective-c"]}
+                />,
+            );
+            const jsonLd = readJsonLd(container);
+
+            expect(jsonLd["@id"]).toBe("https://www.fabrizioduroni.it/blog/tag/objective-c");
+            expect(jsonLd.name).toBe("Posts tagged objective-c | Chicio Coding");
         });
     });
 });

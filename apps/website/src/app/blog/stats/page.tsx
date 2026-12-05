@@ -21,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Stats() {
     const stats = getBlogStats();
-    const { allTime, ga4 } = await getAnalyticsData();
+    const { allTime, ga4, agents } = await getAnalyticsData();
     const author = siteMetadata.author;
 
-    return <BlogStats author={author} stats={stats} allTime={allTime} analytics={ga4} />;
+    return <BlogStats author={author} stats={stats} allTime={allTime} analytics={ga4} agents={agents} />;
 }

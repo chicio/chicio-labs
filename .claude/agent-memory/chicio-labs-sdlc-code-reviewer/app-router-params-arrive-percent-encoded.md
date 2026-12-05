@@ -6,8 +6,11 @@ metadata:
 ---
 
 `JsonLd` (`components/features/seo/jsond-ld`) serializes with a bare `JSON.stringify` inside `dangerouslySetInnerHTML`,
-without the `<` to `<` escaping Next's JSON-LD guide recommends, and `/blog/tag/[tag]` has no `dynamicParams =
-false`, so any tag renders on demand with the param echoed into the JSON-LD.
+without the `<` to `<` escaping Next's JSON-LD guide recommends. `/blog/tag/[tag]` used to have no `dynamicParams =
+false`, so any tag rendered on demand with the param echoed into the JSON-LD; the traffic fixes (Dec 2026) set it and
+resolve the param against `getTags()`, so check the current route before reusing that surface for a probe.
+Still true for the probe itself: a param reaching the page is percent-encoded, so a Tag with a reserved character
+would miss a `tagSlugText ===` lookup at request time (today's 61 Tags are all `[A-Za-z0-9 -]`).
 
 Probed on Next 16.4.6 (2026-12-05) with `next start -p <free port>` over the gate-runner's `.next`:
 `/blog/tag/zz%3C%2Fscript%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E` returned 200 and the JSON-LD held the literal

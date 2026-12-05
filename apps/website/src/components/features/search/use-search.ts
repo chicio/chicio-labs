@@ -2,7 +2,7 @@
 
 import type { SearchablePostFields, SearchResult } from "@/types/search/search";
 import elasticlunr from "elasticlunr";
-import { ChangeEvent, useCallback, useEffect, useState, useMemo, useTransition } from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState, useMemo, useTransition } from "react";
 
 const hasMinimumCharsToSearch = (query: string): boolean => query.length >= 3;
 
@@ -25,14 +25,20 @@ export const useSearch = (startSearch: boolean, searchIndexFileName: string) => 
     });
     const [searchIndex, setSearchIndex] = useState<elasticlunr.Index<SearchablePostFields>>();
     const [isPending, startTransition] = useTransition();
+    const latestQueryRef = useRef("");
 
     useEffect(() => {
         if (startSearch && !searchIndex) {
             fetch(`/${searchIndexFileName}`)
                 .then((res) => res.json())
                 .then((data) => {
+                    const loadedIndex = elasticlunr.Index.load<SearchablePostFields>(data);
+
+                    // The index is large, so a fast typist is done before it parses: run the latest
+                    // query now, or the palette stays on "no results" until the next keystroke.
                     startTransition(() => {
-                        setSearchIndex(elasticlunr.Index.load<SearchablePostFields>(data));
+                        setSearchIndex(loadedIndex);
+                        setSearch(searchFor(latestQueryRef.current, loadedIndex));
                     });
                 })
                 // A missing or malformed index would otherwise surface only as an unhandled
@@ -60,10 +66,14 @@ export const useSearch = (startSearch: boolean, searchIndexFileName: string) => 
 
         const value = e.target.value.trim();
 
+        latestQueryRef.current = value;
         searchUsing(value);
     };
 
-    const resetSearch = useCallback(() => setSearch({ type: "search", results: [] }), []);
+    const resetSearch = useCallback(() => {
+        latestQueryRef.current = "";
+        setSearch({ type: "search", results: [] });
+    }, []);
 
     return {
         handleSearch,

@@ -419,7 +419,7 @@ describe("getTags", () => {
         expect(getTags()).toEqual([]);
     });
 
-    it("returns a single tag with count 1 and a slash-wrapped slug", () => {
+    it("returns a single tag with count 1 and a slug without a trailing slash", () => {
         mockGetAllContentFor.mockReturnValue([makePost("post-a", ["react"], "2024-01-01")]);
 
         const result = getTags();
@@ -429,7 +429,7 @@ describe("getTags", () => {
                 tagValue: "react",
                 count: 1,
                 tagSlugText: "react",
-                slug: "/blog/tag/react/",
+                slug: "/blog/tag/react",
             },
         ]);
     });
@@ -463,7 +463,7 @@ describe("getTags", () => {
         const result = getTags();
 
         expect(result[0].tagSlugText).toBe("machine-learning");
-        expect(result[0].slug).toBe("/blog/tag/machine-learning/");
+        expect(result[0].slug).toBe("/blog/tag/machine-learning");
     });
 });
 

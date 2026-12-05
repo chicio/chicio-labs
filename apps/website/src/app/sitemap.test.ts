@@ -90,6 +90,7 @@ vi.mock("@/lib/content/registry", () => ({
 
 import sitemap from "./sitemap";
 import { siteMetadata } from "@/types/configuration/site-metadata";
+import { generateTagSlug, tagSlugText } from "@/lib/tags/tags";
 
 const url = (path: string) => `${siteMetadata.siteUrl}${path}`;
 
@@ -266,12 +267,40 @@ describe("sitemap", () => {
 
         it("announces every tag, dated by the newest post carrying it", () => {
             mockGetTags.mockReturnValue([
-                { tagValue: "swift", slug: "/blog/tag/swift", count: 2, tagSlugText: "swift" },
+                {
+                    tagValue: "swift",
+                    slug: generateTagSlug("swift"),
+                    count: 2,
+                    tagSlugText: tagSlugText("swift"),
+                },
             ]);
             mockGetPostsForTag.mockReturnValue([post(day(2022, 7, 7)), post(day(2021, 1, 1))]);
 
             expect(findEntry("/blog/tag/swift")?.lastModified).toEqual(new Date("2022-07-07T00:00:00.000Z"));
             expect(mockGetPostsForTag).toHaveBeenCalledWith("swift");
+        });
+
+        it("announces no tag URL with a trailing slash", () => {
+            mockGetTags.mockReturnValue(
+                ["swift", "objective-c", "react native"].map((tagValue) => ({
+                    tagValue,
+                    slug: generateTagSlug(tagValue),
+                    count: 1,
+                    tagSlugText: tagSlugText(tagValue),
+                })),
+            );
+            mockGetPostsForTag.mockReturnValue([post(day(2022, 7, 7))]);
+
+            const tagUrls = sitemap()
+                .map((entry) => entry.url)
+                .filter((url) => url.includes("/blog/tag/"));
+
+            expect(tagUrls).toEqual([
+                `${siteMetadata.siteUrl}/blog/tag/swift`,
+                `${siteMetadata.siteUrl}/blog/tag/objective-c`,
+                `${siteMetadata.siteUrl}/blog/tag/react-native`,
+            ]);
+            tagUrls.forEach((url) => expect(url.endsWith("/")).toBe(false));
         });
 
         it("announces every author who has posts, dated by the newest post they wrote", () => {

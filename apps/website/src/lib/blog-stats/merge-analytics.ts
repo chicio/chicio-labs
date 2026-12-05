@@ -32,11 +32,15 @@ const mergeDimensions = (historical: DimensionCount[], ga4: DimensionCount[]): D
 
 const NO_TOTALS: AnalyticsTotals = { pageViews: 0, users: 0, sessions: 0 };
 
-export const mergeAllTime = (historical: HistoricalAnalytics, ga4: AnalyticsStats | null): AllTimeAnalytics => ({
+export const mergeAllTime = (
+    historical: HistoricalAnalytics,
+    ga4: AnalyticsStats | null,
+    today: Date = new Date(),
+): AllTimeAnalytics => ({
     totals: sumTotals(historical.totals, ga4?.totals ?? NO_TOTALS),
     byContinent: mergeDimensions(historical.byContinent, ga4?.byContinent ?? []),
     byDevice: mergeDimensions(historical.byDevice, ga4?.byDevice ?? []),
     historicalWindow: historical.window,
     hasGa4: ga4 !== null,
-    pageViewsTimeline: buildPageViewsTimeline(historical, ga4),
+    pageViewsTimeline: buildPageViewsTimeline(historical, ga4, today),
 });

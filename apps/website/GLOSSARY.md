@@ -91,6 +91,16 @@ _Avoid_: filter, moderation
 The Markdown version of a page, returned instead of HTML to a client that asks for Markdown.
 _Avoid_: markdown version, markdown page, markdown content
 
+**Agent Fetch**:
+A request for a page made by an AI agent or a tool instead of a person: any request for its Markdown Representation,
+or a request for its HTML by a known AI agent. It counts in the site's traffic alongside the people who read it.
+_Avoid_: agent page view, AI visit, bot traffic
+
+**Agent Family**:
+The named agent behind an Agent Fetch (ChatGPT-User, ClaudeBot, curl, …), with the one purpose it fetches for: on
+behalf of a person right now, to build an AI search index, to collect training data, or as a generic tool.
+_Avoid_: user agent, which is the raw request header a family is recognized from
+
 ### Site architecture
 
 **Content Registry**:

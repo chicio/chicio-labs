@@ -15,6 +15,11 @@ const TrackingOptIn = dynamic(
     { ssr: false },
 );
 
+const VercelTelemetry = dynamic(
+    () => import("@/components/features/tracking/vercel-telemetry").then((m) => m.VercelTelemetry),
+    { ssr: false },
+);
+
 const InstallPromptBanner = dynamic(
     () => import("@/components/features/pwa/install-prompt-banner").then((m) => m.InstallPromptBanner),
     { ssr: false },
@@ -91,6 +96,7 @@ export const LayoutAdditionalContent: FC = () => {
             <Lightbox />
             <CookieConsentBanner decided={decided} onAccept={acceptConsent} onReject={rejectConsent} />
             <TrackingOptIn enabled={consented} />
+            <VercelTelemetry />
             <InstallPromptBanner />
         </>
     );
