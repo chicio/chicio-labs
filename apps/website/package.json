@@ -47,6 +47,7 @@
     "feed": "^6.0.0",
     "framer-motion": "^14.14.0",
     "gray-matter": "^4.0.3",
+    "isbot": "^5.2.5",
     "katex": "^0.19.1",
     "labs-catalog": "*",
     "matrix-component-store": "^1.0.0",

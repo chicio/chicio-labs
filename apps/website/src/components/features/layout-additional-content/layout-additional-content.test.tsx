@@ -54,6 +54,8 @@ vi.mock("next/dynamic", () => ({
             key = "vercel-telemetry";
         } else if (loaderString.includes("TrackingOptIn")) {
             key = "tracking-optin";
+        } else if (loaderString.includes("AnonymousPageViews")) {
+            key = "anonymous-page-views";
         } else {
             return () => null;
         }
@@ -83,6 +85,8 @@ MOCK_MODULES["tracking-optin"] = (props: Record<string, unknown>) => (
     <div data-testid="tracking-optin" data-enabled={String(props.enabled)} />
 );
 
+MOCK_MODULES["anonymous-page-views"] = () => <div data-testid="anonymous-page-views" />;
+
 import { LayoutAdditionalContent } from "./layout-additional-content";
 
 describe("LayoutAdditionalContent", () => {
@@ -95,6 +99,11 @@ describe("LayoutAdditionalContent", () => {
         it("renders the Vercel telemetry before any consent decision", () => {
             render(<LayoutAdditionalContent />);
             expect(screen.getByTestId("vercel-telemetry")).toBeInTheDocument();
+        });
+
+        it("mounts the Anonymous Page Views reporter whatever the consent state", () => {
+            render(<LayoutAdditionalContent />);
+            expect(screen.getByTestId("anonymous-page-views")).toBeInTheDocument();
         });
 
         it("keeps Google Analytics disabled until consent is accepted", () => {

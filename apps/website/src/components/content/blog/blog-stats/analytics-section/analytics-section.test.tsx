@@ -142,12 +142,10 @@ describe("AnalyticsSection", () => {
             expect(screen.getByText(/Counted since 5 December 2026/)).toBeInTheDocument();
         });
 
-        it("says only cookie-accepting visitors are counted on every chart with people in it", () => {
+        it("carries no note about cookies on the people charts", () => {
             render(<AnalyticsSection allTime={allTime} ga4={ga4} agents={agents} />);
 
-            expect(screen.getAllByText(/Since June 2026 only visitors who accept cookies are counted\./)).toHaveLength(
-                2,
-            );
+            expect(screen.queryByText(/accept cookies/)).not.toBeInTheDocument();
         });
 
         it("hides both agent charts with a note when the agent reports failed, leaving the people charts", () => {

@@ -92,3 +92,4 @@
 - [Labs Hub](feature_labs_hub.md) — apps/labs-hub Astro 7 build gotchas (cookie pin, hashed font names, turbo inputs), registry/docs pipeline, deploy wiring (2026-10-03)
 - [Labs Catalog](feature_labs_catalog.md) — packages/labs-catalog, Brand Kits, hub completeness forces a registry entry, Storybook favicon recipe (2026-10-04)
 - [Analytics Archive](feature_analytics_archive.md) — GA4 monthly archive job: module layout, injected RunReport, local backfill recipe (2026-12-05)
+- [Anonymous Page Views](feature_anonymous_page_views.md) — tracker state machine, /api/page-view checks, Playwright can't see unload beacons (2026-12-05)

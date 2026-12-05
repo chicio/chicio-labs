@@ -28,6 +28,12 @@ Every report is `{ dimensions, metrics, rows }`, and a row is `[dimensionValues,
 How to tell the traffic apart:
 
 - Agents are events with `contentType = markdown` or `eventName = agent_fetch`; people are everything else.
+- Anonymous Page Views, from December 2026, are the `page_view` rows with `contentType = anonymous`: the page views
+  counted for people who have not accepted cookies, sent by the server. They are people, not agents. GA4 sees no
+  visitor details for them, so their continent, browser and operating system are `(not set)` and their device is
+  `desktop`. From 2026-12, `totals.totalUsers` and the people `breakdowns` include one anonymous user per day for them
+  (the server sends one client id per UTC day), a figure that is not a count of visitors; `/blog/stats` leaves them
+  out of its users and audiences.
 - Past agent views are the `page_view` rows of `daily` with `contentType = markdown`. Agent Fetches, from the
   deployment that introduced them, are the `agent_fetch` rows.
 - Per page, the same split lives in `pages` (the `contentType` of its page views: `markdown` for past agent views) and
