@@ -22,6 +22,7 @@ const historical: HistoricalAnalytics = {
 const ga4: AnalyticsStats = {
     totals: { pageViews: 10, users: 8, sessions: 9 },
     viewsPerMonth: [{ month: "202401", views: 10 }],
+    viewsPerWeek: [],
     topPosts: [],
     byContinent: [
         { label: "Europe", users: 5 },

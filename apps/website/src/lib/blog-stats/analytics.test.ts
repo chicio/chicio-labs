@@ -29,6 +29,7 @@ import {
     normalizePostPathKey,
     mapTotals,
     mapViewsPerMonth,
+    mapViewsPerWeek,
 } from "./analytics";
 import { HISTORICAL_ANALYTICS } from "./historical-analytics";
 
@@ -100,6 +101,131 @@ describe("analytics", () => {
             expect(ga4).not.toBeNull();
             expect(allTime.hasGa4).toBe(true);
             expect(allTime.totals.pageViews).toBe(HISTORICAL_ANALYTICS.totals.pageViews + 10);
+        });
+
+        describe("agent reports", () => {
+            const today = new Date("2026-12-05T12:00:00Z");
+            const config = { propertyId: "123456", clientEmail: "sa@example.com", privateKey: "key" };
+            type Request = { dimensionFilter?: unknown; dimensions?: { name: string }[] };
+
+            const isAgentRequest = (request: Request) => request.dimensionFilter !== undefined && !isPostsRequest(request);
+            const isPostsRequest = (request: Request) => request.dimensions?.[0]?.name === "pagePath";
+            const peopleRows = (request: Request) =>
+                request.dimensions?.[0]?.name === "yearMonth"
+                    ? [{ dimensionValues: [{ value: "202611" }], metricValues: [{ value: "100" }] }]
+                    : [{ metricValues: [{ value: "100" }, { value: "50" }, { value: "60" }] }];
+
+            beforeEach(() => {
+                mockReadAnalyticsConfig.mockReturnValue(config);
+            });
+
+            it("adds Agent Fetches to the page views and exposes the agent charts", async () => {
+                mockRunReport.mockImplementation(async (request: Request) => {
+                    if (!isAgentRequest(request)) {
+                        return [{ rows: peopleRows(request) }];
+                    }
+
+                    if (request.dimensions?.[1]?.name === "eventName" && request.dimensions[0].name === "yearMonth") {
+                        return [
+                            {
+                                rows: [
+                                    {
+                                        dimensionValues: [{ value: "202611" }, { value: "page_view" }],
+                                        metricValues: [{ value: "10" }],
+                                    },
+                                    {
+                                        dimensionValues: [{ value: "202611" }, { value: "agent_fetch" }],
+                                        metricValues: [{ value: "5" }],
+                                    },
+                                ],
+                            },
+                        ];
+                    }
+
+                    return [{ rows: [] }];
+                });
+
+                const { ga4, agents } = await getAnalyticsData(today);
+
+                expect(ga4?.totals.pageViews).toBe(100 + 5);
+                expect(ga4?.viewsPerMonth).toEqual([{ month: "202611", views: 105 }]);
+                expect(agents?.peopleVsAgents["12m"].points.find((point) => point.bucket === "202611")).toEqual({
+                    bucket: "202611",
+                    people: 90,
+                    agents: 15,
+                });
+            });
+
+            it("keeps the people stats and hides the agent charts when the agent reports fail", async () => {
+                mockRunReport.mockImplementation(async (request: Request) => {
+                    if (isAgentRequest(request)) {
+                        throw new Error("custom dimension not registered");
+                    }
+
+                    return [{ rows: peopleRows(request) }];
+                });
+
+                const { ga4, agents, allTime } = await getAnalyticsData(today);
+
+                expect(agents).toBeNull();
+                expect(ga4?.totals).toEqual({ pageViews: 100, users: 50, sessions: 60 });
+                expect(allTime.hasGa4).toBe(true);
+            });
+
+            it("keeps the agent charts and hides only the family chart when the family dimensions are missing", async () => {
+                mockRunReport.mockImplementation(async (request: Request) => {
+                    if (request.dimensions?.some((dimension) => dimension.name.startsWith("customEvent:"))) {
+                        throw new Error("custom dimension not registered");
+                    }
+
+                    return [{ rows: isAgentRequest(request) ? [] : peopleRows(request) }];
+                });
+
+                const { agents } = await getAnalyticsData(today);
+
+                expect(agents).not.toBeNull();
+                expect(agents?.families).toBeNull();
+            });
+
+            it("filters every agent report to agent events and the family reports to agent_fetch", async () => {
+                mockRunReport.mockResolvedValue([{ rows: [] }]);
+
+                await getAnalyticsData(today);
+
+                const agentCalls = mockRunReport.mock.calls.map(([request]) => request as Request).filter(isAgentRequest);
+                const familyCalls = agentCalls.filter((request) =>
+                    request.dimensions?.some((dimension) => ["customEvent:agent_family", "date"].includes(dimension.name)),
+                );
+
+                expect(agentCalls).toHaveLength(10);
+                expect(familyCalls).toHaveLength(3);
+                familyCalls.forEach((request) => {
+                    expect(JSON.stringify(request.dimensionFilter)).toContain("agent_fetch");
+                    expect(JSON.stringify(request.dimensionFilter)).not.toContain("markdown");
+                });
+                agentCalls
+                    .filter((request) => !familyCalls.includes(request))
+                    .forEach((request) => {
+                        expect(JSON.stringify(request.dimensionFilter)).toContain("markdown");
+                        expect(JSON.stringify(request.dimensionFilter)).toContain("agent_fetch");
+                    });
+            });
+        });
+    });
+
+    describe("mapViewsPerWeek", () => {
+        it("maps and sorts rows ascending by ISO week and drops rows with no week", () => {
+            const rows = [
+                { dimensionValues: [{ value: "202649" }], metricValues: [{ value: "30" }] },
+                { dimensionValues: [{ value: "202648" }], metricValues: [{ value: "20" }] },
+                { dimensionValues: [{ value: "" }], metricValues: [{ value: "9" }] },
+            ];
+
+            expect(mapViewsPerWeek(rows)).toEqual([
+                { week: "202648", views: 20 },
+                { week: "202649", views: 30 },
+            ]);
+            expect(mapViewsPerWeek(null)).toEqual([]);
         });
     });
 
@@ -227,6 +353,10 @@ describe("analytics", () => {
             const deviceRows = [{ dimensionValues: [{ value: "desktop" }], metricValues: [{ value: "7" }] }];
             const browserRows = [{ dimensionValues: [{ value: "Chrome" }], metricValues: [{ value: "6" }] }];
             const osRows = [{ dimensionValues: [{ value: "Macintosh" }], metricValues: [{ value: "4" }] }];
+            const viewsPerWeekRows = [
+                { dimensionValues: [{ value: "202649" }], metricValues: [{ value: "30" }] },
+                { dimensionValues: [{ value: "202648" }], metricValues: [{ value: "20" }] },
+            ];
             const resolvePost = (key: string) =>
                 key === "2024/01/01/my-post" ? { title: "My Post", url: "/blog/post/2024/01/01/my-post" } : null;
 
@@ -239,6 +369,7 @@ describe("analytics", () => {
                     deviceRows,
                     browserRows,
                     osRows,
+                    viewsPerWeekRows,
                     resolvePost,
                 ),
             ).toEqual({
@@ -246,6 +377,10 @@ describe("analytics", () => {
                 viewsPerMonth: [
                     { month: "202401", views: 100 },
                     { month: "202403", views: 50 },
+                ],
+                viewsPerWeek: [
+                    { week: "202648", views: 20 },
+                    { week: "202649", views: 30 },
                 ],
                 topPosts: [{ path: "/blog/post/2024/01/01/my-post", title: "My Post", views: 42 }],
                 byContinent: [
@@ -260,9 +395,10 @@ describe("analytics", () => {
         });
 
         it("returns zeroed totals, empty arrays, and an empty since when every report is empty", () => {
-            expect(mapReportsToAnalyticsStats(null, null, null, null, null, null, null, () => null)).toEqual({
+            expect(mapReportsToAnalyticsStats(null, null, null, null, null, null, null, null, () => null)).toEqual({
                 totals: { pageViews: 0, users: 0, sessions: 0 },
                 viewsPerMonth: [],
+                viewsPerWeek: [],
                 topPosts: [],
                 byContinent: [],
                 byDevice: [],

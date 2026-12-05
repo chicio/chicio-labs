@@ -1,29 +1,19 @@
-import type { AnalyticsStats, HistoricalAnalytics, ViewsPoint } from "@/types/content/analytics-stats";
+import type {
+    AnalyticsStats,
+    ByPeriod,
+    HistoricalAnalytics,
+    PeriodSeries,
+    ViewsPoint,
+} from "@/types/content/analytics-stats";
+import { enumerateMonths, recentMonths, recentWeeks } from "./periods";
 
-const enumerateMonths = (start: string, end: string): string[] => {
-    const months: string[] = [];
-    let year = Number(start.slice(0, 4));
-    let month = Number(start.slice(4, 6));
-    const endYear = Number(end.slice(0, 4));
-    const endMonth = Number(end.slice(4, 6));
+const livePointsFor = (buckets: string[], viewsByBucket: Map<string, number>): ViewsPoint[] =>
+    buckets.map((bucket) => ({ bucket, estimated: null, live: viewsByBucket.get(bucket) ?? 0 }));
 
-    while (year < endYear || (year === endYear && month <= endMonth)) {
-        months.push(`${year}${String(month).padStart(2, "0")}`);
-        month += 1;
-
-        if (month > 12) {
-            month = 1;
-            year += 1;
-        }
-    }
-
-    return months;
-};
-
-export const buildPageViewsTimeline = (historical: HistoricalAnalytics, ga4: AnalyticsStats | null): ViewsPoint[] => {
+const buildAllTimePoints = (historical: HistoricalAnalytics, ga4: AnalyticsStats | null): ViewsPoint[] => {
     const livePoints: ViewsPoint[] = [...(ga4?.viewsPerMonth ?? [])]
         .sort((a, b) => a.month.localeCompare(b.month))
-        .map((entry) => ({ month: entry.month, estimated: null, live: entry.views }));
+        .map((entry) => ({ bucket: entry.month, estimated: null, live: entry.views }));
 
     const anchors = historical.pageViewsCumulativeAnchors;
 
@@ -35,8 +25,8 @@ export const buildPageViewsTimeline = (historical: HistoricalAnalytics, ga4: Ana
     const months = enumerateMonths(anchors[0].month, anchors[anchors.length - 1].month);
     const count = months.length;
 
-    const estimatedPoints: ViewsPoint[] = months.map((month, index) => ({
-        month,
+    const estimatedPoints: ViewsPoint[] = months.map((bucket, index) => ({
+        bucket,
         estimated: Math.round((2 * total * (index + 1)) / (count * (count + 1))),
         live: null,
     }));
@@ -46,5 +36,20 @@ export const buildPageViewsTimeline = (historical: HistoricalAnalytics, ga4: Ana
         estimatedPoints[estimatedPoints.length - 1] = { ...bridge, live: bridge.estimated };
     }
 
-    return [...estimatedPoints, ...livePoints].sort((a, b) => a.month.localeCompare(b.month));
+    return [...estimatedPoints, ...livePoints].sort((a, b) => a.bucket.localeCompare(b.bucket));
+};
+
+export const buildPageViewsTimeline = (
+    historical: HistoricalAnalytics,
+    ga4: AnalyticsStats | null,
+    today: Date = new Date(),
+): ByPeriod<PeriodSeries<ViewsPoint>> => {
+    const byMonth = new Map((ga4?.viewsPerMonth ?? []).map((entry) => [entry.month, entry.views]));
+    const byWeek = new Map((ga4?.viewsPerWeek ?? []).map((entry) => [entry.week, entry.views]));
+
+    return {
+        all: { granularity: "month", points: buildAllTimePoints(historical, ga4) },
+        "12m": { granularity: "month", points: ga4 ? livePointsFor(recentMonths(today), byMonth) : [] },
+        "3m": { granularity: "week", points: ga4 ? livePointsFor(recentWeeks(today), byWeek) : [] },
+    };
 };

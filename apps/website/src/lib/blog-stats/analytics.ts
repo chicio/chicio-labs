@@ -1,5 +1,3 @@
-import { BetaAnalyticsDataClient } from "@google-analytics/data";
-import type { protos } from "@google-analytics/data";
 import { posts } from "@/lib/content/posts/posts";
 import {
     AnalyticsData,
@@ -8,31 +6,25 @@ import {
     DimensionCount,
     TopPost,
     ViewsPerMonth,
+    ViewsPerWeek,
 } from "@/types/content/analytics-stats";
-import { readAnalyticsConfig } from "./analytics-config";
+import { createAnalyticsClient, LIFETIME_START_DATE, TODAY } from "./analytics-client";
+import { getAgentStats, normalizeContinent } from "./agent-analytics";
 import { mergeAllTime } from "./merge-analytics";
+import { mergeAgentStats } from "./merge-agent-stats";
 import { HISTORICAL_ANALYTICS } from "./historical-analytics";
+import { toDateString, weeklyWindowStart } from "./periods";
+import { type AnalyticsRow, dimensionValue, parseMetricValue } from "./report-rows";
 
-type AnalyticsRow = protos.google.analytics.data.v1beta.IRow;
-
-const LIFETIME_START_DATE = "2015-08-14";
-const TODAY = "today";
 const TOP_POSTS_LIMIT = 20;
 const TOP_POSTS_FETCH_LIMIT = 250;
-const DIMENSION_BREAKDOWN_LIMIT = 6;
+const DIMENSION_FETCH_LIMIT = 25;
 const POST_PATH_REGEX = "^/(blog/post/)?[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/]+/?$";
-const CONTINENT_UNKNOWN_RAW = "(not set)";
 
 export interface PostRef {
     title: string;
     url: string;
 }
-
-const parseMetricValue = (row: AnalyticsRow | undefined, index: number): number => {
-    const raw = row?.metricValues?.[index]?.value;
-
-    return raw ? Number(raw) : 0;
-};
 
 export const mapTotals = (rows: AnalyticsRow[] | null | undefined): AnalyticsTotals => {
     const row = rows?.[0];
@@ -52,6 +44,15 @@ export const mapViewsPerMonth = (rows: AnalyticsRow[] | null | undefined): Views
         }))
         .filter((entry) => entry.month !== "")
         .sort((a, b) => a.month.localeCompare(b.month));
+
+export const mapViewsPerWeek = (rows: AnalyticsRow[] | null | undefined): ViewsPerWeek[] =>
+    (rows ?? [])
+        .map((row) => ({
+            week: dimensionValue(row, 0),
+            views: parseMetricValue(row, 0),
+        }))
+        .filter((entry) => entry.week !== "")
+        .sort((a, b) => a.week.localeCompare(b.week));
 
 export const normalizePostPathKey = (path: string): string =>
     path
@@ -107,6 +108,7 @@ export const mapReportsToAnalyticsStats = (
     deviceRows: AnalyticsRow[] | null | undefined,
     browserRows: AnalyticsRow[] | null | undefined,
     osRows: AnalyticsRow[] | null | undefined,
+    viewsPerWeekRows: AnalyticsRow[] | null | undefined,
     resolvePost: (key: string) => PostRef | null,
 ): AnalyticsStats => {
     const viewsPerMonth = mapViewsPerMonth(viewsPerMonthRows);
@@ -114,10 +116,9 @@ export const mapReportsToAnalyticsStats = (
     return {
         totals: mapTotals(totalsRows),
         viewsPerMonth,
+        viewsPerWeek: mapViewsPerWeek(viewsPerWeekRows),
         topPosts: aggregateTopPosts(topPostsRows, resolvePost),
-        byContinent: mapDimensionCounts(continentRows, (label) =>
-            label === CONTINENT_UNKNOWN_RAW ? "Unknown" : label,
-        ),
+        byContinent: mapDimensionCounts(continentRows, normalizeContinent),
         byDevice: mapDimensionCounts(deviceRows),
         byBrowser: mapDimensionCounts(browserRows),
         byOs: mapDimensionCounts(osRows),
@@ -138,16 +139,9 @@ const buildPostResolver = (): ((key: string) => PostRef | null) => {
     return (key: string): PostRef | null => byKey.get(key) ?? null;
 };
 
-export const getAnalyticsStats = async (): Promise<AnalyticsStats | null> => {
+export const getAnalyticsStats = async (today: Date = new Date()): Promise<AnalyticsStats | null> => {
     try {
-        const config = readAnalyticsConfig();
-        const client = new BetaAnalyticsDataClient({
-            credentials: {
-                client_email: config?.clientEmail,
-                private_key: config?.privateKey,
-            },
-        });
-        const property = `properties/${config?.propertyId}`;
+        const { client, property } = createAnalyticsClient();
         const dateRanges = [{ startDate: LIFETIME_START_DATE, endDate: TODAY }];
 
         const [totalsResponse] = await client.runReport({
@@ -201,7 +195,7 @@ export const getAnalyticsStats = async (): Promise<AnalyticsStats | null> => {
             dimensions: [{ name: "browser" }],
             metrics: [{ name: "totalUsers" }],
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
-            limit: DIMENSION_BREAKDOWN_LIMIT,
+            limit: DIMENSION_FETCH_LIMIT,
         });
 
         const [osResponse] = await client.runReport({
@@ -210,7 +204,15 @@ export const getAnalyticsStats = async (): Promise<AnalyticsStats | null> => {
             dimensions: [{ name: "operatingSystem" }],
             metrics: [{ name: "totalUsers" }],
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
-            limit: DIMENSION_BREAKDOWN_LIMIT,
+            limit: DIMENSION_FETCH_LIMIT,
+        });
+
+        const [viewsPerWeekResponse] = await client.runReport({
+            property,
+            dateRanges: [{ startDate: toDateString(weeklyWindowStart(today)), endDate: TODAY }],
+            dimensions: [{ name: "isoYearIsoWeek" }],
+            metrics: [{ name: "screenPageViews" }],
+            orderBys: [{ dimension: { dimensionName: "isoYearIsoWeek" } }],
         });
 
         return mapReportsToAnalyticsStats(
@@ -221,6 +223,7 @@ export const getAnalyticsStats = async (): Promise<AnalyticsStats | null> => {
             deviceResponse.rows,
             browserResponse.rows,
             osResponse.rows,
+            viewsPerWeekResponse.rows,
             buildPostResolver(),
         );
     } catch (error) {
@@ -230,11 +233,26 @@ export const getAnalyticsStats = async (): Promise<AnalyticsStats | null> => {
     }
 };
 
-export const getAnalyticsData = async (): Promise<AnalyticsData> => {
-    const ga4 = await getAnalyticsStats();
+const getAgentStatsFor = async (today: Date) => {
+    try {
+        const { client, property } = createAnalyticsClient();
 
-    return {
-        allTime: mergeAllTime(HISTORICAL_ANALYTICS, ga4),
-        ga4,
-    };
+        return await getAgentStats(client, property, today);
+    } catch (error) {
+        console.error("GA4 agent client failed; hiding the AI agent charts:", error);
+
+        return null;
+    }
+};
+
+export const getAnalyticsData = async (today: Date = new Date()): Promise<AnalyticsData> => {
+    const people = await getAnalyticsStats(today);
+
+    if (people === null) {
+        return { allTime: mergeAllTime(HISTORICAL_ANALYTICS, null, today), ga4: null, agents: null };
+    }
+
+    const { ga4, agents } = mergeAgentStats(people, await getAgentStatsFor(today), today);
+
+    return { allTime: mergeAllTime(HISTORICAL_ANALYTICS, ga4, today), ga4, agents };
 };
