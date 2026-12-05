@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect } from "vitest";
 import { fromGaYearMonth, isArchiveMonth, lastFinishedMonth, missingMonths, monthDateRange } from "./archive-months";
 
 describe("archive-months", () => {
@@ -18,18 +18,59 @@ describe("archive-months", () => {
     });
 
     describe("lastFinishedMonth", () => {
-        it("is the month before the current UTC month", () => {
+        let originalTimeZone: string | undefined;
+
+        beforeEach(() => {
+            originalTimeZone = process.env.TZ;
+        });
+
+        afterEach(() => {
+            if (originalTimeZone === undefined) {
+                delete process.env.TZ;
+            } else {
+                process.env.TZ = originalTimeZone;
+            }
+        });
+
+        it("is the previous month once the settle margin has passed", () => {
             expect(lastFinishedMonth(new Date("2026-12-05T06:00:00Z"))).toBe("2026-11");
+            expect(lastFinishedMonth(new Date("2026-12-31T23:59:59Z"))).toBe("2026-11");
         });
 
         it("crosses the year boundary", () => {
             expect(lastFinishedMonth(new Date("2027-01-04T06:00:00Z"))).toBe("2026-12");
+            expect(lastFinishedMonth(new Date("2027-01-03T23:59:59Z"))).toBe("2026-11");
         });
 
-        it("uses UTC at a month edge", () => {
-            expect(lastFinishedMonth(new Date("2026-12-31T23:59:59Z"))).toBe("2026-11");
-            expect(lastFinishedMonth(new Date("2026-12-01T00:00:00Z"))).toBe("2026-11");
+        it("counts a month as finished only from the 4th of the next month, UTC", () => {
+            expect(lastFinishedMonth(new Date("2026-12-03T23:59:59Z"))).toBe("2026-10");
+            expect(lastFinishedMonth(new Date("2026-12-04T00:00:00Z"))).toBe("2026-11");
         });
+
+        it("keeps the previous month open for the whole of the 1st to the 3rd", () => {
+            expect(lastFinishedMonth(new Date("2026-12-01T00:00:00Z"))).toBe("2026-10");
+            expect(lastFinishedMonth(new Date("2026-12-02T12:00:00Z"))).toBe("2026-10");
+        });
+
+        it("handles the short February margin", () => {
+            expect(lastFinishedMonth(new Date("2027-03-03T23:59:59Z"))).toBe("2027-01");
+            expect(lastFinishedMonth(new Date("2027-03-04T00:00:00Z"))).toBe("2027-02");
+        });
+
+        it.each(["America/Los_Angeles", "Pacific/Kiritimati"])(
+            "reads the edge in UTC, whatever the local zone (%s)",
+            (zone) => {
+                process.env.TZ = zone;
+                const justBefore = new Date("2026-12-03T23:59:59Z");
+                const justAfter = new Date("2026-12-04T00:00:00Z");
+
+                expect(
+                    justBefore.getDate() !== justBefore.getUTCDate() || justAfter.getDate() !== justAfter.getUTCDate(),
+                ).toBe(true);
+                expect(lastFinishedMonth(justBefore)).toBe("2026-10");
+                expect(lastFinishedMonth(justAfter)).toBe("2026-11");
+            },
+        );
     });
 
     describe("monthDateRange", () => {

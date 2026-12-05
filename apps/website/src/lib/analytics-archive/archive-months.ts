@@ -8,8 +8,14 @@ export const fromGaYearMonth = (yearMonth: string): string => `${yearMonth.slice
 
 const toYearMonthKey = (month: string): string => month.replace("-", "");
 
-export const lastFinishedMonth = (now: Date): string =>
-    fromGaYearMonth(toMonthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))));
+const SETTLE_DAYS = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const lastFinishedMonth = (now: Date): string => {
+    const settled = new Date(now.getTime() - SETTLE_DAYS * DAY_MS);
+
+    return fromGaYearMonth(toMonthKey(new Date(Date.UTC(settled.getUTCFullYear(), settled.getUTCMonth() - 1, 1))));
+};
 
 export const monthDateRange = (month: string): { startDate: string; endDate: string } => {
     const year = Number(month.slice(0, 4));

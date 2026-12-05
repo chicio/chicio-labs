@@ -8,7 +8,8 @@ time. This folder is what keeps that from happening to GA4.
 ## What the files are
 
 One file per finished month, `YYYY-MM.json`, from the first month GA4 holds data for (2022-09) to the last finished
-month (UTC). Each file holds GA4's own answers for that month, as GA4 returned them: dimension values and metric values,
+month (UTC): a month counts as finished only from the 4th of the next month, so a run on the 1st to the 3rd never
+freezes a month GA4 is still revising (the Measurement Protocol accepts events up to 72 hours late). Each file holds GA4's own answers for that month, as GA4 returned them: dimension values and metric values,
 raw (a `date` is GA4's `yyyymmdd`, a `pagePath` is the raw path), never figures computed by `/blog/stats`, so the archive
 does not depend on how the Website reads them today.
 
@@ -32,6 +33,9 @@ How to tell the traffic apart:
 - Per page, the same split lives in `pages` (the `contentType` of its page views: `markdown` for past agent views) and
   `pageAgentFetches` (Agent Fetches).
 - Weekly figures and the date of the first Agent Fetch can be rebuilt from `daily`.
+- `daily` sessions are split by `eventName`, so summing them overcounts: one session appears in every event row it
+  fired (in 2022-09 the daily sessions sum to 12,799 against `totals.sessions` 3,587). The month's sessions are in
+  `totals`.
 
 The raw agent string of a request is not archived.
 
@@ -44,7 +48,8 @@ monthly figures: summing them over several months counts a returning visitor onc
 ## How the files are written
 
 The `Analytics Archive` workflow (`.github/workflows/analytics-archive.yml`) runs on the 4th of every month, 06:00 UTC,
-and can be started by hand. It fills every finished month missing from this folder, so a missed run heals on the next,
+and can be started by hand (a manual run on the 1st to the 3rd stops at the month before, like the scheduled one). It
+fills every finished month missing from this folder, so a missed run heals on the next,
 and it commits straight to `main`.
 
 - **A month is a new file, never an edit.** The job never rewrites an archived month. To redo one, delete its file in a
