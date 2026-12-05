@@ -152,5 +152,31 @@ test.describe("Blog section", () => {
             const response = await page.goto("/blog/tag/react-native");
             expect(response?.status()).toBe(200);
         });
+
+        test("lists the posts of a tag that has a hyphen in its name", async ({ page }) => {
+            await page.goto("/blog/tag/objective-c");
+            await expect(page.getByRole("heading", { name: /^objective-c \(\d+\)$/, level: 1 })).toBeVisible();
+            await expect(page.getByRole("heading", { name: "objective-c (0)", level: 1 })).toHaveCount(0);
+            await expect(
+                page.getByRole("link", {
+                    name: "Web to native code communication on iOS using WKScriptMessageHandler",
+                }),
+            ).toBeVisible();
+        });
+
+        test("has a canonical url without a trailing slash", async ({ page }) => {
+            await page.goto("/blog/tag/react-native");
+            await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/blog\/tag\/react-native$/);
+        });
+
+        test("redirects the url with a trailing slash to the one without", async ({ page }) => {
+            await page.goto("/blog/tag/react-native/");
+            await expect(page).toHaveURL(/\/blog\/tag\/react-native$/);
+        });
+
+        test("answers 404 to a tag that does not exist", async ({ page }) => {
+            const response = await page.goto("/blog/tag/not-a-real-tag");
+            expect(response?.status()).toBe(404);
+        });
     });
 });
