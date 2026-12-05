@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import manifest from "./manifest";
+import { siteMetadata } from "@/types/configuration/site-metadata";
 
 describe("manifest", () => {
     describe("output shape", () => {
@@ -7,6 +8,12 @@ describe("manifest", () => {
             const result = manifest();
             expect(result.name).toBe("Fabrizio Duroni");
             expect(result.short_name).toBe("Fabrizio Duroni");
+        });
+
+        it("describes the site with the site description, not its title", () => {
+            const result = manifest();
+            expect(result.description).toBe(siteMetadata.description);
+            expect(result.description).not.toBe(siteMetadata.title);
         });
 
         it("sets dark Matrix theme colors", () => {

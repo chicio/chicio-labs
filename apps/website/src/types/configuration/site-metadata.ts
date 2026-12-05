@@ -1,7 +1,8 @@
 export const siteMetadata = {
     title: "Fabrizio Duroni | Chicio Coding",
+    brand: "Chicio Coding",
     description:
-        "Official blog chicio coding. Property of Fabrizio Duroni. Main skills: mobile application development, computer graphics, web development.",
+        "Fabrizio Duroni's blog about software engineering: mobile, web and backend development, computer graphics, AI-assisted coding, and a complete DSA course.",
     siteUrl: "https://www.fabrizioduroni.it",
     featuredImage: "/chicio-coding-feature-graphic.jpg",
     author: "Fabrizio Duroni",

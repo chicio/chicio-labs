@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     return {
         name: siteMetadata.author,
         short_name: siteMetadata.author,
-        description: siteMetadata.title,
+        description: siteMetadata.description,
         start_url: "/",
         display: "standalone",
         background_color: "#001100",
