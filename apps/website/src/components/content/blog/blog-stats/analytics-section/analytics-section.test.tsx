@@ -43,6 +43,7 @@ const agents: AgentAnalytics = {
         all: {
             granularity: "month",
             points: [
+                { bucket: "202604", people: 70, agents: null },
                 { bucket: "202605", people: 80, agents: 20 },
                 { bucket: "202606", people: 90, agents: 30 },
             ],
@@ -129,10 +130,15 @@ describe("AnalyticsSection", () => {
             expect(screen.getByRole("heading", { level: 2, name: "AI agents by family" })).toBeInTheDocument();
         });
 
-        it("says since when the agent traffic began and since which day the families are counted", () => {
+        it("says the series starts with GA4, since when AI agents are counted and since which day the families are", () => {
             render(<AnalyticsSection allTime={allTime} ga4={ga4} agents={agents} />);
 
-            expect(screen.getByText(/split into people and AI agents, since May 2026/)).toBeInTheDocument();
+            expect(
+                screen.getByText(
+                    /split into people and AI agents, starting with GA4 in January 2024\. AI agents are counted since May 2026\./,
+                ),
+            ).toBeInTheDocument();
+            expect(screen.queryByText(/The bar is the total/)).not.toBeInTheDocument();
             expect(screen.getByText(/Counted since 5 December 2026/)).toBeInTheDocument();
         });
 
@@ -194,18 +200,45 @@ describe("AnalyticsSection", () => {
         it("switches only its own chart to the selected period", () => {
             render(<AnalyticsSection allTime={allTime} ga4={ga4} agents={agents} />);
 
-            expect(screen.queryByText("No AI agent traffic has been recorded in this period yet.")).toBeNull();
+            expect(screen.queryByText("No traffic has been recorded in this period yet.")).toBeNull();
             expect(screen.queryByText("No Agent Fetches have been recorded in this period yet.")).toBeNull();
 
             const threeMonths = screen.getAllByRole("button", { name: "3 months" });
             fireEvent.click(threeMonths[1]);
 
-            expect(screen.getByText("No AI agent traffic has been recorded in this period yet.")).toBeInTheDocument();
+            expect(screen.getByText("No traffic has been recorded in this period yet.")).toBeInTheDocument();
             expect(screen.queryByText("No Agent Fetches have been recorded in this period yet.")).toBeNull();
 
             fireEvent.click(threeMonths[2]);
 
             expect(screen.getByText("No Agent Fetches have been recorded in this period yet.")).toBeInTheDocument();
+        });
+
+        it("redraws a chart from scratch when its period changes", () => {
+            render(<AnalyticsSection allTime={allTime} ga4={ga4} agents={agents} />);
+
+            const switcher = screen.getAllByRole("button", { name: "12 months" })[1];
+            let panel = switcher.parentElement;
+
+            while (panel && !panel.querySelector(".recharts-responsive-container")) {
+                panel = panel.parentElement;
+            }
+
+            const before = panel?.querySelector(".recharts-responsive-container");
+
+            fireEvent.click(switcher);
+
+            const after = panel?.querySelector(".recharts-responsive-container");
+
+            expect(before).not.toBeNull();
+            expect(after).toBeInTheDocument();
+            expect(before?.isConnected).toBe(false);
+        });
+
+        it("centres the period selector above the chart", () => {
+            render(<AnalyticsSection allTime={allTime} ga4={ga4} agents={agents} />);
+
+            expect(screen.getAllByRole("button", { name: "3 months" })[1].closest(".justify-center")).not.toBeNull();
         });
 
         it("returns to the full range when All is selected again", () => {
@@ -214,7 +247,7 @@ describe("AnalyticsSection", () => {
             fireEvent.click(screen.getAllByRole("button", { name: "3 months" })[1]);
             fireEvent.click(screen.getAllByRole("button", { name: "All" })[0]);
 
-            expect(screen.queryByText("No AI agent traffic has been recorded in this period yet.")).toBeNull();
+            expect(screen.queryByText("No traffic has been recorded in this period yet.")).toBeNull();
         });
     });
 });

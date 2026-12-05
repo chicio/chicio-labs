@@ -35,11 +35,11 @@ export const PeriodChartPanel = <Data,>({
     return (
         <ChartPanel title={title} description={description}>
             {selectable && (
-                <div className="mb-5 flex">
+                <div className="mb-5 flex justify-center">
                     <SegmentedControl options={options} value={period} onChange={setPeriod} />
                 </div>
             )}
-            <Chart data={byPeriod[period]} />
+            <Chart key={period} data={byPeriod[period]} />
         </ChartPanel>
     );
 };

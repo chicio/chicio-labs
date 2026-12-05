@@ -31,8 +31,8 @@ export const AnalyticsSection: FC<AnalyticsSectionProps> = ({ allTime, ga4, agen
         : `Totals are estimated from Universal Analytics (${historicalWindow.start} – ${historicalWindow.end}); live analytics is not configured yet.`;
     const sinceLabel = ga4 && ga4.since !== "" ? formatAnalyticsMonth(ga4.since) : "";
     const viewsNote = `Page views, monthly (weekly over the last 3 months), AI agents included. The dashed line before 2022 is an estimated distribution of the archived Universal Analytics total (${historicalWindow.start} – ${historicalWindow.end}); the solid line is live GA4 data${sinceLabel !== "" ? ` since ${sinceLabel}` : ""}. ${COOKIE_COUNT_NOTE}`;
-    const agentsSince = agents?.peopleVsAgents.all.points[0]?.bucket;
-    const peopleVsAgentsNote = `Page views split into people and AI agents${agentsSince ? `, since ${formatAnalyticsMonth(agentsSince)}` : ""}. The bar is the total; the top part is the AI agents. ${COOKIE_COUNT_NOTE}`;
+    const agentsSince = agents?.peopleVsAgents.all.points.find((point) => point.agents !== null)?.bucket;
+    const peopleVsAgentsNote = `Page views split into people and AI agents, starting with GA4${sinceLabel !== "" ? ` in ${sinceLabel}` : ""}. AI agents are counted${agentsSince ? ` since ${formatAnalyticsMonth(agentsSince)}` : " from the first AI agent visit on"}. ${COOKIE_COUNT_NOTE}`;
     const families = agents?.families ?? null;
     const familiesNote =
         families === null || families.since === ""
