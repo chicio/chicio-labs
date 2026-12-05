@@ -154,7 +154,7 @@ npm run release          # Release with conventional changelog
 - **No Functions in JSX**: `react/jsx-no-bind` enforced at error. Curry handlers in the store.
 - **Content as MDX**: Filesystem-as-database. See `.claude/rules/mdx-content.md`
 - **Co-located Images**: Blog post images live in `<post-dir>/media/`, other content images in `apps/website/src/content/<section>/media/` (the folder MUST be named `media` — the copy script keys off that path segment). A build-time script (`apps/website/src/lib/images/copy-content-media.ts`) mirrors them to `public/media/content/`. The `public/media/content/` directory is gitignored and regenerated on every build.
-- **API Routes**: Chat (Groq + Upstash Vector RAG) and Contact (Resend). See `.claude/rules/api-routes.md`
+- **API Routes**: Chat (Groq + Upstash Vector RAG), Contact (Resend) and Page View (Anonymous Page Views to GA4 Measurement Protocol). See `.claude/rules/api-routes.md`
 - **Testing**: Automated suite — Vitest (node project for `lib/**`, jsdom + RTL for `components/**`), Playwright e2e, plus lint + typecheck + build; CI gates on coverage thresholds. agent-browser for local live-QA. See `.claude/rules/testing.md`
 
 ## Code Style
