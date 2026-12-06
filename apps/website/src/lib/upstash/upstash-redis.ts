@@ -22,6 +22,10 @@ export const setExpirationFor = async (key: string, expirationSeconds: number): 
     await redis.expire(key, expirationSeconds);
 };
 
+export const setExpirationIfNoneFor = async (key: string, expirationSeconds: number): Promise<void> => {
+    await redis.expire(key, expirationSeconds, "NX");
+};
+
 export const incrementValueByOneFor = async (key: string): Promise<number> => {
     const newValue = await redis.incr(key);
     return newValue;

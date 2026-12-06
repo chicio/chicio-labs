@@ -107,15 +107,22 @@ describe("analytics", () => {
         describe("agent reports", () => {
             const today = new Date("2026-12-05T12:00:00Z");
             const config = { propertyId: "123456", clientEmail: "sa@example.com", privateKey: "key" };
-            type Request = { dimensionFilter?: unknown; dimensions?: { name: string }[] };
+            type Request = { dimensionFilter?: unknown; dimensions?: { name: string }[]; metrics?: { name: string }[] };
 
-            const isAgentRequest = (request: Request) =>
-                request.dimensionFilter !== undefined && !isPostsRequest(request);
-            const isPostsRequest = (request: Request) => request.dimensions?.[0]?.name === "pagePath";
-            const peopleRows = (request: Request) =>
-                request.dimensions?.[0]?.name === "yearMonth"
-                    ? [{ dimensionValues: [{ value: "202611" }], metricValues: [{ value: "100" }] }]
-                    : [{ metricValues: [{ value: "100" }, { value: "50" }, { value: "60" }] }];
+            const isAgentRequest = (request: Request) => {
+                const filter = JSON.stringify(request.dimensionFilter ?? null);
+
+                return filter.includes("agent_fetch") || filter.includes("markdown");
+            };
+            const peopleRows = (request: Request) => {
+                if (request.dimensions?.[0]?.name === "yearMonth") {
+                    return [{ dimensionValues: [{ value: "202611" }], metricValues: [{ value: "100" }] }];
+                }
+
+                return request.metrics?.length === 2
+                    ? [{ metricValues: [{ value: "50" }, { value: "60" }] }]
+                    : [{ metricValues: [{ value: "100" }] }];
+            };
 
             beforeEach(() => {
                 mockReadAnalyticsConfig.mockReturnValue(config);
@@ -189,6 +196,39 @@ describe("analytics", () => {
                 expect(agents?.families).toBeNull();
             });
 
+            it("leaves Anonymous Page Views out of users, sessions and the four audiences, and keeps them in page views", async () => {
+                mockRunReport.mockResolvedValue([{ rows: [] }]);
+
+                await getAnalyticsData(today);
+
+                const peopleCalls = mockRunReport.mock.calls
+                    .map(([request]) => request as Request)
+                    .filter((request) => !isAgentRequest(request));
+                const notAnonymous = JSON.stringify({
+                    notExpression: {
+                        filter: { fieldName: "contentType", stringFilter: { matchType: "EXACT", value: "anonymous" } },
+                    },
+                });
+                const metricNames = (request: Request) => request.metrics?.map((metric) => metric.name);
+                const visitorCalls = peopleCalls.filter((request) => metricNames(request)?.includes("sessions"));
+                const audienceCalls = peopleCalls.filter((request) =>
+                    ["continent", "deviceCategory", "browser", "operatingSystem"].includes(
+                        request.dimensions?.[0]?.name ?? "",
+                    ),
+                );
+                const viewCalls = peopleCalls.filter((request) => metricNames(request)?.includes("screenPageViews"));
+
+                expect(visitorCalls).toHaveLength(1);
+                expect(audienceCalls).toHaveLength(4);
+                [...visitorCalls, ...audienceCalls].forEach((request) => {
+                    expect(JSON.stringify(request.dimensionFilter)).toBe(notAnonymous);
+                });
+                expect(viewCalls.length).toBeGreaterThanOrEqual(4);
+                viewCalls.forEach((request) => {
+                    expect(JSON.stringify(request.dimensionFilter ?? null)).not.toContain("anonymous");
+                });
+            });
+
             it("filters every agent report to agent events and the family reports to agent_fetch", async () => {
                 mockRunReport.mockResolvedValue([{ rows: [] }]);
 
@@ -237,15 +277,16 @@ describe("analytics", () => {
 
     describe("mapTotals", () => {
         it("returns zeroed totals when rows are missing", () => {
-            expect(mapTotals(null)).toEqual({ pageViews: 0, users: 0, sessions: 0 });
-            expect(mapTotals(undefined)).toEqual({ pageViews: 0, users: 0, sessions: 0 });
-            expect(mapTotals([])).toEqual({ pageViews: 0, users: 0, sessions: 0 });
+            expect(mapTotals(null, null)).toEqual({ pageViews: 0, users: 0, sessions: 0 });
+            expect(mapTotals(undefined, undefined)).toEqual({ pageViews: 0, users: 0, sessions: 0 });
+            expect(mapTotals([], [])).toEqual({ pageViews: 0, users: 0, sessions: 0 });
         });
 
-        it("maps the first row's metric values positionally", () => {
-            const rows = [{ metricValues: [{ value: "1000" }, { value: "800" }, { value: "900" }] }];
+        it("takes the page views from the unfiltered report and users and sessions from the filtered one", () => {
+            const pageViewsRows = [{ metricValues: [{ value: "1000" }] }];
+            const visitorsRows = [{ metricValues: [{ value: "800" }, { value: "900" }] }];
 
-            expect(mapTotals(rows)).toEqual({ pageViews: 1000, users: 800, sessions: 900 });
+            expect(mapTotals(pageViewsRows, visitorsRows)).toEqual({ pageViews: 1000, users: 800, sessions: 900 });
         });
     });
 
@@ -344,7 +385,8 @@ describe("analytics", () => {
 
     describe("mapReportsToAnalyticsStats", () => {
         it("wires totals, views-per-month, top posts, and dimension breakdowns from raw GA rows", () => {
-            const totalsRows = [{ metricValues: [{ value: "1000" }, { value: "800" }, { value: "900" }] }];
+            const pageViewsRows = [{ metricValues: [{ value: "1000" }] }];
+            const visitorsRows = [{ metricValues: [{ value: "800" }, { value: "900" }] }];
             const viewsPerMonthRows = [
                 { dimensionValues: [{ value: "202403" }], metricValues: [{ value: "50" }] },
                 { dimensionValues: [{ value: "202401" }], metricValues: [{ value: "100" }] },
@@ -368,7 +410,8 @@ describe("analytics", () => {
 
             expect(
                 mapReportsToAnalyticsStats(
-                    totalsRows,
+                    pageViewsRows,
+                    visitorsRows,
                     viewsPerMonthRows,
                     topPostsRows,
                     continentRows,
@@ -401,7 +444,9 @@ describe("analytics", () => {
         });
 
         it("returns zeroed totals, empty arrays, and an empty since when every report is empty", () => {
-            expect(mapReportsToAnalyticsStats(null, null, null, null, null, null, null, null, () => null)).toEqual({
+            expect(
+                mapReportsToAnalyticsStats(null, null, null, null, null, null, null, null, null, () => null),
+            ).toEqual({
                 totals: { pageViews: 0, users: 0, sessions: 0 },
                 viewsPerMonth: [],
                 viewsPerWeek: [],
