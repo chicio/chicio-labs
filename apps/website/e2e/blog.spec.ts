@@ -51,6 +51,29 @@ test.describe("Blog section", () => {
             await expect(page).toHaveURL(/\/blog\/post\//);
         });
 
+        test("no framer-motion element also transitions transform in CSS", async ({ page }) => {
+            // Since framer-motion 14.2, Safari replays a motion element's slide as a CSS transition from its
+            // starting position when a CSS transition also covers `transform`: the sticky breadcrumb and the
+            // reading progress bar each flickered in twice. Chromium hides it, so the guard is the style itself.
+            await page.goto("/blog/post/2026/06/01/app-js-conf-2026");
+            const transitionedByCss = await page.locator("[style*='transform']").evaluateAll((elements) =>
+                elements
+                    .filter((element) => {
+                        const style = getComputedStyle(element);
+                        const properties = style.transitionProperty.split(",").map((value) => value.trim());
+                        const durations = style.transitionDuration.split(",").map((value) => parseFloat(value));
+
+                        return properties.some(
+                            (property, index) =>
+                                (property === "transform" || property === "all") &&
+                                durations[index % durations.length] > 0,
+                        );
+                    })
+                    .map((element) => element.outerHTML.slice(0, 160)),
+            );
+            expect(transitionedByCss).toEqual([]);
+        });
+
         test("renders the giscus live comments widget", async ({ page }) => {
             await page.goto("/blog/post/2026/06/01/app-js-conf-2026");
             await expect(page.locator("giscus-widget")).toBeAttached();
