@@ -1,15 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const {
-    mockGetValueFor,
-    mockIncrementValueByOneFor,
-    mockSetExpirationFor,
-    mockSetExpirationIfNoneFor,
-    mockSetValueFor,
-} = vi.hoisted(() => ({
+const { mockGetValueFor, mockIncrementValueByOneFor, mockSetExpirationIfNoneFor, mockSetValueFor } = vi.hoisted(() => ({
     mockGetValueFor: vi.fn(),
     mockIncrementValueByOneFor: vi.fn(),
-    mockSetExpirationFor: vi.fn(),
     mockSetExpirationIfNoneFor: vi.fn(),
     mockSetValueFor: vi.fn(),
 }));
@@ -17,7 +10,6 @@ const {
 vi.mock("../upstash/upstash-redis", () => ({
     getValueFor: mockGetValueFor,
     incrementValueByOneFor: mockIncrementValueByOneFor,
-    setExpirationFor: mockSetExpirationFor,
     setExpirationIfNoneFor: mockSetExpirationIfNoneFor,
     setValueFor: mockSetValueFor,
 }));
@@ -76,7 +68,6 @@ describe("rate-limit", () => {
         beforeEach(() => {
             vi.clearAllMocks();
             mockIncrementValueByOneFor.mockResolvedValue(1);
-            mockSetExpirationFor.mockResolvedValue(undefined);
             mockSetExpirationIfNoneFor.mockResolvedValue(undefined);
             mockSetValueFor.mockResolvedValue(undefined);
         });

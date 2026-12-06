@@ -8,19 +8,11 @@ vi.mock("@upstash/redis", () => ({
     },
 }));
 
-import { setExpirationFor, setExpirationIfNoneFor } from "./upstash-redis";
+import { setExpirationIfNoneFor } from "./upstash-redis";
 
 describe("upstash-redis", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-    });
-
-    describe("setExpirationFor", () => {
-        it("sets the expiry unconditionally, pushing it forward when the key already has one", async () => {
-            await setExpirationFor("key", 600);
-
-            expect(mockExpire).toHaveBeenCalledWith("key", 600);
-        });
     });
 
     describe("setExpirationIfNoneFor", () => {

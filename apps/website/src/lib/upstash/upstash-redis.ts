@@ -18,10 +18,6 @@ export const setValueFor = async <T>(key: string, value: T, expirationSeconds?: 
     }
 };
 
-export const setExpirationFor = async (key: string, expirationSeconds: number): Promise<void> => {
-    await redis.expire(key, expirationSeconds);
-};
-
 export const setExpirationIfNoneFor = async (key: string, expirationSeconds: number): Promise<void> => {
     await redis.expire(key, expirationSeconds, "NX");
 };

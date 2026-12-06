@@ -1,4 +1,4 @@
-import { getValueFor, incrementValueByOneFor, setExpirationFor, setValueFor } from "../upstash/upstash-redis";
+import { getValueFor, incrementValueByOneFor, setExpirationIfNoneFor, setValueFor } from "../upstash/upstash-redis";
 
 const RATE_LIMIT_WINDOW = 24 * 60 * 60; // Rate limit window in seconds (24 hours)
 const FORM_SUBMIT_LIMIT = 5; // Maximum submit per IP per day
@@ -43,11 +43,9 @@ const hasReachedFormSubmitLimit = async (identifier: string): Promise<boolean> =
 
 const updateRateLimitCount = async (identifier: string): Promise<void> => {
     const key = createRateLimitKey(identifier);
-    const count = await incrementValueByOneFor(key);
+    await incrementValueByOneFor(key);
 
-    if (count === 1) {
-        await setExpirationFor(key, RATE_LIMIT_WINDOW);
-    }
+    await setExpirationIfNoneFor(key, RATE_LIMIT_WINDOW);
 };
 
 const updateThrottleTime = async (identifier: string): Promise<void> => {
@@ -71,7 +69,7 @@ export const checkRateLimitFor = async (identifier: string): Promise<RateLimitRe
         if (hasReachedLimit) {
             return {
                 success: false,
-                error: "Daily submmission limit reached. Please try again later.",
+                error: "Daily submission limit reached. Please try again later.",
             };
         }
 
@@ -85,8 +83,7 @@ export const checkRateLimitFor = async (identifier: string): Promise<RateLimitRe
 
 export const incrementRateLimit = async (identifier: string): Promise<void> => {
     try {
-        updateRateLimitCount(identifier);
-        updateThrottleTime(identifier);
+        await Promise.all([updateRateLimitCount(identifier), updateThrottleTime(identifier)]);
     } catch (error) {
         //gracefully allow on error, given upstash limits
         console.log("Rate limit increment failed:", error);
