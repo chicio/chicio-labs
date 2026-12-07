@@ -13,15 +13,15 @@ freezes a month GA4 is still revising (the Measurement Protocol accepts events u
 raw (a `date` is GA4's `yyyymmdd`, a `pagePath` is the raw path), never figures computed by `/blog/stats`, so the archive
 does not depend on how the Website reads them today.
 
-| Key                             | What it holds                                                                                         |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `totals`                        | `screenPageViews`, `totalUsers`, `sessions`, `eventCount` for the month                               |
-| `daily`                         | per `date` x `eventName` x `contentType` x `hostName`: `screenPageViews`, `sessions`, `eventCount`    |
-| `pages`                         | every `pagePath` of the whole site by `contentType` x `hostName`, with its `screenPageViews`          |
-| `pageAgentFetches`              | Agent Fetches (`agent_fetch` events) per `pagePath`, as `eventCount`                                  |
-| `breakdowns.<dimension>.people` | `totalUsers` by `continent`, `deviceCategory`, `browser`, `operatingSystem` x `hostName`, people only |
-| `breakdowns.<dimension>.agents` | the same, for agent traffic                                                                           |
-| `agentFetches`                  | Agent Fetches (`agent_fetch` events) by `agent_family` x `agent_purpose`, as `eventCount`             |
+| Key                             | What it holds                                                                                                               |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `totals`                        | `screenPageViews`, `totalUsers`, `sessions`, `eventCount` for the month                                                     |
+| `daily`                         | per `date` x `eventName` x `contentType` (x `hostName` from 2026-12): `screenPageViews`, `sessions`, `eventCount`           |
+| `pages`                         | every `pagePath` of the whole site by `contentType` (x `hostName` from 2026-12), with its `screenPageViews`                 |
+| `pageAgentFetches`              | Agent Fetches (`agent_fetch` events) per `pagePath`, as `eventCount`                                                        |
+| `breakdowns.<dimension>.people` | `totalUsers` by `continent`, `deviceCategory`, `browser` or `operatingSystem` (each x `hostName` from 2026-12), people only |
+| `breakdowns.<dimension>.agents` | the same, for agent traffic                                                                                                 |
+| `agentFetches`                  | Agent Fetches (`agent_fetch` events) by `agent_family` x `agent_purpose`, as `eventCount`                                   |
 
 Every report is `{ dimensions, metrics, rows }`, and a row is `[dimensionValues, metricValues]` in that order.
 
@@ -41,8 +41,9 @@ How to tell the traffic apart:
   Traffic: localhost from end-to-end and local runs, and Vercel previews. It was large: in 2026 GA4 saw about 3,860
   sessions (about 8,430 views) on localhost and about 200 sessions (about 890 views) on `*.vercel.app`, against about
   8,600 sessions on the production hosts. Views are not sessions: localhost averaged about 2.2 views per session over
-  the year, so estimate Test Traffic views from views, never from sessions. Only since November 2026, when the
-  end-to-end runs began accepting cookies on `/blog`, is localhost traffic all `/blog`, one view per session.
+  the year, so estimate Test Traffic views from views, never from sessions. The end-to-end runs have accepted cookies
+  on `/blog` since late June 2026, so every month from June 2026 includes their `/blog` Test Traffic: the archived
+  `/blog` views go from 60 in May 2026 to 308 in June and 1,208 in July.
   `totals` has no host name in any month: it is GA4's raw figure, Test Traffic included.
 - Past agent views are the `page_view` rows of `daily` with `contentType = markdown`. Agent Fetches, from the
   deployment that introduced them, are the `agent_fetch` rows.
@@ -58,7 +59,9 @@ The raw agent string of a request is not archived.
 ## Users do not add up
 
 `totalUsers` is a distinct count over the period it was asked for. A month's users, and every breakdown of them, are
-monthly figures: summing them over several months counts a returning visitor once per month. `screenPageViews`,
+monthly figures: summing them over several months counts a returning visitor once per month. The same holds across
+host names: a visitor seen on both `www.fabrizioduroni.it` and `fabrizioduroni.it` is in both rows, and so is a
+session that touched both. `screenPageViews`,
 `sessions` (a session counts in the month it started) and `eventCount` do add up.
 
 ## How the files are written
