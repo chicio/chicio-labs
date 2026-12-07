@@ -13,21 +13,21 @@ const withData: RunReport = async (request) => {
     switch (names(request)) {
         case "":
             return { rows: [row([], [120, 40, 55, 900])] };
-        case "date,eventName,contentType":
+        case "date,eventName,contentType,hostName":
             return {
                 rows: [
-                    row(["20260102", "page_view", "markdown"], [3, 0, 3]),
-                    row(["20260101", "page_view", "(not set)"], [7, 4, 20]),
+                    row(["20260102", "page_view", "markdown", "www.fabrizioduroni.it"], [3, 0, 3]),
+                    row(["20260101", "page_view", "(not set)", "localhost"], [7, 4, 20]),
                 ],
             };
-        case "pagePath,contentType":
-            return { rows: [row(["/b", "(not set)"], [1]), row(["/a", "markdown"], [5])] };
+        case "pagePath,contentType,hostName":
+            return { rows: [row(["/b", "(not set)", "localhost"], [1]), row(["/a", "markdown", "www.fabrizioduroni.it"], [5])] };
         case "pagePath":
             return { rows: [row(["/b"], [2]), row(["/a"], [3])] };
         case "customEvent:agent_family,customEvent:agent_purpose":
             return { rows: [] };
         default:
-            return { rows: [row(["Europe"], [10])] };
+            return { rows: [row(["Europe", "www.fabrizioduroni.it"], [10])] };
     }
 };
 
@@ -40,20 +40,20 @@ describe("archive-month", () => {
             expect(archive.totals).toEqual({ screenPageViews: 120, totalUsers: 40, sessions: 55, eventCount: 900 });
             expect(archive.daily.rows).toEqual([
                 [
-                    ["20260101", "page_view", "(not set)"],
+                    ["20260101", "page_view", "(not set)", "localhost"],
                     [7, 4, 20],
                 ],
                 [
-                    ["20260102", "page_view", "markdown"],
+                    ["20260102", "page_view", "markdown", "www.fabrizioduroni.it"],
                     [3, 0, 3],
                 ],
             ]);
-            expect(archive.daily.dimensions).toEqual(["date", "eventName", "contentType"]);
+            expect(archive.daily.dimensions).toEqual(["date", "eventName", "contentType", "hostName"]);
             expect(archive.daily.metrics).toEqual(["screenPageViews", "sessions", "eventCount"]);
-            expect(archive.pages.dimensions).toEqual(["pagePath", "contentType"]);
+            expect(archive.pages.dimensions).toEqual(["pagePath", "contentType", "hostName"]);
             expect(archive.pages.rows).toEqual([
-                [["/a", "markdown"], [5]],
-                [["/b", "(not set)"], [1]],
+                [["/a", "markdown", "www.fabrizioduroni.it"], [5]],
+                [["/b", "(not set)", "localhost"], [1]],
             ]);
             expect(archive.agentFetches.rows).toEqual([]);
         });
@@ -61,12 +61,12 @@ describe("archive-month", () => {
         it("strips query strings from page paths and merges the counts, for page views and Agent Fetches", async () => {
             const runReport: RunReport = async (request) => {
                 switch (names(request)) {
-                    case "pagePath,contentType":
+                    case "pagePath,contentType,hostName":
                         return {
                             rows: [
-                                row(["/a%3Ffbclid=1", "(not set)"], [2]),
-                                row(["/a#comment-9", "(not set)"], [3]),
-                                row(["/a", "markdown"], [4]),
+                                row(["/a%3Ffbclid=1", "(not set)", "localhost"], [2]),
+                                row(["/a#comment-9", "(not set)", "localhost"], [3]),
+                                row(["/a", "markdown", "www.fabrizioduroni.it"], [4]),
                             ],
                         };
                     case "pagePath":
@@ -79,8 +79,8 @@ describe("archive-month", () => {
             const archive = await fetchMonthArchive(runReport, "2026-01");
 
             expect(archive.pages.rows).toEqual([
-                [["/a", "(not set)"], [5]],
-                [["/a", "markdown"], [4]],
+                [["/a", "(not set)", "localhost"], [5]],
+                [["/a", "markdown", "www.fabrizioduroni.it"], [4]],
             ]);
             expect(archive.pageAgentFetches.rows).toEqual([[["/b"], [3]]]);
         });
@@ -94,8 +94,8 @@ describe("archive-month", () => {
                 "browser",
                 "operatingSystem",
             ]);
-            expect(archive.breakdowns.browser.people.rows).toEqual([[["Europe"], [10]]]);
-            expect(archive.breakdowns.browser.agents.dimensions).toEqual(["browser"]);
+            expect(archive.breakdowns.browser.people.rows).toEqual([[["Europe", "www.fabrizioduroni.it"], [10]]]);
+            expect(archive.breakdowns.browser.agents.dimensions).toEqual(["browser", "hostName"]);
         });
 
         it("runs the reports one after the other, each for the month asked", async () => {
@@ -121,8 +121,8 @@ describe("archive-month", () => {
 
         it("saves a month with little data as it is", async () => {
             const runReport: RunReport = async (request) =>
-                names(request) === "date,eventName,contentType"
-                    ? { rows: [row(["20250601", "session_start", "(not set)"], [0, 1, 2])] }
+                names(request) === "date,eventName,contentType,hostName"
+                    ? { rows: [row(["20250601", "session_start", "(not set)", "localhost"], [0, 1, 2])] }
                     : { rows: [] };
 
             const archive = await fetchMonthArchive(runReport, "2025-06");
