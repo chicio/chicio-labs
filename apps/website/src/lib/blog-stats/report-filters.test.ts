@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { exactMatch, withoutAnonymousPageViews } from "./report-filters";
+import { allOf, exactMatch, onProductionHosts, withoutAnonymousPageViews } from "./report-filters";
 
 describe("report-filters", () => {
     describe("exactMatch", () => {
@@ -16,6 +16,25 @@ describe("report-filters", () => {
                 notExpression: {
                     filter: { fieldName: "contentType", stringFilter: { matchType: "EXACT", value: "anonymous" } },
                 },
+            });
+        });
+    });
+
+    describe("onProductionHosts", () => {
+        it("keeps only the host names of the production site, so Test Traffic is left out", () => {
+            expect(onProductionHosts).toEqual({
+                filter: {
+                    fieldName: "hostName",
+                    inListFilter: { values: ["www.fabrizioduroni.it", "fabrizioduroni.it"] },
+                },
+            });
+        });
+    });
+
+    describe("allOf", () => {
+        it("requires every expression to hold", () => {
+            expect(allOf(onProductionHosts, withoutAnonymousPageViews)).toEqual({
+                andGroup: { expressions: [onProductionHosts, withoutAnonymousPageViews] },
             });
         });
     });
