@@ -21,9 +21,6 @@ const trackRequests = async (page: Page) => {
         requestedVercelSpeedInsights: () => requested.some((url) => url.includes("/_vercel/speed-insights/script.js")),
         requestedGoogleTagManager: () =>
             requested.some((url) => url.includes("googletagmanager.com")) || googleTagManagerHits.length > 0,
-        mockedGoogleTagManagerHits: () => googleTagManagerHits.length,
-        unmockedGoogleTagManagerRequests: () =>
-            requested.filter((url) => url.includes("googletagmanager.com")).length - googleTagManagerHits.length,
     };
 };
 
@@ -53,17 +50,17 @@ test.describe("Consent and analytics scripts", () => {
         expect(requests.requestedGoogleTagManager()).toBe(false);
     });
 
-    test("loads Google Analytics after the visitor accepts", async ({ page }) => {
+    test("never loads Google Analytics when the visitor accepts on a test host", async ({ page }) => {
         const requests = await trackRequests(page);
 
         await page.goto("/blog");
         const accept = page.getByRole("button", { name: /wake up/i });
         await expect(accept).toBeVisible({ timeout: 15000 });
-        expect(requests.requestedGoogleTagManager()).toBe(false);
 
         await accept.click();
 
-        await expect.poll(requests.mockedGoogleTagManagerHits).toBeGreaterThan(0);
-        expect(requests.unmockedGoogleTagManagerRequests()).toBe(0);
+        await expect(accept).toBeHidden();
+        await page.waitForLoadState("networkidle");
+        expect(requests.requestedGoogleTagManager()).toBe(false);
     });
 });

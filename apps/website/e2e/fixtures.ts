@@ -29,9 +29,34 @@ import { test as base, expect } from "@playwright/test";
  * with `page.route` that spec still drove 16 requests into the optimizer, and against pre-poisoned
  * keys its `page.reload()` hung until the 30s test timeout. On the context the worker's fetches are
  * intercepted too, and the whole suite now reaches the optimizer exactly zero times.
+ *
+ * The same context also answers Google's analytics hosts itself, so no spec can ever reach Google.
+ * The suite runs against the production build on localhost, and a spec that accepts cookies (several
+ * do, to clear the banner) would otherwise send a real page view to the production GA4 property:
+ * Test Traffic, which at its peak outnumbered the real readers. The site no longer loads the tag off
+ * its production hosts, but this is the second lock, and it keeps `gtag` and the beacons of any
+ * future spec off the network too. A page-level route still wins over a context route, so a spec
+ * that needs to observe the tag (consent.spec.ts) routes it itself.
  */
+const googleAnalyticsHosts = ["https://www.googletagmanager.com/**", "https://*.google-analytics.com/**"];
+
 export const test = base.extend({
     context: async ({ context }, use) => {
+        for (const pattern of googleAnalyticsHosts) {
+            await context.route(pattern, (route) =>
+                route.fulfill({
+                    status: route.request().method() === "GET" ? 200 : 204,
+                    contentType: "text/javascript",
+                    headers: {
+                        "access-control-allow-origin": "*",
+                        "access-control-expose-headers": "x-test-traffic",
+                        "x-test-traffic": "blocked",
+                    },
+                    body: "",
+                }),
+            );
+        }
+
         await context.route("**/_next/image**", async (route) => {
             const requestUrl = route.request().url();
             const source = new URL(requestUrl).searchParams.get("url");
