@@ -21,7 +21,12 @@ const withData: RunReport = async (request) => {
                 ],
             };
         case "pagePath,contentType,hostName":
-            return { rows: [row(["/b", "(not set)", "localhost"], [1]), row(["/a", "markdown", "www.fabrizioduroni.it"], [5])] };
+            return {
+                rows: [
+                    row(["/b", "(not set)", "localhost"], [1]),
+                    row(["/a", "markdown", "www.fabrizioduroni.it"], [5]),
+                ],
+            };
         case "pagePath":
             return { rows: [row(["/b"], [2]), row(["/a"], [3])] };
         case "customEvent:agent_family,customEvent:agent_purpose":

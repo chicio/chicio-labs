@@ -257,9 +257,7 @@ describe("analytics", () => {
 
                 expect(peopleCalls).toHaveLength(9);
                 peopleCalls.forEach((request) => {
-                    expect(JSON.stringify(request.dimensionFilter)).toContain(
-                        JSON.stringify(onProductionHostsFilter),
-                    );
+                    expect(JSON.stringify(request.dimensionFilter)).toContain(JSON.stringify(onProductionHostsFilter));
                 });
             });
 

@@ -14,7 +14,7 @@ const getHostName = () => window.location.hostname;
 
 const getServerHostName = () => "";
 
-export const useTrackingOptInStore = (enabled: boolean): StateStore<TrackingOptInState> => {
+export const useTrackingOptinStore = (enabled: boolean): StateStore<TrackingOptInState> => {
     const hostName = useSyncExternalStore(subscribe, getHostName, getServerHostName);
 
     return { state: { collecting: enabled && isProductionHost(hostName) } };
