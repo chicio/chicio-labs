@@ -71,3 +71,5 @@ No per-PR facts — those go stale.
 - [utc-tests-pass-under-ci-utc.md](utc-tests-pass-under-ci-utc.md) — `...Z` month-edge tests kill a getMonth() mutant only off-UTC; CI is UTC, so replay with TZ= both sides
 - [build-cache-off-in-vitest-timing.md](build-cache-off-in-vitest-timing.md) — build-cache `cached` is off unless NODE_ENV=production; vitest timings of content work overstate ~30x
 - [silent-drop-endpoint-real-chain-probe.md](silent-drop-endpoint-real-chain-probe.md) — always-204 endpoints: every check mocked + e2e-mocked; probe the real chain via a scratchpad vitest config rooted at apps/website
+- [host-gated-e2e-probe-via-host-resolver-rules.md](host-gated-e2e-probe-via-host-resolver-rules.md) — host-gated client feature: serve HEAD .next as www via --host-resolver-rules to prove a negative e2e fails when the gate opens
+- [doc-scale-claim-widens-measured-window.md](doc-scale-claim-widens-measured-window.md) — doc quotes a year's figure with a qualifier measured only "since November"; check each qualifier's window and ratio; date-check any cause the fix adds
