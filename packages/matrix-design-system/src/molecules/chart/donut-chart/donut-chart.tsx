@@ -2,7 +2,8 @@
 
 import { FC } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import { type DonutDatum, useDonutChartStore } from "./use-donut-chart-store";
+import type { DonutDatum } from "./donut-legend";
+import { useDonutChartStore } from "./use-donut-chart-store";
 
 export type { DonutDatum };
 
