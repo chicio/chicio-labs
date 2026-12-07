@@ -39,9 +39,11 @@ How to tell the traffic apart:
   last dimension; keep only `www.fabrizioduroni.it` and `fabrizioduroni.it` to read the production site's traffic
   (`/blog/stats` does exactly that). Months up to November 2026 have no host name, so their figures include Test
   Traffic: localhost from end-to-end and local runs, and Vercel previews. It was large: in 2026 GA4 saw about 3,860
-  sessions on localhost and about 200 on `*.vercel.app` against about 8,600 on the production hosts, most of it on
-  `/blog`, one view per session. `totals` has no host name in any month: it is GA4's raw figure, Test Traffic
-  included.
+  sessions (about 8,430 views) on localhost and about 200 sessions (about 890 views) on `*.vercel.app`, against about
+  8,600 sessions on the production hosts. Views are not sessions: localhost averaged about 2.2 views per session over
+  the year, so estimate Test Traffic views from views, never from sessions. Only since November 2026, when the
+  end-to-end runs began accepting cookies on `/blog`, is localhost traffic all `/blog`, one view per session.
+  `totals` has no host name in any month: it is GA4's raw figure, Test Traffic included.
 - Past agent views are the `page_view` rows of `daily` with `contentType = markdown`. Agent Fetches, from the
   deployment that introduced them, are the `agent_fetch` rows.
 - Per page, the same split lives in `pages` (the `contentType` of its page views: `markdown` for past agent views) and
