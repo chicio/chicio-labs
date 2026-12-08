@@ -15,6 +15,8 @@ ds-bundle/
 .ds-sync/
 playwright-report/
 test-results/
+.stryker-tmp/
+**/reports/mutation/
 public/
 apps/website/docs/analytics/*.json
 package-lock.json

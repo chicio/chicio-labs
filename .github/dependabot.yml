@@ -131,6 +131,12 @@ updates:
         patterns:
           - "serwist"
           - "@serwist/*"
+      stryker:
+        # @stryker-mutator/vitest-runner peer-depends on @stryker-mutator/core at exactly its own version
+        # (both are pinned, 10.1.1 today), and the mutation-testing workspace pins @stryker-mutator/api to
+        # the same one. A bump landing one without the others leaves a peer range nothing satisfies.
+        patterns:
+          - "@stryker-mutator/*"
       oxc:
         # Not a peer contract — oxlint and oxfmt are on independent version lines. Grouped because
         # they are one toolchain in one workspace, so a week that moves both is one review, not two.
@@ -183,6 +189,7 @@ updates:
       - dependency-name: "matrix-design-system"
       - dependency-name: "matrix-component-store"
       - dependency-name: "eslint-plugin-chicio"
+      - dependency-name: "mutation-testing"
       - dependency-name: "matrix-rain-webgpu"
       # Root `typescript` is pinned to major 6 (typescript-eslint needs its compiler API; TS 7 ships
       # none) while every workspace's own `typescript` is major 7 (the faster type checker, no

@@ -23,6 +23,8 @@ const ignores = {
         "ds-bundle/**",
         ".ds-sync/**",
         "public/**",
+        ".stryker-tmp/**",
+        "reports/**",
         "**/*.test.ts",
         "**/*.test.tsx",
         "**/*.spec.ts",
