@@ -110,7 +110,7 @@ deliberate changes (mutants) to the code and re-runs the tests: a mutant that le
 Mutant**, evidence that a behaviour has no test that would catch it. It covers the four Vitest workspaces (`apps/website`,
 `apps/labs-hub`, `packages/matrix-design-system`, `packages/labs-catalog`) and runs on the **changed lines** of a Work
 Unit only, never on whole files or workspaces by default. The code lives in `packages/mutation-testing/` (the shared
-Stryker config, the className ignorer and the runner); each workspace has a three-line `stryker.config.mjs` over it.
+Stryker config, the className ignorer and the runner); each workspace has a `stryker.config.mjs` of a few lines over it (the website's also raises `timeoutMS`).
 
 **It is review input, not a check** ([ADR-0003](../../claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
 There is no mutation-score threshold, it is neither a Unit Check nor a Full Check, and it runs in neither `ci.yml` nor the
@@ -133,7 +133,9 @@ npm run test:mutation -- <path>[:<startLine>-<endLine>] [more paths...]
 - The explicit form mutates the given files, or line ranges of them: this is the deliberate audit, and the way to re-run
   a disputed file.
 - It does not fan out through Turborepo: it groups the targets by workspace, builds what each depends on, then runs
-  Stryker inside each workspace. Expect 5 to 35 seconds per changed file.
+  Stryker inside each workspace. The cost is dominated by whole-suite runs: the website's dry run alone takes about
+  85 seconds, and a mutant that no test loads (a static initialiser, a file outside every import graph) reruns the whole
+  suite, about 2 minutes per wave of four. Budget minutes for the website, seconds for the small workspaces.
 - **Exit code**: 0 when it ran (with or without Surviving Mutants) or skipped; 1 on error (Stryker crashed, a report is
   missing, git failed). A crash is reported as `error`, never as skipped.
 
@@ -144,17 +146,24 @@ Mutation testing: ran
 Surviving Mutants: 2
 M1 apps/website/src/lib/x.ts:12:9 ConditionalExpression → false
 M2 apps/website/src/lib/x.ts:20:5 BlockStatement → {} (no coverage)
+M3 apps/website/src/lib/x.ts:31:12 StringLiteral → "" (timeout)
 ```
 
 The first line is `Mutation testing: ran`, or `skipped (<reason>)` or `error (<reason>)`; `Surviving Mutants: 0` follows a run
-with none. A Surviving Mutant is every mutant Stryker reports `Survived` or `NoCoverage` (suffixed ` (no coverage)`),
-numbered `M1...` per run in file and line order; the replacement is the mutated code, trimmed to 60 characters.
+with none. A Surviving Mutant is every mutant Stryker reports `Survived` (no suffix), `NoCoverage` (suffixed
+` (no coverage)`) or `Timeout` (suffixed ` (timeout)`), numbered `M1...` per run in file and line order; the replacement
+is the mutated code, trimmed to 60 characters. Stryker counts a `Timeout` as detected, but a mutant that reruns the
+whole suite can time out without any test noticing it, so the runner never lets one read as a clean report. A
+` (timeout)` survivor is labelled like any other; one whose mutant makes the code loop forever (existing tests hang on
+it, so no new test can be written) is labelled **killed**, with that reason and no new test.
 
 ### Labelling Surviving Mutants
 
 The implementer runs it in Verify, after the Unit Checks, and labels every Surviving Mutant:
 
-- **killed**: it wrote a new test that fails on the mutant, confirmed by re-running.
+- **killed**: it wrote a new test that fails on the mutant, confirmed by re-running. The one exception is a
+  ` (timeout)` survivor whose mutant makes the code loop forever: existing tests hang on it, it is killed with that
+  reason and needs no new test.
 - **equivalent**: an Equivalent Mutant, no observable behaviour changes, so no test could fail on it. Give the reason.
 - **accepted**: the behaviour is not worth a test (a log message, say). Give the reason. Never on behaviour the Approved
   Plan specifies.
