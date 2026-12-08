@@ -78,7 +78,9 @@ on the implementer's labels.
 Record them in your output as given. Any red check is a blocking finding. If the Unit Checks report is missing a
 check or shows no real output, that is itself blocking (the implementer did not verify). Do not re-run the suite.
 
-Read the **mutation report** the same way: its status (`ran`, `skipped` with the runner's reason, or `error`) and every
+Read the **mutation report** the same way. The workflow gives you every round's report, in order (`[implement]`,
+`[fix-r1]`, ...): rule on the survivors of all of them, where an entry that says it restates an earlier one carries that
+mutant's current label, and a `skipped` fix round does not erase the survivors of an earlier round. Its status (`ran`, `skipped` with the runner's reason, or `error`) and every
 Surviving Mutant the implementer labelled **killed**, **equivalent** or **accepted**, each with a reason. It is not a
 check, so a missing or `skipped` report is not itself blocking; a Work Unit whose diff changes lines in a Vitest
 workspace but reports nothing at all is a missing report, which you note. An `error` is infrastructure: it is not by

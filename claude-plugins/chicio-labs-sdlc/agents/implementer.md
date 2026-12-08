@@ -164,6 +164,12 @@ Report `skipped` with the runner's own reason when it says so (no changed lines 
 honestly when Stryker crashed or the runner failed: never as skipped, never as a clean run. An `error` is
 infrastructure, so do not hang the Work Unit on it; state it and the reviewer passes it on to Fabrizio.
 
+In a fix round the `--changed` run covers only that round's delta, so it does not list the Surviving Mutants of earlier
+rounds, and it reports `skipped` when the round changed only tests. The workflow keeps every round's report; if this
+round relabelled an earlier Surviving Mutant (an accepted one a new test now kills, say), restate it in your report
+with its new label and `supersedes` set to the earlier round and id (for example `implement M2`), or the record keeps
+the stale label.
+
 Put the labelled report in your handoff (and in the `mutation` field when the workflow asks for a structured result).
 The results live in the pull request description, never in the repository: commit no report, and add no
 `// Stryker disable` comment.

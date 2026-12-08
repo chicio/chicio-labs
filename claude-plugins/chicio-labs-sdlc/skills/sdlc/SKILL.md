@@ -141,12 +141,14 @@ Keep the returned **run id** and **script path**: a resume needs both. What the 
   changed lines (`npm run test:mutation -- --changed <baseSha>`) and labels every Surviving Mutant killed, equivalent or
   accepted, with a reason; `chicio-labs-sdlc:code-reviewer` runs the Unit Review and rules on those labels; blocking
   findings loop back, **at most 2 rounds**. With a single Work Unit there is no separate Unit Review: the Integration
-  Review is its review, and it rules on the labels.
+  Review is its review, and it rules on the labels. Each round's report is kept, so a fix round never replaces the
+  survivors of an earlier one.
 - **Integration**, once every Work Unit converged: `chicio-labs-sdlc:gate-runner` runs the Full Checks, then the
   Integration Review (which also reads every Work Unit's mutation report) runs alongside
   `chicio-labs-sdlc:e2e-sentinel` (only when UI, routes or flows changed); a blocking
   sentinel finding counts like a review finding. One implementer fixes in the pipeline worktree, **at most 2 rounds**,
-  and mutation-tests the lines that fix round changed.
+  and mutation-tests the lines that fix round changed. Every round's report is kept, and a fix round restates any
+  earlier Surviving Mutant it relabelled.
 - **Rebuttals:** the implementer resolves every blocking finding by id as fixed or rebutted (once). The reviewer then
   withdraws or reasserts; a reasserted finding stops that Work Unit (or the integration) as `escalated`.
 - **A stuck Work Unit** (escalated, exhausted, blocked on a file it does not own, or a merge conflict) does not stop
@@ -154,10 +156,13 @@ Keep the returned **run id** and **script path**: a resume needs both. What the 
 
 ### Stage 4 — Act on the result
 The workflow returns
-`{ status, units: [{ id, status, rounds, commits, blocking, nonBlocking, mutation, ... }], integration }`, where
-`mutation` is `{ status: ran | skipped | error, reason, survivors: [{ id, file, line, mutator, replacement, label,
-reason }] }` (the last round's report, also on `integration` after a fix round). A Stryker `error` is not a stuck
-state: carry it to Stage 5 and tell Fabrizio.
+`{ status, units: [{ id, status, rounds, commits, blocking, nonBlocking, mutationRounds, ... }], integration }`, where
+`mutationRounds` keeps every round's report, in order: `[{ round, status: ran | skipped | error, reason, survivors:
+[{ id, file, line, mutator, replacement, label, reason, supersedes }] }]`. A fix round's `--changed` run covers only
+that round's delta, so the rounds are never collapsed into the last one: an earlier survivor stays on the record, and
+a later entry with `supersedes` (the implementer restating it under a new label) replaces its label. `integration`
+carries the same list for its own fix rounds. A Stryker `error` is not a stuck state: carry it to Stage 5 and tell
+Fabrizio.
 
 - **`converged`** → Stage 5.
 - **`partial`** (some Work Unit stuck; no integration ran) or **`escalated`** / **`exhausted`** (integration) → show
@@ -187,8 +192,9 @@ Never open a PR on anything but `converged`, unless Fabrizio explicitly says to.
    Leave out the untracked `apps/website/AGENTS.md` / `CLAUDE.md` that `next dev`/`next build` writes: tool artifacts.
 2. Open the PR with `gh pr create` to `main`, conventional-commit + Gitmoji title, using the PR template below, with
    the Work Unit Graph as a Mermaid diagram and one line per Work Unit.
-3. Write the **Mutation testing** section of the PR from the `mutation` of each Work Unit (and of `integration` after a
-   fix round), as the PR template shows. The results live in the pull request, never in the repository.
+3. Write the **Mutation testing** section of the PR from the whole `mutationRounds` history of each Work Unit (and of
+   `integration` after a fix round), as the PR template shows: every round counts, a `supersedes` entry replaces the
+   label it restates, and a skipped fix round never hides the survivors of an earlier one. The results live in the pull request, never in the repository.
 4. Start a **non-blocking** CI watch (don't block the human on it).
 5. Remove any `wu/` worktree the workflow left behind (`git worktree list`), then, unless `--in-place`,
    `ExitWorktree` (the pushed branch remains for review).
@@ -278,14 +284,15 @@ graph LR
 
 ## Mutation testing
 Not a check and no threshold (ADR-0003): the implementer mutation-tests the changed lines of each Work Unit and the
-reviewer rules on every label. Written from the workflow's `mutation` reports.
+reviewer rules on every label. Written from the workflow's `mutationRounds` (every round, a restated label wins).
 - WU1: ran, <S> Surviving Mutant(s): <K> killed, <E> equivalent, <A> accepted
   - equivalent `M2 <file>:<line> <mutator>`: <reason>
   - accepted `M3 <file>:<line> <mutator>`: <reason>
 - WU2: skipped (<the runner's reason>)
 - Integration fix round: ran, 0 Surviving Mutants
 - WU3: **error** (<the runner's reason>): Stryker crashed, so nothing was mutation-tested. Flagged to the reviewer.
-List every equivalent and accepted survivor with its reason; killed ones are counted only. State an `error` plainly,
+List every equivalent and accepted survivor with its reason, from any round (a later round that relabelled one wins);
+killed ones are counted only. A fix round reported as skipped does not make the Work Unit skipped. State an `error` plainly,
 never as skipped. Omit the lines for a Work Unit or integration round that has no report.
 
 ## How Has This Been Tested?

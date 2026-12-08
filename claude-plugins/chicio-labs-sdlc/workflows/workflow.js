@@ -36,6 +36,11 @@ const SURVIVOR = {
                 'changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies',
         },
         reason: { type: 'string', description: 'the test that kills it, or why it is equivalent or accepted' },
+        supersedes: {
+            type: 'string',
+            description: 'only when this entry restates a Surviving Mutant from an earlier round under a new label: ' +
+                'that round and id, e.g. "implement M2"',
+        },
     },
     required: ['id', 'file', 'line', 'mutator', 'label', 'reason'],
 }
@@ -224,9 +229,6 @@ function listFindings(findings) {
 }
 
 function describeMutation(mutation) {
-    if (!mutation) {
-        return 'Mutation testing: no report'
-    }
     const head = `Mutation testing: ${mutation.status}${mutation.reason ? ` (${mutation.reason})` : ''}`
     if (!mutation.survivors.length) {
         return `${head}, no Surviving Mutants`
@@ -235,10 +237,22 @@ function describeMutation(mutation) {
         `${head}, ${mutation.survivors.length} Surviving Mutant(s), labelled by the implementer:`,
         ...mutation.survivors.map(
             (m) => `${m.id} ${m.file}:${m.line} ${m.mutator}${m.replacement ? ` → ${m.replacement}` : ''}: ` +
-                `${m.label}, ${m.reason}`,
+                `${m.label}, ${m.reason}${m.supersedes ? ` (restates ${m.supersedes})` : ''}`,
         ),
     ].join('\n')
 }
+
+function describeMutationRounds(rounds) {
+    if (!rounds || !rounds.length) {
+        return 'Mutation testing: no report'
+    }
+    return rounds.map((r) => `[${r.round}] ${describeMutation(r)}`).join('\n')
+}
+
+const RESTATE =
+    'A `--changed` run reports only this round\'s delta. If this round relabelled a Surviving Mutant from an ' +
+    'earlier round (for example an accepted one a test-only change now kills, which the run reports as skipped), ' +
+    'restate it in `mutation.survivors` with its new label and `supersedes` set to that round and id.'
 
 function reviewOpen(review, rebutted) {
     const reasserted = (review.rebuttalDecisions || []).filter((d) => d.decision === 'reassert')
@@ -271,7 +285,7 @@ async function runUnit(unit, isolated) {
         return { ...record, status: 'failed', note: 'implementer returned nothing' }
     }
     record.commits.push(...impl.commits)
-    record.mutation = impl.mutation
+    record.mutationRounds = [{ round: 'implement', ...impl.mutation }]
     if (impl.status === 'blocked') {
         return { ...record, status: 'blocked', blockers: impl.blockers }
     }
@@ -295,7 +309,7 @@ async function runUnit(unit, isolated) {
                 `Implementer's summary: ${checks.summary}`,
                 checks.uncertainties.length ? `Implementer's uncertainties: ${checks.uncertainties.join('; ')}` : '',
                 `Unit Checks as reported: ${JSON.stringify(checks.unitChecks)}\n${checks.output}`,
-                `${describeMutation(record.mutation)}\nRule on each label (see your severity model); re-run a disputed file ` +
+                `${describeMutationRounds(record.mutationRounds)}\nRule on each label (see your severity model); re-run a disputed file ` +
                     'with `npm run test:mutation -- <path>:<start>-<end>`.',
                 rebuttals.length
                     ? `The implementer rebutted these findings; decide withdraw or reassert for each:\n` +
@@ -343,6 +357,8 @@ async function runUnit(unit, isolated) {
                 listFindings(open.blocking),
                 'Then mutation-test the lines this round changed: `npm run test:mutation -- --changed <HEAD before this ' +
                     'round>`, label every Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
+                `Reports so far (every round is kept):\n${describeMutationRounds(record.mutationRounds)}`,
+                RESTATE,
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:implementer', label: label(`fix-r${round}`), phase: 'Work Units', schema: FIX_SCHEMA },
         )
@@ -350,7 +366,7 @@ async function runUnit(unit, isolated) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on a fix round' }
         }
         record.commits.push(...fix.commits)
-        record.mutation = fix.mutation
+        record.mutationRounds.push({ round: `fix-r${round}`, ...fix.mutation })
         if (fix.status === 'blocked') {
             return { ...record, status: 'blocked', blockers: fix.blockers }
         }
@@ -400,11 +416,13 @@ async function mergeWave(wave, results) {
 }
 
 async function integrate(anyUi) {
-    const record = { status: 'converged', rounds: 0, checks: null, sentinel: null, mutation: null, blocking: [], nonBlocking: [] }
+    const record = { status: 'converged', rounds: 0, checks: null, sentinel: null, mutationRounds: [], blocking: [], nonBlocking: [] }
     const mutationReports = () => {
-        const perUnit = A.units.map((u) => `${u.id} (${u.title}): ${describeMutation(results[u.id].mutation)}`)
-        const fixRound = record.mutation ? [`Integration fix round: ${describeMutation(record.mutation)}`] : []
-        return perUnit.concat(fixRound).join('\n')
+        const perUnit = A.units.map((u) => `${u.id} (${u.title}):\n${describeMutationRounds(results[u.id].mutationRounds)}`)
+        const fixRounds = record.mutationRounds.length
+            ? [`Integration fix rounds:\n${describeMutationRounds(record.mutationRounds)}`]
+            : []
+        return perUnit.concat(fixRounds).join('\n')
     }
     let rebuttals = []
     let extraRound = false
@@ -503,13 +521,15 @@ async function integrate(anyUi) {
                 'Then re-run the Unit Checks plus whichever specific check was red, and mutation-test the lines this ' +
                     'round changed (`npm run test:mutation -- --changed <HEAD before this round>`), labelling every ' +
                     'Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
+                `Reports so far (every round is kept):\n${mutationReports()}`,
+                RESTATE,
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:implementer', label: `integration-fix-r${round}`, phase: 'Integration', schema: FIX_SCHEMA },
         )
         if (!fix) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on an integration fix round' }
         }
-        record.mutation = fix.mutation
+        record.mutationRounds.push({ round: `integration-fix-r${round}`, ...fix.mutation })
         if (fix.status === 'blocked') {
             return { ...record, status: 'blocked', blockers: fix.blockers }
         }
