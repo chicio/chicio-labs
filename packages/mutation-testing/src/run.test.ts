@@ -40,6 +40,7 @@ const fake = (
         gitOutput?: string | Error;
         exitCodes?: Record<string, number>;
         reports?: Record<string, string | undefined>;
+        missingSources?: string[];
     } = {},
 ): Fake => {
     const calls: string[] = [];
@@ -55,13 +56,19 @@ const fake = (
             return options.gitOutput ?? "";
         },
         run: async (command, args, directory) => {
-            const label = args.includes("stryker") ? `stryker ${directory}` : "build";
+            const label = command.endsWith("/stryker") ? `stryker ${directory}` : "build";
 
             calls.push(`${label}: ${command} ${args.join(" ")}`);
 
             return options.exitCodes?.[label] ?? 0;
         },
-        readFile: async (repoPath) => options.reports?.[repoPath],
+        readFile: async (repoPath) => {
+            if (repoPath.endsWith("mutation.json")) {
+                return options.reports?.[repoPath];
+            }
+
+            return options.missingSources?.includes(repoPath) ? undefined : "";
+        },
         removeDirectory: async (repoPath) => {
             calls.push(`rm ${repoPath}`);
         },
@@ -122,8 +129,8 @@ describe("run", () => {
 
             expect(calls.filter((call) => !call.startsWith("rm"))).toEqual([
                 "build: npx --no-install turbo run build --filter=website^... --filter=labs-catalog^...",
-                "stryker apps/website: npx --no-install stryker run --mutate src/lib/x.ts:10-12",
-                "stryker packages/labs-catalog: npx --no-install stryker run --mutate src/validate.ts:1-1",
+                "stryker apps/website: ../../node_modules/.bin/stryker run --mutate src/lib/x.ts:10-12",
+                "stryker packages/labs-catalog: ../../node_modules/.bin/stryker run --mutate src/validate.ts:1-1",
             ]);
             expect(result.exitCode).toBe(0);
             expect(result.output).toBe(
@@ -192,7 +199,9 @@ describe("run", () => {
             await runMutationTesting(["apps/website/src/lib/x.ts:10-30"], environment);
 
             expect(gitArguments).toEqual([]);
-            expect(calls).toContain("stryker apps/website: npx --no-install stryker run --mutate src/lib/x.ts:10-30");
+            expect(calls).toContain(
+                "stryker apps/website: ../../node_modules/.bin/stryker run --mutate src/lib/x.ts:10-30",
+            );
         });
 
         it("mutates a whole file when no range is given, and several paths of one workspace in one run", async () => {
@@ -203,8 +212,39 @@ describe("run", () => {
             await runMutationTesting(["apps/website/src/lib/b.ts", "apps/website/src/lib/a.ts:1-5"], environment);
 
             expect(calls.filter((call) => call.startsWith("stryker"))).toEqual([
-                "stryker apps/website: npx --no-install stryker run --mutate src/lib/a.ts:1-5,src/lib/b.ts",
+                "stryker apps/website: ../../node_modules/.bin/stryker run --mutate src/lib/a.ts:1-5,src/lib/b.ts",
             ]);
+        });
+
+        it("escapes the glob characters of a Next.js dynamic segment in the --mutate expression", async () => {
+            const { environment, calls } = fake({
+                reports: { "apps/website/reports/mutation/mutation.json": reportOf("src/app/x.ts", []) },
+            });
+
+            await runMutationTesting(
+                [
+                    "apps/website/src/app/blog/tag/[tag]/page.tsx:3-9",
+                    "apps/website/src/app/markdown/[[...path]]/route.ts",
+                ],
+                environment,
+            );
+
+            expect(calls.filter((call) => call.startsWith("stryker"))).toEqual([
+                "stryker apps/website: ../../node_modules/.bin/stryker run --mutate src/app/blog/tag/[[]tag[]]/page.tsx:3-9,src/app/markdown/[[][[]...path[]][]]/route.ts",
+            ]);
+        });
+
+        it("reports an error, before building, when a target file does not exist", async () => {
+            const { environment, calls } = fake({ missingSources: ["apps/website/src/lib/typo.ts"] });
+
+            const result = await runMutationTesting(["apps/website/src/lib/typo.ts"], environment);
+
+            expect(result.outcome.status).toBe("error");
+            expect(result.output).toMatch(
+                /^Mutation testing: error \(apps\/website\/src\/lib\/typo\.ts does not exist/,
+            );
+            expect(result.exitCode).toBe(1);
+            expect(calls).toEqual([]);
         });
 
         it("skips when no path is a mutable source", async () => {

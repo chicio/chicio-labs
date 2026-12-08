@@ -28,13 +28,18 @@ const REPORT_DIRECTORY = "reports/mutation";
 
 const describeError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-const strykerArguments = (target: WorkspaceTarget): string[] => [
-    "--no-install",
-    "stryker",
-    "run",
-    "--mutate",
-    target.mutate.join(","),
-];
+/**
+ * Stryker's binary in the repository root's `node_modules/.bin`, addressed from the workspace. It is spawned directly
+ * rather than through `npx`, which hands its arguments to `sh -c`: the shell would expand a glob-escaped Next.js
+ * dynamic segment such as `[[]tag[]]` back into the literal `[tag]`, which Stryker then reads as a character class.
+ */
+const strykerCommand = (directory: string): string =>
+    `${directory
+        .split("/")
+        .map(() => "..")
+        .join("/")}/node_modules/.bin/stryker`;
+
+const strykerArguments = (target: WorkspaceTarget): string[] => ["run", "--mutate", target.mutate.join(",")];
 
 const buildArguments = (plan: readonly WorkspaceTarget[]): string[] => [
     "--no-install",
@@ -51,7 +56,7 @@ const runWorkspace = async (target: WorkspaceTarget, environment: RunEnvironment
     try {
         await environment.removeDirectory(`${directory}/${REPORT_DIRECTORY}`);
 
-        const exitCode = await environment.run("npx", strykerArguments(target), directory);
+        const exitCode = await environment.run(strykerCommand(directory), strykerArguments(target), directory);
 
         if (exitCode !== 0) {
             throw new Error(`Stryker exited with code ${exitCode} in ${name}`);
@@ -98,6 +103,12 @@ const execute = async (argv: readonly string[], environment: RunEnvironment): Pr
                     ? `no changed lines in the source files of the Vitest workspaces since ${request.base}`
                     : "none of the given paths is a source file of a Vitest workspace",
         };
+    }
+
+    for (const file of plan.flatMap((target) => target.files)) {
+        if ((await environment.readFile(file)) === undefined) {
+            throw new Error(`${file} does not exist, so there is nothing to mutate`);
+        }
     }
 
     const buildExitCode = await environment.run("npx", buildArguments(plan), ".");

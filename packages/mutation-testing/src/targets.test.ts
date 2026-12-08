@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTargetArgument, planTargets } from "./targets";
+import { escapeGlob, parseTargetArgument, planTargets } from "./targets";
 import { MUTATION_WORKSPACES, toMutableSource } from "./workspaces";
 
 describe("targets", () => {
@@ -42,8 +42,16 @@ describe("targets", () => {
             ]);
 
             expect(plan).toEqual([
-                { workspace: MUTATION_WORKSPACES[0], mutate: ["src/lib/a.ts:9-9", "src/lib/b.ts:5-6"] },
-                { workspace: MUTATION_WORKSPACES[3], mutate: ["src/validate.ts:1-4"] },
+                {
+                    workspace: MUTATION_WORKSPACES[0],
+                    files: ["apps/website/src/lib/a.ts", "apps/website/src/lib/b.ts"],
+                    mutate: ["src/lib/a.ts:9-9", "src/lib/b.ts:5-6"],
+                },
+                {
+                    workspace: MUTATION_WORKSPACES[3],
+                    files: ["packages/labs-catalog/src/validate.ts"],
+                    mutate: ["src/validate.ts:1-4"],
+                },
             ]);
         });
 
@@ -83,6 +91,30 @@ describe("targets", () => {
             expect(plan[0]?.mutate).toEqual(["src/lib/a.ts", "src/lib/c.ts"]);
         });
 
+        it("escapes the glob characters of a [slug] path, with and without a range", () => {
+            const plan = planTargets([
+                { path: "apps/website/src/app/blog/tag/[tag]/page.tsx", ranges: [{ start: 2, end: 5 }] },
+                { path: "apps/website/src/app/blog/author/[authorId]/page.tsx", ranges: [] },
+            ]);
+
+            expect(plan[0]?.mutate).toEqual([
+                "src/app/blog/author/[[]authorId[]]/page.tsx",
+                "src/app/blog/tag/[[]tag[]]/page.tsx:2-5",
+            ]);
+            expect(plan[0]?.files).toEqual([
+                "apps/website/src/app/blog/author/[authorId]/page.tsx",
+                "apps/website/src/app/blog/tag/[tag]/page.tsx",
+            ]);
+        });
+
+        it("escapes a [[...path]] catch-all path", () => {
+            const plan = planTargets([
+                { path: "apps/website/src/app/markdown/[[...path]]/route.ts", ranges: [{ start: 1, end: 1 }] },
+            ]);
+
+            expect(plan[0]?.mutate).toEqual(["src/app/markdown/[[][[]...path[]][]]/route.ts:1-1"]);
+        });
+
         it("drops files that are not mutable sources, and returns no target when none is", () => {
             expect(
                 planTargets([
@@ -91,6 +123,18 @@ describe("targets", () => {
                     { path: "apps/matrix-rain-showcase/src/x.ts", ranges: [{ start: 1, end: 2 }] },
                 ]),
             ).toEqual([]);
+        });
+    });
+
+    describe("escapeGlob", () => {
+        it.each([
+            ["src/lib/a.ts", "src/lib/a.ts"],
+            ["src/[tag]/page.tsx", "src/[[]tag[]]/page.tsx"],
+            ["src/[[...path]]/route.ts", "src/[[][[]...path[]][]]/route.ts"],
+            ["src/(group)/a*b?.ts", "src/[(]group[)]/a[*]b[?].ts"],
+            ["src/{a}/!x.ts", "src/[{]a[}]/[!]x.ts"],
+        ])("turns %s into %s", (path, expected) => {
+            expect(escapeGlob(path)).toBe(expected);
         });
     });
 

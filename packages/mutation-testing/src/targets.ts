@@ -3,6 +3,8 @@ import { MUTATION_WORKSPACES, toMutableSource, type MutationWorkspace } from "./
 
 export interface WorkspaceTarget {
     workspace: MutationWorkspace;
+    /** The repository-relative paths of the files to mutate, in path order. */
+    files: string[];
     /** Stryker `--mutate` expressions, relative to the workspace: `src/lib/x.ts:10-30`, or the bare path for a whole file. */
     mutate: string[];
 }
@@ -27,7 +29,16 @@ export const parseTargetArgument = (argument: string): ChangedFile => {
     return { path: match[1] as string, ranges: [{ start, end }] };
 };
 
-const rangeExpression = (path: string, range: LineRange): string => `${path}:${range.start}-${range.end}`;
+const GLOB_METACHARACTERS = /[[\]*?{}()!]/g;
+
+/**
+ * Stryker reads every `--mutate` entry as a minimatch glob, so a Next.js dynamic segment such as `[tag]` or
+ * `[[...path]]` would match nothing. Backslash escapes do not survive Stryker's path normalization; a one-character
+ * class does (`[` becomes `[[]`, `]` becomes `[]]`).
+ */
+export const escapeGlob = (path: string): string => path.replace(GLOB_METACHARACTERS, "[$&]");
+
+const rangeExpression = (path: string, range: LineRange): string => `${escapeGlob(path)}:${range.start}-${range.end}`;
 
 /**
  * Groups files by workspace, keeping only the mutable sources. A file with no ranges is mutated whole. Workspaces
@@ -57,12 +68,11 @@ export const planTargets = (files: readonly ChangedFile[]): WorkspaceTarget[] =>
 
     return MUTATION_WORKSPACES.filter((workspace) => byWorkspace.has(workspace)).map((workspace) => {
         const sources = byWorkspace.get(workspace) as Map<string, LineRange[] | "whole">;
-        const mutate = [...sources.entries()]
-            .sort(([a], [b]) => a.localeCompare(b))
-            .flatMap(([path, ranges]) =>
-                ranges === "whole" ? [path] : mergeRanges(ranges).map((range) => rangeExpression(path, range)),
-            );
+        const sorted = [...sources.entries()].sort(([a], [b]) => a.localeCompare(b));
+        const mutate = sorted.flatMap(([path, ranges]) =>
+            ranges === "whole" ? [escapeGlob(path)] : mergeRanges(ranges).map((range) => rangeExpression(path, range)),
+        );
 
-        return { workspace, mutate };
+        return { workspace, files: sorted.map(([path]) => `${workspace.directory}/${path}`), mutate };
     });
 };
