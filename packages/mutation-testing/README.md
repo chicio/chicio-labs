@@ -30,6 +30,17 @@ It builds what each target workspace depends on (`turbo run build --filter=<work
 each target workspace with workspace-relative `--mutate` ranges. It does not use Turborepo's per-workspace fan-out,
 which would hand the same paths to every workspace.
 
+- **Next.js dynamic segments.** Stryker reads every `--mutate` entry as a minimatch glob, so `[tag]` or `[[...path]]`
+  would match nothing. The runner escapes each glob character as a one-character class (`[tag]` becomes `[[]tag[]]`)
+  and spawns Stryker's binary directly, never through `npx`, whose `sh -c` would expand the escape back into `[tag]`.
+  A path that does not exist is an `error`, not a silent empty run.
+- **Whole-suite dry run.** The shared config sets `vitest.related: false`: Stryker's first run executes the
+  workspace's whole suite (about 1,700 tests and 85 seconds in the website, a second in the others) instead of only the
+  tests that import a mutated file. Without it, changed code that no test imports makes Stryker stop with "No tests were
+  executed", and an `error` would hide the strongest signal there is. With it, such a file's mutants come out as
+  Surviving Mutants (Stryker, finding no coverage data for a file no test loads, runs every test against each one, so
+  they read `Survived` rather than ` (no coverage)`). Mutants are still run only against the tests that cover them.
+
 Stryker copies the workspace into a gitignored `.stryker-tmp/` inside it and removes it when the run ends; a killed run
 can leave it behind. The JSON report it reads (`reports/mutation/mutation.json`) is deleted too.
 

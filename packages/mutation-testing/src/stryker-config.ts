@@ -34,13 +34,16 @@ export const resolveConcurrency = (environment: Record<string, string | undefine
  * The Stryker options every Vitest workspace shares. Setting `plugins` replaces Stryker's `@stryker-mutator/*`
  * default, so the Vitest runner is listed next to the ignorer. There is no TypeScript checker, and the temp
  * directory stays at its default inside the workspace: outside the repository, module resolution breaks.
+ * `related: false` makes the dry run execute the workspace's whole suite, not only the tests that import a mutated
+ * file: with the default, a mutated file no test reaches makes Stryker fail with "No tests were executed" instead of
+ * reporting its mutants as NoCoverage. Mutants still run only against the tests that cover them (`perTest`).
  */
 export const createStrykerConfig = (
     options: StrykerConfigOptions = {},
     environment: Record<string, string | undefined> = process.env,
 ) => ({
     testRunner: "vitest",
-    vitest: { configFile: "vitest.config.ts" },
+    vitest: { configFile: "vitest.config.ts", related: false },
     coverageAnalysis: "perTest",
     plugins: ["@stryker-mutator/vitest-runner", CLASS_NAME_IGNORER_MODULE],
     ignorers: [CLASS_NAME_IGNORER_NAME],

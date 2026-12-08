@@ -8,9 +8,13 @@ describe("stryker-config", () => {
 
         it("runs Vitest with per-test coverage and no TypeScript checker", () => {
             expect(config.testRunner).toBe("vitest");
-            expect(config.vitest).toEqual({ configFile: "vitest.config.ts" });
+            expect(config.vitest).toEqual({ configFile: "vitest.config.ts", related: false });
             expect(config.coverageAnalysis).toBe("perTest");
             expect(config).not.toHaveProperty("checkers");
+        });
+
+        it("dry-runs the whole suite, so a mutated file no test reaches reports NoCoverage mutants, not an error", () => {
+            expect(config.vitest.related).toBe(false);
         });
 
         it("writes the JSON report the runner reads, and the table people read", () => {
