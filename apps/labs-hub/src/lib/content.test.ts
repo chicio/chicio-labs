@@ -118,6 +118,22 @@ describe("content", () => {
             expect(eslintPlugin?.description).not.toBe("");
         });
 
+        it("presents a private workspace package with its version, its README and its glossary context", () => {
+            const project = content.projects.find((candidate) => candidate.id === "mutation-testing");
+            const manifest = readRepoJson<{ version: string }>(
+                findRepoRoot(),
+                "packages/mutation-testing/package.json",
+            );
+            const agenticDelivery = content.contexts.find((context) => context.id === "agentic-delivery");
+
+            expect(project?.version).toBe(manifest.version);
+            expect(project?.readme?.sourcePath).toBe("packages/mutation-testing/README.md");
+            expect(agenticDelivery?.projects.map((covered) => covered.id)).toEqual([
+                "chicio-labs-sdlc",
+                "mutation-testing",
+            ]);
+        });
+
         it("only gives a changelog page to the Lab Projects that have a CHANGELOG", () => {
             expect(content.projects.filter((project) => project.changelog).map((project) => project.id)).toEqual([
                 "website",
