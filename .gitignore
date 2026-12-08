@@ -12,6 +12,10 @@ node_modules/
 
 # testing
 coverage
+# StrykerJS: the sandbox copy of a workspace (a killed run can leave it behind) and its JSON report. A name with no
+# middle slash matches at any depth; `reports/mutation/` has one, so it needs the **/ prefix.
+.stryker-tmp/
+**/reports/mutation/
 playwright-report/
 test-results/
 
