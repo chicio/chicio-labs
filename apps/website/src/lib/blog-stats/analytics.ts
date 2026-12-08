@@ -14,13 +14,14 @@ import { mergeAllTime } from "./merge-analytics";
 import { mergeAgentStats } from "./merge-agent-stats";
 import { HISTORICAL_ANALYTICS } from "./historical-analytics";
 import { toDateString, weeklyWindowStart } from "./periods";
-import { withoutAnonymousPageViews } from "./report-filters";
+import { allOf, onProductionHosts, withoutAnonymousPageViews } from "./report-filters";
 import { type AnalyticsRow, dimensionValue, parseMetricValue } from "./report-rows";
 
 const TOP_POSTS_LIMIT = 20;
 const TOP_POSTS_FETCH_LIMIT = 250;
 const DIMENSION_FETCH_LIMIT = 25;
 const POST_PATH_REGEX = "^/(blog/post/)?[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/]+/?$";
+const peopleOnProductionHosts = allOf(onProductionHosts, withoutAnonymousPageViews);
 
 export interface PostRef {
     title: string;
@@ -153,13 +154,14 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             property,
             dateRanges,
             metrics: [{ name: "screenPageViews" }],
+            dimensionFilter: onProductionHosts,
         });
 
         const [visitorsResponse] = await client.runReport({
             property,
             dateRanges,
             metrics: [{ name: "totalUsers" }, { name: "sessions" }],
-            dimensionFilter: withoutAnonymousPageViews,
+            dimensionFilter: peopleOnProductionHosts,
         });
 
         const [viewsPerMonthResponse] = await client.runReport({
@@ -167,6 +169,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "yearMonth" }],
             metrics: [{ name: "screenPageViews" }],
+            dimensionFilter: onProductionHosts,
             orderBys: [{ dimension: { dimensionName: "yearMonth" } }],
         });
 
@@ -175,12 +178,12 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "pagePath" }],
             metrics: [{ name: "screenPageViews" }],
-            dimensionFilter: {
+            dimensionFilter: allOf(onProductionHosts, {
                 filter: {
                     fieldName: "pagePath",
                     stringFilter: { matchType: "FULL_REGEXP", value: POST_PATH_REGEX },
                 },
-            },
+            }),
             orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
             limit: TOP_POSTS_FETCH_LIMIT,
         });
@@ -190,7 +193,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "continent" }],
             metrics: [{ name: "totalUsers" }],
-            dimensionFilter: withoutAnonymousPageViews,
+            dimensionFilter: peopleOnProductionHosts,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
         });
 
@@ -199,7 +202,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "deviceCategory" }],
             metrics: [{ name: "totalUsers" }],
-            dimensionFilter: withoutAnonymousPageViews,
+            dimensionFilter: peopleOnProductionHosts,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
         });
 
@@ -208,7 +211,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "browser" }],
             metrics: [{ name: "totalUsers" }],
-            dimensionFilter: withoutAnonymousPageViews,
+            dimensionFilter: peopleOnProductionHosts,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
             limit: DIMENSION_FETCH_LIMIT,
         });
@@ -218,7 +221,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges,
             dimensions: [{ name: "operatingSystem" }],
             metrics: [{ name: "totalUsers" }],
-            dimensionFilter: withoutAnonymousPageViews,
+            dimensionFilter: peopleOnProductionHosts,
             orderBys: [{ metric: { metricName: "totalUsers" }, desc: true }],
             limit: DIMENSION_FETCH_LIMIT,
         });
@@ -228,6 +231,7 @@ export const getAnalyticsStats = async (today: Date = new Date()): Promise<Analy
             dateRanges: [{ startDate: toDateString(weeklyWindowStart(today)), endDate: TODAY }],
             dimensions: [{ name: "isoYearIsoWeek" }],
             metrics: [{ name: "screenPageViews" }],
+            dimensionFilter: onProductionHosts,
             orderBys: [{ dimension: { dimensionName: "isoYearIsoWeek" } }],
         });
 

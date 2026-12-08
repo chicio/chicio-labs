@@ -1,13 +1,17 @@
 "use client";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { useTrackingOptinStore } from "./use-tracking-optin-store";
 
 interface TrackingOptInProps {
     enabled: boolean;
 }
 
 export const TrackingOptIn = ({ enabled }: TrackingOptInProps) => {
-    if (!enabled) {
+    const { state } = useTrackingOptinStore(enabled);
+    const { collecting } = state;
+
+    if (!collecting) {
         return null;
     }
 

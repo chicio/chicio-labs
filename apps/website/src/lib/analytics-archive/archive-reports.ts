@@ -36,18 +36,28 @@ const agentEventsFilter: FilterExpression = {
 
 const peopleFilter: FilterExpression = { notExpression: agentEventsFilter };
 
+const HOST_NAME_DIMENSION = "hostName";
+
 const breakdownSpec = (dimension: AudienceDimension) => ({
-    people: { dimensions: [dimension], metrics: ["totalUsers"], dimensionFilter: peopleFilter },
-    agents: { dimensions: [dimension], metrics: ["totalUsers"], dimensionFilter: agentEventsFilter },
+    people: {
+        dimensions: [dimension, HOST_NAME_DIMENSION],
+        metrics: ["totalUsers"],
+        dimensionFilter: peopleFilter,
+    },
+    agents: {
+        dimensions: [dimension, HOST_NAME_DIMENSION],
+        metrics: ["totalUsers"],
+        dimensionFilter: agentEventsFilter,
+    },
 });
 
 export const monthReportSpecs = (): MonthReportSpecs => ({
     totals: { dimensions: [], metrics: ["screenPageViews", "totalUsers", "sessions", "eventCount"] },
     daily: {
-        dimensions: ["date", "eventName", "contentType"],
+        dimensions: ["date", "eventName", "contentType", HOST_NAME_DIMENSION],
         metrics: ["screenPageViews", "sessions", "eventCount"],
     },
-    pages: { dimensions: ["pagePath", "contentType"], metrics: ["screenPageViews"] },
+    pages: { dimensions: ["pagePath", "contentType", HOST_NAME_DIMENSION], metrics: ["screenPageViews"] },
     pageAgentFetches: { dimensions: ["pagePath"], metrics: ["eventCount"], dimensionFilter: agentFetchFilter },
     breakdowns: Object.fromEntries(
         audienceDimensions.map((dimension) => [dimension, breakdownSpec(dimension)]),

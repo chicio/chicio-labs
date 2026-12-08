@@ -10,16 +10,16 @@ describe("archive-reports", () => {
             });
         });
 
-        it("splits the days by event name and content type so agents can be told apart", () => {
+        it("splits the days by event name, content type and host name, to tell agents and Test Traffic apart", () => {
             expect(monthReportSpecs().daily).toEqual({
-                dimensions: ["date", "eventName", "contentType"],
+                dimensions: ["date", "eventName", "contentType", "hostName"],
                 metrics: ["screenPageViews", "sessions", "eventCount"],
             });
         });
 
-        it("asks for every page path by content type with no filter, so agents can be told apart per page", () => {
+        it("asks for every page path by content type and host name, with no filter", () => {
             expect(monthReportSpecs().pages).toEqual({
-                dimensions: ["pagePath", "contentType"],
+                dimensions: ["pagePath", "contentType", "hostName"],
                 metrics: ["screenPageViews"],
             });
         });
@@ -39,7 +39,7 @@ describe("archive-reports", () => {
 
             expect(Object.keys(breakdowns)).toEqual(["continent", "deviceCategory", "browser", "operatingSystem"]);
             expect(breakdowns.browser.agents).toEqual({
-                dimensions: ["browser"],
+                dimensions: ["browser", "hostName"],
                 metrics: ["totalUsers"],
                 dimensionFilter: {
                     orGroup: {
@@ -60,6 +60,17 @@ describe("archive-reports", () => {
                     },
                 },
             });
+        });
+
+        it("carries the host name last on every breakdown, people and agents", () => {
+            Object.values(monthReportSpecs().breakdowns).forEach(({ people, agents }) => {
+                expect(people.dimensions.at(-1)).toBe("hostName");
+                expect(agents.dimensions.at(-1)).toBe("hostName");
+            });
+        });
+
+        it("keeps the totals raw, with no host name, so Test Traffic stays in GA4's own figure", () => {
+            expect(monthReportSpecs().totals.dimensions).toEqual([]);
         });
 
         it("defines people as everything that is not an agent event", () => {
@@ -85,7 +96,7 @@ describe("archive-reports", () => {
         it("pins the date range to the month, lists names and sets the row limit", () => {
             expect(toArchiveRequest(monthReportSpecs().daily, "2026-02")).toEqual({
                 dateRanges: [{ startDate: "2026-02-01", endDate: "2026-02-28" }],
-                dimensions: [{ name: "date" }, { name: "eventName" }, { name: "contentType" }],
+                dimensions: [{ name: "date" }, { name: "eventName" }, { name: "contentType" }, { name: "hostName" }],
                 metrics: [{ name: "screenPageViews" }, { name: "sessions" }, { name: "eventCount" }],
                 limit: REPORT_ROW_LIMIT,
             });
