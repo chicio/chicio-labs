@@ -87,6 +87,10 @@ npm run test:e2e               # Playwright, against a production build
 npm run format                 # Prettier (4 spaces, 120 columns)
 ```
 
+Mutation testing is not one of them: `npm run test:mutation -- --changed <sha>` mutates only the lines a change touched
+and lists the Surviving Mutants (changes no test noticed). It is input to a review, with no threshold, and runs nowhere
+in CI ([ADR-0003](claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
+
 To run something in a single workspace:
 
 ```bash
