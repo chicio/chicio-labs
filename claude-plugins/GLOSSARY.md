@@ -39,6 +39,22 @@ _Avoid_: gates, pre-checks
 Every mechanical check, including the build and the end-to-end suite, run once on all Work Units combined.
 _Avoid_: CI, the gate suite
 
+### Test Strength
+
+**Surviving Mutant**:
+A small deliberate change to a Work Unit's code that leaves every test green: evidence that a behaviour it changed
+has no test that would catch a regression.
+_Avoid_: live mutant, escaped mutant
+
+**Equivalent Mutant**:
+A Surviving Mutant that changes no observable behaviour, so no test could ever fail on it.
+_Avoid_: false positive
+
+**Vacuous Test**:
+A test that stays green whatever the behaviour it claims to cover does, including one that computes its expected value
+with the code under test.
+_Avoid_: weak test, meaningless test, self-oracle
+
 ### Review
 
 **Unit Review**:
