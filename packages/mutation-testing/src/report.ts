@@ -1,3 +1,14 @@
+/** The Stryker statuses that make a mutant a Surviving Mutant, as the report spells them. */
+export type SurvivingStatus = "Survived" | "NoCoverage" | "Timeout";
+
+const SURVIVING_STATUSES: readonly string[] = ["Survived", "NoCoverage", "Timeout"];
+
+const STATUS_SUFFIX: Record<SurvivingStatus, string> = {
+    Survived: "",
+    NoCoverage: " (no coverage)",
+    Timeout: " (timeout)",
+};
+
 export interface SurvivingMutant {
     /** The path relative to the repository root. */
     file: string;
@@ -5,7 +16,7 @@ export interface SurvivingMutant {
     column: number;
     mutator: string;
     replacement: string;
-    noCoverage: boolean;
+    status: SurvivingStatus;
 }
 
 export type MutationOutcome =
@@ -26,6 +37,8 @@ interface MutationReport {
 
 const REPLACEMENT_LIMIT = 60;
 
+const isSurvivingStatus = (status: string): status is SurvivingStatus => SURVIVING_STATUSES.includes(status);
+
 const isReport = (value: unknown): value is MutationReport => {
     const files = (value as { files?: unknown } | null)?.files;
 
@@ -37,8 +50,10 @@ export const summarizeReplacement = (replacement: string | undefined): string =>
     (replacement ?? "").replace(/\s+/g, " ").trim().slice(0, REPLACEMENT_LIMIT);
 
 /**
- * Reads Stryker's `mutation.json` of one workspace and returns every mutant that Survived or had NoCoverage, with
- * the path made relative to the repository. Throws when the text is not a mutation report.
+ * Reads Stryker's `mutation.json` of one workspace and returns every mutant that Survived, had NoCoverage or
+ * Timed out, with the path made relative to the repository. Stryker counts a Timeout as detected, but a mutant that
+ * reruns the whole suite can hit its timeout without any test noticing it, so a timeout is never read as a clean
+ * report. Throws when the text is not a mutation report.
  */
 export const readSurvivors = (workspaceDirectory: string, reportJson: string): SurvivingMutant[] => {
     const report: unknown = JSON.parse(reportJson);
@@ -49,14 +64,14 @@ export const readSurvivors = (workspaceDirectory: string, reportJson: string): S
 
     return Object.entries(report.files).flatMap(([file, { mutants }]) =>
         mutants
-            .filter((mutant) => mutant.status === "Survived" || mutant.status === "NoCoverage")
+            .filter((mutant): mutant is ReportMutant & { status: SurvivingStatus } => isSurvivingStatus(mutant.status))
             .map((mutant) => ({
                 file: `${workspaceDirectory}/${file}`,
                 line: mutant.location.start.line,
                 column: mutant.location.start.column,
                 mutator: mutant.mutatorName,
                 replacement: summarizeReplacement(mutant.replacement),
-                noCoverage: mutant.status === "NoCoverage",
+                status: mutant.status,
             })),
     );
 };
@@ -76,7 +91,7 @@ export const formatOutcome = (outcome: MutationOutcome): string => {
     const lines = sortSurvivors(outcome.survivors).map(
         (mutant, index) =>
             `M${index + 1} ${mutant.file}:${mutant.line}:${mutant.column} ${mutant.mutator} → ${mutant.replacement}` +
-            (mutant.noCoverage ? " (no coverage)" : ""),
+            STATUS_SUFFIX[mutant.status],
     );
 
     return ["Mutation testing: ran", `Surviving Mutants: ${outcome.survivors.length}`, ...lines].join("\n");

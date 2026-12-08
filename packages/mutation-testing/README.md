@@ -37,9 +37,25 @@ which would hand the same paths to every workspace.
 - **Whole-suite dry run.** The shared config sets `vitest.related: false`: Stryker's first run executes the
   workspace's whole suite (about 1,700 tests and 85 seconds in the website, a second in the others) instead of only the
   tests that import a mutated file. Without it, changed code that no test imports makes Stryker stop with "No tests were
-  executed", and an `error` would hide the strongest signal there is. With it, such a file's mutants come out as
-  Surviving Mutants (Stryker, finding no coverage data for a file no test loads, runs every test against each one, so
-  they read `Survived` rather than ` (no coverage)`). Mutants are still run only against the tests that cover them.
+  executed", and an `error` would hide the strongest signal there is.
+- **What a mutant costs.** A mutant in a function or a component runs only the tests that cover it (`perTest`), which
+  is fast. Two kinds rerun the whole suite instead: a **static** mutant, in code that runs when its module loads (a
+  page's `export const metadata`, a configuration object, a module-level array), which Stryker cannot hot-swap; and,
+  when no test loads any mutated file of the run, **every** mutant, because Stryker has no coverage data at all and so
+  runs every test against each one. Such a mutant reads `Survived`, not ` (no coverage)`: that suffix appears only when
+  the run also has coverage data for another file. In the website a whole-suite mutant takes about two minutes of wall
+  time at the default concurrency of 4 (measured: 4 static mutants in 118 seconds, 8 mutants of a file no test loads in
+  244 seconds, two waves of four), that is about 30 seconds per mutant on top of the 85 seconds of dry run. A line with
+  many string literals (a configuration object) therefore costs minutes. The other workspaces run their whole suite in
+  a second, so for them it costs nothing.
+- **The website's timeout.** Stryker gives a mutant `timeoutFactor × net time + timeoutMS + the dry run's overhead`,
+  about 95 seconds in the website, and counts a `Timeout` as detected. Four whole-suite mutants at once need about two
+  minutes, so with the default `timeoutMS` of 5 seconds every one of them timed out and the run read as clean. The
+  website's `stryker.config.mjs` sets `timeoutMS: 180000` (a timeout of about 4.5 minutes, twice the measured time),
+  so such mutants finish and report `Survived` or `Killed`. `ignoreStatic` stays off: it would mark static mutants
+  `Ignored`, which takes them out of the report. As a safety net the runner lists a `Timeout` as a Surviving Mutant
+  too (see the output contract), so a timeout can never read as a clean report. The cost: a mutant that really loops
+  forever now takes the longer timeout before it is reported.
 
 Stryker copies the workspace into a gitignored `.stryker-tmp/` inside it and removes it when the run ends; a killed run
 can leave it behind. The JSON report it reads (`reports/mutation/mutation.json`) is deleted too.
@@ -50,12 +66,17 @@ Stryker's own output may come first. Standard output always ends with this block
 
 ```
 Mutation testing: ran
-Surviving Mutants: 2
+Surviving Mutants: 3
 M1 apps/website/src/lib/x.ts:12:9 ConditionalExpression → false
 M2 apps/website/src/lib/x.ts:20:5 BlockStatement → {} (no coverage)
+M3 apps/website/src/lib/x.ts:31:12 StringLiteral → "" (timeout)
 ```
 
-- A Surviving Mutant is every mutant Stryker reports as `Survived` or `NoCoverage` (suffix ` (no coverage)`).
+- A Surviving Mutant is every mutant Stryker reports as `Survived`, `NoCoverage` or `Timeout`. The line has no suffix
+  for `Survived`, ` (no coverage)` for `NoCoverage` (no test covers it) and ` (timeout)` for `Timeout`. Stryker counts a
+  timeout as detected, but a mutant that reruns the whole suite can hit its timeout without any test noticing it, so
+  the runner never reads one as a clean report. Label a ` (timeout)` survivor like any other (a mutant that makes the
+  code loop forever is killed).
 - The ids `M1…` are numbered per run, in file and line order, across workspaces. The line is
   `<file>:<line>:<column> <mutator> → <replacement>`, the replacement being the mutated code, put on one line and cut
   to 60 characters.
@@ -66,7 +87,7 @@ M2 apps/website/src/lib/x.ts:20:5 BlockStatement → {} (no coverage)
 
 ## What it holds
 
-- `createStrykerConfig({ ignorePatterns, mutate, concurrency })`: the base options of every workspace's
+- `createStrykerConfig({ ignorePatterns, mutate, concurrency, timeoutMS })`: the base options of every workspace's
   `stryker.config.mjs` (the Vitest runner, per-test coverage, the JSON and clear-text reporters, no TypeScript
   checker). `STRYKER_CONCURRENCY` overrides the 4 Vitest workers.
 - `mutation-testing/class-name-ignorer`: a Stryker ignorer that skips every mutant inside a JSX `className`, where a

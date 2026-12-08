@@ -21,13 +21,13 @@ const survivor = (overrides: Partial<SurvivingMutant> = {}): SurvivingMutant => 
     column: 9,
     mutator: "ConditionalExpression",
     replacement: "false",
-    noCoverage: false,
+    status: "Survived",
     ...overrides,
 });
 
 describe("report", () => {
     describe("readSurvivors", () => {
-        it("keeps Survived and NoCoverage mutants and drops every other status", () => {
+        it("keeps Survived, NoCoverage and Timeout mutants and drops every other status", () => {
             const json = JSON.stringify({
                 files: {
                     "src/lib/x.ts": {
@@ -46,7 +46,25 @@ describe("report", () => {
 
             expect(readSurvivors("apps/website", json)).toEqual([
                 survivor({ file: "apps/website/src/lib/x.ts", line: 2, column: 3 }),
-                survivor({ file: "apps/website/src/lib/x.ts", line: 4, column: 5, noCoverage: true }),
+                survivor({ file: "apps/website/src/lib/x.ts", line: 4, column: 5, status: "NoCoverage" }),
+                survivor({ file: "apps/website/src/lib/x.ts", line: 6, column: 1, status: "Timeout" }),
+            ]);
+        });
+
+        it("reads a Timeout as a Surviving Mutant, because a mutant that reruns the whole suite can time out unnoticed", () => {
+            const json = JSON.stringify({
+                files: { "src/app/page.tsx": { mutants: [mutant("Timeout", 7, 12, "StringLiteral", '""')] } },
+            });
+
+            expect(readSurvivors("apps/website", json)).toEqual([
+                survivor({
+                    file: "apps/website/src/app/page.tsx",
+                    line: 7,
+                    column: 12,
+                    mutator: "StringLiteral",
+                    replacement: '""',
+                    status: "Timeout",
+                }),
             ]);
         });
 
@@ -120,7 +138,13 @@ describe("report", () => {
             const output = formatOutcome({
                 status: "ran",
                 survivors: [
-                    survivor({ line: 20, column: 5, mutator: "BlockStatement", replacement: "{}", noCoverage: true }),
+                    survivor({
+                        line: 20,
+                        column: 5,
+                        mutator: "BlockStatement",
+                        replacement: "{}",
+                        status: "NoCoverage",
+                    }),
                     survivor(),
                 ],
             });
@@ -131,6 +155,27 @@ describe("report", () => {
                     "Surviving Mutants: 2",
                     "M1 apps/website/src/lib/x.ts:12:9 ConditionalExpression → false",
                     "M2 apps/website/src/lib/x.ts:20:5 BlockStatement → {} (no coverage)",
+                ].join("\n"),
+            );
+        });
+
+        it("suffixes a mutant Stryker reported as Timeout with (timeout), next to (no coverage)", () => {
+            const output = formatOutcome({
+                status: "ran",
+                survivors: [
+                    survivor({ file: "apps/website/src/app/offline/page.tsx", line: 7, column: 12, status: "Timeout" }),
+                    survivor({ line: 20, column: 5, status: "NoCoverage" }),
+                    survivor(),
+                ],
+            });
+
+            expect(output).toBe(
+                [
+                    "Mutation testing: ran",
+                    "Surviving Mutants: 3",
+                    "M1 apps/website/src/app/offline/page.tsx:7:12 ConditionalExpression → false (timeout)",
+                    "M2 apps/website/src/lib/x.ts:12:9 ConditionalExpression → false",
+                    "M3 apps/website/src/lib/x.ts:20:5 ConditionalExpression → false (no coverage)",
                 ].join("\n"),
             );
         });

@@ -6,15 +6,11 @@ describe("stryker-config", () => {
     describe("createStrykerConfig", () => {
         const config = createStrykerConfig({}, {});
 
-        it("runs Vitest with per-test coverage and no TypeScript checker", () => {
+        it("runs Vitest with per-test coverage, the dry run on the whole suite and no TypeScript checker", () => {
             expect(config.testRunner).toBe("vitest");
             expect(config.vitest).toEqual({ configFile: "vitest.config.ts", related: false });
             expect(config.coverageAnalysis).toBe("perTest");
             expect(config).not.toHaveProperty("checkers");
-        });
-
-        it("dry-runs the whole suite, so a mutated file no test reaches reports NoCoverage mutants, not an error", () => {
-            expect(config.vitest.related).toBe(false);
         });
 
         it("writes the JSON report the runner reads, and the table people read", () => {
@@ -52,6 +48,12 @@ describe("stryker-config", () => {
 
             expect(custom.mutate).toEqual(["src/lib/**/*.ts"]);
             expect(custom.ignorePatterns).toEqual(["brand", "e2e"]);
+        });
+
+        it("keeps Stryker's own timeout unless the workspace raises it, and never ignores static mutants", () => {
+            expect(config.timeoutMS).toBe(5000);
+            expect(createStrykerConfig({ timeoutMS: 180000 }, {}).timeoutMS).toBe(180000);
+            expect(config).not.toHaveProperty("ignoreStatic");
         });
 
         it("ignores nothing extra by default", () => {
