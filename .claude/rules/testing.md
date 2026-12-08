@@ -175,8 +175,12 @@ single-file mutators cannot produce.
 - **A killed run can leave `.stryker-tmp/` behind.** Stryker copies the whole workspace into a gitignored
   `.stryker-tmp/` inside it (outside the repository module resolution breaks); it is removed after a normal run. Delete
   it by hand after a killed one. `reports/mutation/` is gitignored and ignored by ESLint and Prettier too.
-- A test that locates files by `process.cwd()` or by a fixed depth from its own folder breaks inside the copy: find the
-  repository root by walking up to the `package.json` with `workspaces`, as `apps/labs-hub/src/lib/repo.ts` does.
+- **Two traps inside the copy.** Stryker runs the tests with the working directory set to the copy of the workspace,
+  so a read relative to `process.cwd()` and inside the workspace works unchanged.
+    - A path that climbs OUT of the workspace by a fixed depth (`path.resolve(import.meta.dirname, "../../..")`)
+      lands on the workspace inside the copy, not on the repository root: find the root by walking up to the
+      `package.json` with `workspaces`, as `findRepoRoot()` in `apps/labs-hub/src/lib/repo.ts` does.
+    - A file a test reads must stay in the copy: never add a path a test reads to the workspace's `ignorePatterns`.
 
 ## Loop Discipline
 
