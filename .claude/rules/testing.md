@@ -12,6 +12,7 @@ always: true
 | Component | Vitest (jsdom project) + React Testing Library | Design system components — render, interaction, accessibility |
 | E2E | Playwright | Full-page flows with real production build + mocked external APIs |
 | Live QA | agent-browser (local only) | Agent-driven a11y tree + click-through smoke walks |
+| Test strength | StrykerJS (`@stryker-mutator/core` + `vitest-runner`, local and in the pipeline) | Mutation testing of the changed lines: input to a review, not a check |
 
 Coverage: v8 provider, text + json-summary reporters. **Threshold ratchet is active** — thresholds are set in `apps/website/vitest.config.ts` and the CI `test` job gates on them. The floor is the measured baseline over `apps/website/src/lib/**`, `packages/matrix-design-system/src/**` and the page-level
 templates, site palette and shared site hooks that moved out of the design system (Matrix CG effects excluded —
@@ -102,6 +103,81 @@ Committed specs:
 2. `apps/website/e2e/chat.spec.ts` — chat page loads, input visible, mocked stream response renders
 3. `apps/website/e2e/contact.spec.ts` — form validation errors appear, mocked success shows confirmation
 
+## Mutation Testing
+
+Vitest says whether tests pass; mutation testing says whether they would notice a regression. StrykerJS makes small
+deliberate changes (mutants) to the code and re-runs the tests: a mutant that leaves every test green is a **Surviving
+Mutant**, evidence that a behaviour has no test that would catch it. It covers the four Vitest workspaces (`apps/website`,
+`apps/labs-hub`, `packages/matrix-design-system`, `packages/labs-catalog`) and runs on the **changed lines** of a Work
+Unit only, never on whole files or workspaces by default. The code lives in `packages/mutation-testing/` (the shared
+Stryker config, the className ignorer and the runner); each workspace has a three-line `stryker.config.mjs` over it.
+
+**It is review input, not a check** ([ADR-0003](../../claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
+There is no mutation-score threshold, it is neither a Unit Check nor a Full Check, and it runs in neither `ci.yml` nor the
+pre-push hook. A threshold would reward assertions written to kill mutants (pinned log strings, internal call counts):
+a Vacuous Test, which the review exists to catch. Pull requests outside the pipeline are not mutation-tested.
+
+### Commands
+
+Run from the repository root; paths are repo-relative.
+
+```bash
+npm run test:mutation -- --changed <baseSha>
+npm run test:mutation -- <path>[:<startLine>-<endLine>] [more paths...]
+```
+
+- `--changed <baseSha>` reads `git diff -U0 <baseSha>` (the base against the working tree, so uncommitted edits count),
+  keeps the added or modified lines of `<workspace>/src/**/*.{ts,tsx}` in the four workspaces (never `*.test.*`,
+  `*.spec.*`, `*.stories.tsx`, `*.d.ts` or `src/test-utils/**`) and mutates exactly those ranges. When nothing qualifies
+  it does not start Stryker.
+- The explicit form mutates the given files, or line ranges of them: this is the deliberate audit, and the way to re-run
+  a disputed file.
+- It does not fan out through Turborepo: it groups the targets by workspace, builds what each depends on, then runs
+  Stryker inside each workspace. Expect 5 to 35 seconds per changed file.
+- **Exit code**: 0 when it ran (with or without Surviving Mutants) or skipped; 1 on error (Stryker crashed, a report is
+  missing, git failed). A crash is reported as `error`, never as skipped.
+
+Stryker's own output may precede it, but stdout **ends with this block**, which agents read:
+
+```
+Mutation testing: ran
+Surviving Mutants: 2
+M1 apps/website/src/lib/x.ts:12:9 ConditionalExpression → false
+M2 apps/website/src/lib/x.ts:20:5 BlockStatement → {} (no coverage)
+```
+
+The first line is `Mutation testing: ran`, or `skipped (<reason>)` or `error (<reason>)`; `Surviving Mutants: 0` follows a run
+with none. A Surviving Mutant is every mutant Stryker reports `Survived` or `NoCoverage` (suffixed ` (no coverage)`),
+numbered `M1...` per run in file and line order; the replacement is the mutated code, trimmed to 60 characters.
+
+### Labelling Surviving Mutants
+
+The implementer runs it in Verify, after the Unit Checks, and labels every Surviving Mutant:
+
+- **killed**: it wrote a new test that fails on the mutant, confirmed by re-running.
+- **equivalent**: an Equivalent Mutant, no observable behaviour changes, so no test could fail on it. Give the reason.
+- **accepted**: the behaviour is not worth a test (a log message, say). Give the reason. Never on behaviour the Approved
+  Plan specifies.
+
+The labels and their reasons go in the pull request description. The code-reviewer rules on them: a Surviving Mutant
+left unlabelled or accepted on behaviour the Approved Plan specifies, a false "equivalent" and a "killed" it can
+disprove are blocking. The reviewer keeps its hand-made mutants too (swapping two components, reverting a call-site
+literal in another file, a fixture that encodes the same wrong belief as the code), which Stryker's syntactic,
+single-file mutators cannot produce.
+
+### What is mutated
+
+- **Never mutated**: JSX `className` values, whose survivors are noise. A className ignorer plugin skips anything
+  inside a `className` attribute (string literals, template literals, conditionals in the expression). Visible text,
+  `aria-label`s and config values such as a model id stay mutated.
+- **No TypeScript checker.** It works (root TypeScript 6) but finds the same survivors in three times the wall time.
+- **Nothing is written into the repository**: no report, no incremental file and no `// Stryker disable` comment.
+- **A killed run can leave `.stryker-tmp/` behind.** Stryker copies the whole workspace into a gitignored
+  `.stryker-tmp/` inside it (outside the repository module resolution breaks); it is removed after a normal run. Delete
+  it by hand after a killed one. `reports/mutation/` is gitignored and ignored by ESLint and Prettier too.
+- A test that locates files by `process.cwd()` or by a fixed depth from its own folder breaks inside the copy: find the
+  repository root by walking up to the `package.json` with `workspaces`, as `apps/labs-hub/src/lib/repo.ts` does.
+
 ## Loop Discipline
 
 - **Bug fix** — strict red-green: write a failing test that reproduces the bug FIRST, then fix the code. Do not merge a fix without a test that would have caught it.
@@ -116,6 +192,8 @@ npm run test:coverage    # vitest run --coverage (v8, prints text summary)
 npm run test:e2e         # playwright test (builds prod first)
 npm run test:e2e:ui      # playwright test --ui (interactive mode)
 npm run typecheck        # tsc --noEmit over the single apps/website/tsconfig.json (src + tests + e2e + config)
+npm run test:mutation -- --changed <baseSha>   # mutation-test the lines changed since <baseSha> (review input)
+npm run test:mutation -- <path>[:<start>-<end>]  # mutation-test given files or line ranges
 ```
 
 ## Typecheck Coverage
@@ -171,6 +249,8 @@ When completing any change, run:
 6. `npm run build` — success
 7. `npm run test:e2e` — all Playwright specs green (run when touching routing or API routes)
 8. Manual browser check for UI/content changes
+9. `npm run test:mutation -- --changed <baseSha>` — **not a gate**: it has no threshold and no pass or fail. Label every
+   Surviving Mutant killed, equivalent or accepted, each with a reason (see Mutation Testing above).
 
 ## Agent-Browser Live QA (local only)
 
