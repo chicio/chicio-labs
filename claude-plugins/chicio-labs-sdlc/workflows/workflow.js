@@ -29,6 +29,12 @@ const SURVIVOR = {
         line: { type: 'integer' },
         mutator: { type: 'string' },
         replacement: { type: 'string' },
+        outcome: {
+            type: 'string',
+            enum: ['survived', 'no coverage', 'timeout'],
+            description: "the runner's suffix: none is survived, ' (no coverage)' is no coverage, ' (timeout)' is " +
+                'timeout (labelled like any other; killed with no new test when the mutant makes the code loop forever)',
+        },
         label: {
             type: 'string',
             enum: ['killed', 'equivalent', 'accepted'],
@@ -236,7 +242,8 @@ function describeMutation(mutation) {
     return [
         `${head}, ${mutation.survivors.length} Surviving Mutant(s), labelled by the implementer:`,
         ...mutation.survivors.map(
-            (m) => `${m.id} ${m.file}:${m.line} ${m.mutator}${m.replacement ? ` → ${m.replacement}` : ''}: ` +
+            (m) => `${m.id} ${m.file}:${m.line} ${m.mutator}${m.replacement ? ` → ${m.replacement}` : ''}` +
+                `${m.outcome && m.outcome !== 'survived' ? ` (${m.outcome})` : ''}: ` +
                 `${m.label}, ${m.reason}${m.supersedes ? ` (restates ${m.supersedes})` : ''}`,
         ),
     ].join('\n')

@@ -147,7 +147,9 @@ npm run test:mutation -- --changed <baseSha>
 `<baseSha>` is the HEAD you recorded before your first commit (in a fix round, the HEAD before that round). The command
 mutates only your changed lines in the four Vitest workspaces and ends its stdout with a block that starts
 `Mutation testing: ran | skipped (<reason>) | error (<reason>)` and lists every **Surviving Mutant** as
-`M<n> <file>:<line>:<column> <mutator> → <replacement>`. It sets no threshold and is not a check: it never blocks you,
+`M<n> <file>:<line>:<column> <mutator> → <replacement>`, followed by a suffix when Stryker did not report a plain
+`Survived`: ` (no coverage)` (no test covers the line) or ` (timeout)` (the mutant timed out, which Stryker counts as
+detected but the runner lists anyway, so it never reads as a clean run). It sets no threshold and is not a check: it never blocks you,
 but every Surviving Mutant needs a label from you. This is the same in the pipeline, when you are invoked directly
 (the quick path) and in a bug fix, where it also tells you whether the regression test is strong.
 
@@ -156,9 +158,16 @@ For each Surviving Mutant, label it one of:
 - **killed**: write a test that fails against the mutant (a Vacuous Test lets it live: no assertion on the changed
   behaviour), then re-run the command, or the single file with `npm run test:mutation -- <path>:<start>-<end>`, and
   confirm it is gone. A "killed" you did not re-run is not killed.
+  The one exception is a ` (timeout)` survivor whose mutant makes the code loop forever (the existing tests hang on
+  it, so no test could be written that fails faster): label it **killed** with that reason, no new test needed. Check
+  the mutant really makes a loop non-terminating (a loop condition forced to `true`, an increment removed, a body
+  emptied so the exit never comes) before you say so. Any other ` (timeout)` survivor is labelled like a plain one.
 - **equivalent**: no observable behaviour changes (an Equivalent Mutant). Say why in one line.
 - **accepted**: the behaviour is real but not worth a test (a log message, for example). Say why. Never accept a
   mutant on behaviour the Approved Plan specifies: that behaviour gets a test.
+
+In the structured report, carry the suffix in the survivor's `outcome` (`survived`, `no coverage` or `timeout`), so the
+reviewer can tell a loop timeout from a plain survivor.
 
 Report `skipped` with the runner's own reason when it says so (no changed lines in a Vitest workspace). Report `error`
 honestly when Stryker crashed or the runner failed: never as skipped, never as a clean run. An `error` is

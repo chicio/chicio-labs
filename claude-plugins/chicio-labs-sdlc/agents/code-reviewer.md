@@ -109,6 +109,11 @@ Judge what the gates cannot:
   - **killed**: the claim is that a new test fails against the mutant. Check that the test exists and asserts the
     mutated behaviour; when reading is not enough, re-run the file with
     `npm run test:mutation -- <path>:<start>-<end>`. A claim you disprove is a false claim.
+    The exception is a ` (timeout)` survivor (`outcome: timeout`) labelled killed because its mutant makes the code
+    loop forever: existing tests hang on it, so there is no new test to find. Accept it after checking that the mutant
+    really makes a loop non-terminating (read the mutated line: a loop condition forced `true`, a missing increment, an
+    emptied body that never reaches the exit). It is not a disproven claim; a ` (timeout)` labelled killed for any other
+    reason, or whose mutant cannot loop, is.
   - **equivalent**: ask whether the mutant really changes no observable behaviour (output, state, side effect, rendered
     text, a value another file reads). If it does, the label is false and the test gap is real.
   - **accepted**: ask whether the behaviour is in the Approved Plan. Behaviour the plan specifies is never accepted.

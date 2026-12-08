@@ -158,7 +158,7 @@ Keep the returned **run id** and **script path**: a resume needs both. What the 
 The workflow returns
 `{ status, units: [{ id, status, rounds, commits, blocking, nonBlocking, mutationRounds, ... }], integration }`, where
 `mutationRounds` keeps every round's report, in order: `[{ round, status: ran | skipped | error, reason, survivors:
-[{ id, file, line, mutator, replacement, label, reason, supersedes }] }]`. A fix round's `--changed` run covers only
+[{ id, file, line, mutator, replacement, outcome: survived | no coverage | timeout, label, reason, supersedes }] }]`. A fix round's `--changed` run covers only
 that round's delta, so the rounds are never collapsed into the last one: an earlier survivor stays on the record, and
 a later entry with `supersedes` (the implementer restating it under a new label) replaces its label. `integration`
 carries the same list for its own fix rounds. A Stryker `error` is not a stuck state: carry it to Stage 5 and tell
@@ -288,11 +288,12 @@ reviewer rules on every label. Written from the workflow's `mutationRounds` (eve
 - WU1: ran, <S> Surviving Mutant(s): <K> killed, <E> equivalent, <A> accepted
   - equivalent `M2 <file>:<line> <mutator>`: <reason>
   - accepted `M3 <file>:<line> <mutator>`: <reason>
+  - killed `M4 <file>:<line> <mutator> (timeout)`: <reason> (a loop timeout, killed with no new test: list it, with the suffix)
 - WU2: skipped (<the runner's reason>)
 - Integration fix round: ran, 0 Surviving Mutants
 - WU3: **error** (<the runner's reason>): Stryker crashed, so nothing was mutation-tested. Flagged to the reviewer.
 List every equivalent and accepted survivor with its reason, from any round (a later round that relabelled one wins);
-killed ones are counted only. A fix round reported as skipped does not make the Work Unit skipped. State an `error` plainly,
+killed ones are counted only (except a loop timeout, listed with its suffix). A fix round reported as skipped does not make the Work Unit skipped. State an `error` plainly,
 never as skipped. Omit the lines for a Work Unit or integration round that has no report.
 
 ## How Has This Been Tested?
