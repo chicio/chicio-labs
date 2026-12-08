@@ -21,6 +21,34 @@ const UNIT_CHECKS = {
     properties: { lint: CHECK, validateArchitecture: CHECK, typecheck: CHECK, testRun: CHECK },
     required: ['lint', 'validateArchitecture', 'typecheck', 'testRun'],
 }
+const SURVIVOR = {
+    type: 'object',
+    properties: {
+        id: { type: 'string', description: "the runner's id for the Surviving Mutant: M1, M2, …" },
+        file: { type: 'string' },
+        line: { type: 'integer' },
+        mutator: { type: 'string' },
+        replacement: { type: 'string' },
+        label: {
+            type: 'string',
+            enum: ['killed', 'equivalent', 'accepted'],
+            description: 'killed: a new test kills it, confirmed by re-running; equivalent: no observable behaviour ' +
+                'changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies',
+        },
+        reason: { type: 'string', description: 'the test that kills it, or why it is equivalent or accepted' },
+    },
+    required: ['id', 'file', 'line', 'mutator', 'label', 'reason'],
+}
+const MUTATION = {
+    type: 'object',
+    description: 'the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check',
+    properties: {
+        status: { type: 'string', enum: ['ran', 'skipped', 'error'], description: 'error is never reported as skipped' },
+        reason: { type: 'string', description: "the runner's reason for skipped or error; empty after a run" },
+        survivors: { type: 'array', items: SURVIVOR, description: 'every Surviving Mutant, labelled' },
+    },
+    required: ['status', 'survivors'],
+}
 const IMPLEMENT_SCHEMA = {
     type: 'object',
     properties: {
@@ -30,10 +58,11 @@ const IMPLEMENT_SCHEMA = {
         commits: { type: 'array', items: { type: 'string' } },
         unitChecks: UNIT_CHECKS,
         checksOutput: { type: 'string', description: 'the tail of each check run, real output' },
+        mutation: MUTATION,
         blockers: { type: 'array', items: { type: 'string' }, description: 'why you stopped, e.g. a file you do not own' },
         uncertainties: { type: 'array', items: { type: 'string' } },
     },
-    required: ['status', 'baseSha', 'summary', 'commits', 'unitChecks', 'checksOutput', 'blockers'],
+    required: ['status', 'baseSha', 'summary', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
 }
 const FIX_SCHEMA = {
     type: 'object',
@@ -54,9 +83,10 @@ const FIX_SCHEMA = {
         commits: { type: 'array', items: { type: 'string' } },
         unitChecks: UNIT_CHECKS,
         checksOutput: { type: 'string' },
+        mutation: MUTATION,
         blockers: { type: 'array', items: { type: 'string' } },
     },
-    required: ['status', 'resolutions', 'commits', 'unitChecks', 'checksOutput', 'blockers'],
+    required: ['status', 'resolutions', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
 }
 const FINDING = {
     type: 'object',
@@ -193,6 +223,23 @@ function listFindings(findings) {
     return findings.map((f) => `${f.id}. ${f.file ? f.file + ' — ' : ''}${f.summary}\n   Direction: ${f.direction}`).join('\n')
 }
 
+function describeMutation(mutation) {
+    if (!mutation) {
+        return 'Mutation testing: no report'
+    }
+    const head = `Mutation testing: ${mutation.status}${mutation.reason ? ` (${mutation.reason})` : ''}`
+    if (!mutation.survivors.length) {
+        return `${head}, no Surviving Mutants`
+    }
+    return [
+        `${head}, ${mutation.survivors.length} Surviving Mutant(s), labelled by the implementer:`,
+        ...mutation.survivors.map(
+            (m) => `${m.id} ${m.file}:${m.line} ${m.mutator}${m.replacement ? ` → ${m.replacement}` : ''}: ` +
+                `${m.label}, ${m.reason}`,
+        ),
+    ].join('\n')
+}
+
 function reviewOpen(review, rebutted) {
     const reasserted = (review.rebuttalDecisions || []).filter((d) => d.decision === 'reassert')
     const withdrawn = new Set((review.rebuttalDecisions || []).filter((d) => d.decision === 'withdraw').map((d) => d.id))
@@ -208,12 +255,15 @@ async function runUnit(unit, isolated) {
         ? `First create the worktree: \`git worktree add ${worktreeOf(unit)} -b ${branchOf(unit)} ${A.featureBranch}\`, ` +
           'then `npm install` inside it, then record `git rev-parse HEAD` there as baseSha.'
         : 'Record `git rev-parse HEAD` as baseSha before your first commit.'
+    const mutationStep = 'After the Unit Checks, mutation-test your changed lines: ' +
+        '`npm run test:mutation -- --changed <baseSha>` (not a check). Label every Surviving Mutant killed, equivalent ' +
+        'or accepted, with a reason, and report it as `mutation`.'
     const fixMode = A.mode === 'fix'
         ? 'This is a bug fix: strict red-green. Write the failing regression test first, confirm it fails, then fix.'
         : ''
 
     const impl = await agent(
-        [header, '', firstRound, fixMode, 'Implement this Work Unit, micro-commit per logical step, and pass the Unit Checks.']
+        [header, '', firstRound, fixMode, 'Implement this Work Unit, micro-commit per logical step, and pass the Unit Checks.', mutationStep]
             .filter(Boolean).join('\n'),
         { agentType: 'chicio-labs-sdlc:implementer', label: label('implement'), phase: 'Work Units', schema: IMPLEMENT_SCHEMA },
     )
@@ -221,6 +271,7 @@ async function runUnit(unit, isolated) {
         return { ...record, status: 'failed', note: 'implementer returned nothing' }
     }
     record.commits.push(...impl.commits)
+    record.mutation = impl.mutation
     if (impl.status === 'blocked') {
         return { ...record, status: 'blocked', blockers: impl.blockers }
     }
@@ -244,6 +295,8 @@ async function runUnit(unit, isolated) {
                 `Implementer's summary: ${checks.summary}`,
                 checks.uncertainties.length ? `Implementer's uncertainties: ${checks.uncertainties.join('; ')}` : '',
                 `Unit Checks as reported: ${JSON.stringify(checks.unitChecks)}\n${checks.output}`,
+                `${describeMutation(record.mutation)}\nRule on each label (see your severity model); re-run a disputed file ` +
+                    'with `npm run test:mutation -- <path>:<start>-<end>`.',
                 rebuttals.length
                     ? `The implementer rebutted these findings; decide withdraw or reassert for each:\n` +
                       rebuttals.map((r) => `${r.id}: ${r.note}`).join('\n')
@@ -288,6 +341,8 @@ async function runUnit(unit, isolated) {
                 'Resolve each blocking finding by id as fixed (and re-run the Unit Checks) or rebutted (written ' +
                     'technical justification; you may rebut a finding only once):',
                 listFindings(open.blocking),
+                'Then mutation-test the lines this round changed: `npm run test:mutation -- --changed <HEAD before this ' +
+                    'round>`, label every Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:implementer', label: label(`fix-r${round}`), phase: 'Work Units', schema: FIX_SCHEMA },
         )
@@ -295,6 +350,7 @@ async function runUnit(unit, isolated) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on a fix round' }
         }
         record.commits.push(...fix.commits)
+        record.mutation = fix.mutation
         if (fix.status === 'blocked') {
             return { ...record, status: 'blocked', blockers: fix.blockers }
         }
@@ -344,7 +400,12 @@ async function mergeWave(wave, results) {
 }
 
 async function integrate(anyUi) {
-    const record = { status: 'converged', rounds: 0, checks: null, sentinel: null, blocking: [], nonBlocking: [] }
+    const record = { status: 'converged', rounds: 0, checks: null, sentinel: null, mutation: null, blocking: [], nonBlocking: [] }
+    const mutationReports = () => {
+        const perUnit = A.units.map((u) => `${u.id} (${u.title}): ${describeMutation(results[u.id].mutation)}`)
+        const fixRound = record.mutation ? [`Integration fix round: ${describeMutation(record.mutation)}`] : []
+        return perUnit.concat(fixRound).join('\n')
+    }
     let rebuttals = []
     let extraRound = false
     const decision = resolutions.integration
@@ -378,6 +439,8 @@ async function integrate(anyUi) {
                         'All Work Units are merged; judge the seams between them and the whole against the Approved Plan.',
                     `Full Checks (from chicio-labs-sdlc:gate-runner): ${gate.verdict} ${JSON.stringify(gate.checks)}`,
                     gate.failures ? `Failures:\n${gate.failures}` : '',
+                    'Mutation reports (Surviving Mutants labelled by the implementers; not part of the Full Checks):\n' +
+                        mutationReports(),
                     rebuttals.length
                         ? `The implementer rebutted these findings; decide withdraw or reassert for each:\n` +
                           rebuttals.map((r) => `${r.id}: ${r.note}`).join('\n')
@@ -437,13 +500,16 @@ async function integrate(anyUi) {
                     ? 'Resolve each blocking finding by id as fixed or rebutted (once, with written justification):\n' +
                       listFindings(blocking)
                     : '',
-                'Then re-run the Unit Checks plus whichever specific check was red.',
+                'Then re-run the Unit Checks plus whichever specific check was red, and mutation-test the lines this ' +
+                    'round changed (`npm run test:mutation -- --changed <HEAD before this round>`), labelling every ' +
+                    'Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:implementer', label: `integration-fix-r${round}`, phase: 'Integration', schema: FIX_SCHEMA },
         )
         if (!fix) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on an integration fix round' }
         }
+        record.mutation = fix.mutation
         if (fix.status === 'blocked') {
             return { ...record, status: 'blocked', blockers: fix.blockers }
         }
