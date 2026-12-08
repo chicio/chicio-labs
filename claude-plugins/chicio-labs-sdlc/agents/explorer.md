@@ -50,7 +50,7 @@ follow), and a blast-radius summary of what depends on them. That is most of you
 
 - Reach for `codegraph_explore` BEFORE Read/Grep/LSP for every "where is X / how does X work / what depends on X"
   question. A direct codegraph answer is one to a few calls; a grep/read loop is dozens.
-- Use its blast-radius output to fill §5 (registration points) and §8 (integration points & risks).
+- Use its blast-radius output to fill §5 (registration points) and §9 (integration points & risks).
 - Still verify anything load-bearing you report: codegraph output cites real files/lines — quote those, never invent.
 
 ## LSP usage
@@ -114,11 +114,19 @@ Vitest **node** project for `src/lib/**` pure logic, Vitest **jsdom** project + 
 List concretely: which `lib/**` functions need node-project unit tests, which stores/components need jsdom RTL tests,
 whether a Playwright e2e flow or agent-browser live-QA is implicated.>
 
-## 8. Integration points & risks
+## 8. Property candidates
+<Functions in reach of the change whose behavior has a natural property, one line each: `<file> · <function> · <the
+property>`. Typical properties: round-trip (parse then print, encode then decode), idempotence, bounds or invariants
+(a result stays within a range, an ordering holds, a count is preserved), never throws on any input, agreement with a
+simpler model. The Approved Plan names the properties worth writing at the Human Gate (the property-testing library
+arrives in a later delivery, so today they are candidates, and any example test that pins them still counts). Write
+"none" when no function in reach has one: that is a valid answer, do not invent properties.>
+
+## 9. Integration points & risks
 <Other code that references the touched symbols (LSP findReferences), migration/breaking-change risks,
 performance concerns.>
 
-## 9. Decisions to resolve at the brainstorm gate
+## 10. Decisions to resolve at the brainstorm gate
 <List the up-front forks the implementation branches on, as explicit questions for grilling + the human — do NOT
 pick for them. Typical forks: content format (MDX reading-page vs custom UI vs structured data — it cascades through
 route/search/markdown wiring), navigation placement (top-level vs which dropdown; footer inclusion), whether the
