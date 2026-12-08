@@ -13,8 +13,10 @@ by Wave with Work Units in parallel. This skill instructs you to call the Workfl
 opt-in.
 
 The vocabulary (Human Gate, Approved Plan, Work Unit, Work Unit Graph, Wave, Unit Checks, Full Checks, Unit Review,
-Integration Review) is defined in `claude-plugins/GLOSSARY.md`; why the loop runs this way is
-`claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`. Use those terms in every prompt and report.
+Integration Review, and for Test Strength: Surviving Mutant, Equivalent Mutant, Vacuous Test) is defined in
+`claude-plugins/GLOSSARY.md`; why the loop runs this way is
+`claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`, and why mutation testing is review input and not a
+check is `claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md`. Use those terms in every prompt and report.
 
 **Scope: CODE work only.** Content (MDX blog prose, DSA articles) is out of scope — see the Content firewall in
 Intake.
@@ -65,14 +67,14 @@ load-bearing; a pull request is already a reviewable, closable proposal. The pip
 
 ### Stage 1 — Explore
 Dispatch **`chicio-labs-sdlc:explorer`** (sonnet, read-only) with the description. It returns the structured exploration
-report (files by layer, reusable design-system surface, registration points, test surface, decisions to resolve).
-Save it to a scratchpad file (`exploration.md`); it feeds Stage 2 and the workflow.
+report (files by layer, reusable design-system surface, registration points, test surface, property candidates,
+decisions to resolve). Save it to a scratchpad file (`exploration.md`); it feeds Stage 2 and the workflow.
 
 ### Stage 2 — Brainstorm 🚪 **[INTERACTIVE] — THE HUMAN GATE**
-Run **grill-with-docs** in the main thread, fed the exploration report + the description (+ any §9 "decisions to
-resolve" the explorer surfaced). `grill-with-docs` is `disable-model-invocation`, so do what it does: invoke the
-Skill tool twice, for **`grilling`** and **`domain-modeling`**. Interview the user until the approach is nailed and an
-**Approved Plan** exists, while writing the glossary (`GLOSSARY.md`) and any ADRs (`docs/adr/`) as terms and decisions
+Run **grill-with-docs** in the main thread, fed the exploration report + the description (+ any §10 "decisions to
+resolve" the explorer surfaced, and the §8 property candidates worth a test). `grill-with-docs` is
+`disable-model-invocation`, so do what it does: invoke the Skill tool twice, for **`grilling`** and
+**`domain-modeling`**. Interview the user until the approach is nailed and an **Approved Plan** exists, while writing the glossary (`GLOSSARY.md`) and any ADRs (`docs/adr/`) as terms and decisions
 settle.
 - The repo has several contexts: read `GLOSSARY-MAP.md` first and write each term to the `GLOSSARY.md` of the context it
   belongs to, never to a root `GLOSSARY.md`. ADRs go in that context's `docs/adr/`, or in the root `docs/adr/` when the
@@ -86,8 +88,10 @@ settle.
 **The Work Unit Graph.** Before closing the gate, split the plan into Work Units and put the graph to Fabrizio as part
 of the plan he approves:
 - A Work Unit is a slice that can be implemented and tested on its own. Give each an id (`WU1`, …), a one-line title,
-  the files it **owns** (globs), the Work Units it **depends on**, and whether it touches rendered UI, routes or
-  flows.
+  the files it **owns** (globs), the Work Units it **depends on**, whether it touches rendered UI, routes or
+  flows, and **the properties its tests must hold** (from the explorer's property candidates: round-trip,
+  idempotence, bounds, never throws; "none" is fine). A property is an invariant stated in the plan; until the
+  property-testing library lands, the implementer pins it with example tests.
 - **Every file has exactly one owner.** Shared registration points (`lib/content/registry.ts`, barrel `index.ts`
   files, `package.json`, the lockfile, `turbo.json`) go to whichever Work Unit logically owns them; the others depend
   on it rather than editing it. Overlap is a planning error, and the gate is where it is caught.
@@ -133,19 +137,27 @@ Keep the returned **run id** and **script path**: a resume needs both. What the 
   each implementer creates its own worktree (`.claude/worktrees/<slug>-<id>`, branch `wu/<slug>/<id>`, off the
   feature branch) and runs `npm install` in it; after the Wave a merge agent merges the converged branches into
   `feat/<slug>` and removes their worktrees.
-- **Per Work Unit:** `chicio-labs-sdlc:implementer` builds it and passes the Unit Checks; `chicio-labs-sdlc:code-reviewer`
-  runs the Unit Review; blocking findings loop back, **at most 2 rounds**. With a single Work Unit there is no separate
-  Unit Review: the Integration Review is its review.
+- **Per Work Unit:** `chicio-labs-sdlc:implementer` builds it and passes the Unit Checks, then mutation-tests its
+  changed lines (`npm run test:mutation -- --changed <baseSha>`) and labels every Surviving Mutant killed, equivalent or
+  accepted, with a reason; `chicio-labs-sdlc:code-reviewer` runs the Unit Review and rules on those labels; blocking
+  findings loop back, **at most 2 rounds**. With a single Work Unit there is no separate Unit Review: the Integration
+  Review is its review, and it rules on the labels.
 - **Integration**, once every Work Unit converged: `chicio-labs-sdlc:gate-runner` runs the Full Checks, then the
-  Integration Review runs alongside `chicio-labs-sdlc:e2e-sentinel` (only when UI, routes or flows changed); a blocking
-  sentinel finding counts like a review finding. One implementer fixes in the pipeline worktree, **at most 2 rounds**.
+  Integration Review (which also reads every Work Unit's mutation report) runs alongside
+  `chicio-labs-sdlc:e2e-sentinel` (only when UI, routes or flows changed); a blocking
+  sentinel finding counts like a review finding. One implementer fixes in the pipeline worktree, **at most 2 rounds**,
+  and mutation-tests the lines that fix round changed.
 - **Rebuttals:** the implementer resolves every blocking finding by id as fixed or rebutted (once). The reviewer then
   withdraws or reasserts; a reasserted finding stops that Work Unit (or the integration) as `escalated`.
 - **A stuck Work Unit** (escalated, exhausted, blocked on a file it does not own, or a merge conflict) does not stop
   the others: its dependents are skipped, and integration does not run.
 
 ### Stage 4 — Act on the result
-The workflow returns `{ status, units: [{ id, status, rounds, commits, blocking, nonBlocking, ... }], integration }`.
+The workflow returns
+`{ status, units: [{ id, status, rounds, commits, blocking, nonBlocking, mutation, ... }], integration }`, where
+`mutation` is `{ status: ran | skipped | error, reason, survivors: [{ id, file, line, mutator, replacement, label,
+reason }] }` (the last round's report, also on `integration` after a fix round). A Stryker `error` is not a stuck
+state: carry it to Stage 5 and tell Fabrizio.
 
 - **`converged`** → Stage 5.
 - **`partial`** (some Work Unit stuck; no integration ran) or **`escalated`** / **`exhausted`** (integration) → show
@@ -175,8 +187,10 @@ Never open a PR on anything but `converged`, unless Fabrizio explicitly says to.
    Leave out the untracked `apps/website/AGENTS.md` / `CLAUDE.md` that `next dev`/`next build` writes: tool artifacts.
 2. Open the PR with `gh pr create` to `main`, conventional-commit + Gitmoji title, using the PR template below, with
    the Work Unit Graph as a Mermaid diagram and one line per Work Unit.
-3. Start a **non-blocking** CI watch (don't block the human on it).
-4. Remove any `wu/` worktree the workflow left behind (`git worktree list`), then, unless `--in-place`,
+3. Write the **Mutation testing** section of the PR from the `mutation` of each Work Unit (and of `integration` after a
+   fix round), as the PR template shows. The results live in the pull request, never in the repository.
+4. Start a **non-blocking** CI watch (don't block the human on it).
+5. Remove any `wu/` worktree the workflow left behind (`git worktree list`), then, unless `--in-place`,
    `ExitWorktree` (the pushed branch remains for review).
 
 Then report to Fabrizio in one message: the PR URL, the outcome per Work Unit (rounds, blocking findings fixed), the
@@ -215,11 +229,19 @@ does. A fix that surfaces no vocabulary writes nothing. The human decides:
   the Unit Checks plus `npm run knip`, `npm run build`, and `npm run test:e2e` when UI, routes or flows changed. The
   Integration Review reads its verdict instead of re-running anything.
 
+Mutation testing is **not** a check: it is in neither list, has no threshold, and runs in neither `ci.yml` nor the
+pre-push hook. The implementer runs it on its changed lines and labels the Surviving Mutants, and the reviewer rules on
+the labels, so a Vacuous Test is caught by judgement fed with evidence. Why:
+`claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md`.
+
 ## Severity model
 
 - **Blocking** (forces a loop round): correctness bug; architecture-boundary violation; missing/failing test or a
   vacuous test for changed behavior; security issue; UI/behavior mismatch vs the plan; broken/uncovered E2E flow; any
-  check red; a Work Unit touching a file it does not own.
+  check red; a Work Unit touching a file it does not own; a Surviving Mutant labelled accepted (or left unlabelled) on
+  behaviour the Approved Plan specifies; a false "equivalent" (the mutant does change observable behaviour); a "killed"
+  claim the reviewer disproves; a claimed Stryker `error` the reviewer disproves by re-running. A Stryker `error` that
+  stands is not blocking (infrastructure): it is passed on to Fabrizio.
 - **Non-blocking** (reported, never loops): style, naming, optional refactors, micro-optimizations.
 
 ## Isolation
@@ -254,8 +276,21 @@ graph LR
 - WU1 — <title>: <N> review round(s), <K> blocking fixed
 - Integration: <N> round(s), Full Checks GREEN
 
+## Mutation testing
+Not a check and no threshold (ADR-0003): the implementer mutation-tests the changed lines of each Work Unit and the
+reviewer rules on every label. Written from the workflow's `mutation` reports.
+- WU1: ran, <S> Surviving Mutant(s): <K> killed, <E> equivalent, <A> accepted
+  - equivalent `M2 <file>:<line> <mutator>`: <reason>
+  - accepted `M3 <file>:<line> <mutator>`: <reason>
+- WU2: skipped (<the runner's reason>)
+- Integration fix round: ran, 0 Surviving Mutants
+- WU3: **error** (<the runner's reason>): Stryker crashed, so nothing was mutation-tested. Flagged to the reviewer.
+List every equivalent and accepted survivor with its reason; killed ones are counted only. State an `error` plainly,
+never as skipped. Omit the lines for a Work Unit or integration round that has no report.
+
 ## How Has This Been Tested?
 Automated (lint, validate-architecture, knip, typecheck, Vitest, build; Playwright e2e when UI/flow) + browser.
+Mutation testing is reported above, not counted here: it is not a check.
 
 ## Types of changes
 - [ ] Bug fix :bug: (non-breaking change which fixes an issue)
