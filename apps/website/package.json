@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.88",
-    "@ai-sdk/react": "^4.0.189",
+    "@ai-sdk/react": "^4.0.196",
     "@giscus/react": "^3.1.0",
     "@google-analytics/data": "^7.3.0",
     "@mdx-js/loader": "^3.1.1",
