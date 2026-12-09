@@ -68,6 +68,11 @@ _Avoid_: feature card, showcase card
 The visitor's own choice, made on the site, to turn animation on or off.
 _Avoid_: reduced motion, which is the operating-system setting
 
+**Sound Preference**:
+The visitor's own choice, made on the site, of how much sound it may play: none, effects only, or effects and music.
+None until they choose.
+_Avoid_: mute, audio setting, music preference
+
 **Showcase**:
 The browsable catalogue of every component and its states, published alongside the package.
 _Avoid_: storybook, demo

@@ -157,3 +157,14 @@ The page that lists every Easter Egg with its Hints and Reveals.
 
 **Hint**:
 A clue on the Hunt that points toward a Trigger.
+
+### Simulations
+
+**Simulation**:
+An experience a visitor loads from the site that takes over the whole screen in the visual language of another game,
+showing the site's own content in it.
+_Avoid_: Program, mode, skin, theme
+
+**Threshold**:
+The passage that carries a visitor from the site into a Simulation and back out of it.
+_Avoid_: transition, loading screen

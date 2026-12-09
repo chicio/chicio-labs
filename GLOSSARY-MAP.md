@@ -33,7 +33,7 @@ _Avoid_: open source project, side project, external project
 ## Contexts
 
 - [Website](./apps/website/GLOSSARY.md): Fabrizio Duroni's personal site, its content (posts, the DSA course, the videogame
-  collection, art) and the interactive layer around it (chat, terminal, easter eggs)
+  collection, art) and the interactive layer around it (chat, terminal, easter eggs, simulations)
 - [Matrix Design System](./packages/matrix-design-system/GLOSSARY.md): the published, framework-agnostic Matrix-themed UI
   library, together with the component-store contract (`packages/matrix-component-store`) and the rules that enforce it
   (`packages/eslint-plugin-chicio`); its showcase is `apps/matrix-design-system-showcase`
