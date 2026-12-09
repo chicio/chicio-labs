@@ -80,7 +80,10 @@ Return ONLY this structure:
 
 ## Suggested fix direction
 <The shape of the fix for the implementer — NOT a patch. Plus the failing regression test the implementer should
-write FIRST (red-green): what it asserts and where it lives (node vs jsdom vs e2e per testing.md).>
+write FIRST (red-green): what it asserts and where it lives (node vs jsdom vs e2e per testing.md). When the bug
+breaks an invariant (a round-trip, an ordering, a bound, a count that must be preserved), propose the regression test
+as a property: state the invariant in one sentence, and add the shrunk counterexample, the smallest input that
+violates it, as a literal example test, so the exact bug stays pinned either way.>
 
 ## Confidence
 <high / medium / low, with the single biggest uncertainty.>

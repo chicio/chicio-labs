@@ -35,12 +35,18 @@ by Wave: the Work Units of a Wave run in parallel, each in its own worktree, eac
 Review until it converges; the Waves are merged into the feature branch; then the Full Checks, the Integration Review
 and, when UI, routes or flows changed, a live QA run. The `sdlc` skill starts it; it is never run on its own.
 
+Mutation testing is review input, not a check ([ADR-0003](../docs/adr/0003-mutation-testing-is-review-input.md)). After
+the Unit Checks, each implementer mutation-tests the lines it changed (`npm run test:mutation -- --changed <baseSha>`)
+and labels every Surviving Mutant killed, equivalent or accepted; the reviewer rules on the labels, and the results are
+written into the pull request, never into the repository. There is no threshold, and it is not one of the Unit Checks
+or the Full Checks.
+
 ## Agents
 
 | Agent              | Model  | Role                                                                                       |
 | ------------------ | ------ | ------------------------------------------------------------------------------------------ |
 | `explorer`         | sonnet | Read-only map of the files, design-system pieces and registration points a change touches. |
-| `implementer`      | sonnet | Builds one Work Unit (code and tests, micro-commits) and passes its Unit Checks.           |
+| `implementer`      | sonnet | Builds one Work Unit, passes its Unit Checks and labels its Surviving Mutants.             |
 | `code-reviewer`    | opus   | Unit Review of one Work Unit, or the Integration Review of all of them.                    |
 | `gate-runner`      | haiku  | Runs the Full Checks once per integration round and returns GREEN, RED or ENVIRONMENT.     |
 | `e2e-sentinel`     | sonnet | Drives the running site with agent-browser to check a UI, route or flow change.            |

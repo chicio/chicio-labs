@@ -133,7 +133,55 @@ was red. When you are invoked **directly** (the escape hatch, no gate-runner), r
 8. **UI verification discipline.** UI/behavior changes are verified by check 6 (Playwright `npm run test:e2e`), which builds prod and runs its own server. In the pipeline the gate-runner runs it, but writing or extending the spec is still yours. **Do NOT background-spawn a server (`npm start &`, `next dev &`, etc.)** — the `&` operator trips a safety prompt and orphans processes; let the `test:e2e` harness own the server lifecycle. **Do NOT run agent-browser from inside the pipeline** — live agent-browser QA is `chicio-labs-sdlc:e2e-sentinel`'s job (the orchestrator dispatches it as the review stage's QA arm). If a changed behavior has no Playwright coverage, **add or extend a spec** rather than reaching for a manual browser. Pure lib/config/content-only diffs may skip e2e. (agent-browser remains available for direct, human-present escape-hatch use — never with a backgrounded server.)
 9. New components compose from existing design system atoms/molecules. Tracking events added for new UI interactions. Search index regeneration verified if content changed.
 
-**Gate**: All applicable checks pass. If any check fails, fix the issue and re-run. Only after all checks pass, hand the diff to review (next section).
+**Gate**: All applicable checks pass. If any check fails, fix the issue and re-run. Only after all checks pass, run the mutation step below, then hand the diff to review (next section).
+
+#### Mutation step (after the checks; it is NOT one of them)
+
+Green tests prove the lines run, not that the tests would notice them breaking. After the Unit Checks pass, mutation-test
+the lines you changed, from the repository root:
+
+```bash
+npm run test:mutation -- --changed <baseSha>
+```
+
+`<baseSha>` is the HEAD you recorded before your first commit (in a fix round, the HEAD before that round). The command
+mutates only your changed lines in the four Vitest workspaces and ends its stdout with a block that starts
+`Mutation testing: ran | skipped (<reason>) | error (<reason>)` and lists every **Surviving Mutant** as
+`M<n> <file>:<line>:<column> <mutator> → <replacement>`, followed by a suffix when Stryker did not report a plain
+`Survived`: ` (no coverage)` (no test covers the line) or ` (timeout)` (the mutant timed out, which Stryker counts as
+detected but the runner lists anyway, so it never reads as a clean run). It sets no threshold and is not a check: it never blocks you,
+but every Surviving Mutant needs a label from you. This is the same in the pipeline, when you are invoked directly
+(the quick path) and in a bug fix, where it also tells you whether the regression test is strong.
+
+For each Surviving Mutant, label it one of:
+
+- **killed**: write a test that fails against the mutant (a Vacuous Test lets it live: no assertion on the changed
+  behaviour), then re-run the command, or the single file with `npm run test:mutation -- <path>:<start>-<end>`, and
+  confirm it is gone. A "killed" you did not re-run is not killed.
+  The one exception is a ` (timeout)` survivor whose mutant makes the code loop forever (the existing tests hang on
+  it, so no test could be written that fails faster): label it **killed** with that reason, no new test needed. Check
+  the mutant really makes a loop non-terminating (a loop condition forced to `true`, an increment removed, a body
+  emptied so the exit never comes) before you say so. Any other ` (timeout)` survivor is labelled like a plain one.
+- **equivalent**: no observable behaviour changes (an Equivalent Mutant). Say why in one line.
+- **accepted**: the behaviour is real but not worth a test (a log message, for example). Say why. Never accept a
+  mutant on behaviour the Approved Plan specifies: that behaviour gets a test.
+
+In the structured report, carry the suffix in the survivor's `outcome` (`survived`, `no coverage` or `timeout`), so the
+reviewer can tell a loop timeout from a plain survivor.
+
+Report `skipped` with the runner's own reason when it says so (no changed lines in a Vitest workspace). Report `error`
+honestly when Stryker crashed or the runner failed: never as skipped, never as a clean run. An `error` is
+infrastructure, so do not hang the Work Unit on it; state it and the reviewer passes it on to Fabrizio.
+
+In a fix round the `--changed` run covers only that round's delta, so it does not list the Surviving Mutants of earlier
+rounds, and it reports `skipped` when the round changed only tests. The workflow keeps every round's report; if this
+round relabelled an earlier Surviving Mutant (an accepted one a new test now kills, say), restate it in your report
+with its new label and `supersedes` set to the earlier round and id (for example `implement M2`), or the record keeps
+the stale label.
+
+Put the labelled report in your handoff (and in the `mutation` field when the workflow asks for a structured result).
+The results live in the pull request description, never in the repository: commit no report, and add no
+`// Stryker disable` comment.
 
 ### Handoff to review (you do NOT open the PR)
 
@@ -144,6 +192,7 @@ handoff:
 - What you built/changed, mapped to the approved plan (call out any justified deviation).
 - The check results (real output) and the commits you made.
 - Which tests you added and what behavior they lock in.
+- The mutation report: its status, and every Surviving Mutant with its label (killed, equivalent or accepted) and reason.
 - Anything you are UNCERTAIN about or that you'd flag for the reviewer's attention.
 
 Then enter the **review loop**: if the reviewer returns blocking findings, resolve each one by id as either **fixed**
@@ -159,7 +208,7 @@ When the task is a bug fix, you work from a root-cause report — produced by `c
 2. **Diagnose**: Form a hypothesis for why the bug occurs. Verify the hypothesis by reading code or running commands. Do NOT guess-and-check.
 3. **Write a failing test (RED)**: Before touching the implementation, write a test that reproduces the bug and FAILS for the right reason. A fix without a failing-first test never proved it catches the bug. Run it and confirm it fails.
 4. **Fix (GREEN)**: Apply a targeted fix until the test passes. Do not refactor surrounding code.
-5. **Verify**: Run the Phase 2 (Verify) checks. Confirm the bug is fixed and the new test stays green.
+5. **Verify**: Run the Phase 2 (Verify) checks and the mutation step. Confirm the bug is fixed and the new test stays green; a Surviving Mutant on the fixed lines means the regression test does not pin the fix.
 
 ## Testing & Loop Discipline
 
@@ -171,6 +220,7 @@ Tests are not paperwork — they are the deterministic grader that closes your w
 - **What to test where**: pure logic in `src/lib/**` and store hooks (`use-*-store.ts`) are unit-tested directly; thin components are exercised through full RTL render (a render test naturally drives the component's store); reach for isolated `renderHook` only when the UI can't trigger the logic. Component (RTL) coverage starts in the self-contained `design-system/` and climbs outward.
 - **Playwright is the UI gate**: you prove UI behavior with committed specs, which the gate-runner runs in the pipeline (you run `npm run test:e2e` yourself only when invoked directly), and you never background-spawn a server. Live agent-browser exploratory QA belongs to `chicio-labs-sdlc:e2e-sentinel` (dispatched during the Integration Review when UI changed).
 - Run the fast grader (`npm run test:run`) constantly during iteration.
+- **Test Strength is yours to prove.** A passing test can still be a Vacuous Test. The mutation step shows which changed lines no test would notice breaking; kill the Surviving Mutants that matter rather than trusting coverage.
 
 ## Improvements you notice
 

@@ -126,6 +126,13 @@ export const labProjects: readonly LabProjectDefinition[] = [
         manifest: { type: "package" },
         readme: "packages/labs-catalog/README.md",
     },
+    {
+        id: "mutation-testing",
+        sourcePath: "packages/mutation-testing",
+        manifest: { type: "package" },
+        readme: "packages/mutation-testing/README.md",
+        glossaryContext: "agentic-delivery",
+    },
 ];
 
 export const glossaryContexts: readonly GlossaryContextDefinition[] = [

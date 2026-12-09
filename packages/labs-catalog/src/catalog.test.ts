@@ -1,11 +1,29 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import path from "node:path";
 import { labProjects, standaloneProjects } from "./catalog";
 import { mediaCopies } from "./images";
 import { validateCatalog } from "./validate";
 
-const repositoryRoot = path.resolve(import.meta.dirname, "../../..");
+/**
+ * The repository root is the first ancestor whose package.json declares workspaces. Counting folders up from this file
+ * is wrong under mutation testing, which runs the tests from a copy of the workspace inside `.stryker-tmp/`.
+ */
+const findRepositoryRoot = (start: string): string => {
+    for (let directory = start; ; directory = path.dirname(directory)) {
+        const manifest = path.join(directory, "package.json");
+
+        if (existsSync(manifest) && "workspaces" in JSON.parse(readFileSync(manifest, "utf8"))) {
+            return directory;
+        }
+
+        if (path.dirname(directory) === directory) {
+            throw new Error(`No repository root found above ${start}`);
+        }
+    }
+};
+
+const repositoryRoot = findRepositoryRoot(import.meta.dirname);
 
 describe("catalog", () => {
     it("is sound against the real repository: every source path and card image exists", () => {
@@ -37,6 +55,7 @@ describe("catalog", () => {
             "eslint-plugin-chicio",
             "labs-hub",
             "labs-catalog",
+            "mutation-testing",
         ]);
 
         const withoutImage = labProjects.filter((project) => project.cardImage === undefined).map(({ id }) => id);
@@ -47,7 +66,23 @@ describe("catalog", () => {
             "eslint-plugin-chicio",
             "labs-hub",
             "labs-catalog",
+            "mutation-testing",
         ]);
+    });
+
+    it("points every Lab Project at its own Hub page and its own repository folder", () => {
+        for (const project of labProjects) {
+            expect(project.links.docs, project.id).toBe(`https://labs.fabrizioduroni.it/lab/${project.id}/`);
+            expect(project.links.source, project.id).toBe(
+                `https://github.com/chicio/chicio-labs/tree/main/${project.sourcePath}`,
+            );
+        }
+    });
+
+    it("gives every Lab Project one of the four kinds", () => {
+        for (const project of labProjects) {
+            expect(["website", "public-package", "public-plugin", "workbench"], project.id).toContain(project.kind);
+        }
     });
 
     it("keeps Matrix Rain a Lab Project only, never a Standalone Project", () => {
