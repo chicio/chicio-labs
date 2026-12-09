@@ -16,6 +16,8 @@ export interface ThresholdSample {
     swirl: number;
     /** How much of the black ground covers the rain, from 0 (none) to 1 (all of it). */
     cover: number;
+    /** How much the whole Threshold shows over the page: it comes in with the rain and leaves with it. */
+    opacity: number;
     done: boolean;
 }
 
@@ -51,14 +53,14 @@ const sampleIn = (elapsed: number): Omit<ThresholdSample, "done"> => {
     const progress = Math.min(1, Math.max(0, (elapsed - span.start) / (span.end - span.start)));
 
     if (span.phase === "rain") {
-        return { phase: span.phase, progress, swirl: 0, cover: 0 };
+        return { phase: span.phase, progress, swirl: 0, cover: 0, opacity: progress };
     }
 
     if (span.phase === "swirl") {
-        return { phase: span.phase, progress, swirl: progress * progress, cover: 0 };
+        return { phase: span.phase, progress, swirl: progress * progress, cover: 0, opacity: 1 };
     }
 
-    return { phase: span.phase, progress, swirl: 1, cover: progress };
+    return { phase: span.phase, progress, swirl: 1, cover: progress, opacity: 1 };
 };
 
 /**

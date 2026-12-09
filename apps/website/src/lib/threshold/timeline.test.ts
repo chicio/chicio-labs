@@ -34,7 +34,13 @@ describe("timeline", () => {
 
     describe("sampleThreshold going in", () => {
         it("starts as plain rain", () => {
-            expect(sampleThreshold("in", 0)).toMatchObject({ phase: "rain", swirl: 0, cover: 0, done: false });
+            expect(sampleThreshold("in", 0)).toMatchObject({
+                phase: "rain",
+                swirl: 0,
+                cover: 0,
+                opacity: 0,
+                done: false,
+            });
         });
 
         it("ends on the black ground, fully wound, and is done", () => {
@@ -42,28 +48,32 @@ describe("timeline", () => {
                 phase: "flash",
                 swirl: 1,
                 cover: 1,
+                opacity: 1,
                 done: true,
             });
         });
 
-        it("never lowers the strength of the swirl or the cover as time passes", () => {
+        it("never lowers the strength of the swirl, the cover or the opacity as time passes", () => {
             for (let index = 1; index < instants.length; index++) {
                 const before = sampleThreshold("in", instants[index - 1]);
                 const after = sampleThreshold("in", instants[index]);
 
                 expect(after.swirl).toBeGreaterThanOrEqual(before.swirl);
                 expect(after.cover).toBeGreaterThanOrEqual(before.cover);
+                expect(after.opacity).toBeGreaterThanOrEqual(before.opacity);
             }
         });
 
         it("keeps strength and cover between 0 and 1", () => {
             for (const instant of instants) {
-                const { swirl, cover, progress } = sampleThreshold("in", instant);
+                const { swirl, cover, opacity, progress } = sampleThreshold("in", instant);
 
                 expect(swirl).toBeGreaterThanOrEqual(0);
                 expect(swirl).toBeLessThanOrEqual(1);
                 expect(cover).toBeGreaterThanOrEqual(0);
                 expect(cover).toBeLessThanOrEqual(1);
+                expect(opacity).toBeGreaterThanOrEqual(0);
+                expect(opacity).toBeLessThanOrEqual(1);
                 expect(progress).toBeGreaterThanOrEqual(0);
                 expect(progress).toBeLessThanOrEqual(1);
             }
@@ -75,8 +85,8 @@ describe("timeline", () => {
             const midFlash = sampleThreshold("in", (flash.start + flash.end) / 2);
 
             expect(sampleThreshold("in", rain.end - 1).swirl).toBe(0);
-            expect(midSwirl).toMatchObject({ phase: "swirl", progress: 0.5, swirl: 0.25, cover: 0, done: false });
-            expect(midFlash).toMatchObject({ phase: "flash", progress: 0.5, swirl: 1, cover: 0.5, done: false });
+            expect(midSwirl).toMatchObject({ phase: "swirl", progress: 0.5, swirl: 0.25, cover: 0, opacity: 1 });
+            expect(midFlash).toMatchObject({ phase: "flash", progress: 0.5, swirl: 1, cover: 0.5, opacity: 1 });
         });
 
         it("holds the ends for any time before the start or after the end", () => {
@@ -92,11 +102,18 @@ describe("timeline", () => {
 
     describe("sampleThreshold going out", () => {
         it("starts on the black ground and ends as plain rain, done", () => {
-            expect(sampleThreshold("out", 0)).toMatchObject({ phase: "flash", swirl: 1, cover: 1, done: false });
+            expect(sampleThreshold("out", 0)).toMatchObject({
+                phase: "flash",
+                swirl: 1,
+                cover: 1,
+                opacity: 1,
+                done: false,
+            });
             expect(sampleThreshold("out", thresholdDuration)).toMatchObject({
                 phase: "rain",
                 swirl: 0,
                 cover: 0,
+                opacity: 0,
                 done: true,
             });
         });
@@ -108,16 +125,18 @@ describe("timeline", () => {
 
                 expect(out.swirl).toBe(mirrored.swirl);
                 expect(out.cover).toBe(mirrored.cover);
+                expect(out.opacity).toBe(mirrored.opacity);
             }
         });
 
-        it("never raises the strength of the swirl or the cover as time passes", () => {
+        it("never raises the strength of the swirl, the cover or the opacity as time passes", () => {
             for (let index = 1; index < instants.length; index++) {
                 const before = sampleThreshold("out", instants[index - 1]);
                 const after = sampleThreshold("out", instants[index]);
 
                 expect(after.swirl).toBeLessThanOrEqual(before.swirl);
                 expect(after.cover).toBeLessThanOrEqual(before.cover);
+                expect(after.opacity).toBeLessThanOrEqual(before.opacity);
             }
         });
 
