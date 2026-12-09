@@ -59,10 +59,7 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         };
 
         const start = () => {
-            audio
-                .play()
-                .then(fadeIn)
-                .catch(silence);
+            audio.play().then(fadeIn).catch(silence);
         };
 
         const handleVisibilityChange = () => {

@@ -1,0 +1,83 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ToggleSoundItem } from "./toggle-sound-item";
+
+vi.mock("cmdk", () => ({
+    Command: Object.assign(({ children }: React.PropsWithChildren) => <div>{children}</div>, {
+        Item: ({ children, onSelect, value }: React.PropsWithChildren<{ onSelect?: () => void; value?: string }>) => (
+            <button onClick={onSelect} aria-label={value}>
+                {children}
+            </button>
+        ),
+    }),
+}));
+
+const itemName = "toggle sound music effects";
+
+describe("ToggleSoundItem", () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    describe("render", () => {
+        it("renders the toggle sound item", () => {
+            render(<ToggleSoundItem />);
+
+            expect(screen.getByText(/Toggle Sound/)).toBeInTheDocument();
+        });
+
+        it("shows [OFF] when nothing has been chosen", () => {
+            render(<ToggleSoundItem />);
+
+            expect(screen.getByText("[OFF]")).toBeInTheDocument();
+        });
+
+        it.each([
+            ["effects", "[EFFECTS]"],
+            ["effects-and-music", "[MUSIC]"],
+            ["off", "[OFF]"],
+        ])("shows the label for the stored level %s", (level, label) => {
+            localStorage.setItem("fabrizioduroni_sound", level);
+            render(<ToggleSoundItem />);
+
+            expect(screen.getByText(label)).toBeInTheDocument();
+        });
+    });
+
+    describe("interaction", () => {
+        it("cycles off, effects, music, off and stores each level", async () => {
+            render(<ToggleSoundItem />);
+            const item = screen.getByRole("button", { name: itemName });
+
+            await userEvent.click(item);
+            expect(screen.getByText("[EFFECTS]")).toBeInTheDocument();
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("effects");
+
+            await userEvent.click(item);
+            expect(screen.getByText("[MUSIC]")).toBeInTheDocument();
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("effects-and-music");
+
+            await userEvent.click(item);
+            expect(screen.getByText("[OFF]")).toBeInTheDocument();
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("off");
+        });
+
+        it("calls onTrack when the item is selected", async () => {
+            const onTrack = vi.fn();
+            render(<ToggleSoundItem onTrack={onTrack} />);
+
+            await userEvent.click(screen.getByRole("button", { name: itemName }));
+
+            expect(onTrack).toHaveBeenCalledOnce();
+        });
+
+        it("does not require onTrack", async () => {
+            render(<ToggleSoundItem />);
+
+            await userEvent.click(screen.getByRole("button", { name: itemName }));
+
+            expect(screen.getByText("[EFFECTS]")).toBeInTheDocument();
+        });
+    });
+});
