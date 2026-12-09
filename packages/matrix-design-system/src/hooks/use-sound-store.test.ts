@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { createElement } from "react";
@@ -8,6 +8,10 @@ import { writeSound } from "../state/sound/sound";
 describe("useSoundStore", () => {
     beforeEach(() => {
         localStorage.clear();
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it("reads off when nothing is stored", () => {
@@ -33,15 +37,13 @@ describe("useSoundStore", () => {
         expect(result.current).toBe("effects-and-music");
     });
 
-    it("stops re-rendering after unmount", () => {
-        const { result, unmount } = renderHook(() => useSoundStore());
+    it("removes its sound-change listener on unmount", () => {
+        const removeListener = vi.spyOn(window, "removeEventListener");
+        const { unmount } = renderHook(() => useSoundStore());
+
         unmount();
 
-        act(() => {
-            writeSound("effects");
-        });
-
-        expect(result.current).toBe("off");
+        expect(removeListener).toHaveBeenCalledWith("sound-change", expect.any(Function));
     });
 
     it("renders off on the server even when a level is stored", () => {
@@ -55,6 +57,10 @@ describe("useSoundStore", () => {
 describe("useHasChosenSound", () => {
     beforeEach(() => {
         localStorage.clear();
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it("is false until a level is written, then true", () => {
@@ -75,14 +81,12 @@ describe("useHasChosenSound", () => {
         expect(renderToString(createElement(Probe))).toContain("false");
     });
 
-    it("stops re-rendering after unmount", () => {
-        const { result, unmount } = renderHook(() => useHasChosenSound());
+    it("removes its sound-change listener on unmount", () => {
+        const removeListener = vi.spyOn(window, "removeEventListener");
+        const { unmount } = renderHook(() => useHasChosenSound());
+
         unmount();
 
-        act(() => {
-            writeSound("effects");
-        });
-
-        expect(result.current).toBe(false);
+        expect(removeListener).toHaveBeenCalledWith("sound-change", expect.any(Function));
     });
 });

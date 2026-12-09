@@ -30,8 +30,5 @@ export const nextSoundLevel = (level: SoundLevel): SoundLevel =>
 
 export const writeSound = (value: SoundLevel) => {
     localStorage.setItem(`${PREFIX}${key}`, value);
-
-    if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event(soundChangeEvent));
-    }
+    window.dispatchEvent(new Event(soundChangeEvent));
 };

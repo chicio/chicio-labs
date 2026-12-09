@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { CommandPaletteContext } from "../../../state/command-palette/command-palette-context";
 import { ToggleSoundItem } from "./toggle-sound-item";
 
 vi.mock("cmdk", () => ({
@@ -11,6 +12,12 @@ vi.mock("cmdk", () => ({
             </button>
         ),
     }),
+}));
+
+vi.mock("react-icons/md", () => ({
+    MdVolumeOff: () => <span data-testid="icon-off" />,
+    MdVolumeUp: () => <span data-testid="icon-effects" />,
+    MdMusicNote: () => <span data-testid="icon-music" />,
 }));
 
 const itemName = "toggle sound music effects";
@@ -24,7 +31,19 @@ describe("ToggleSoundItem", () => {
         it("renders the toggle sound item", () => {
             render(<ToggleSoundItem />);
 
-            expect(screen.getByText(/Toggle Sound/)).toBeInTheDocument();
+            expect(screen.getByRole("button")).toHaveTextContent("> Toggle Sound [OFF]");
+        });
+
+        it.each([
+            ["off", "icon-off"],
+            ["effects", "icon-effects"],
+            ["effects-and-music", "icon-music"],
+        ])("shows only the icon for the level %s", (level, testId) => {
+            localStorage.setItem("fabrizioduroni_sound", level);
+            render(<ToggleSoundItem />);
+
+            expect(screen.getAllByTestId(/^icon-/)).toHaveLength(1);
+            expect(screen.getByTestId(testId)).toBeInTheDocument();
         });
 
         it("shows [OFF] when nothing has been chosen", () => {
@@ -70,6 +89,19 @@ describe("ToggleSoundItem", () => {
             await userEvent.click(screen.getByRole("button", { name: itemName }));
 
             expect(onTrack).toHaveBeenCalledOnce();
+        });
+
+        it("keeps the palette open when selected", async () => {
+            const close = vi.fn();
+            render(
+                <CommandPaletteContext.Provider value={close}>
+                    <ToggleSoundItem />
+                </CommandPaletteContext.Provider>,
+            );
+
+            await userEvent.click(screen.getByRole("button", { name: itemName }));
+
+            expect(close).not.toHaveBeenCalled();
         });
 
         it("does not require onTrack", async () => {

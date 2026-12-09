@@ -2,10 +2,6 @@ import { useSyncExternalStore } from "react";
 import { hasChosenSound, readSound, soundChangeEvent } from "../state/sound/sound";
 
 const subscribe = (callback: () => void) => {
-    if (typeof window === "undefined") {
-        return () => {};
-    }
-
     window.addEventListener(soundChangeEvent, callback);
 
     return () => {

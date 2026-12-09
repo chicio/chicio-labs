@@ -155,6 +155,43 @@ describe("useSoundtrack", () => {
         });
     });
 
+    describe("fade timer", () => {
+        it("releases its timer once the fade has finished", async () => {
+            writeSound("effects-and-music");
+            renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.5, fadeInMs: 500 }));
+            await flush();
+            expect(vi.getTimerCount()).toBe(1);
+
+            act(() => {
+                vi.advanceTimersByTime(600);
+            });
+
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
+        it("runs a single fade when played again while still fading", async () => {
+            writeSound("effects-and-music");
+            renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.5, fadeInMs: 1000 }));
+            const [audio] = FakeAudio.instances;
+            await flush();
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+
+            act(() => {
+                setHidden(false);
+            });
+            await flush();
+
+            expect(vi.getTimerCount()).toBe(1);
+            const before = audio.volume;
+            act(() => {
+                vi.advanceTimersByTime(50);
+            });
+            expect(audio.volume - before).toBeCloseTo(0.025);
+        });
+    });
+
     describe("while the tab is hidden", () => {
         it("pauses when the tab is hidden and plays again when it is visible", async () => {
             writeSound("effects-and-music");
