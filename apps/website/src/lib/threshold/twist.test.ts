@@ -35,6 +35,11 @@ describe("twist", () => {
             }
         });
 
+        it("falls off with the square of the distance left to the edge", () => {
+            expect(twistFactor(edgeRadius / 2)).toBeCloseTo(0.25);
+            expect(twistFactor(edgeRadius / 4)).toBeCloseTo(0.5625);
+        });
+
         it("is still winding just inside the edge", () => {
             expect(twistFactor(edgeRadius - 0.01)).toBeGreaterThan(0);
         });
@@ -49,6 +54,10 @@ describe("twist", () => {
             expect(twistAngle(0, 0)).toBe(0);
             expect(twistAngle(edgeRadius, 1)).toBe(0);
             expect(twistAngle(1, 1)).toBe(0);
+        });
+
+        it("winds two full turns at the centre when fully wound", () => {
+            expect(maxTwist).toBeCloseTo(4 * Math.PI);
         });
 
         it("scales with the strength", () => {

@@ -89,6 +89,14 @@ describe("timeline", () => {
             expect(midFlash).toMatchObject({ phase: "flash", progress: 0.5, swirl: 1, cover: 0.5, opacity: 1 });
         });
 
+        it("moves to the next phase exactly when the previous one ends", () => {
+            const [rain, swirl, flash] = thresholdSpans("in");
+
+            expect(sampleThreshold("in", rain.end)).toMatchObject({ phase: "swirl", progress: 0, swirl: 0 });
+            expect(sampleThreshold("in", swirl.end)).toMatchObject({ phase: "flash", progress: 0, cover: 0 });
+            expect(sampleThreshold("in", flash.end)).toMatchObject({ phase: "flash", progress: 1, cover: 1 });
+        });
+
         it("holds the ends for any time before the start or after the end", () => {
             expect(sampleThreshold("in", -500)).toEqual(sampleThreshold("in", 0));
             expect(sampleThreshold("in", thresholdDuration + 500)).toEqual(sampleThreshold("in", thresholdDuration));
