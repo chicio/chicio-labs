@@ -1,0 +1,40 @@
+{
+  "name": "mutation-testing",
+  "version": "0.0.0",
+  "description": "The shared StrykerJS setup of the Vitest workspaces: the base config, the className ignorer and the changed-lines runner behind `npm run test:mutation`.",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./class-name-ignorer": {
+      "types": "./dist/class-name-ignorer.d.mts",
+      "default": "./dist/class-name-ignorer.mjs"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@stryker-mutator/api": "10.1.1"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.29.8",
+    "@babel/traverse": "^7.29.8",
+    "@types/babel__traverse": "^7.28.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsdown": "0.23.8",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

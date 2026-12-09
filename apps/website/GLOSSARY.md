@@ -113,6 +113,11 @@ A page view by a person who has not accepted cookies, counted without cookies an
 them, so the site's traffic counts everyone who reads it.
 _Avoid_: cookieless hit, beacon, unconsented view
 
+**Test Traffic**:
+Visits to the site made while building it (by its automated tests, local development and preview deploys) rather
+than by readers. It never counts in the site's traffic.
+_Avoid_: internal traffic, dev traffic
+
 ### Site architecture
 
 **Content Registry**:

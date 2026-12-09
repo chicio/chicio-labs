@@ -48,6 +48,8 @@ packages/labs-catalog/            private: the public facts (name, type, descrip
                                   About me (ADR-0008)
 packages/matrix-component-store/  the published ComponentStore/StateStore/EffectsStore contract
 packages/eslint-plugin-chicio/    the component-store lint rules, shared by both workspaces
+packages/mutation-testing/        private: the shared Stryker config, the className ignorer and the
+                                  changed-lines runner behind `npm run test:mutation`
 .claude-plugin/marketplace.json   the chicio-labs Claude Code plugin marketplace (see Claude Code Plugins)
 claude-plugins/                   the plugins it lists, plus the Agentic Delivery glossary and ADRs
 .claude/                          Claude Code config: rules, settings, agent memory, third-party skills
@@ -130,6 +132,7 @@ npm run dev:website      # One app + its packages; also dev:hub, dev:design-syst
 # Storybook :6006. Without a TTY (an agent's Bash tool) turbo falls back to streamed output on its own.
 npm run build && npm start  # Production build
 npm run lint             # Linting (--max-warnings 0 in CI)
+npm run test:mutation -- --changed <sha>  # Mutation-test the lines changed since <sha> (review input, not a check)
 npm run validate-architecture  # dependency-cruiser: import rules, layering, isolation (all at error)
 npm run format           # Prettier over the repo (4 spaces / 120 cols; see .prettierrc)
 # Search index generation and content-media copy have no standalone npm script:
@@ -155,7 +158,7 @@ npm run release          # Release with conventional changelog
 - **Content as MDX**: Filesystem-as-database. See `.claude/rules/mdx-content.md`
 - **Co-located Images**: Blog post images live in `<post-dir>/media/`, other content images in `apps/website/src/content/<section>/media/` (the folder MUST be named `media` — the copy script keys off that path segment). A build-time script (`apps/website/src/lib/images/copy-content-media.ts`) mirrors them to `public/media/content/`. The `public/media/content/` directory is gitignored and regenerated on every build.
 - **API Routes**: Chat (Groq + Upstash Vector RAG), Contact (Resend) and Page View (Anonymous Page Views to GA4 Measurement Protocol). See `.claude/rules/api-routes.md`
-- **Testing**: Automated suite — Vitest (node project for `lib/**`, jsdom + RTL for `components/**`), Playwright e2e, plus lint + typecheck + build; CI gates on coverage thresholds. agent-browser for local live-QA. See `.claude/rules/testing.md`
+- **Testing**: Automated suite — Vitest (node project for `lib/**`, jsdom + RTL for `components/**`), Playwright e2e, plus lint + typecheck + build; CI gates on coverage thresholds. agent-browser for local live-QA; StrykerJS mutation testing of changed lines (`npm run test:mutation`) as review input, with no threshold and not in CI. See `.claude/rules/testing.md`
 
 ## Code Style
 
@@ -170,7 +173,7 @@ See `.claude/rules/code-style.md`. Key points: 4 spaces, 120 char lines, always 
 
 Eight workflows:
 
-- **`ci.yml`** — lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` + `claude plugin test` + `tsc` over every plugin in `claude-plugins/`, with no Claude credentials), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
+- **`ci.yml`** — lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` on the marketplace and on every plugin in `claude-plugins/`, plus `claude plugin test` for each plugin that has `hooks/*.test.ts` or `tests/*.test.ts`, with no Claude credentials; no `tsc` step), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
 - **`release-package.yml`** — manual `workflow_dispatch` to publish a package, authenticated by npm OIDC trusted publishing (no `NPM_TOKEN`). Pick the package and the increment; `initial` maps to `--no-increment` for a first release.
 - **`release-plugin.yml`** — manual `workflow_dispatch` to release a Public Plugin: release-it bumps its `.claude-plugin/plugin.json`, writes its `CHANGELOG.md`, tags `<plugin>--v<version>` (the Claude Code convention, not the packages' `@`) and creates the GitHub release. Nothing is published anywhere: users receive a release when the new `version` reaches `main`.
 - **`pages.yml`** — builds the Labs Hub and both Showcases and deploys them to GitHub Pages, at the custom domain `labs.fabrizioduroni.it` (a CNAME at register.it, which hosts the zone; the apex and `www` point at Vercel). The Labs Hub (`apps/labs-hub`, Astro, built entirely from `matrix-design-system`) owns the root; the Storybook sits under `/design-system/` and the rain showcase under `/matrix-rain/`, and the hub must never emit either path (the workflow fails if it does). The hub renders documents from all over the repository, so the workflow's `paths:` cover every README, CHANGELOG, glossary, ADR and plugin file, and `apps/labs-hub/turbo.json` lists the same files as the hub's turbo inputs (a cache hit must never serve a stale hub). `release-package.yml`, `release-plugin.yml` and `release-website.yml` dispatch `pages.yml` after a real release, because the pushes they make with `GITHUB_TOKEN` do not trigger it. Storybook emits relative asset paths, so nothing needs to know the subpath it is served from; the rain showcase's Astro `base` is `/matrix-rain/` and must follow the Pages path.
@@ -260,7 +263,9 @@ builds it Wave by Wave, parallel Work Units each in their own worktree, with bou
 Full Checks and an Integration Review. The main thread then opens the PR. The skill documents every stage, both modes
 (feature and `--fix`), the agent roster and the checks; it loads on invocation, so that detail is not repeated here.
 Its vocabulary is the Agentic Delivery context (`claude-plugins/GLOSSARY.md`), and why it is shaped this way is
-`claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`.
+`claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`. The implementer also mutation-tests its Work Unit's
+changed lines and labels every Surviving Mutant, and the reviewer rules on those labels; it is review input, never a
+check ([ADR-0003](claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
 
 **When to use what**: full pipeline (`/chicio-labs-sdlc:sdlc`) for non-trivial code features/fixes; call
 `chicio-labs-sdlc:implementer` **directly** as a quick-path escape hatch for trivial, well-specified code

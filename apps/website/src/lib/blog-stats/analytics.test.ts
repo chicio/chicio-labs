@@ -34,6 +34,13 @@ import {
 } from "./analytics";
 import { HISTORICAL_ANALYTICS } from "./historical-analytics";
 
+const onProductionHostsFilter = {
+    filter: {
+        fieldName: "hostName",
+        inListFilter: { values: ["www.fabrizioduroni.it", "fabrizioduroni.it"] },
+    },
+};
+
 describe("analytics", () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -205,8 +212,18 @@ describe("analytics", () => {
                     .map(([request]) => request as Request)
                     .filter((request) => !isAgentRequest(request));
                 const notAnonymous = JSON.stringify({
-                    notExpression: {
-                        filter: { fieldName: "contentType", stringFilter: { matchType: "EXACT", value: "anonymous" } },
+                    andGroup: {
+                        expressions: [
+                            onProductionHostsFilter,
+                            {
+                                notExpression: {
+                                    filter: {
+                                        fieldName: "contentType",
+                                        stringFilter: { matchType: "EXACT", value: "anonymous" },
+                                    },
+                                },
+                            },
+                        ],
                     },
                 });
                 const metricNames = (request: Request) => request.metrics?.map((metric) => metric.name);
@@ -227,6 +244,36 @@ describe("analytics", () => {
                 viewCalls.forEach((request) => {
                     expect(JSON.stringify(request.dimensionFilter ?? null)).not.toContain("anonymous");
                 });
+            });
+
+            it("keeps Test Traffic out of every people report by filtering to the production hosts", async () => {
+                mockRunReport.mockResolvedValue([{ rows: [] }]);
+
+                await getAnalyticsData(today);
+
+                const peopleCalls = mockRunReport.mock.calls
+                    .map(([request]) => request as Request)
+                    .filter((request) => !isAgentRequest(request));
+
+                expect(peopleCalls).toHaveLength(9);
+                peopleCalls.forEach((request) => {
+                    expect(JSON.stringify(request.dimensionFilter)).toContain(JSON.stringify(onProductionHostsFilter));
+                });
+            });
+
+            it("keeps the post path filter on the top posts report next to the production hosts", async () => {
+                mockRunReport.mockResolvedValue([{ rows: [] }]);
+
+                await getAnalyticsData(today);
+
+                const topPostsCall = mockRunReport.mock.calls
+                    .map(([request]) => request as Request)
+                    .find((request) => request.dimensions?.[0]?.name === "pagePath" && !isAgentRequest(request));
+
+                expect(JSON.stringify(topPostsCall?.dimensionFilter)).toContain("FULL_REGEXP");
+                expect(JSON.stringify(topPostsCall?.dimensionFilter)).toContain(
+                    JSON.stringify(onProductionHostsFilter),
+                );
             });
 
             it("filters every agent report to agent events and the family reports to agent_fetch", async () => {

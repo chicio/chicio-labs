@@ -12,6 +12,7 @@ always: true
 | Component | Vitest (jsdom project) + React Testing Library | Design system components — render, interaction, accessibility |
 | E2E | Playwright | Full-page flows with real production build + mocked external APIs |
 | Live QA | agent-browser (local only) | Agent-driven a11y tree + click-through smoke walks |
+| Test strength | StrykerJS (`@stryker-mutator/core` + `vitest-runner`, local and in the pipeline) | Mutation testing of the changed lines: input to a review, not a check |
 
 Coverage: v8 provider, text + json-summary reporters. **Threshold ratchet is active** — thresholds are set in `apps/website/vitest.config.ts` and the CI `test` job gates on them. The floor is the measured baseline over `apps/website/src/lib/**`, `packages/matrix-design-system/src/**` and the page-level
 templates, site palette and shared site hooks that moved out of the design system (Matrix CG effects excluded —
@@ -95,10 +96,100 @@ Playwright runs against a **production build** (`next build && next start`). Ext
 
 **Every spec imports `test` and `expect` from `apps/website/e2e/fixtures.ts`, never from `@playwright/test`.** The fixture overrides `context` — not `page` — to rewrite `/_next/image` requests to the source file they optimize. It must be the context: a page route leaves service-worker fetches alone, and `pwa.spec.ts` opts service workers back in. This is not cosmetic. `next start`'s image optimizer deadlocks a cache key for the rest of the process's life as soon as one client abandons a `/_next/image` request mid-flight: it reads the source through a mocked request that carries the real client socket, so `send`'s on-finished listener destroys the file stream when that socket closes, the mocked response never emits `finish`, and the response cache's pending promise for that key never settles — every later request for the same image joins it and hangs forever. Playwright abandons exactly those requests whenever a test ends while a page is still loading images. The next test to render them then has six hung requests in flight, which is Chrome's entire per-origin socket budget, so a clicked link's RSC payload is queued behind them and `toHaveURL` times out on a click that never navigated. That was the long-running "e2e fails randomly" flake, twice misdiagnosed; `fixtures.ts` carries the full write-up and the reproduction.
 
+The same `context` override also answers Google's analytics hosts (`https://www.googletagmanager.com/**` and `https://*.google-analytics.com/**`) with an empty response, so no spec can produce Test Traffic: the suite runs against the production build on localhost, and a spec that accepts cookies would otherwise send a real page view to the production GA4 property. A page-level route takes precedence over a context route, so a spec that needs to observe the tag (`consent.spec.ts`) routes it at page level. `test-traffic.spec.ts` proves the fixture holds.
+
 Committed specs:
 1. `apps/website/e2e/homepage.spec.ts` — homepage loads, navigation exists, /blog and /about-me routes work
 2. `apps/website/e2e/chat.spec.ts` — chat page loads, input visible, mocked stream response renders
 3. `apps/website/e2e/contact.spec.ts` — form validation errors appear, mocked success shows confirmation
+
+## Mutation Testing
+
+Vitest says whether tests pass; mutation testing says whether they would notice a regression. StrykerJS makes small
+deliberate changes (mutants) to the code and re-runs the tests: a mutant that leaves every test green is a **Surviving
+Mutant**, evidence that a behaviour has no test that would catch it. It covers the four Vitest workspaces (`apps/website`,
+`apps/labs-hub`, `packages/matrix-design-system`, `packages/labs-catalog`) and runs on the **changed lines** of a Work
+Unit only, never on whole files or workspaces by default. The code lives in `packages/mutation-testing/` (the shared
+Stryker config, the className ignorer and the runner); each workspace has a `stryker.config.mjs` of a few lines over it (the website's also raises `timeoutMS`).
+
+**It is review input, not a check** ([ADR-0003](../../claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
+There is no mutation-score threshold, it is neither a Unit Check nor a Full Check, and it runs in neither `ci.yml` nor the
+pre-push hook. A threshold would reward assertions written to kill mutants (pinned log strings, internal call counts):
+a Vacuous Test, which the review exists to catch. Pull requests outside the pipeline are not mutation-tested.
+
+### Commands
+
+Run from the repository root; paths are repo-relative.
+
+```bash
+npm run test:mutation -- --changed <baseSha>
+npm run test:mutation -- <path>[:<startLine>-<endLine>] [more paths...]
+```
+
+- `--changed <baseSha>` reads `git diff -U0 <baseSha>` (the base against the working tree, so uncommitted edits count),
+  keeps the added or modified lines of `<workspace>/src/**/*.{ts,tsx}` in the four workspaces (never `*.test.*`,
+  `*.spec.*`, `*.stories.tsx`, `*.d.ts` or `src/test-utils/**`) and mutates exactly those ranges. When nothing qualifies
+  it does not start Stryker.
+- The explicit form mutates the given files, or line ranges of them: this is the deliberate audit, and the way to re-run
+  a disputed file.
+- It does not fan out through Turborepo: it groups the targets by workspace, builds what each depends on, then runs
+  Stryker inside each workspace. The cost is dominated by whole-suite runs: the website's dry run alone takes about
+  85 seconds, and a mutant that no test loads (a static initialiser, a file outside every import graph) reruns the whole
+  suite, about 2 minutes per wave of four. Budget minutes for the website, seconds for the small workspaces.
+- **Exit code**: 0 when it ran (with or without Surviving Mutants) or skipped; 1 on error (Stryker crashed, a report is
+  missing, git failed). A crash is reported as `error`, never as skipped.
+
+Stryker's own output may precede it, but stdout **ends with this block**, which agents read:
+
+```
+Mutation testing: ran
+Surviving Mutants: 2
+M1 apps/website/src/lib/x.ts:12:9 ConditionalExpression → false
+M2 apps/website/src/lib/x.ts:20:5 BlockStatement → {} (no coverage)
+M3 apps/website/src/lib/x.ts:31:12 StringLiteral → "" (timeout)
+```
+
+The first line is `Mutation testing: ran`, or `skipped (<reason>)` or `error (<reason>)`; `Surviving Mutants: 0` follows a run
+with none. A Surviving Mutant is every mutant Stryker reports `Survived` (no suffix), `NoCoverage` (suffixed
+` (no coverage)`) or `Timeout` (suffixed ` (timeout)`), numbered `M1...` per run in file and line order; the replacement
+is the mutated code, trimmed to 60 characters. Stryker counts a `Timeout` as detected, but a mutant that reruns the
+whole suite can time out without any test noticing it, so the runner never lets one read as a clean report. A
+` (timeout)` survivor is labelled like any other; one whose mutant makes the code loop forever (existing tests hang on
+it, so no new test can be written) is labelled **killed**, with that reason and no new test.
+
+### Labelling Surviving Mutants
+
+The implementer runs it in Verify, after the Unit Checks, and labels every Surviving Mutant:
+
+- **killed**: it wrote a new test that fails on the mutant, confirmed by re-running. The one exception is a
+  ` (timeout)` survivor whose mutant makes the code loop forever: existing tests hang on it, it is killed with that
+  reason and needs no new test.
+- **equivalent**: an Equivalent Mutant, no observable behaviour changes, so no test could fail on it. Give the reason.
+- **accepted**: the behaviour is not worth a test (a log message, say). Give the reason. Never on behaviour the Approved
+  Plan specifies.
+
+The labels and their reasons go in the pull request description. The code-reviewer rules on them: a Surviving Mutant
+left unlabelled or accepted on behaviour the Approved Plan specifies, a false "equivalent" and a "killed" it can
+disprove are blocking. The reviewer keeps its hand-made mutants too (swapping two components, reverting a call-site
+literal in another file, a fixture that encodes the same wrong belief as the code), which Stryker's syntactic,
+single-file mutators cannot produce.
+
+### What is mutated
+
+- **Never mutated**: JSX `className` values, whose survivors are noise. A className ignorer plugin skips anything
+  inside a `className` attribute (string literals, template literals, conditionals in the expression). Visible text,
+  `aria-label`s and config values such as a model id stay mutated.
+- **No TypeScript checker.** It works (root TypeScript 6) but finds the same survivors in three times the wall time.
+- **Nothing is written into the repository**: no report, no incremental file and no `// Stryker disable` comment.
+- **A killed run can leave `.stryker-tmp/` behind.** Stryker copies the whole workspace into a gitignored
+  `.stryker-tmp/` inside it (outside the repository module resolution breaks); it is removed after a normal run. Delete
+  it by hand after a killed one. `reports/mutation/` is gitignored and ignored by ESLint and Prettier too.
+- **Two traps inside the copy.** Stryker runs the tests with the working directory set to the copy of the workspace,
+  so a read relative to `process.cwd()` and inside the workspace works unchanged.
+    - A path that climbs OUT of the workspace by a fixed depth (`path.resolve(import.meta.dirname, "../../..")`)
+      lands on the workspace inside the copy, not on the repository root: find the root by walking up to the
+      `package.json` with `workspaces`, as `findRepoRoot()` in `apps/labs-hub/src/lib/repo.ts` does.
+    - A file a test reads must stay in the copy: never add a path a test reads to the workspace's `ignorePatterns`.
 
 ## Loop Discipline
 
@@ -114,6 +205,8 @@ npm run test:coverage    # vitest run --coverage (v8, prints text summary)
 npm run test:e2e         # playwright test (builds prod first)
 npm run test:e2e:ui      # playwright test --ui (interactive mode)
 npm run typecheck        # tsc --noEmit over the single apps/website/tsconfig.json (src + tests + e2e + config)
+npm run test:mutation -- --changed <baseSha>   # mutation-test the lines changed since <baseSha> (review input)
+npm run test:mutation -- <path>[:<start>-<end>]  # mutation-test given files or line ranges
 ```
 
 ## Typecheck Coverage
@@ -169,6 +262,8 @@ When completing any change, run:
 6. `npm run build` — success
 7. `npm run test:e2e` — all Playwright specs green (run when touching routing or API routes)
 8. Manual browser check for UI/content changes
+9. `npm run test:mutation -- --changed <baseSha>` — **not a gate**: it has no threshold and no pass or fail. Label every
+   Surviving Mutant killed, equivalent or accepted, each with a reason (see Mutation Testing above).
 
 ## Agent-Browser Live QA (local only)
 

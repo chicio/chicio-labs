@@ -161,6 +161,19 @@ export const labProjects: readonly LabProject[] = [
             source: sourceUrl("packages/labs-catalog"),
         },
     },
+    {
+        id: "mutation-testing",
+        name: "Mutation Testing",
+        kind: "workbench",
+        type: "Developer tool",
+        sourcePath: "packages/mutation-testing",
+        description:
+            "The shared StrykerJS setup and the changed-lines runner that tell a reviewer which lines of a change no test would notice.",
+        links: {
+            docs: docsUrl("mutation-testing"),
+            source: sourceUrl("packages/mutation-testing"),
+        },
+    },
 ];
 
 export const standaloneProjects: readonly StandaloneProject[] = [
