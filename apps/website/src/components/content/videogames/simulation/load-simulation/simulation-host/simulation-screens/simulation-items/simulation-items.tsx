@@ -3,6 +3,7 @@
 import { FC } from "react";
 import { Command, CommandItem, Window } from "@bruceblay/materia-ui";
 import type { SimulationGame } from "@/types/simulation/simulation";
+import { SimulationGameCover } from "../simulation-game-cover";
 import { useSimulationItemsStore } from "./use-simulation-items-store";
 
 export interface SimulationItemsProps {
@@ -13,28 +14,30 @@ export interface SimulationItemsProps {
 
 export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, onChoose }) => {
     const { state, effects } = useSimulationItemsStore(games, consoleName);
-    const { items, facts } = state;
+    const { items, highlighted } = state;
     const { handleHighlight } = effects;
 
     return (
         <div className="simulation-screen simulation-items">
-            <Window compact aria-label="Game facts">
-                {facts}
-            </Window>
             <Window className="simulation-list-window">
-                <Command
-                    aria-label={consoleName ? `${consoleName} items` : "Items"}
-                    columns={2}
-                    onValueChange={onChoose}
-                    onHighlight={handleHighlight}
-                >
-                    {items.map((game) => (
-                        <CommandItem key={game.path} value={game.path} quantity={game.releaseYear}>
-                            {game.title}
-                        </CommandItem>
-                    ))}
-                </Command>
+                {items.length === 0 ? (
+                    <span>No games here yet.</span>
+                ) : (
+                    <Command
+                        aria-label={consoleName ? `${consoleName} items` : "Items"}
+                        columns={2}
+                        onValueChange={onChoose}
+                        onHighlight={handleHighlight}
+                    >
+                        {items.map((game) => (
+                            <CommandItem key={game.path} value={game.path} quantity={game.releaseYear}>
+                                {game.title}
+                            </CommandItem>
+                        ))}
+                    </Command>
+                )}
             </Window>
+            <SimulationGameCover game={highlighted} />
         </div>
     );
 };
