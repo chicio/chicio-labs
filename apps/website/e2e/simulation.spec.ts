@@ -103,6 +103,11 @@ test.describe("Final Fantasy VII Simulation", () => {
         await page.addInitScript(() => {
             localStorage.setItem("fabrizioduroni_motion", "off");
         });
+        // The Prelude starts as the way in finishes, and a Y answer ends its test right there. The tracks are not in
+        // the repository, so that request would reach the server's not-found page and be abandoned with the context.
+        // No spec here is about audio: refusing it at the network lets every Y journey end with nothing in flight,
+        // as the n journeys do.
+        await page.route("**/media/audio/**", (route) => route.abort());
     });
 
     test("is entered from the landing panel and walks a Console's Items to a Game's Status and its page", async ({
