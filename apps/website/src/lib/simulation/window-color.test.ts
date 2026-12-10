@@ -9,14 +9,38 @@ import {
 
 describe("window-color", () => {
     describe("windowColors", () => {
-        it("has the six presets of the library", () => {
-            expect(windowColors.map((color) => color.label)).toEqual([
-                "Classic Blue",
-                "Mako",
-                "Crimson",
-                "Amethyst",
-                "Midnight",
-                "Gold",
+        it("has the six presets of the library, with the values of its tokens.css", () => {
+            expect(windowColors).toEqual([
+                {
+                    name: "classic-blue",
+                    label: "Classic Blue",
+                    corners: { topLeft: "#0000b0", topRight: "#000080", bottomLeft: "#000050", bottomRight: "#000020" },
+                },
+                {
+                    name: "mako",
+                    label: "Mako",
+                    corners: { topLeft: "#007458", topRight: "#005442", bottomLeft: "#003428", bottomRight: "#001812" },
+                },
+                {
+                    name: "crimson",
+                    label: "Crimson",
+                    corners: { topLeft: "#941628", topRight: "#6e1020", bottomLeft: "#440814", bottomRight: "#20040a" },
+                },
+                {
+                    name: "amethyst",
+                    label: "Amethyst",
+                    corners: { topLeft: "#5c1c94", topRight: "#421270", bottomLeft: "#280a48", bottomRight: "#120424" },
+                },
+                {
+                    name: "midnight",
+                    label: "Midnight",
+                    corners: { topLeft: "#242636", topRight: "#181a26", bottomLeft: "#10121c", bottomRight: "#06070c" },
+                },
+                {
+                    name: "gold",
+                    label: "Gold",
+                    corners: { topLeft: "#8a6410", topRight: "#684a0c", bottomLeft: "#402c06", bottomRight: "#1e1402" },
+                },
             ]);
         });
 

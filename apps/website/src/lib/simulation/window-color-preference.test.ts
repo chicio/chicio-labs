@@ -64,6 +64,15 @@ describe("window-color-preference", () => {
             expect(listener).toHaveBeenCalledOnce();
         });
 
+        it("stores the preset without a window to notify", () => {
+            vi.stubGlobal("window", undefined);
+
+            expect(() => writeWindowColor("gold")).not.toThrow();
+
+            vi.unstubAllGlobals();
+            expect(localStorage.getItem(STORAGE_KEY)).toBe("gold");
+        });
+
         it("does not throw, nor dispatch, when localStorage throws", () => {
             const listener = vi.fn();
             window.addEventListener(windowColorChangeEvent, listener);
