@@ -18,8 +18,7 @@ export type { SimulationScreensProps };
 export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
     const { state, effects } = useSimulationScreensStore(props);
     const { name, data, closing } = props;
-    const { rootClassName, rootStyle, screen, screenKey, party, gil, game, windowColor, soundOn, musicOn, soundLabel } =
-        state;
+    const { rootClassName, rootStyle, screen, party, gil, game, windowColor, soundOn, musicOn, soundLabel } = state;
     const {
         setScreenEl,
         handleMainCommand,
@@ -37,7 +36,7 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         <SoundProvider enabled={soundOn}>
             <div role="dialog" aria-modal="true" aria-label={name} className={rootClassName} style={rootStyle}>
                 <div className="simulation-stage" data-closing={closing} inert={closing}>
-                    <div key={screenKey} ref={setScreenEl} className="simulation-screen">
+                    <div key={screen.kind} ref={setScreenEl} className="simulation-screen">
                         {screen.kind === "main" && (
                             <SimulationMainMenu party={party} gil={gil} onCommand={handleMainCommand} />
                         )}

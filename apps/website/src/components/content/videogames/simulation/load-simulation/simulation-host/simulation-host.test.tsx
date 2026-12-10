@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +20,12 @@ vi.mock("matrix-design-system", async (importOriginal) => ({
 
 vi.mock("@/components/features/simulation/threshold", () => ({
     Threshold: (props: ThresholdProps) => (
-        <div data-testid={`threshold-${props.direction}`} data-ask-sound={props.askSound} data-sound-on={props.soundOn}>
+        <div
+            data-testid={`threshold-${props.direction}`}
+            data-ask-sound={props.askSound}
+            data-sound-on={props.soundOn}
+            data-swirl-url={props.swirlSoundUrl}
+        >
             <span>{props.name}</span>
             <button onClick={() => props.onSoundAnswer("effects-and-music")}>answer yes</button>
             <button onClick={() => props.onSoundAnswer("off")}>answer no</button>
@@ -103,11 +109,20 @@ describe("SimulationHost", () => {
             expect(screen.getByTestId("threshold-in")).toHaveAttribute("data-ask-sound", "false");
         });
 
-        it("tells the Threshold whether sound is on", () => {
+        it("tells the Threshold whether sound is on, and where the swirl sound is", () => {
             writeSound("effects");
-            renderHost();
+            const { unmount } = renderHost();
 
             expect(screen.getByTestId("threshold-in")).toHaveAttribute("data-sound-on", "true");
+            expect(screen.getByTestId("threshold-in")).toHaveAttribute(
+                "data-swirl-url",
+                "/media/audio/final-fantasy-7-battle-swirl.mp3",
+            );
+            unmount();
+            writeSound("off");
+            renderHost();
+
+            expect(screen.getByTestId("threshold-in")).toHaveAttribute("data-sound-on", "false");
         });
 
         it("writes the Sound Preference from the answer to the prompt, and follows it", async () => {
@@ -126,7 +141,7 @@ describe("SimulationHost", () => {
         it("makes the page inert and aria-hidden while open, and restores it on unmount", () => {
             const { unmount } = renderHost();
 
-            expect(appRoot).toHaveAttribute("inert");
+            expect(appRoot).toHaveAttribute("inert", "");
             expect(appRoot).toHaveAttribute("aria-hidden", "true");
 
             unmount();
@@ -135,8 +150,18 @@ describe("SimulationHost", () => {
             expect(appRoot).not.toHaveAttribute("aria-hidden");
         });
 
-        it("pushes exactly one history entry for the same URL", () => {
-            renderHost();
+        it("works on a page that has no app root registered", () => {
+            registerAppRootElement(null);
+
+            expect(() => renderHost().unmount()).not.toThrow();
+        });
+
+        it("pushes exactly one history entry for the same URL, even when effects run twice", () => {
+            render(
+                <StrictMode>
+                    <SimulationHost entry={{ kind: "main" }} onClosed={vi.fn()} />
+                </StrictMode>,
+            );
 
             expect(pushState).toHaveBeenCalledExactlyOnceWith(null, "", window.location.href);
         });
@@ -176,6 +201,11 @@ describe("SimulationHost", () => {
 
             await openScreens(user);
 
+            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
+
+            await user.click(screen.getByRole("button", { name: "leave" }));
+
+            expect(screen.getByRole("dialog")).toHaveAttribute("data-closing", "true");
             expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
         });
     });
@@ -310,10 +340,52 @@ describe("SimulationHost", () => {
             expect(onClosed).toHaveBeenCalledOnce();
         });
 
+        it("does not start the collapse again on browser Back while already going out", async () => {
+            const { user } = renderHost();
+            await openScreens(user);
+            await user.click(screen.getByRole("button", { name: "leave" }));
+            await screen.findByTestId("threshold-out");
+
+            act(() => {
+                window.dispatchEvent(new PopStateEvent("popstate"));
+            });
+
+            expect(screen.getByTestId("threshold-out")).toBeInTheDocument();
+            expect(screen.queryByRole("dialog")).toBeNull();
+        });
+
+        it("does not close twice when the popstate of its own history.back() arrives", async () => {
+            const { user, onClosed } = renderHost();
+
+            await user.click(screen.getByRole("button", { name: "abort" }));
+            act(() => {
+                window.dispatchEvent(new PopStateEvent("popstate"));
+            });
+
+            expect(onClosed).toHaveBeenCalledOnce();
+        });
+
+        it("cancels a collapse in progress when it goes away", async () => {
+            const { user, unmount } = renderHost();
+            await openScreens(user);
+            vi.useFakeTimers();
+
+            await act(async () => {
+                screen.getByRole("button", { name: "leave" }).click();
+            });
+            unmount();
+
+            expect(vi.getTimerCount()).toBe(0);
+            vi.useRealTimers();
+        });
+
         it("stops listening to popstate once closed", async () => {
+            const removeEventListener = vi.spyOn(window, "removeEventListener");
             const { user, onClosed, unmount } = renderHost();
             await openScreens(user);
             unmount();
+
+            expect(removeEventListener).toHaveBeenCalledWith("popstate", expect.any(Function));
 
             act(() => {
                 window.dispatchEvent(new PopStateEvent("popstate"));

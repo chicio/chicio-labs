@@ -88,6 +88,14 @@ describe("SimulationScreens", () => {
             expect(screen.getByRole("option", { name: "Consoles" })).toHaveFocus();
         });
 
+        it("shows no other screen than the Main menu", () => {
+            renderScreens();
+
+            expect(screen.getAllByRole("listbox")).toHaveLength(1);
+            expect(screen.queryByText("This game is not in the collection.")).toBeNull();
+            expect(screen.queryByRole("radiogroup")).toBeNull();
+        });
+
         it("shows every Console as a party member and the number of Games as Gil", () => {
             renderScreens();
             const party = screen.getByLabelText("Party");
@@ -226,6 +234,48 @@ describe("SimulationScreens", () => {
             expect(screen.getByRole("option", { name: "Consoles" })).toHaveFocus();
         });
 
+        it("takes over the Escape key, so the browser does not act on it too", () => {
+            renderScreens();
+            const event = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+
+            act(() => {
+                window.dispatchEvent(event);
+            });
+
+            expect(event.defaultPrevented).toBe(true);
+        });
+
+        it("leaves other keys alone", () => {
+            const { props } = renderScreens();
+            const event = new KeyboardEvent("keydown", { key: "a", cancelable: true });
+
+            act(() => {
+                window.dispatchEvent(event);
+            });
+
+            expect(event.defaultPrevented).toBe(false);
+            expect(props.onLeave).not.toHaveBeenCalled();
+        });
+
+        it("stops listening for Escape once the Simulation is closing, and when it is gone", () => {
+            const removeEventListener = vi.spyOn(window, "removeEventListener");
+            const { props, rerender, unmount } = renderScreens();
+
+            rerender(<SimulationScreens {...props} closing />);
+            act(() => {
+                window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+            });
+
+            expect(props.onLeave).not.toHaveBeenCalled();
+            expect(removeEventListener).toHaveBeenCalledWith("keydown", expect.any(Function));
+
+            removeEventListener.mockClear();
+            rerender(<SimulationScreens {...props} closing={false} />);
+            unmount();
+
+            expect(removeEventListener).toHaveBeenCalledWith("keydown", expect.any(Function));
+        });
+
         it("is also a visible button, for touch", async () => {
             const { props, user } = renderScreens();
 
@@ -278,6 +328,15 @@ describe("SimulationScreens", () => {
             expect(document.documentElement).not.toHaveAttribute("data-mako-theme");
         });
 
+        it("stops following the saved Window Color once it is gone", () => {
+            const removeEventListener = vi.spyOn(window, "removeEventListener");
+            const { unmount } = renderScreens();
+
+            unmount();
+
+            expect(removeEventListener).toHaveBeenCalledWith("simulation-window-color-change", expect.any(Function));
+        });
+
         it("starts from the saved Window Color", () => {
             localStorage.setItem("fabrizioduroni_simulation-window-color", "gold");
             renderScreens();
@@ -310,6 +369,7 @@ describe("SimulationScreens", () => {
 
             await user.click(sound);
             expect(readSound()).toBe("off");
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("off");
         });
     });
 
@@ -348,7 +408,13 @@ describe("SimulationScreens", () => {
         it("leaves them on by default", () => {
             renderScreens();
 
-            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).not.toHaveClass("simulation-motion-off");
+            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).toHaveClass(
+                "mako-root",
+                "simulation-root",
+                {
+                    exact: true,
+                },
+            );
         });
     });
 });

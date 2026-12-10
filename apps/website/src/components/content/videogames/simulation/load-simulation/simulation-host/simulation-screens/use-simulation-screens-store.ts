@@ -29,7 +29,6 @@ interface SimulationScreensState {
     rootClassName: string;
     rootStyle: Record<string, string>;
     screen: SimulationScreen;
-    screenKey: string;
     party: PartyMember[];
     gil: number;
     game: SimulationGame | undefined;
@@ -67,17 +66,6 @@ const subscribeWindowColor = (callback: () => void) => {
 };
 
 const getServerWindowColor = (): WindowColorName => defaultWindowColorName;
-
-const screenKeyOf = (screen: SimulationScreen): string => {
-    switch (screen.kind) {
-        case "items":
-            return `items:${screen.consoleName ?? ""}`;
-        case "status":
-            return `status:${screen.gamePath}`;
-        default:
-            return screen.kind;
-    }
-};
 
 export const useSimulationScreensStore = ({
     data,
@@ -181,7 +169,6 @@ export const useSimulationScreensStore = ({
             rootClassName: `mako-root simulation-root${motionEnabled ? "" : " simulation-motion-off"}`,
             rootStyle: windowColorVariables(windowColor),
             screen,
-            screenKey: screenKeyOf(screen),
             party: partyMembersOf(data, now),
             gil: gamesCountOf(data.games),
             game: screen.kind === "status" ? gameByPath(data.games, screen.gamePath) : undefined,
