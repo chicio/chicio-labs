@@ -22,7 +22,7 @@ export const SimulationMateria: FC<SimulationMateriaProps> = ({ games, onChoose 
         <div className="simulation-screen simulation-items">
             <Window className="simulation-list-window">
                 {items.length === 0 ? (
-                    <p>No Final Fantasy games here yet.</p>
+                    <span>No Final Fantasy games here yet.</span>
                 ) : (
                     <Command aria-label="Materia" columns={2} onValueChange={onChoose} onHighlight={handleHighlight}>
                         {items.map((game, index) => (

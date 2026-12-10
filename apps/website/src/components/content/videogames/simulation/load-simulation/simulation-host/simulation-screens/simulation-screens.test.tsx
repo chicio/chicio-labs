@@ -452,6 +452,7 @@ describe("SimulationScreens", () => {
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("Switch"));
 
             expect(document.querySelector(".simulation-list-window")).toHaveTextContent("No games here yet.");
+            expect(screen.getByText("No games here yet.").tagName).not.toBe("P");
             expect(coverWindow()).toBeNull();
             expect(screen.queryByRole("listbox", { name: "Switch items" })).toBeNull();
         });
@@ -784,6 +785,7 @@ describe("SimulationScreens", () => {
             expect(document.querySelector(".simulation-list-window")).toHaveTextContent(
                 "No Final Fantasy games here yet.",
             );
+            expect(screen.getByText("No Final Fantasy games here yet.").tagName).not.toBe("P");
             expect(coverWindow()).toBeNull();
         });
     });

@@ -21,7 +21,7 @@ export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, 
         <div className="simulation-screen simulation-items">
             <Window className="simulation-list-window">
                 {items.length === 0 ? (
-                    <p>No games here yet.</p>
+                    <span>No games here yet.</span>
                 ) : (
                     <Command
                         aria-label={consoleName ? `${consoleName} items` : "Items"}
