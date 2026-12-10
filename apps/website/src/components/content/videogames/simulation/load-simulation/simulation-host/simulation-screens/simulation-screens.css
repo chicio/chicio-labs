@@ -133,6 +133,47 @@
     opacity: 0;
 }
 
+.simulation-root .mako-button:hover:not(:disabled):not([data-disabled]):not(:focus-visible):before {
+    opacity: 0;
+}
+
+.simulation-config .mako-radio-indicator {
+    opacity: 0;
+}
+
+.simulation-config [role="radiogroup"]:focus-within .mako-radio-indicator {
+    opacity: 1;
+}
+
+.simulation-config .mako-switch {
+    position: relative;
+}
+
+.simulation-config .mako-switch:before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -38px;
+    width: 44px;
+    height: 28px;
+    margin-top: -13px;
+    background-image: var(--mako-cursor-url);
+    background-repeat: no-repeat;
+    background-size: contain;
+    filter: drop-shadow(2px 3px 1px #000000d9);
+    image-rendering: pixelated;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.simulation-config .mako-switch:focus:before {
+    opacity: 1;
+}
+
+.simulation-config .mako-radio-label:has([data-checked]) {
+    color: var(--mako-ink-yellow);
+}
+
 .simulation-party .mako-list--grid {
     column-gap: 2.2em;
     row-gap: 0.5em;

@@ -13,7 +13,7 @@ const acceptConsent = async (page: Page) => {
 
 const simulation = (page: Page) => page.getByRole("dialog", { name: "Final Fantasy VII" });
 
-const entryButton = (page: Page) => page.getByRole("button", { name: /load videogames simulation/ });
+const entryButton = (page: Page) => page.getByRole("button", { name: "Y, start the simulation" });
 
 const soundYes = (page: Page) => page.getByRole("button", { name: "Y, play sound and music" });
 
@@ -57,11 +57,21 @@ const enter = async (page: Page) => {
     await expect(simulation(page)).toBeVisible();
 };
 
-/** The hands that are on screen in the Simulation's lists: materia-ui draws one with a pseudo-element's opacity. */
+/**
+ * The hands that are on screen anywhere in the Simulation: materia-ui draws one as the opacity of a pseudo-element
+ * (list items, buttons and switches) or of the checked radio's indicator.
+ */
 const visibleHands = (page: Page) =>
-    page
-        .locator(".simulation-root .mako-list-item")
-        .evaluateAll((items) => items.filter((item) => getComputedStyle(item, "::before").opacity === "1").length);
+    page.locator(".simulation-root").evaluate((root) => {
+        const pseudoHands = [...root.querySelectorAll(".mako-list-item, .mako-button, .mako-switch")].filter(
+            (element) => getComputedStyle(element, "::before").opacity === "1",
+        );
+        const radioHands = [...root.querySelectorAll(".mako-radio-indicator")].filter(
+            (element) => getComputedStyle(element).opacity === "1",
+        );
+
+        return pseudoHands.length + radioHands.length;
+    });
 
 const boxOf = async (locator: Locator) => {
     const box = await locator.boundingBox();
@@ -370,6 +380,44 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect.poll(() => visibleHands(page)).toBe(1);
     });
 
+    test("keeps one hand on Config: the checked colour has none unless the radio group holds the cursor", async ({
+        page,
+    }) => {
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await enter(page);
+
+        await command(page, "Config").click();
+        await expect(page.getByRole("radio", { name: "Mako" })).toBeChecked();
+
+        await expect(page.getByRole("radio", { name: "Mako" })).toBeFocused();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+
+        await command(page, "Items").hover();
+        await expect(command(page, "Items")).toBeFocused();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+
+        await page.getByRole("radio", { name: "Mako" }).focus();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+
+        await page.getByRole("switch", { name: "Sound" }).focus();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+        await expect(page.locator(".simulation-config .mako-radio-indicator")).toHaveCSS("opacity", "0");
+    });
+
+    test("keeps one hand when the pointer is over a location bar button", async ({ page }) => {
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await enter(page);
+
+        await command(page, "Items").click();
+        await page.getByRole("option", { name: /^Final Fantasy VII\s?1997$/ }).hover();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+
+        await page.getByRole("button", { name: "Back" }).hover();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+    });
+
     test("shows the cover of the option under the pointer, and the selected command has no hand of its own", async ({
         page,
     }) => {
@@ -494,8 +542,7 @@ test.describe("Final Fantasy VII Simulation", () => {
     }) => {
         await page.goto(finalFantasyVii);
         await acceptConsent(page);
-        await expect(entryButton(page)).toContainText("press enter to continue");
-        await expect(page.getByText(/in a Final Fantasy VII menu/)).toHaveCount(0);
+        await expect(page.getByText("See this Game in a Final Fantasy VII menu")).toBeVisible();
         await enter(page);
 
         await expect(page.getByLabel("Final Fantasy VII status")).toBeVisible();
@@ -525,40 +572,36 @@ test.describe("Final Fantasy VII Simulation", () => {
         }
     });
 
-    test("has an entry panel as wide as the stat cards above it: one button with its command and the hint to press enter", async ({
+    test("has an entry terminal as wide as the stat cards above it: its command, its question and a caption", async ({
         page,
     }) => {
         await page.goto("/videogames");
         await acceptConsent(page);
 
+        const terminal = page.getByRole("group", { name: "load videogames simulation" });
         const grid = await boxOf(page.locator("div.grid-cols-2").first());
-        const panel = await boxOf(entryButton(page));
+        const panel = await boxOf(terminal);
 
         expect(Math.abs(panel.width - grid.width)).toBeLessThanOrEqual(2);
-        await expect(entryButton(page)).toContainText("> load videogames simulation");
-        await expect(entryButton(page)).toContainText("press enter to continue");
-        await expect(entryButton(page)).not.toContainText("final_fantasy_vii");
-        await expect(entryButton(page)).not.toContainText("[Y/n]");
-        await expect(page.getByText(/as a Final Fantasy VII menu/)).toHaveCount(0);
-        await expect(page.getByText(/in a Final Fantasy VII menu/)).toHaveCount(0);
+        await expect(terminal).toContainText("> load videogames simulation");
+        await expect(terminal).toContainText("start simulation? [Y/n]");
+        await expect(terminal).toContainText("Browse the collection as a Final Fantasy VII menu");
+        await expect(terminal).not.toContainText("final_fantasy_vii");
     });
 
-    test("starts on Enter with nothing focused, and asks the sound question when the preference is unchosen", async ({
-        page,
-    }) => {
+    test("starts on Y, and asks the sound question when the preference is unchosen", async ({ page }) => {
         await page.goto("/videogames");
         await acceptConsent(page);
         await entryButton(page).scrollIntoViewIfNeeded();
 
         await expect(async () => {
-            await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-            await page.keyboard.press("Enter");
+            await entryButton(page).focus();
+            await page.keyboard.press("y");
             await expect(soundQuestion(page)).toBeVisible({ timeout: 2000 });
         }).toPass({ timeout: 20000 });
 
         await expect(soundYes(page)).toBeFocused();
         await expect(page.getByText("sound? [Y/n]")).toBeVisible();
-        await expect(entryButton(page)).toHaveCount(0);
         await expect(simulation(page)).toBeHidden();
         await expect.poll(() => sound(page)).toBeNull();
     });
