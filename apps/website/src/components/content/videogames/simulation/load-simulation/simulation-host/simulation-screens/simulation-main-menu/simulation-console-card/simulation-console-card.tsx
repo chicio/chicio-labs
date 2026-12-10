@@ -26,7 +26,8 @@ export const SimulationConsoleCard: FC<SimulationConsoleCardProps> = ({ card }) 
         <div className="simulation-console-facts">
             <div className="simulation-console-name">{card.name}</div>
             <Fact label="Gen" value={card.generation} />
-            <Gauge variant="mp" label="Games" value={card.gamesPercent} max={100} valueText={card.games} />
+            <Fact label="Games" value={card.games} />
+            <Gauge variant="mp" aria-label="Games" value={card.gamesPercent} max={100} showValues={false} />
             <Fact label="Bits" value={card.bits} />
             <Fact label="Since" value={card.since} />
         </div>

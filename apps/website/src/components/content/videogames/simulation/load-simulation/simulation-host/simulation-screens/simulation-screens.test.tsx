@@ -103,7 +103,7 @@ const consoleCard = (name: string) => {
 
     return {
         gen: within(card).getByText("Gen").nextElementSibling?.textContent,
-        games: within(card).getByRole("meter", { name: "Games" }).querySelector(".mako-num")?.textContent,
+        games: within(card).getByText("Games").nextElementSibling?.textContent,
         gamesPercent: within(card).getByRole("meter", { name: "Games" }).getAttribute("aria-valuenow"),
         bits: within(card).getByText("Bits").nextElementSibling?.textContent,
         since: within(card).getByText("Since").nextElementSibling?.textContent,
