@@ -1,0 +1,185 @@
+.simulation-root {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    overflow: hidden;
+}
+
+.simulation-stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    transform-origin: center;
+    animation: simulation-grow 280ms steps(7, end) both;
+}
+
+.simulation-stage[data-closing="true"] {
+    animation: simulation-collapse 240ms steps(6, end) both;
+}
+
+.simulation-screen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.simulation-main {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 12px;
+    min-height: 0;
+}
+
+.simulation-main-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.simulation-party {
+    display: grid;
+    gap: 18px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.simulation-list-window {
+    padding-left: 44px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.simulation-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.simulation-two-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+    gap: 12px;
+    min-height: 0;
+}
+
+.simulation-status {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.simulation-cover {
+    width: 120px;
+    height: 160px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.simulation-options {
+    display: grid;
+    gap: 14px;
+}
+
+.simulation-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.simulation-footer .simulation-cancel {
+    display: none;
+}
+
+.simulation-motion-off,
+.simulation-motion-off *,
+.simulation-motion-off *::before,
+.simulation-motion-off *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (max-width: 767px) {
+    .simulation-root {
+        --mako-font-size: 22px;
+        padding: 12px;
+    }
+
+    .simulation-main,
+    .simulation-two-column {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: auto;
+    }
+
+    .simulation-main-side {
+        flex-direction: column;
+    }
+
+    .simulation-party .mako-character {
+        grid-template-columns: 70px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .simulation-party .mako-character > :nth-child(3) {
+        grid-column: 1 / -1;
+    }
+
+    .simulation-party .mako-portrait {
+        width: 70px;
+        height: 78px;
+    }
+
+    .simulation-items .mako-list--grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .simulation-list-window {
+        padding-left: 40px;
+    }
+
+    .simulation-footer .simulation-cancel {
+        display: inline-flex;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .simulation-stage,
+    .simulation-stage[data-closing="true"] {
+        animation: none;
+    }
+}
+
+@keyframes simulation-grow {
+    from {
+        transform: scaleY(0.01);
+        opacity: 0.4;
+    }
+
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@keyframes simulation-collapse {
+    from {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: scaleY(0.01);
+        opacity: 0.4;
+    }
+}

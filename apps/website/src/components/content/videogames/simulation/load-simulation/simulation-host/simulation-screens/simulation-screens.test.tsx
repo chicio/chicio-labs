@@ -1,0 +1,354 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readSound, writeMotion, writeSound } from "matrix-design-system";
+import { aCollection, aGame } from "@/lib/simulation/simulation-fixtures";
+import { readWindowColor } from "@/lib/simulation/window-color-preference";
+import type { SimulationData, SimulationEntry } from "@/types/simulation/simulation";
+import { SimulationScreens, type SimulationScreensProps } from "./simulation-screens";
+
+const collection = (): SimulationData => {
+    const data = aCollection();
+
+    return {
+        ...data,
+        games: [
+            aGame({
+                title: "Tetris",
+                path: "/g/tetris",
+                console: "Game Boy",
+                releaseYear: "1989",
+                description: "Falling blocks",
+            }),
+            aGame({
+                title: "Final Fantasy IX",
+                path: "/g/ff9",
+                console: "PlayStation 1",
+                releaseYear: "2000",
+                description: "Zidane and Garnet",
+            }),
+            aGame({
+                title: "Final Fantasy VII",
+                path: "/g/ff7",
+                console: "PlayStation 1",
+                releaseYear: "1997",
+                description: "Cloud and Sephiroth",
+                developer: "SquareSoft",
+                publisher: "Sony",
+                region: "PAL",
+                formats: ["Physical", "Digital"],
+            }),
+            aGame({
+                title: "Mario Odyssey",
+                path: "/g/mario",
+                console: "Switch",
+                releaseYear: "2017",
+                description: "Cappy",
+            }),
+        ],
+    };
+};
+
+const renderScreens = (overrides: Partial<SimulationScreensProps> = {}) => {
+    const props: SimulationScreensProps = {
+        name: "Final Fantasy VII",
+        data: collection(),
+        entry: { kind: "main" } as SimulationEntry,
+        closing: false,
+        onLeave: vi.fn(),
+        ...overrides,
+    };
+    const user = userEvent.setup();
+
+    return { props, user, ...render(<SimulationScreens {...props} />) };
+};
+
+const optionNames = (listName: string) =>
+    within(screen.getByRole("listbox", { name: listName }))
+        .getAllByRole("option")
+        .map((option) => option.textContent);
+
+describe("SimulationScreens", () => {
+    beforeEach(() => {
+        localStorage.clear();
+        Element.prototype.getAnimations = () => [];
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    describe("Main menu", () => {
+        it("is a labelled dialog whose command column holds the five commands, with the cursor on the first", () => {
+            renderScreens();
+
+            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).toBeInTheDocument();
+            expect(optionNames("Main menu")).toEqual(["Consoles", "Items", "Materia", "Config", "Quit"]);
+            expect(screen.getByRole("option", { name: "Consoles" })).toHaveFocus();
+        });
+
+        it("shows every Console as a party member and the number of Games as Gil", () => {
+            renderScreens();
+            const party = screen.getByLabelText("Party");
+
+            expect(within(party).getByText("Game Boy")).toBeInTheDocument();
+            expect(within(party).getByText("PlayStation 1")).toBeInTheDocument();
+            expect(within(party).getByText("Switch")).toBeInTheDocument();
+            expect(within(screen.getByLabelText("Gil")).getByText("4")).toBeInTheDocument();
+            expect(within(screen.getByLabelText("Location")).getByText("Videogames")).toBeInTheDocument();
+        });
+
+        it("shows the Time window", () => {
+            renderScreens();
+
+            expect(screen.getByLabelText("Time")).toHaveTextContent(/^Time\s?\d{6,}:\d{2}:\d{2}$/);
+        });
+
+        it("leaves when Quit is chosen", async () => {
+            const { props, user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Quit" }));
+
+            expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
+        });
+
+        it("leaves on Escape from the Main menu", async () => {
+            const { props, user } = renderScreens();
+
+            await user.keyboard("{Escape}");
+
+            expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
+        });
+    });
+
+    describe("Consoles, Items and Status", () => {
+        it("lists the Games of the chosen Console by release year and describes the highlighted one", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+            await user.click(screen.getByRole("option", { name: /PlayStation 1/ }));
+
+            expect(optionNames("PlayStation 1 items")).toEqual(["Final Fantasy VII1997", "Final Fantasy IX2000"]);
+            expect(screen.getByLabelText("Description")).toHaveTextContent("Cloud and Sephiroth");
+
+            await user.keyboard("{ArrowDown}");
+
+            expect(screen.getByLabelText("Description")).toHaveTextContent("Zidane and Garnet");
+        });
+
+        it("shows the selected Console as a party member while choosing", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(within(screen.getByLabelText("Selected console")).getByText("Game Boy")).toBeInTheDocument();
+
+            await user.keyboard("{ArrowDown}");
+
+            expect(within(screen.getByLabelText("Selected console")).getByText("PlayStation 1")).toBeInTheDocument();
+        });
+
+        it("lists every Game by release year from the Items command", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+
+            expect(optionNames("Items")).toEqual([
+                "Tetris1989",
+                "Final Fantasy VII1997",
+                "Final Fantasy IX2000",
+                "Mario Odyssey2017",
+            ]);
+        });
+
+        it("explains an empty Console instead of listing nothing silently", async () => {
+            const data = collection();
+            data.games = data.games.filter((game) => game.console !== "Switch");
+            const { user } = renderScreens({ data });
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+            await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+
+            expect(screen.getByLabelText("Description")).toHaveTextContent("No games here yet.");
+        });
+
+        it("shows the Status of the chosen Game and opens its page through the Threshold", async () => {
+            const { props, user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+            const status = screen.getByLabelText("Final Fantasy VII status");
+
+            expect(within(status).getByText("Developer")).toBeInTheDocument();
+            expect(within(status).getByText("SquareSoft")).toBeInTheDocument();
+            expect(within(status).getByText("Physical, Digital")).toBeInTheDocument();
+            expect(screen.getByRole("img", { name: "Final Fantasy VII cover" }).style.backgroundImage).toBe(
+                'url("/media/ff7.jpg")',
+            );
+
+            await user.click(screen.getByRole("option", { name: "Open page" }));
+
+            expect(props.onLeave).toHaveBeenCalledExactlyOnceWith("/g/ff7");
+        });
+
+        it("says so when the Game of a Status screen is not in the Collection", () => {
+            renderScreens({ entry: { kind: "game", gamePath: "/g/missing" } });
+
+            expect(screen.getByText("This game is not in the collection.")).toBeInTheDocument();
+        });
+    });
+
+    describe("Opening on a Game", () => {
+        it("opens on its Status screen, with the Main menu as its parent", async () => {
+            const { props, user } = renderScreens({ entry: { kind: "game", gamePath: "/g/ff7" } });
+
+            expect(screen.getByLabelText("Final Fantasy VII status")).toBeInTheDocument();
+            expect(screen.getByRole("option", { name: "Open page" })).toHaveFocus();
+
+            await user.keyboard("{Escape}");
+
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(props.onLeave).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("Cancel", () => {
+        it("returns to the screen a choice was made from, on Escape", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Materia" }));
+            expect(screen.getByRole("listbox", { name: "Materia" })).toBeInTheDocument();
+
+            await user.keyboard("{Escape}");
+
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(screen.getByRole("option", { name: "Consoles" })).toHaveFocus();
+        });
+
+        it("is also a visible button, for touch", async () => {
+            const { props, user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+            await user.click(screen.getByRole("button", { name: "Cancel" }));
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", { name: "Cancel" }));
+            expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
+        });
+
+        it("ignores Escape and every control while the Simulation is closing", async () => {
+            const { props, user, container } = renderScreens({ closing: true });
+
+            await user.keyboard("{Escape}");
+
+            expect(props.onLeave).not.toHaveBeenCalled();
+            expect(container.ownerDocument.querySelector(".simulation-stage")).toHaveAttribute("inert");
+            expect(container.ownerDocument.querySelector(".simulation-stage")).toHaveAttribute("data-closing", "true");
+        });
+    });
+
+    describe("Materia", () => {
+        it("lists the Final Fantasy Games as materia and opens their Status", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Materia" }));
+
+            expect(optionNames("Materia")).toEqual(["Final Fantasy VII", "Final Fantasy IX"]);
+
+            await user.click(screen.getByRole("option", { name: "Final Fantasy IX" }));
+
+            expect(screen.getByLabelText("Final Fantasy IX status")).toBeInTheDocument();
+        });
+    });
+
+    describe("Config", () => {
+        it("defaults the Window Color to Mako and applies a new one to the Simulation root only", async () => {
+            const { user } = renderScreens();
+            const dialog = screen.getByRole("dialog", { name: "Final Fantasy VII" });
+
+            expect(dialog.style.getPropertyValue("--mako-win-tl")).toBe("#007458");
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+            expect(screen.getByRole("radio", { name: "Mako" })).toBeChecked();
+            await user.click(screen.getByRole("radio", { name: "Crimson" }));
+
+            expect(dialog.style.getPropertyValue("--mako-win-tl")).toBe("#941628");
+            expect(readWindowColor()).toBe("crimson");
+            expect(document.documentElement).not.toHaveAttribute("data-mako-theme");
+        });
+
+        it("starts from the saved Window Color", () => {
+            localStorage.setItem("fabrizioduroni_simulation-window-color", "gold");
+            renderScreens();
+
+            expect(
+                screen.getByRole("dialog", { name: "Final Fantasy VII" }).style.getPropertyValue("--mako-win-tl"),
+            ).toBe("#8a6410");
+        });
+
+        it("writes the Sound Preference from the Sound and Music switches", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+            const sound = screen.getByRole("switch", { name: "Sound" });
+            const music = screen.getByRole("switch", { name: "Music" });
+
+            expect(sound).not.toBeChecked();
+            expect(music).not.toBeChecked();
+
+            await user.click(sound);
+            expect(readSound()).toBe("effects");
+            expect(sound).toBeChecked();
+
+            await user.click(music);
+            expect(readSound()).toBe("effects-and-music");
+            expect(music).toBeChecked();
+
+            await user.click(music);
+            expect(readSound()).toBe("effects");
+
+            await user.click(sound);
+            expect(readSound()).toBe("off");
+        });
+    });
+
+    describe("Speaker control", () => {
+        it("cycles the Sound Preference off, effects, music and back", async () => {
+            const { user } = renderScreens();
+            const speaker = () => screen.getByRole("button", { name: /^Sound: .* Change sound$/ });
+
+            expect(speaker()).toHaveTextContent("Sound: off");
+            await user.click(speaker());
+            expect(speaker()).toHaveTextContent("Sound: effects");
+            expect(readSound()).toBe("effects");
+            await user.click(speaker());
+            expect(speaker()).toHaveTextContent("Sound: music");
+            await user.click(speaker());
+            expect(speaker()).toHaveTextContent("Sound: off");
+        });
+
+        it("follows a Sound Preference changed elsewhere", () => {
+            renderScreens();
+
+            act(() => writeSound("effects-and-music"));
+
+            expect(screen.getByRole("button", { name: /Change sound/ })).toHaveTextContent("Sound: music");
+        });
+    });
+
+    describe("Motion Preference", () => {
+        it("turns the library's own animations off through a class on the root", () => {
+            writeMotion("off");
+            renderScreens();
+
+            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).toHaveClass("simulation-motion-off");
+        });
+
+        it("leaves them on by default", () => {
+            renderScreens();
+
+            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).not.toHaveClass("simulation-motion-off");
+        });
+    });
+});
