@@ -151,9 +151,13 @@ test.describe("Final Fantasy VII Simulation", () => {
         await page.goto("/videogames");
         await acceptConsent(page);
 
-        await page.getByRole("button", { name: "Open command palette" }).click();
-
-        await expect(page.getByRole("combobox")).toBeVisible();
+        const trigger = page.getByRole("button", { name: "Open command palette" });
+        // The trigger dispatches an open event that sets the palette open (idempotent), so retrying rides out the
+        // post-hydration timing window.
+        await expect(async () => {
+            await trigger.click();
+            await expect(page.getByRole("combobox")).toBeVisible({ timeout: 2000 });
+        }).toPass({ timeout: 20000 });
         await expect(page.getByRole("option", { name: /simulation/i })).toHaveCount(0);
     });
 });

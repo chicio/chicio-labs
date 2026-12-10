@@ -408,12 +408,8 @@ describe("SimulationScreens", () => {
         it("leaves them on by default", () => {
             renderScreens();
 
-            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).toHaveClass(
-                "mako-root",
-                "simulation-root",
-                {
-                    exact: true,
-                },
+            expect(screen.getByRole("dialog", { name: "Final Fantasy VII" }).className).toBe(
+                "mako-root simulation-root",
             );
         });
     });
