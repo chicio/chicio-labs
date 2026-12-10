@@ -30,12 +30,3 @@ export const statusRowsOf = (game: SimulationGame): StatusRow[] => [
     { label: "PEGI", value: game.pegiRating },
     { label: "Format", value: game.formats.join(", ") },
 ];
-
-const factSeparator = " · ";
-
-/** The short facts of a Game, "Developer · Genre · Release year": a missing fact is left out with its separator. */
-export const shortFactsOf = (game: SimulationGame): string =>
-    [game.developer, game.genre, game.releaseYear]
-        .map((fact) => fact.trim())
-        .filter((fact) => fact !== "")
-        .join(factSeparator);
