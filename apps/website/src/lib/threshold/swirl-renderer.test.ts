@@ -226,9 +226,10 @@ describe("swirl-renderer", () => {
                 expect.anything(),
                 rain,
             );
+            expect(calls.texImage2D).toHaveBeenCalledTimes(3);
             expect(calls.uniform1f).toHaveBeenCalledWith(expect.anything(), 0.5);
             expect(calls.uniform1f).toHaveBeenCalledWith(expect.anything(), 0.25);
-            expect(calls.uniform2f).toHaveBeenCalledWith(expect.anything(), 640, 360);
+            expect(calls.uniform2f).toHaveBeenCalledWith(expect.anything(), 320, 180);
             expect(calls.bindFramebuffer).toHaveBeenLastCalledWith(expect.anything(), null);
         });
 
@@ -242,8 +243,8 @@ describe("swirl-renderer", () => {
                 gl.TEXTURE_2D,
                 0,
                 gl.RGBA,
-                640,
-                360,
+                320,
+                180,
                 0,
                 gl.RGBA,
                 gl.UNSIGNED_BYTE,
@@ -265,14 +266,115 @@ describe("swirl-renderer", () => {
             expect(calls.clear).toHaveBeenCalledWith(gl.COLOR_BUFFER_BIT);
         });
 
-        it("sizes its canvas to the rain's", () => {
+        it("sizes its canvas to half the device-pixel size of the viewport the rain was drawn for", () => {
             const canvas = canvasWith(fakeGl().gl);
             const renderer = createSwirlRenderer(canvas, rainCanvas(640, 360))!;
 
             renderer.render({ strength: 0, cover: 0 });
 
-            expect(canvas.width).toBe(640);
-            expect(canvas.height).toBe(360);
+            expect(canvas.width).toBe(320);
+            expect(canvas.height).toBe(180);
+        });
+
+        it.each([
+            [1, 640, 360, 320, 180],
+            [2, 1280, 720, 640, 360],
+            [3, 1920, 1080, 640, 360],
+        ])("at a device pixel ratio of %s, draws at min(ratio, 2) / 2 of the CSS size", (ratio, rainW, rainH, w, h) => {
+            vi.stubGlobal("devicePixelRatio", ratio);
+            const { gl, calls } = fakeGl();
+            const canvas = canvasWith(gl);
+            const renderer = createSwirlRenderer(canvas, rainCanvas(rainW, rainH))!;
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(canvas.width).toBe(w);
+            expect(canvas.height).toBe(h);
+            expect(calls.viewport).toHaveBeenCalledWith(0, 0, w, h);
+            expect(calls.texImage2D).toHaveBeenCalledWith(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                w,
+                h,
+                0,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                null,
+            );
+
+            vi.unstubAllGlobals();
+        });
+
+        it("uploads the rain canvas once, the first time it draws, however many frames follow", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(640, 360);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+            const uploads = () => calls.texImage2D.mock.calls.filter(([, , , , , source]) => source === rain);
+
+            expect(uploads()).toHaveLength(0);
+
+            for (let frame = 0; frame < 60; frame++) {
+                renderer.render({ strength: frame / 60, cover: 0 });
+            }
+
+            expect(uploads()).toHaveLength(1);
+        });
+
+        it("uploads the frozen frame into the rain texture on unit 0, not into whatever was bound last", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(640, 360);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+            const order: string[] = [];
+
+            const rainTexture = calls.createTexture.mock.results[0].value;
+            calls.bindTexture.mockImplementation((_target: unknown, texture: unknown) => {
+                order.push(texture === rainTexture ? "bind-rain-texture" : "bind-other");
+            });
+            calls.activeTexture.mockImplementation((unit: unknown) => {
+                order.push(unit === gl.TEXTURE0 ? "unit-0" : "unit-other");
+            });
+            calls.texImage2D.mockImplementation((...args: unknown[]) => {
+                if (args.includes(rain)) {
+                    order.push("upload-rain");
+                }
+            });
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            const upload = order.indexOf("upload-rain");
+
+            expect(upload).toBeGreaterThan(1);
+            expect(order.slice(upload - 2, upload)).toEqual(["unit-0", "bind-rain-texture"]);
+        });
+
+        it("keeps the frozen frame when the rain canvas changes size", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(640, 360);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+            const uploads = () => calls.texImage2D.mock.calls.filter(([, , , , , source]) => source === rain);
+
+            renderer.render({ strength: 0, cover: 0 });
+            rain.width = 800;
+            renderer.render({ strength: 0.5, cover: 0 });
+
+            expect(uploads()).toHaveLength(1);
+        });
+
+        it("does not freeze a rain canvas that has no size yet, and freezes it once it has", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(0, 0);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+            const uploads = () => calls.texImage2D.mock.calls.filter(([, , , , , source]) => source === rain);
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(uploads()).toHaveLength(0);
+
+            Object.assign(rain, { width: 10, height: 10 });
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(uploads()).toHaveLength(1);
         });
 
         it.each([
@@ -301,7 +403,7 @@ describe("swirl-renderer", () => {
             expect(calls.drawArrays).toHaveBeenCalledTimes(draws);
         });
 
-        it("uses the viewport of the rain canvas and the two programs in turn, with textures 0 and 1", () => {
+        it("uses the viewport of the swirl's own size and the two programs in turn, with textures 0 and 1", () => {
             const { gl, calls } = fakeGl();
             const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(640, 360))!;
 
@@ -309,13 +411,13 @@ describe("swirl-renderer", () => {
 
             const programs = calls.useProgram.mock.calls.map(([program]) => program);
 
-            expect(calls.viewport).toHaveBeenCalledWith(0, 0, 640, 360);
+            expect(calls.viewport).toHaveBeenCalledWith(0, 0, 320, 180);
             expect(programs).toHaveLength(2);
             expect(programs[0]).not.toBe(programs[1]);
             expect(calls.uniform1i.mock.calls.map(([, unit]) => unit)).toEqual([0, 1, 0]);
         });
 
-        it("draws a frame as: upload the rain, swirl into the next texture, copy it to the screen", () => {
+        it("freezes the rain on the first frame only, then draws: bind it, swirl into the next texture, copy it", () => {
             const { gl, calls } = fakeGl();
             const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10))!;
             const order: string[] = [];
@@ -342,7 +444,6 @@ describe("swirl-renderer", () => {
                 "viewport",
                 "activeTexture",
                 "bindTexture",
-                "texImage2D",
                 "activeTexture",
                 "bindTexture",
                 "bindFramebuffer",
@@ -375,7 +476,7 @@ describe("swirl-renderer", () => {
             renderer.render({ strength: 0, cover: 0 });
 
             expect(calls.deleteTexture).toHaveBeenCalledTimes(2);
-            expect(calls.uniform2f).toHaveBeenLastCalledWith(expect.anything(), 10, 20);
+            expect(calls.uniform2f).toHaveBeenLastCalledWith(expect.anything(), 5, 10);
         });
 
         it("swaps which texture is written and which is read on every frame", () => {
@@ -410,7 +511,7 @@ describe("swirl-renderer", () => {
             renderer.render({ strength: 0, cover: 0 });
 
             expect(calls.deleteTexture).toHaveBeenCalledTimes(2);
-            expect(calls.uniform2f).toHaveBeenLastCalledWith(expect.anything(), 20, 10);
+            expect(calls.uniform2f).toHaveBeenLastCalledWith(expect.anything(), 10, 5);
         });
     });
 

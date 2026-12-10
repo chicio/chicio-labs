@@ -24,9 +24,9 @@ export interface ThresholdSample {
 export const crossfadeDuration = 200;
 
 const inDurations: ReadonlyArray<readonly [ThresholdPhase, number]> = [
-    ["rain", 700],
-    ["swirl", 1000],
-    ["flash", 300],
+    ["rain", 400],
+    ["swirl", 800],
+    ["flash", 200],
 ];
 
 const spansOf = (durations: ReadonlyArray<readonly [ThresholdPhase, number]>): ThresholdSpan[] => {

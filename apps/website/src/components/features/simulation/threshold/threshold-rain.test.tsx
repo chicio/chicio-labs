@@ -18,10 +18,10 @@ vi.mock("@/lib/threshold/play-swirl-sound", () => ({ playSwirlSound: vi.fn(() =>
 
 const createRenderer = vi.mocked(createSwirlRenderer);
 
-const renderThreshold = () =>
+const renderThreshold = (direction: "in" | "out" = "in") =>
     render(
         <Threshold
-            direction="in"
+            direction={direction}
             name="Final Fantasy VII"
             askSound={false}
             soundOn={false}
@@ -89,5 +89,54 @@ describe("Threshold rain", () => {
         expect(sampleFrom).toBe(rainCanvas);
         expect(drawOn).toBe(container.querySelector("canvas"));
         expect(drawOn).not.toBe(rainCanvas);
+    });
+
+    describe("the rain freezes under the swirl", () => {
+        const handOverCanvas = () => {
+            act(() => {
+                (rainProps.current!.onCanvas as (canvas: HTMLCanvasElement) => void)(document.createElement("canvas"));
+            });
+        };
+
+        const advance = (ms: number) => {
+            act(() => {
+                vi.advanceTimersByTime(ms);
+            });
+        };
+
+        it("falls through the rain phase, stops for the swirl and the flash, going in", () => {
+            renderThreshold();
+            handOverCanvas();
+            advance(16);
+
+            expect(rainProps.current).toMatchObject({ paused: false });
+
+            advance(300);
+
+            expect(rainProps.current).toMatchObject({ paused: false });
+
+            advance(200);
+
+            expect(rainProps.current).toMatchObject({ paused: true });
+
+            advance(1000);
+
+            expect(rainProps.current).toMatchObject({ paused: true });
+        });
+
+        it("is stopped for the flash and the swirl and falls again for the last 400 ms, going out", () => {
+            renderThreshold("out");
+
+            expect(rainProps.current).toMatchObject({ paused: true });
+
+            handOverCanvas();
+            advance(16 + 900);
+
+            expect(rainProps.current).toMatchObject({ paused: true });
+
+            advance(200);
+
+            expect(rainProps.current).toMatchObject({ paused: false });
+        });
     });
 });

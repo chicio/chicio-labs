@@ -1,4 +1,5 @@
 import { copyFragmentSource, swirlFragmentSource, vertexShaderSource } from "./shaders";
+import { swirlSizeFor } from "./swirl-size";
 
 export interface SwirlFrame {
     /** From 0 (the rain as it falls) to 1 (fully wound). */
@@ -8,6 +9,10 @@ export interface SwirlFrame {
 }
 
 export interface SwirlRenderer {
+    /**
+     * Draws one frame. The first call freezes the rain canvas as it is then, and every later call twists
+     * that frozen frame: render only from the moment the swirl should start.
+     */
     render: (frame: SwirlFrame) => void;
     dispose: () => void;
 }
@@ -85,9 +90,11 @@ const deleteTarget = (gl: WebGL2RenderingContext, target: Target) => {
 };
 
 /**
- * The Threshold's swirl on a WebGL2 canvas: every frame the rain canvas is uploaded as a texture and
- * twisted into one of two textures that take turns (ping-pong), the other holding the previous
- * frame for the trails, then the result is copied to the screen under the black cover.
+ * The Threshold's swirl on a WebGL2 canvas: the rain canvas is uploaded as a texture once, a frozen frame
+ * (on the first `render`), and every frame that frame is twisted into one of two textures that
+ * take turns (ping-pong), the other holding the previous frame for the trails, then the result is copied
+ * to the screen under the black cover. Everything is drawn at half the device-pixel size of the viewport
+ * and scaled up by CSS.
  * Returns null where WebGL2 or the shaders are unavailable, so the caller falls back to a crossfade.
  */
 export const createSwirlRenderer = (canvas: HTMLCanvasElement, rain: HTMLCanvasElement): SwirlRenderer | null => {
@@ -120,6 +127,7 @@ export const createSwirlRenderer = (canvas: HTMLCanvasElement, rain: HTMLCanvasE
     let width = 0;
     let height = 0;
     let current = 0;
+    let captured = false;
 
     const releaseTargets = () => {
         if (targets) {
@@ -134,13 +142,15 @@ export const createSwirlRenderer = (canvas: HTMLCanvasElement, rain: HTMLCanvasE
             return false;
         }
 
-        if (targets && rain.width === width && rain.height === height) {
+        const size = swirlSizeFor(rain, globalThis.devicePixelRatio);
+
+        if (targets && size.width === width && size.height === height) {
             return true;
         }
 
         releaseTargets();
-        width = rain.width;
-        height = rain.height;
+        width = size.width;
+        height = size.height;
         canvas.width = width;
         canvas.height = height;
 
@@ -162,6 +172,13 @@ export const createSwirlRenderer = (canvas: HTMLCanvasElement, rain: HTMLCanvasE
             return;
         }
 
+        if (!captured) {
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, rainTexture);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rain);
+            captured = true;
+        }
+
         const previous = targets[current];
         const next = targets[1 - current];
 
@@ -169,7 +186,6 @@ export const createSwirlRenderer = (canvas: HTMLCanvasElement, rain: HTMLCanvasE
 
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, rainTexture);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rain);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, previous.texture);
 

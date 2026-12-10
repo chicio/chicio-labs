@@ -294,7 +294,7 @@ describe("Threshold", () => {
             expect(container.querySelectorAll("canvas")).toHaveLength(2);
         });
 
-        it("starts with the rain falling as it is, then winds the swirl up", () => {
+        it("starts with the live rain, and hands the swirl its frame when the swirl begins, winding it up", () => {
             renderThreshold();
 
             advance(16);
@@ -303,14 +303,42 @@ describe("Threshold", () => {
             expect(createRenderer.mock.calls[0][0]).toBeInstanceOf(HTMLCanvasElement);
             expect(createRenderer.mock.calls[0][1]).toBeInstanceOf(HTMLCanvasElement);
             expect(createRenderer.mock.calls[0][0]).not.toBe(createRenderer.mock.calls[0][1]);
-            expect(renderFrame.mock.calls[0][0]).toEqual({ strength: 0, cover: 0 });
+            expect(renderFrame).not.toHaveBeenCalled();
 
-            advance(1200);
+            advance(360);
+
+            expect(renderFrame).not.toHaveBeenCalled();
+
+            advance(60);
+
+            expect(renderFrame.mock.calls[0][0].strength).toBeLessThan(0.01);
+            expect(renderFrame.mock.calls[0][0].cover).toBe(0);
+
+            advance(400);
 
             const { strength, cover } = renderFrame.mock.calls[renderFrame.mock.calls.length - 1][0];
 
             expect(strength).toBeCloseTo(0.25, 1);
             expect(cover).toBe(0);
+        });
+
+        it("shows the live rain, not the swirl canvas, until the swirl begins, then the swirl canvas", () => {
+            const { container } = renderThreshold();
+            const swirl = () => container.querySelectorAll("canvas")[1];
+
+            expect(swirl()).toHaveClass("invisible");
+
+            advance(16 + 380);
+
+            expect(swirl()).toHaveClass("invisible");
+
+            advance(80);
+
+            expect(swirl()).not.toHaveClass("invisible");
+
+            advance(thresholdDuration);
+
+            expect(swirl()).not.toHaveClass("invisible");
         });
 
         it("renders a frame per animation frame, and re-renders React only when the opacity changes", () => {
@@ -350,9 +378,28 @@ describe("Threshold", () => {
 
             advance(thresholdDuration + 100);
 
-            expect(renderFrame.mock.calls[renderFrame.mock.calls.length - 1][0]).toEqual({ strength: 0, cover: 0 });
+            expect(renderFrame.mock.calls[renderFrame.mock.calls.length - 1][0].strength).toBeLessThan(0.01);
+            expect(renderFrame.mock.calls[renderFrame.mock.calls.length - 1][0].cover).toBe(0);
             expect(stage(container).style.opacity).toBe("0");
             expect(props.onComplete).toHaveBeenCalledTimes(1);
+        });
+
+        it("goes out showing the swirl canvas from the first frame, and the live rain again for the last 400 ms", () => {
+            const { container } = renderThreshold({ direction: "out" });
+            const swirl = () => container.querySelectorAll("canvas")[1];
+
+            advance(16);
+
+            expect(swirl()).not.toHaveClass("invisible");
+
+            advance(1060);
+            const frames = renderFrame.mock.calls.length;
+
+            expect(swirl()).toHaveClass("invisible");
+
+            advance(200);
+
+            expect(renderFrame).toHaveBeenCalledTimes(frames);
         });
 
         it("stops and releases the renderer when unmounted midway", () => {
