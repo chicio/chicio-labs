@@ -100,3 +100,4 @@
 - [Readable Simulation (WU5)](feature_ff7_simulation_readable.md) — materia Command value={null} re-select, DOM-order focus, turbo build + throwaway e2e recipe (2026-12-10)
 - [Simulation menu + one cursor](feature_ff7_simulation_menu_cursor.md) — ui-sdk listbox focus vs onHighlight, selected-option re-choose, hover-hand override (2026-12-10)
 - [FF7 Simulation Y-path flake](feature_ff7_simulation_y_path_flake.md) — unreproduced e2e stall on "loading…"; watchdog + audio abort hardening, what to capture if it returns
+- [Matrix sound (DS)](feature_matrix_sound_ds.md) — engine, Rain Sound player, default effects-and-music; test/mutation gotchas (2026-12-11)
