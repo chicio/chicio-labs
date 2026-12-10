@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { GET, dynamic } from "./route";
 import { consoles, games } from "@/lib/content/videogames/videogames";
-import { partyMembersOf } from "@/lib/simulation/party";
-import { gamesCountOf } from "@/lib/simulation/items";
+import { collectionStatsOf } from "@/lib/content/videogames/collection-stats";
+import { consoleCardsOf } from "@/lib/simulation/console-cards";
 import { SimulationData } from "@/types/simulation/simulation";
 
 const load = async (): Promise<SimulationData> => (await GET()).json();
@@ -47,34 +47,54 @@ describe("simulation.json route", () => {
         expect(listedGames.filter((game) => !names.has(game.console))).toEqual([]);
     });
 
-    describe("the party it makes", () => {
-        it("has levels from the 3rd to the 9th generation, and every bar within 0 and 100", async () => {
-            const members = partyMembersOf(await load(), new Date());
+    describe("the Console cards it makes", () => {
+        it("has a card per Console, with Gen from the 3rd to the 9th generation and Bits, Since and a bar within range", async () => {
+            const cards = consoleCardsOf(await load());
 
-            expect(members.length).toBeGreaterThan(0);
+            expect(cards.length).toBeGreaterThan(0);
 
-            for (const member of members) {
-                expect(member.level).toBeGreaterThanOrEqual(3);
-                expect(member.level).toBeLessThanOrEqual(9);
-                expect(member.mp).toBeGreaterThan(0);
-                expect(member.experience).toBeGreaterThanOrEqual(0);
-                expect(member.experience).toBeLessThanOrEqual(100);
-                expect(member.limit).toBeGreaterThanOrEqual(0);
-                expect(member.limit).toBeLessThanOrEqual(100);
+            for (const card of cards) {
+                expect(card.generation).toBeGreaterThanOrEqual(3);
+                expect(card.generation).toBeLessThanOrEqual(9);
+                expect(card.bits).toBeGreaterThan(0);
+                expect(card.since).toBeGreaterThanOrEqual(1992);
+                expect(card.gamesPercent).toBeGreaterThanOrEqual(0);
+                expect(card.gamesPercent).toBeLessThanOrEqual(100);
             }
         });
 
-        it("has a full Limit on the Console with the most Games", async () => {
-            const members = partyMembersOf(await load(), new Date());
+        it("has a full bar on the Console with the most Games", async () => {
+            const cards = consoleCardsOf(await load());
 
-            expect(Math.max(...members.map((member) => member.limit))).toBe(100);
+            expect(Math.max(...cards.map((card) => card.gamesPercent))).toBe(100);
         });
 
-        it("has as much HP across the party as there are Games", async () => {
+        it("has as many Games across the cards as there are Games", async () => {
             const data = await load();
-            const totalHp = partyMembersOf(data, new Date()).reduce((total, member) => total + member.hp, 0);
+            const total = consoleCardsOf(data).reduce((sum, card) => sum + card.games, 0);
 
-            expect(totalHp).toBe(gamesCountOf(data.games));
+            expect(total).toBe(data.games.length);
+        });
+    });
+
+    describe("the collection stats it gives", () => {
+        it("count the same four numbers as the content does", async () => {
+            const data = await load();
+            const fromContent = collectionStatsOf(
+                consoles.list().map(({ frontmatter }) => frontmatter.metadata!),
+                games.list(),
+                new Date(2026, 5, 1),
+            );
+
+            expect(collectionStatsOf(data.consoles, data.games, new Date(2026, 5, 1))).toEqual(fromContent);
+        });
+
+        it("never carry the Games' SEO description, which no screen reads", async () => {
+            const data = await load();
+
+            for (const game of data.games) {
+                expect(game).not.toHaveProperty("description");
+            }
         });
     });
 });

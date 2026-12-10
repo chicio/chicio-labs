@@ -2,7 +2,6 @@ export type SimulationConsole = {
     name: string;
     path: string;
     image: string;
-    description: string;
     generation: string;
     bits: string;
     releaseYear: string;
@@ -13,7 +12,6 @@ export type SimulationGame = {
     title: string;
     path: string;
     image: string;
-    description: string;
     console: string;
     releaseYear: string;
     acquiredYear: string;
@@ -30,16 +28,17 @@ export type SimulationData = {
     games: SimulationGame[];
 };
 
-/** A Console as a Final Fantasy party member: HP and MP are both current = max. */
-export type PartyMember = {
+/** What a Console card says about a Console, every number already read out of the content's text facts. */
+export type ConsoleCardFacts = {
     name: string;
     path: string;
     image: string;
-    level: number;
-    hp: number;
-    mp: number;
-    experience: number;
-    limit: number;
+    generation: number;
+    games: number;
+    /** The Console's number of Games as a share of the Console with the most Games, from 0 to 100. */
+    gamesPercent: number;
+    bits: number;
+    since: number;
 };
 
 export type StatusRow = {
@@ -64,7 +63,6 @@ export type WindowColor = {
 
 export type SimulationScreen =
     | { kind: "main" }
-    | { kind: "consoles" }
     | { kind: "items"; consoleName?: string }
     | { kind: "status"; gamePath: string }
     | { kind: "materia" }
@@ -77,4 +75,14 @@ export type NavigationState = {
     leaving: boolean;
 };
 
-export type NavigationAction = { type: "choose"; screen: SimulationScreen } | { type: "cancel" } | { type: "leave" };
+export type NavigationAction =
+    | { type: "choose"; screen: SimulationScreen }
+    | { type: "cancel" }
+    | { type: "backTo"; depth: number }
+    | { type: "leave" };
+
+/** One part of the location bar: the label of a screen of the navigation stack and the depth that returns to it. */
+export type LocationPart = {
+    label: string;
+    depth: number;
+};

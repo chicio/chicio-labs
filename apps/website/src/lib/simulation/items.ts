@@ -17,8 +17,6 @@ export const itemsOf = (games: SimulationGame[], consoleName?: string): Simulati
 export const finalFantasyGamesOf = (games: SimulationGame[]): SimulationGame[] =>
     itemsOf(games.filter((game) => game.title.startsWith(finalFantasyPrefix)));
 
-export const gamesCountOf = (games: SimulationGame[]): number => games.length;
-
 export const gameByPath = (games: SimulationGame[], path: string): SimulationGame | undefined =>
     games.find((game) => game.path === path);
 
@@ -32,3 +30,12 @@ export const statusRowsOf = (game: SimulationGame): StatusRow[] => [
     { label: "PEGI", value: game.pegiRating },
     { label: "Format", value: game.formats.join(", ") },
 ];
+
+const factSeparator = " · ";
+
+/** The short facts of a Game, "Developer · Genre · Release year": a missing fact is left out with its separator. */
+export const shortFactsOf = (game: SimulationGame): string =>
+    [game.developer, game.genre, game.releaseYear]
+        .map((fact) => fact.trim())
+        .filter((fact) => fact !== "")
+        .join(factSeparator);
