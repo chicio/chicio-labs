@@ -20,6 +20,17 @@ describe("timeline", () => {
             }
         });
 
+        it.each(["in", "out"] as const)(
+            "totals 1.4 s, as rain 400, swirl 800 and flash 200 ms, going %s",
+            (direction) => {
+                const spans = thresholdSpans(direction);
+                const lengths = Object.fromEntries(spans.map(({ phase, start, end }) => [phase, end - start]));
+
+                expect(thresholdDuration).toBe(1400);
+                expect(lengths).toEqual({ rain: 400, swirl: 800, flash: 200 });
+            },
+        );
+
         it("goes out through the phases of going in, reversed", () => {
             expect(thresholdSpans("in").map(({ phase }) => phase)).toEqual(["rain", "swirl", "flash"]);
             expect(thresholdSpans("out").map(({ phase }) => phase)).toEqual(["flash", "swirl", "rain"]);
