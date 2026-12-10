@@ -359,6 +359,29 @@ describe("SiteCommandPalette", () => {
             expect(screen.getByPlaceholderText("type to search_")).toBeInTheDocument();
         });
 
+        it("cycles the Sound Preference through the three levels without closing the palette", async () => {
+            localStorage.removeItem("fabrizioduroni_sound");
+            const user = userEvent.setup();
+            render(
+                <SiteCommandPalette
+                    searchIndexFileName="search.json"
+                    chatSlug="/chat"
+                    easterEggHuntSlug="/easter-egg-hunt"
+                />,
+            );
+            openViaShortcut();
+            const toggleSound = () => screen.getByRole("option", { name: "toggle sound music effects" });
+
+            expect(toggleSound()).toHaveTextContent("[OFF]");
+            await user.click(toggleSound());
+            expect(toggleSound()).toHaveTextContent("[EFFECTS]");
+            await user.click(toggleSound());
+            expect(toggleSound()).toHaveTextContent("[MUSIC]");
+            await user.click(toggleSound());
+            expect(toggleSound()).toHaveTextContent("[OFF]");
+            expect(screen.getByPlaceholderText("type to search_")).toBeInTheDocument();
+        });
+
         it("fires tracking, opens the matrix rain panel and closes when 'Customize Matrix Rain' is selected", async () => {
             const onCustomizeMatrixRain = vi.fn();
             const user = userEvent.setup();
