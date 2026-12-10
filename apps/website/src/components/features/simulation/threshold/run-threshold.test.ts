@@ -223,10 +223,12 @@ describe("runThreshold", () => {
                 const run = runThreshold({ direction: "in", animated: true, update });
                 await vi.advanceTimersByTimeAsync(10);
                 callBrowserUpdate();
+
+                expect(vi.getTimerCount()).toBe(0);
+
                 await vi.advanceTimersByTimeAsync(5000);
 
                 expect(update).toHaveBeenCalledOnce();
-                expect(vi.getTimerCount()).toBe(0);
 
                 finish();
                 await run;
