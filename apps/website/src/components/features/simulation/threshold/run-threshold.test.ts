@@ -10,6 +10,7 @@ vi.mock("@/lib/threshold/play-swirl-sound", () => ({ playSwirlSound }));
 interface FakeTransition {
     ready: Promise<void>;
     finished: Promise<void>;
+    updateCallbackDone: Promise<void>;
 }
 
 const attributeValue = () => document.documentElement.getAttribute(thresholdAttribute);
@@ -23,6 +24,7 @@ const stubViewTransition = (outcome: { ready?: "resolve" | "reject"; finished?: 
         return {
             ready: outcome.ready === "reject" ? Promise.reject(new Error("skipped")) : Promise.resolve(),
             finished: outcome.finished === "reject" ? Promise.reject(new Error("update failed")) : Promise.resolve(),
+            updateCallbackDone: Promise.resolve(),
         };
     });
 
@@ -88,7 +90,7 @@ describe("runThreshold", () => {
             Object.defineProperty(document, "startViewTransition", {
                 value: (update: () => void) => {
                     update();
-                    return { ready: Promise.resolve(), finished };
+                    return { ready: Promise.resolve(), finished, updateCallbackDone: Promise.resolve() };
                 },
                 configurable: true,
             });
@@ -104,14 +106,95 @@ describe("runThreshold", () => {
             expect(attributeValue()).toBeNull();
         });
 
-        it("takes the mark off, and lets the failure through, when the update throws", async () => {
+        it("takes the mark off, logs the failure and resolves when the update throws", async () => {
+            const logged = vi.spyOn(console, "error").mockImplementation(() => {});
             stubViewTransition({ finished: "reject" });
 
-            await expect(runThreshold({ direction: "in", animated: true, update: vi.fn() })).rejects.toThrow(
-                "update failed",
-            );
+            await expect(runThreshold({ direction: "in", animated: true, update: vi.fn() })).resolves.toBeUndefined();
 
             expect(attributeValue()).toBeNull();
+            expect(logged).toHaveBeenCalledOnce();
+            expect(logged.mock.calls[0][1]).toEqual(new Error("update failed"));
+            logged.mockRestore();
+        });
+
+        it("never rejects, even when the browser cannot run View Transitions and the update throws", async () => {
+            const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+            const update = vi.fn(() => {
+                throw new Error("boom");
+            });
+
+            await expect(runThreshold({ direction: "out", animated: true, update })).resolves.toBeUndefined();
+
+            expect(update).toHaveBeenCalledOnce();
+            expect(logged).toHaveBeenCalledOnce();
+            logged.mockRestore();
+        });
+
+        describe("two overlapping runs", () => {
+            const stubControlledTransitions = () => {
+                const finishers: Array<() => void> = [];
+
+                Object.defineProperty(document, "startViewTransition", {
+                    value: (update: () => void) => {
+                        update();
+
+                        return {
+                            ready: Promise.resolve(),
+                            finished: new Promise<void>((resolve) => finishers.push(resolve)),
+                            updateCallbackDone: Promise.resolve(),
+                        };
+                    },
+                    configurable: true,
+                });
+
+                return finishers;
+            };
+
+            it("does not let the earlier run take the later run's mark off", async () => {
+                const finishers = stubControlledTransitions();
+
+                const earlier = runThreshold({ direction: "in", animated: true, update: vi.fn() });
+                const later = runThreshold({ direction: "out", animated: true, update: vi.fn() });
+
+                finishers[0]();
+                await earlier;
+
+                expect(attributeValue()).toBe("out");
+
+                finishers[1]();
+                await later;
+
+                expect(attributeValue()).toBeNull();
+            });
+
+            it("is clear once both have finished, whichever finishes first", async () => {
+                const finishers = stubControlledTransitions();
+
+                const earlier = runThreshold({ direction: "in", animated: false, update: vi.fn() });
+                const later = runThreshold({ direction: "in", animated: false, update: vi.fn() });
+
+                finishers[1]();
+                await later;
+                finishers[0]();
+                await earlier;
+
+                expect(attributeValue()).toBeNull();
+            });
+
+            it("runs each update exactly once", async () => {
+                const finishers = stubControlledTransitions();
+                const first = vi.fn();
+                const second = vi.fn();
+
+                const earlier = runThreshold({ direction: "in", animated: true, update: first });
+                const later = runThreshold({ direction: "out", animated: true, update: second });
+                finishers.forEach((finish) => finish());
+                await Promise.all([earlier, later]);
+
+                expect(first).toHaveBeenCalledOnce();
+                expect(second).toHaveBeenCalledOnce();
+            });
         });
 
         it("still finishes cleanly when the browser skips the animation", async () => {
@@ -160,6 +243,7 @@ describe("runThreshold", () => {
                             ready = resolve;
                         }),
                         finished: Promise.resolve(),
+                        updateCallbackDone: Promise.resolve(),
                     };
                 },
                 configurable: true,
