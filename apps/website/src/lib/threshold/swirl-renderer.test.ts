@@ -321,6 +321,33 @@ describe("swirl-renderer", () => {
             expect(uploads()).toHaveLength(1);
         });
 
+        it("uploads the frozen frame into the rain texture on unit 0, not into whatever was bound last", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(640, 360);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+            const order: string[] = [];
+
+            const rainTexture = calls.createTexture.mock.results[0].value;
+            calls.bindTexture.mockImplementation((_target: unknown, texture: unknown) => {
+                order.push(texture === rainTexture ? "bind-rain-texture" : "bind-other");
+            });
+            calls.activeTexture.mockImplementation((unit: unknown) => {
+                order.push(unit === gl.TEXTURE0 ? "unit-0" : "unit-other");
+            });
+            calls.texImage2D.mockImplementation((...args: unknown[]) => {
+                if (args.includes(rain)) {
+                    order.push("upload-rain");
+                }
+            });
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            const upload = order.indexOf("upload-rain");
+
+            expect(upload).toBeGreaterThan(1);
+            expect(order.slice(upload - 2, upload)).toEqual(["unit-0", "bind-rain-texture"]);
+        });
+
         it("keeps the frozen frame when the rain canvas changes size", () => {
             const { gl, calls } = fakeGl();
             const rain = rainCanvas(640, 360);
