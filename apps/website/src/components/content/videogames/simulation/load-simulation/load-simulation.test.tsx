@@ -42,7 +42,11 @@ class RecordingIntersectionObserver {
         this.callback = callback;
     }
 
-    observe() {
+    observe(target: unknown) {
+        if (!(target instanceof Element)) {
+            throw new TypeError("observe() needs an element");
+        }
+
         intersectionCallbacks.add(this.callback);
     }
 
@@ -51,10 +55,14 @@ class RecordingIntersectionObserver {
     }
 }
 
-const scrollTo = (isIntersecting: boolean) =>
+const report = (...flags: boolean[]) =>
     act(() => {
-        intersectionCallbacks.forEach((callback) => callback([{ isIntersecting } as IntersectionObserverEntry]));
+        intersectionCallbacks.forEach((callback) =>
+            callback(flags.map((isIntersecting) => ({ isIntersecting }) as IntersectionObserverEntry)),
+        );
     });
+
+const scrollTo = (isIntersecting: boolean) => report(isIntersecting);
 
 const loadsTheSimulation = () => {
     loadSimulationAssets.mockResolvedValue({ SimulationHost: aHost, data: aCollection() });
@@ -70,6 +78,7 @@ describe("LoadSimulation", () => {
     beforeEach(() => {
         localStorage.clear();
         intersectionCallbacks.clear();
+        vi.stubGlobal("IntersectionObserver", RecordingIntersectionObserver);
         loadSimulationAssets.mockReset();
         runThreshold.mockReset();
         runThreshold.mockImplementation(async ({ update }) => update());
@@ -78,6 +87,7 @@ describe("LoadSimulation", () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        Reflect.deleteProperty(document, "activeElement");
     });
 
     describe("the terminal, idle", () => {
@@ -161,6 +171,23 @@ describe("LoadSimulation", () => {
             expect(readSound()).toBe("off");
             expect(localStorage.length).toBe(0);
             expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("blinks a cursor after the question, and holds it still once the Motion Preference is off", async () => {
+            const user = userEvent.setup();
+            const { unmount } = render(<LoadSimulation />);
+
+            await user.click(entry());
+
+            expect(panel().querySelector(".animate-blink")).not.toBeNull();
+
+            unmount();
+            writeMotion("off");
+            render(<LoadSimulation />);
+            await user.click(entry());
+
+            expect(panel().querySelector(".animate-blink")).toBeNull();
+            expect(panel()).toHaveTextContent("sound? [Y/n]_");
         });
 
         it("renders no idle button while asking, and no disabled control", async () => {
@@ -266,6 +293,8 @@ describe("LoadSimulation", () => {
             await user.click(entry());
 
             expect(panel()).toHaveTextContent("loading…");
+            expect(panel()).not.toHaveTextContent("loading…_");
+            expect(panel().querySelector(".animate-blink")).toBeNull();
             expect(screen.queryAllByRole("button")).toHaveLength(0);
 
             scrollTo(true);
@@ -336,7 +365,6 @@ describe("LoadSimulation", () => {
     describe("Enter", () => {
         beforeEach(() => {
             writeSound("effects");
-            vi.stubGlobal("IntersectionObserver", RecordingIntersectionObserver);
         });
 
         it("starts from the focused button with a single start, and a click does too", async () => {
@@ -377,6 +405,52 @@ describe("LoadSimulation", () => {
             pressEnterOnThePage();
 
             expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("goes by the latest report when the observer batches several", () => {
+            render(<LoadSimulation />);
+
+            report(true, false);
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+
+            report(false, true);
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).toHaveBeenCalledOnce();
+        });
+
+        it("does not start on an empty report", () => {
+            render(<LoadSimulation />);
+
+            report();
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("observes the panel, and lets go of it when the panel goes away", () => {
+            const { unmount } = render(<LoadSimulation />);
+
+            expect(intersectionCallbacks.size).toBe(1);
+
+            unmount();
+
+            expect(intersectionCallbacks.size).toBe(0);
+        });
+
+        it("counts the document element as the page too, which is where some browsers put the focus", () => {
+            render(<LoadSimulation />);
+            scrollTo(true);
+            Object.defineProperty(document, "activeElement", {
+                get: () => document.documentElement,
+                configurable: true,
+            });
+
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).toHaveBeenCalledOnce();
         });
 
         it("stops listening once the panel has scrolled out of view", () => {

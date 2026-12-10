@@ -125,7 +125,7 @@ export const useLoadSimulationStore = ({
         }
 
         const observer = new IntersectionObserver((entries) => {
-            setInView(entries.some((entry) => entry.isIntersecting));
+            setInView(entries.at(-1)?.isIntersecting === true);
         });
 
         observer.observe(containerEl);

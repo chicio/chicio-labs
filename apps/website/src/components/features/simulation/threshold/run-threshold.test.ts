@@ -131,6 +131,34 @@ describe("runThreshold", () => {
             logged.mockRestore();
         });
 
+        it("leaves no unhandled rejection behind when the update throws", async () => {
+            const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+            const unhandled = vi.fn();
+            const previous = process.listeners("unhandledRejection");
+            process.removeAllListeners("unhandledRejection");
+            process.on("unhandledRejection", unhandled);
+
+            try {
+                Object.defineProperty(document, "startViewTransition", {
+                    value: () => ({
+                        ready: Promise.resolve(),
+                        finished: Promise.reject(new Error("update failed")),
+                        updateCallbackDone: Promise.reject(new Error("update failed")),
+                    }),
+                    configurable: true,
+                });
+
+                await runThreshold({ direction: "in", animated: true, update: vi.fn() });
+                await new Promise((resolve) => setTimeout(resolve, 0));
+
+                expect(unhandled).not.toHaveBeenCalled();
+            } finally {
+                process.removeListener("unhandledRejection", unhandled);
+                previous.forEach((listener) => process.on("unhandledRejection", listener));
+                logged.mockRestore();
+            }
+        });
+
         describe("two overlapping runs", () => {
             const stubControlledTransitions = () => {
                 const finishers: Array<() => void> = [];
