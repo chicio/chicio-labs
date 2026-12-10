@@ -3,10 +3,10 @@
 The site is drawn entirely with its own Matrix Design System, yet its first Simulation (Final Fantasy VII over the
 Videogames Collection) is drawn with a second, third-party one: `@bruceblay/materia-ui`, a fan recreation of the 1997
 Final Fantasy VII menus. The two never share a screen. A visitor loads the Simulation from a Videogames page, a
-Threshold carries them out of the Matrix and into the game (the rain swirls into a Final Fantasy battle transition) and
-back, and everything between the two crossings is pure Final Fantasy VII. Coherence comes from that rule and from what
-both sides share (the same Collection data, the Motion Preference and the Sound Preference), not from blending two
-visual languages into a compromise.
+Threshold carries them out of the Matrix and into the game (the page they are on spins into a Final Fantasy battle
+start) and back, and everything between the two crossings is pure Final Fantasy VII. Coherence comes from that rule and
+from what both sides share (the same Collection data, the Motion Preference and the Sound Preference), not from
+blending two visual languages into a compromise.
 
 ## Considered Options
 
