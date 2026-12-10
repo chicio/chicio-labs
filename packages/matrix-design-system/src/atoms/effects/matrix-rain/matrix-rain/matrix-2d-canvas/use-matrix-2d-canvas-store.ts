@@ -1,7 +1,7 @@
 "use client";
 
 import type { MatrixRainDrawContext } from "../../../../../types/matrix-rain";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { debounce } from "./debounce";
 import type { EffectsStore } from "matrix-component-store";
 
@@ -60,10 +60,8 @@ export const useMatrix2dCanvasStore = (
     fontSize: number,
     density: number,
     paused: boolean,
-    onCanvas?: (canvas: HTMLCanvasElement | null) => void,
 ): EffectsStore<Matrix2DCanvasEffects> => {
     const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
-    const onCanvasRef = useRef(onCanvas);
     const lastWidth = useRef(0);
     const rafRef = useRef(0);
     const startRef = useRef<() => void>(() => {});
@@ -71,16 +69,7 @@ export const useMatrix2dCanvasStore = (
     const pausedRef = useRef(paused);
 
     useEffect(() => {
-        onCanvasRef.current = onCanvas;
-    }, [onCanvas]);
-
-    useEffect(() => {
         lastWidth.current = window.innerWidth;
-    }, []);
-
-    const setCanvas = useCallback((el: HTMLCanvasElement | null) => {
-        setCanvasEl(el);
-        onCanvasRef.current?.(el);
     }, []);
 
     useEffect(() => {
@@ -180,6 +169,6 @@ export const useMatrix2dCanvasStore = (
     }, [paused]);
 
     return {
-        effects: { setCanvasEl: setCanvas },
+        effects: { setCanvasEl },
     };
 };
