@@ -1,2 +1,2 @@
-export { runThreshold, thresholdAttribute } from "./run-threshold";
-export type { ThresholdDirection, ThresholdRun } from "./run-threshold";
+export { runThreshold } from "./run-threshold";
+export type { ThresholdRun } from "./run-threshold";
