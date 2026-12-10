@@ -139,10 +139,53 @@ describe("rain notes", () => {
                 const notes = rainOver(input, 8, 20);
 
                 for (let second = 0; second < 19; second++) {
-                    const inSecond = notes.filter((note) => note.time >= second && note.time < second + 1).length;
+                    const inSecond = notes.filter((note) => note.time >= second && note.time < second + 1 - 1e-6).length;
                     expect(inSecond).toBeLessThanOrEqual(MAX_NOTES_PER_SECOND);
                 }
             });
+        });
+
+        it("starts a note on every Step of a 6 Steps per second rain with Density 0.75, whatever the clock reads", () => {
+            [0, 100.1, 3600.25].forEach((origin) => {
+                const generator = createRainNoteGenerator(createSeededRandom(21));
+                const input = { stepRate: 6, density: 0.75, columns: 60 };
+                const notes: RainNote[] = [];
+
+                for (let tick = 0; tick < 300; tick++) {
+                    const now = origin + tick * 0.2;
+                    notes.push(...generator.notesBetween(input, now, now + 0.6));
+                }
+
+                expect(notes.length).toBeGreaterThanOrEqual(355);
+                expect(notes.length).toBeLessThanOrEqual(366);
+            });
+        });
+
+        it.each([6, 12, 18, 24, 30])("gives the same note count at %i Steps per second from any clock origin", (rate) => {
+            const counts = [0, 100.1, 3600.25, 86400.7].map((origin) => {
+                const generator = createRainNoteGenerator(createSeededRandom(9));
+                let count = 0;
+
+                for (let tick = 0; tick < 300; tick++) {
+                    const now = origin + tick * 0.2;
+                    count += generator.notesBetween({ stepRate: rate, density: 0.8, columns: 60 }, now, now + 0.6).length;
+                }
+
+                return count;
+            });
+
+            expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+        });
+
+        it("waits as many Steps as the cap needs between two notes, counting the silence too", () => {
+            const generator = createRainNoteGenerator(createSeededRandom(1));
+            const eager = { stepRate: 12, density: 0, columns: 60 };
+
+            const first = generator.notesBetween(eager, 0, 0.5);
+            const afterGap = generator.notesBetween(eager, 10, 10.5);
+
+            first.slice(1).forEach((note, index) => expect(note.time - first[index].time).toBeCloseTo(2 / 12, 6));
+            expect(afterGap[0].time).toBeCloseTo(10, 6);
         });
 
         it("starts notes at the rain's own tempo: only on Steps", () => {

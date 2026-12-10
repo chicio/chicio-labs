@@ -34,6 +34,7 @@ const MIN_DEGREES = 5;
 const MAX_DEGREES = 20;
 const FULL_SPREAD_COLUMNS = 50;
 const MIN_SPREAD = 0.2;
+const CAP_TOLERANCE = 1e-9;
 
 const degreeFrequency = (degree: number) => {
     const octave = Math.floor(degree / PENTATONIC.length);
@@ -81,12 +82,13 @@ export const depthGain = (depth: number): number => BASE_GAIN * (1 - DEPTH_DIM *
 /**
  * Turns the rain's speed, Density and Columns into a stream of notes, one Step at a time: each Step has a chance of
  * starting a note (a sparser rain starts fewer), at the rain's own tempo, never more than MAX_NOTES_PER_SECOND so the
- * fastest preset cannot flood the audio graph. The generator holds no audio objects: `random` decides everything, so a
- * seed fixes the whole sequence.
+ * fastest preset cannot flood the audio graph. The cap is counted in whole Steps between notes, never in float
+ * seconds, so how long the clock has been running cannot tip it. The generator holds no audio objects: `random`
+ * decides everything, so a seed fixes the whole sequence.
  */
 export const createRainNoteGenerator = (random: () => number) => {
     let nextStep: number | null = null;
-    let lastNote = Number.NEGATIVE_INFINITY;
+    let stepsSinceNote = Number.POSITIVE_INFINITY;
 
     return {
         /** The notes starting in [from, to): the part of the rain not yet covered by an earlier call. */
@@ -99,10 +101,15 @@ export const createRainNoteGenerator = (random: () => number) => {
             const chance = clamp((1 - density) * CHANCE_PER_UNIT_OF_SPARSITY, 0, 1);
             const end = Math.min(to, from + MAX_WINDOW);
             const notes: RainNote[] = [];
+            const minStepsBetweenNotes = Math.max(1, Math.ceil(stepRate / MAX_NOTES_PER_SECOND - CAP_TOLERANCE));
             let step = Math.max(nextStep ?? from, from);
 
+            if (nextStep !== null && step > nextStep) {
+                stepsSinceNote += Math.floor((step - nextStep) * stepRate);
+            }
+
             while (step < end) {
-                if (random() < chance && step - lastNote >= 1 / MAX_NOTES_PER_SECOND) {
+                if (random() < chance && stepsSinceNote >= minStepsBetweenNotes) {
                     const column = Math.min(columns - 1, Math.floor(random() * columns));
                     const depth = random();
 
@@ -113,9 +120,10 @@ export const createRainNoteGenerator = (random: () => number) => {
                         pan: columnPan(column, columns),
                         duration: NOTE_DURATION,
                     });
-                    lastNote = step;
+                    stepsSinceNote = 0;
                 }
 
+                stepsSinceNote += 1;
                 step += 1 / stepRate;
             }
 
