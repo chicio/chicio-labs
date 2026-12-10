@@ -85,7 +85,7 @@
     white-space: nowrap;
 }
 
-.simulation-main {
+.simulation-body {
     display: grid;
     flex: 1;
     grid-template-columns: minmax(0, 1fr) 11em;
@@ -93,7 +93,13 @@
     min-height: 0;
 }
 
-.simulation-main-side {
+.simulation-body > .simulation-screen {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.simulation-side {
     display: flex;
     grid-column: 2;
     grid-row: 1;
@@ -103,18 +109,28 @@
 }
 
 .simulation-party {
-    grid-column: 1;
-    grid-row: 1;
+    flex: 1;
 }
 
-.simulation-commands {
+.simulation-menu {
     flex: 1;
+}
+
+.simulation-menu .mako-list-item[data-selected] {
+    color: var(--mako-ink-yellow);
+    background: #ffffff1f;
 }
 
 .simulation-list-window {
     padding-left: 1.6em;
     min-height: 0;
     overflow-y: auto;
+}
+
+.simulation-root
+    .mako-list-item:hover:not([data-disabled]):not(:disabled):not(:focus-visible):not([data-highlighted]):before,
+.simulation-root .mako-list-item[data-selected]:not(:focus-visible):not([data-highlighted]):before {
+    opacity: 0;
 }
 
 .simulation-party .mako-list--grid {
@@ -125,6 +141,11 @@
 .simulation-party .mako-list-item {
     padding-left: 0;
     align-items: stretch;
+}
+
+.simulation-party .mako-list-item > span {
+    flex: 1;
+    min-width: 0;
 }
 
 .simulation-console-card {
@@ -168,9 +189,9 @@
     justify-self: end;
 }
 
-.simulation-console-facts .mako-gauge-track--thin {
-    height: 0.14em;
-    min-height: 3px;
+.simulation-console-bar .mako-gauge-track--boxed {
+    height: max(12px, 0.5em);
+    border-width: 2px;
 }
 
 .simulation-scroll {
@@ -189,18 +210,19 @@
 }
 
 .simulation-game-cover-window {
-    position: relative;
+    display: flex;
     flex: 2;
+    flex-direction: column;
+    align-self: flex-start;
     min-width: 0;
-    overflow: hidden;
+    max-height: 100%;
 }
 
 .simulation-game-cover {
-    position: absolute;
-    inset: 0.5em;
-}
-
-.simulation-game-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
     object-fit: contain;
 }
 
@@ -284,20 +306,57 @@
         gap: 8px;
     }
 
-    .simulation-main {
+    .simulation-body {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .simulation-body > .simulation-screen {
         overflow-y: auto;
     }
 
-    .simulation-main-side,
-    .simulation-party {
+    .simulation-side {
         grid-column: 1;
-        grid-row: auto;
+        grid-row: 2;
     }
 
-    .simulation-commands {
+    .simulation-side .simulation-menu {
         flex: none;
+        padding-left: 12px;
+    }
+
+    .simulation-menu .mako-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 8px;
+    }
+
+    .simulation-menu .mako-list-item {
+        padding: 0 8px;
+        font-size: 18px;
+    }
+
+    .simulation-menu .mako-list-item:before {
+        display: none;
+    }
+
+    .simulation-menu .mako-list-item[data-highlighted] {
+        outline: 2px solid var(--mako-ink-yellow);
+        outline-offset: -2px;
+    }
+
+    .simulation-counter {
+        order: -1;
+    }
+
+    .simulation-counter > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px !important;
+    }
+
+    .simulation-body:not([data-screen="main"]) .simulation-counter {
+        display: none;
     }
 
     .simulation-game-cover-window {
