@@ -84,3 +84,5 @@ No per-PR facts — those go stale.
 - [controlled-prop-on-permissive-default-provider.md](controlled-prop-on-permissive-default-provider.md) — 3rd-party provider defaulting ON (SoundProvider): drop the controlled prop in a shadow tree; swap same-typed card props
 - [auto-merge-held-list-vs-others-group.md](auto-merge-held-list-vs-others-group.md) — a never-auto-merge package left in dependabot.yml's `others` group holds the whole group; needs exclude-patterns (zod)
 - [global-overlay-vs-command-palette-shortcut.md](global-overlay-vs-command-palette-shortcut.md) — portal overlays leave Cmd+K live: invisible palette under them, Escape handled twice; pre-existing (Terminal), non-blocking
+- [focus-after-click-is-engine-specific.md](focus-after-click-is-engine-specific.md) — cursor CSS keyed on `:focus` after a click is Chromium-only; WebKit never focuses a clicked button
+- [watchdog-around-browser-callback.md](watchdog-around-browser-callback.md) — unpinned "callback never ran" red fixed by a timer watchdog: once-guard, grace < e2e wait; getTimerCount kills are equivalent

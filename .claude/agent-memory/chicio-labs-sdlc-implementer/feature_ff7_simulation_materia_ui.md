@@ -26,3 +26,13 @@ and `simulation-host/simulation-screens/` (materia-ui screens, the only importer
   `dependency-name:` lines (Dependabot quotes names starting with `@`) and the PR title (space-bounded, so `-css` does
   not shadow the base name).
 - Tracking for the entry control and the sound toggle was NOT added: `types/configuration/tracking.ts` is outside WU4's files.
+
+## Revision 3 / WU9 (2026-12-10): press enter to continue
+- Entry reducer is now stages idle/sound/loading/open with ONE `line` (not a lines array); `shouldStartOnEnter` is a pure
+  predicate in `lib/simulation/entry-terminal.ts`. The panel's idle state is one `<button>` (aria-labelledby command,
+  aria-describedby hint); a persistent `aria-live` row below it carries the question/status lines.
+- `SimulationHostProps` gained `entered` (the Prelude's `useSoundtrack` active flag); the store bumps a `wayIn` ref token so
+  a way-in finishing after a close never flips a later host to entered.
+- `runThreshold` never rejects (logs via console.error); per-run `Symbol` token decides who removes `data-threshold`.
+- Test gotcha: jsdom IntersectionObserver is a no-op in `vitest.setup.ts`; stub a recording one per test file (make
+  `observe` throw on a non-Element to kill the `if (!containerEl) return` mutant).
