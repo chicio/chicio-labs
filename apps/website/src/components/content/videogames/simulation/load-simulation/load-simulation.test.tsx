@@ -179,7 +179,7 @@ describe("LoadSimulation", () => {
             expect(panel()).toHaveTextContent("> load videogames simulation");
             expect(panel()).toHaveTextContent("sound? [Y/n]");
             expect(soundYes()).toHaveFocus();
-            expect(readSound()).toBe("off");
+            expect(readSound()).toBe("effects-and-music");
             expect(localStorage.length).toBe(0);
             expect(loadSimulationAssets).not.toHaveBeenCalled();
         });
@@ -346,7 +346,7 @@ describe("LoadSimulation", () => {
 
             expect(fireEvent.keyDown(entry(), { key: "y" })).toBe(true);
             expect(fireEvent.keyDown(entry(), { key: "n" })).toBe(true);
-            expect(readSound()).toBe("off");
+            expect(readSound()).toBe("effects-and-music");
             expect(localStorage.length).toBe(0);
         });
 

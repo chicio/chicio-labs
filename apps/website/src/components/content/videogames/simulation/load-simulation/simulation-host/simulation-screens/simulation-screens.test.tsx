@@ -1106,7 +1106,7 @@ describe("SimulationScreens", () => {
                 within(location())
                     .getAllByRole("button")
                     .map((button) => button.textContent),
-            ).toEqual(["‹ Back", "Sound: off"]);
+            ).toEqual(["‹ Back", "Sound: music"]);
         });
 
         it("has a Back button on every screen but the Main menu, that goes back one screen", async () => {
@@ -1310,6 +1310,7 @@ describe("SimulationScreens", () => {
         });
 
         it("writes the Sound Preference from the Sound and Music switches", async () => {
+            writeSound("off");
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Config" }));
@@ -1338,6 +1339,7 @@ describe("SimulationScreens", () => {
 
     describe("Speaker control", () => {
         it("cycles the Sound Preference off, effects, music and back", async () => {
+            writeSound("off");
             const { user } = renderScreens();
             const speaker = () => screen.getByRole("button", { name: /^Sound: .* Change sound$/ });
 
@@ -1368,6 +1370,7 @@ describe("SimulationScreens", () => {
         });
 
         it("keeps the library's own sounds off at the Sound Preference off", () => {
+            writeSound("off");
             renderScreens();
 
             expect(lastEnabled()).toBe(false);
