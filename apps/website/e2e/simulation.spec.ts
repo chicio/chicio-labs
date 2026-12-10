@@ -23,7 +23,8 @@ const soundYes = (page: Page) => page.getByRole("button", { name: "Y, play sound
 
 const soundNo = (page: Page) => page.getByRole("button", { name: "n, stay silent" });
 
-const soundQuestion = (page: Page) => entryPanel(page).getByText(/^sound\? \[Y\/n\]/);
+/** The sound question while it is being asked: its own buttons are on screen, its echo in the log is not it. */
+const soundQuestion = (page: Page) => soundYes(page);
 
 const locationBar = (page: Page) => page.getByLabel("Location");
 
@@ -365,7 +366,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await enter(page);
 
         await page.getByRole("option", { name: "Items" }).click();
-        await expect(page.getByRole("listbox", { name: /items$/ })).toBeVisible();
+        await expect(path(page)).toHaveText(["Videogames", "Items"]);
         await expect(page.getByLabel("Game facts")).toHaveCount(0);
 
         const cover = page.locator(".simulation-screen img:visible").first();
