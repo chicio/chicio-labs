@@ -40,6 +40,17 @@ const renderHost = (entry: { kind: "main" } | { kind: "game"; gamePath: string }
     return { onClosed, user: userEvent.setup(), ...result };
 };
 
+const stubOsReducedMotion = () => {
+    vi.stubGlobal(
+        "matchMedia",
+        vi.fn((query: string) => ({
+            matches: query === "(prefers-reduced-motion: reduce)",
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        })),
+    );
+};
+
 const dialog = () => screen.getByRole("dialog", { name: "Final Fantasy VII" });
 
 const popState = () =>
@@ -169,6 +180,20 @@ describe("SimulationHost", () => {
 
         it("runs the Threshold without a collapse, and without animation, when the Motion Preference is off", async () => {
             writeMotion("off");
+            vi.useFakeTimers();
+            renderHost();
+
+            act(() => screen.getByRole("button", { name: "leave" }).click());
+            await act(async () => {
+                vi.advanceTimersByTime(0);
+            });
+
+            expect(runThreshold).toHaveBeenCalledOnce();
+            expect(runThreshold.mock.calls[0][0]).toMatchObject({ direction: "out", animated: false });
+        });
+
+        it("runs the Threshold without a collapse, and without animation, under the operating system's reduced motion", async () => {
+            stubOsReducedMotion();
             vi.useFakeTimers();
             renderHost();
 

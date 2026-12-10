@@ -211,13 +211,41 @@ describe("runThreshold", () => {
             expect(css).toContain("rotate(540deg) scale(4)");
         });
 
-        it("keeps the spin and the fades behind the operating system's reduced-motion query", () => {
-            const gated = css.split("@media (prefers-reduced-motion: no-preference)")[1] ?? "";
+        it("keeps the spin, the flash and the fades behind the operating system's reduced-motion query", () => {
+            const opener = "@media (prefers-reduced-motion: no-preference) {";
+            const start = css.indexOf(opener);
 
-            expect(gated).toContain("threshold-spin-away");
-            expect(gated).toContain("threshold-flash-in");
-            expect(gated).toContain("threshold-fade-out");
-            expect(gated).toContain("threshold-fade-in");
+            expect(start).toBeGreaterThanOrEqual(0);
+            expect(css.indexOf("@media")).toBe(start);
+            expect(css.split("@media")).toHaveLength(2);
+
+            let depth = 1;
+            let end = start + opener.length;
+
+            while (depth > 0) {
+                depth += css[end] === "{" ? 1 : css[end] === "}" ? -1 : 0;
+                end += 1;
+            }
+
+            const gated = css.slice(start + opener.length, end);
+            const ungated = css.slice(0, start) + css.slice(end);
+
+            for (const name of ["threshold-spin-away", "threshold-ground-in", "threshold-reveal-in"]) {
+                expect(gated).toContain(`animation: ${name} `);
+                expect(ungated).not.toMatch(new RegExp(`animation:\\s*${name}`));
+            }
+
+            expect(gated).toContain("animation: threshold-fade-out ");
+            expect(gated).toContain("animation: threshold-fade-in ");
+            expect(ungated).not.toMatch(/animation:\s*threshold-fade/);
+        });
+
+        it("flashes white over the whole viewport whatever the snapshot, by switching the ground to white", () => {
+            const ground = css.match(/@keyframes threshold-ground-in \{[\s\S]*?\n\}/)?.[0] ?? "";
+
+            expect(ground).toContain("background-color: #000");
+            expect(ground).toContain("background-color: #fff");
+            expect(css).not.toContain("brightness");
         });
     });
 });

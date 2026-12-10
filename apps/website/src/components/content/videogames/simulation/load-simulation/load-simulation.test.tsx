@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSound, writeMotion, writeSound } from "matrix-design-system";
 import { aCollection } from "@/lib/simulation/simulation-fixtures";
 import type { ThresholdRun } from "@/components/features/simulation/threshold";
@@ -22,6 +22,17 @@ const aHost = ({ entry, data, onClosed }: SimulationHostProps) => (
     </div>
 );
 
+const stubOsReducedMotion = () => {
+    vi.stubGlobal(
+        "matchMedia",
+        vi.fn((query: string) => ({
+            matches: query === "(prefers-reduced-motion: reduce)",
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        })),
+    );
+};
+
 const loadsTheSimulation = () => {
     loadSimulationAssets.mockResolvedValue({ SimulationHost: aHost, data: aCollection() });
 };
@@ -39,6 +50,10 @@ describe("LoadSimulation", () => {
         runThreshold.mockReset();
         runThreshold.mockImplementation(async ({ update }) => update());
         loadsTheSimulation();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
     });
 
     describe("the terminal", () => {
@@ -361,6 +376,18 @@ describe("LoadSimulation", () => {
         it("tells the Threshold not to animate when the Motion Preference is off", async () => {
             writeSound("effects");
             writeMotion("off");
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(startYes());
+            await screen.findByTestId("host");
+
+            expect(runThreshold.mock.calls[0][0].animated).toBe(false);
+        });
+
+        it("tells the Threshold not to animate under the operating system's reduced motion", async () => {
+            writeSound("effects");
+            stubOsReducedMotion();
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
