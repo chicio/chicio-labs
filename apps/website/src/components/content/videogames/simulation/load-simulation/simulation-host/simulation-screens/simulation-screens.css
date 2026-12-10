@@ -133,8 +133,12 @@
     opacity: 0;
 }
 
-.simulation-root .mako-button:hover:not(:disabled):not([data-disabled]):not(:focus-visible):before {
+.simulation-root .mako-button:hover:not(:disabled):not([data-disabled]):not(:focus):before {
     opacity: 0;
+}
+
+.simulation-location .mako-button:focus:before {
+    opacity: 1;
 }
 
 .simulation-config .mako-radio-indicator {
@@ -149,6 +153,7 @@
     position: relative;
 }
 
+/* The same hand as materia's `.mako-list-item:before` (mako.css), for the switch it does not draw one on. */
 .simulation-config .mako-switch:before {
     content: "";
     position: absolute;

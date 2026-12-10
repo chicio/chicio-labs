@@ -13,7 +13,7 @@ const acceptConsent = async (page: Page) => {
 
 const simulation = (page: Page) => page.getByRole("dialog", { name: "Final Fantasy VII" });
 
-const entryButton = (page: Page) => page.getByRole("button", { name: "Y, start the simulation" });
+const entryButton = (page: Page) => page.getByRole("button", { name: /load videogames simulation/ });
 
 const soundYes = (page: Page) => page.getByRole("button", { name: "Y, play sound and music" });
 
@@ -418,6 +418,19 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect.poll(() => visibleHands(page)).toBe(1);
     });
 
+    test("keeps one hand after a mouse click on the Sound button of the location bar", async ({ page }) => {
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await enter(page);
+
+        await page.getByRole("button", { name: /Change sound/ }).click();
+        await expect(page.getByRole("button", { name: /Change sound/ })).toBeFocused();
+        await expect.poll(() => visibleHands(page)).toBe(1);
+
+        await page.mouse.move(0, 0);
+        await expect.poll(() => visibleHands(page)).toBe(1);
+    });
+
     test("shows the cover of the option under the pointer, and the selected command has no hand of its own", async ({
         page,
     }) => {
@@ -542,7 +555,8 @@ test.describe("Final Fantasy VII Simulation", () => {
     }) => {
         await page.goto(finalFantasyVii);
         await acceptConsent(page);
-        await expect(page.getByText("See this Game in a Final Fantasy VII menu")).toBeVisible();
+        await expect(entryButton(page)).toContainText("press enter to continue");
+        await expect(page.getByText(/in a Final Fantasy VII menu/)).toHaveCount(0);
         await enter(page);
 
         await expect(page.getByLabel("Final Fantasy VII status")).toBeVisible();
@@ -572,36 +586,40 @@ test.describe("Final Fantasy VII Simulation", () => {
         }
     });
 
-    test("has an entry terminal as wide as the stat cards above it: its command, its question and a caption", async ({
+    test("has an entry panel as wide as the stat cards above it: one button with its command and the hint to press enter", async ({
         page,
     }) => {
         await page.goto("/videogames");
         await acceptConsent(page);
 
-        const terminal = page.getByRole("group", { name: "load videogames simulation" });
         const grid = await boxOf(page.locator("div.grid-cols-2").first());
-        const panel = await boxOf(terminal);
+        const panel = await boxOf(entryButton(page));
 
         expect(Math.abs(panel.width - grid.width)).toBeLessThanOrEqual(2);
-        await expect(terminal).toContainText("> load videogames simulation");
-        await expect(terminal).toContainText("start simulation? [Y/n]");
-        await expect(terminal).toContainText("Browse the collection as a Final Fantasy VII menu");
-        await expect(terminal).not.toContainText("final_fantasy_vii");
+        await expect(entryButton(page)).toContainText("> load videogames simulation");
+        await expect(entryButton(page)).toContainText("press enter to continue");
+        await expect(entryButton(page)).not.toContainText("final_fantasy_vii");
+        await expect(entryButton(page)).not.toContainText("[Y/n]");
+        await expect(page.getByText(/as a Final Fantasy VII menu/)).toHaveCount(0);
+        await expect(page.getByText(/in a Final Fantasy VII menu/)).toHaveCount(0);
     });
 
-    test("starts on Y, and asks the sound question when the preference is unchosen", async ({ page }) => {
+    test("starts on Enter with nothing focused, and asks the sound question when the preference is unchosen", async ({
+        page,
+    }) => {
         await page.goto("/videogames");
         await acceptConsent(page);
         await entryButton(page).scrollIntoViewIfNeeded();
 
         await expect(async () => {
-            await entryButton(page).focus();
-            await page.keyboard.press("y");
+            await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+            await page.keyboard.press("Enter");
             await expect(soundQuestion(page)).toBeVisible({ timeout: 2000 });
         }).toPass({ timeout: 20000 });
 
         await expect(soundYes(page)).toBeFocused();
         await expect(page.getByText("sound? [Y/n]")).toBeVisible();
+        await expect(entryButton(page)).toHaveCount(0);
         await expect(simulation(page)).toBeHidden();
         await expect.poll(() => sound(page)).toBeNull();
     });
