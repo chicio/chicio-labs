@@ -33,6 +33,11 @@ interface ThresholdState {
     prompting: boolean;
     mode: ThresholdMode;
     command: string;
+    /**
+     * True from the first swirl frame to the last: the rain is frozen, its canvas stops drawing, and the
+     * swirl canvas twists that frame over it. In the rain phase the live rain shows instead.
+     */
+    frozen: boolean;
     stageStyle: { opacity: number; transition?: string };
     announcement: string;
 }
@@ -65,7 +70,7 @@ export const useThresholdStore = ({
     const [swirlCanvas, setSwirlCanvas] = useState<HTMLCanvasElement | null>(null);
     const [dialogEl, setDialogEl] = useState<HTMLDivElement | null>(null);
     const [opacity, setOpacity] = useState(direction === "in" ? 0 : 1);
-    const [phase, setPhase] = useState<ThresholdPhase>("rain");
+    const [phase, setPhase] = useState<ThresholdPhase>(direction === "in" ? "rain" : "flash");
     const [announcement, setAnnouncement] = useState("");
     const latest = useRef({ soundOn, onSoundAnswer, onComplete, onAbort });
     const stopSound = useRef<() => void>(() => {});
@@ -113,7 +118,9 @@ export const useThresholdStore = ({
 
             const sample = sampleThreshold(direction, now - startedAt);
 
-            renderer.render({ strength: sample.swirl, cover: sample.cover });
+            if (sample.phase !== "rain") {
+                renderer.render({ strength: sample.swirl, cover: sample.cover });
+            }
 
             if (sample.phase !== shownPhase) {
                 shownPhase = sample.phase;
@@ -196,6 +203,7 @@ export const useThresholdStore = ({
             prompting,
             mode,
             command: loadCommand(name),
+            frozen: phase !== "rain",
             stageStyle: {
                 opacity,
                 transition: mode === "crossfade" ? `opacity ${crossfadeDuration}ms linear` : undefined,
