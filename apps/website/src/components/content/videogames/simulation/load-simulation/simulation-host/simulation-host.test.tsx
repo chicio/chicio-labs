@@ -118,6 +118,19 @@ describe("SimulationHost", () => {
             expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
         });
 
+        it("does not start leaving on its own: nothing runs while no screen has asked to leave", async () => {
+            vi.useFakeTimers();
+            const { onClosed } = renderHost();
+
+            await act(async () => {
+                vi.advanceTimersByTime(5000);
+            });
+
+            expect(runThreshold).not.toHaveBeenCalled();
+            expect(onClosed).not.toHaveBeenCalled();
+            expect(dialog()).toHaveAttribute("data-closing", "false");
+        });
+
         it("pauses the site's own rain while it covers the page, and releases it when it goes away", () => {
             const { unmount } = renderHost();
 

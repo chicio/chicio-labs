@@ -125,6 +125,15 @@ describe("LoadSimulation", () => {
             expect(screen.queryByTestId("host")).toBeNull();
         });
 
+        it("leaves the focus where it was when the N key answers, rather than jumping to the start Y", async () => {
+            render(<LoadSimulation />);
+            startNo().focus();
+
+            fireEvent.keyDown(startNo(), { key: "n" });
+
+            expect(startNo()).toHaveFocus();
+        });
+
         it("answers to the N key", async () => {
             render(<LoadSimulation />);
 
