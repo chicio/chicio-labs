@@ -29,6 +29,7 @@ export const consoleCardsOf = (data: SimulationData): ConsoleCardFacts[] => {
         generation: leadingNumberOf(console.generation),
         games: gameCounts[index],
         gamesPercent: percent(gameCounts[index], mostGames),
+        hasMostGames: gameCounts[index] > 0 && gameCounts[index] === mostGames,
         bits: leadingNumberOf(console.bits),
         since: leadingNumberOf(console.acquiredYear),
     }));
