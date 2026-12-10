@@ -11,7 +11,9 @@ recover them before reviewing:
 
 - Journal: `~/.claude/projects/<project-dir>/<session-id>/subagents/workflows/wf_*/journal.jsonl`. The project dir for a
   pipeline worktree is the worktree path with `/` and `.` turned into `-` (for example
-  `-Users-fduroni-Code-Fabrizio-chicio-labs--claude-worktrees-<name>`). The session id is the scratchpad's parent dir.
+  `-Users-fduroni-Code-Fabrizio-chicio-labs--claude-worktrees-<name>`). The session id is NOT always the scratchpad's
+  parent dir (a numeric scratchpad id mapped to a UUID session dir on the FF7 run, 2026-12-10): `ls` the project dir,
+  or `find <project-dir> -name journal.jsonl -newer <scratchpad>/plan.md` to pick the current run's journal.
 - Each agent has an `agent-<id>.meta.json` whose `description` is the step label (`WU3:review-r1`, `WU3:fix-r1`).
 - Journal lines `{"type":"result","agentId":…,"result":{…}}` carry the reviewer's `blocking` / `nonBlocking` and the
   implementer's `resolutions` (per id: outcome + note).

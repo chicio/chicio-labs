@@ -78,3 +78,9 @@ No per-PR facts — those go stale.
 - [stryker-mutate-glob-and-related-traps.md](stryker-mutate-glob-and-related-traps.md) — Stryker --mutate is a glob; related:true errors on untested files; whole-suite/static mutants Timeout unless timeoutMS is raised; probe the website
 - [mid-run-plan-amendment-misses-sibling-units.md](mid-run-plan-amendment-misses-sibling-units.md) — mid-run plan amendment lands in one unit only; converged siblings keep the old contract; grep every describer at Integration
 - [audio-hook-review-checks.md](audio-hook-review-checks.md) — audio hooks: jsdom play() returns undefined (`.then` throws), effect-created Audio fails iOS autoplay, play() resolving after cleanup
+- [webgl-canvas-pipeline-review-checks.md](webgl-canvas-pipeline-review-checks.md) — WebGL fed by a 2D canvas: compile GLSL in headless Chromium, mutate the canvas swap, loseContext() kills restarts
+- [effect-cleanup-mutant-equivalence.md](effect-cleanup-mutant-equivalence.md) — removed clearTimeout in a prop-keyed effect is not "equivalent": the stale timer writes state; retime a test with sed
+- [relative-metric-pinned-at-its-extreme.md](relative-metric-pinned-at-its-extreme.md) — metric normalised vs earliest/most member: assert a non-reference member exactly; fixture survivors on the reference input are the tell
+- [controlled-prop-on-permissive-default-provider.md](controlled-prop-on-permissive-default-provider.md) — 3rd-party provider defaulting ON (SoundProvider): drop the controlled prop in a shadow tree; swap same-typed card props
+- [auto-merge-held-list-vs-others-group.md](auto-merge-held-list-vs-others-group.md) — a never-auto-merge package left in dependabot.yml's `others` group holds the whole group; needs exclude-patterns (zod)
+- [global-overlay-vs-command-palette-shortcut.md](global-overlay-vs-command-palette-shortcut.md) — portal overlays leave Cmd+K live: invisible palette under them, Escape handled twice; pre-existing (Terminal), non-blocking
