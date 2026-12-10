@@ -196,7 +196,7 @@ describe("content", () => {
                 "matrix-rain",
                 "agentic-delivery",
             ]);
-            expect(designSystem?.adrs.map((adr) => adr.number)).toEqual(["0001", "0002", "0003"]);
+            expect(designSystem?.adrs.map((adr) => adr.number)).toEqual(["0001", "0002", "0003", "0004"]);
             expect(designSystem?.adrs[0]?.url).toBe("/glossary/matrix-design-system/adr/0001/");
             expect(designSystem?.projects.map((project) => project.id)).toEqual([
                 "matrix-design-system",

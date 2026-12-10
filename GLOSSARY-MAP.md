@@ -47,5 +47,6 @@ _Avoid_: open source project, side project, external project
 - **Website → Matrix Design System**: the Website renders the design system through its own Next bindings, injecting
   links, images, the current path and the site's branding; the design system knows nothing about the Website
 - **Website → Matrix Rain**: the Website mounts the rain as its page background and exposes its settings to the visitor
-- **Matrix Design System ↔ Matrix Rain**: independent; neither imports the other
+- **Matrix Design System → Matrix Rain**: the design system hosts the rain, choosing between it and its own 2D fallback,
+  keeps the rain settings and plays the Rain Sound along with it; the rain knows nothing about the design system
 - **Agentic Delivery → all**: it changes the other three contexts' code and uses their language; none of them knows it
