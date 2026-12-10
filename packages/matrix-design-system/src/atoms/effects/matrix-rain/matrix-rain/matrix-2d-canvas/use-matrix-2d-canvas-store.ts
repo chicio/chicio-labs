@@ -3,6 +3,7 @@
 import type { MatrixRainDrawContext } from "../../../../../types/matrix-rain";
 import { useEffect, useRef, useState } from "react";
 import { debounce } from "./debounce";
+import { MATRIX_2D_FRAME_RATE as FRAME_RATE } from "./matrix-2d-frame-rate";
 import type { EffectsStore } from "matrix-component-store";
 
 const matrix = "ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789Z:.=*+-<>".split("");
@@ -15,7 +16,6 @@ const colors = [
     { threshold: Number.MAX_SAFE_INTEGER, color: "#002200" },
 ];
 const backgroundColor = `#00110010`;
-const FRAME_RATE = 20;
 
 const setCanvasSize = (canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) => {
     const rect = canvas.getBoundingClientRect();

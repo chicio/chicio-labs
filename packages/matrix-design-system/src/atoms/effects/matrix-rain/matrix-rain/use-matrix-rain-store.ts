@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useMatrixRainActivity } from "./use-matrix-rain-activity";
+import { MATRIX_2D_FRAME_RATE } from "./matrix-2d-canvas/matrix-2d-frame-rate";
+import { useRainSound } from "../../../../hooks/use-rain-sound";
 import { useWebGpuSupported } from "../../../../hooks/use-webgpu-supported";
 import { useMatrixSettingsStore } from "../../../../hooks/use-matrix-settings-store";
 import { settingsToProps } from "../../../../state/matrix-rain/matrix-settings";
@@ -9,8 +11,8 @@ import type { ComponentStore } from "matrix-component-store";
 
 type MatrixRainState = {
     paused: boolean;
-    webGpuSupported: boolean | null;
-    webGpuFailed: boolean;
+    showWebGpu: boolean;
+    showFallback: boolean;
     settings: ReturnType<typeof useMatrixSettingsStore>;
     rain: ReturnType<typeof settingsToProps>["rain"];
     bloom: ReturnType<typeof settingsToProps>["bloom"];
@@ -31,13 +33,24 @@ export const useMatrixRainStore = (): ComponentStore<MatrixRainState, MatrixRain
 
     const paused = useMatrixRainActivity(containerEl);
 
+    const showWebGpu = webGpuSupported === true && !webGpuFailed;
+    const showFallback = webGpuSupported === false || webGpuFailed;
+
+    useRainSound({
+        falling: !paused && (showWebGpu || showFallback),
+        stepRate: showFallback ? MATRIX_2D_FRAME_RATE : settings.rain.stepRate,
+        density: settings.rain.density,
+        fontSize: settings.rain.fontSize,
+        element: containerEl,
+    });
+
     const onWebGpuError = () => setWebGpuFailed(true);
 
     return {
         state: {
             paused,
-            webGpuSupported,
-            webGpuFailed,
+            showWebGpu,
+            showFallback,
             settings,
             rain,
             bloom,
