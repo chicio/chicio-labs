@@ -18,6 +18,7 @@ export interface EntryTerminalProps {
 }
 
 const commandLine = "> load videogames simulation";
+const lineRowClassName = "flex flex-wrap items-center gap-x-4 px-3";
 const lineClassName = "text-accent font-mono text-lg text-shadow-sm";
 
 export const EntryTerminal: FC<EntryTerminalProps> = ({
@@ -59,7 +60,7 @@ export const EntryTerminal: FC<EntryTerminalProps> = ({
         ) : (
             <span className={`${lineClassName} px-3 pt-3 pb-1`}>{commandLine}</span>
         )}
-        <div className={`flex flex-wrap items-center gap-x-4 px-3${line ? " pb-3" : ""}`}>
+        <div className={line ? `${lineRowClassName} pb-3` : lineRowClassName}>
             <span aria-live="polite" className={lineClassName}>
                 {line}
                 {soundActive && (motionEnabled ? <Cursor /> : <span>_</span>)}
