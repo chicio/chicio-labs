@@ -77,3 +77,4 @@ No per-PR facts — those go stale.
 - [workflow-js-stub-harness.md](workflow-js-stub-harness.md) — workflow.js is untested: run it under stub agents (AsyncFunction) to prove plumbing; per-round `record.x = fix.x` drops round-1 data
 - [stryker-mutate-glob-and-related-traps.md](stryker-mutate-glob-and-related-traps.md) — Stryker --mutate is a glob; related:true errors on untested files; whole-suite/static mutants Timeout unless timeoutMS is raised; probe the website
 - [mid-run-plan-amendment-misses-sibling-units.md](mid-run-plan-amendment-misses-sibling-units.md) — mid-run plan amendment lands in one unit only; converged siblings keep the old contract; grep every describer at Integration
+- [audio-hook-review-checks.md](audio-hook-review-checks.md) — audio hooks: jsdom play() returns undefined (`.then` throws), effect-created Audio fails iOS autoplay, play() resolving after cleanup
