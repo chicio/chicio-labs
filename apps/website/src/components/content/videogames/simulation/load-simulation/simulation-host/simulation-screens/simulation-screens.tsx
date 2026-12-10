@@ -25,7 +25,8 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         screenKey,
         section,
         motionEnabled,
-        path,
+        title,
+        canGoBack,
         cards,
         stats,
         game,
@@ -45,7 +46,6 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         handleGameChoose,
         handleOpenPage,
         handleCancel,
-        handleBackTo,
         handleWindowColorChange,
         handleSoundChange,
         handleMusicChange,
@@ -58,10 +58,10 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                 <div className="simulation-frame">
                     <div className="simulation-stage" data-closing={closing} inert={closing}>
                         <SimulationLocation
-                            path={path}
+                            title={title}
+                            canGoBack={canGoBack}
                             soundLabel={soundLabel}
                             onBack={handleCancel}
-                            onNavigate={handleBackTo}
                             onSoundCycle={handleSoundCycle}
                         />
                         <div className="simulation-body" data-screen={screen.kind} onPointerMove={handlePointerMove}>

@@ -61,20 +61,12 @@
     gap: 0.6em;
 }
 
-.simulation-location .mako-breadcrumb-link {
-    color: var(--mako-ink-label);
-    font: inherit;
-    text-decoration: underline;
-}
-
-.simulation-location .mako-breadcrumb-link:hover,
-.simulation-location .mako-breadcrumb-link:focus-visible {
-    color: var(--mako-ink-yellow);
-}
-
-.simulation-location .simulation-path {
+.simulation-location .simulation-title {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .simulation-location .mako-button {
@@ -343,7 +335,6 @@
     }
 
     .simulation-location {
-        flex-wrap: wrap;
         gap: 8px;
     }
 

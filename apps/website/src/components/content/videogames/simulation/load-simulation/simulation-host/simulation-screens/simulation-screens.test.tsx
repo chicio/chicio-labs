@@ -126,11 +126,7 @@ const coverSource = () =>
 
 const location = () => screen.getByLabelText("Location");
 
-const locationText = () =>
-    within(location())
-        .getAllByRole("listitem")
-        .map((item) => item.textContent)
-        .join(" > ");
+const locationText = () => location().querySelector(".simulation-title")?.textContent;
 
 const renderScreens = (overrides: Partial<SimulationScreensProps> = {}) => {
     const props: SimulationScreensProps = {
@@ -492,13 +488,13 @@ describe("SimulationScreens", () => {
             await user.click(within(menu()).getByRole("option", { name: "Items" }));
             await user.click(within(menu()).getByRole("option", { name: "Materia" }));
 
-            expect(locationText()).toBe("Videogames > Materia");
+            expect(locationText()).toBe("Materia");
             expect(screen.getByRole("listbox", { name: "Materia" })).toBeInTheDocument();
 
             await user.click(screen.getByRole("option", { name: "Final Fantasy VII" }));
             await user.click(within(menu()).getByRole("option", { name: "Config" }));
 
-            expect(locationText()).toBe("Videogames > Config");
+            expect(locationText()).toBe("Config");
             expect(screen.getByRole("radiogroup", { name: "Window Color" })).toBeInTheDocument();
         });
 
@@ -508,7 +504,7 @@ describe("SimulationScreens", () => {
             await openConsoleGames(user, "PlayStation 1");
             await user.click(within(menu()).getByRole("option", { name: "Items" }));
 
-            expect(locationText()).toBe("Videogames > Items");
+            expect(locationText()).toBe("Items");
             expect(optionNames("Items")).toHaveLength(4);
         });
 
@@ -519,7 +515,7 @@ describe("SimulationScreens", () => {
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
             await user.click(within(menu()).getByRole("option", { name: "Items" }));
 
-            expect(locationText()).toBe("Videogames > Items");
+            expect(locationText()).toBe("Items");
             expect(screen.getByRole("listbox", { name: "Items" })).toBeInTheDocument();
             expect(screen.queryByLabelText("Final Fantasy VII status")).toBeNull();
         });
@@ -532,13 +528,13 @@ describe("SimulationScreens", () => {
             within(menu()).getByRole("option", { name: "Items" }).focus();
             await user.keyboard("{Enter}");
 
-            expect(locationText()).toBe("Videogames > Items");
+            expect(locationText()).toBe("Items");
 
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
             within(menu()).getByRole("option", { name: "Items" }).focus();
             await user.keyboard(" ");
 
-            expect(locationText()).toBe("Videogames > Items");
+            expect(locationText()).toBe("Items");
         });
 
         it("does not jump twice when a command other than the current one is chosen", async () => {
@@ -548,7 +544,7 @@ describe("SimulationScreens", () => {
             await user.click(screen.getByRole("option", { name: "Final Fantasy VII" }));
             await user.click(within(menu()).getByRole("option", { name: "Items" }));
 
-            expect(locationText()).toBe("Videogames > Items");
+            expect(locationText()).toBe("Items");
             expect(currentSection()).toEqual(["Items"]);
         });
 
@@ -1055,126 +1051,61 @@ describe("SimulationScreens", () => {
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText(name));
         };
 
-        it("reads Videogames on the Main menu, as the current screen, with no Back button", () => {
+        it("reads Videogames on the Main menu, with no Back button", () => {
             renderScreens();
 
             expect(locationText()).toBe("Videogames");
-            expect(within(location()).getByText("Videogames")).toHaveAttribute("aria-current", "page");
-            expect(location().querySelector("a")).toBeNull();
             expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
         });
 
-        it("reads Videogames > Items on all the Items", async () => {
+        it("reads Items on all the Items and on a Console's Items, never the Console's name", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Items" }));
+            expect(locationText()).toBe("Items");
 
-            expect(locationText()).toBe("Videogames > Items");
-        });
-
-        it("reads Videogames > Console on a Console's Items", async () => {
-            const { user } = renderScreens();
-
+            await user.keyboard("{Escape}");
             await chooseConsoleItems(user, "PlayStation 1");
-
-            expect(locationText()).toBe("Videogames > PlayStation 1");
+            expect(locationText()).toBe("Items");
+            expect(location()).not.toHaveTextContent("PlayStation 1");
         });
 
-        it("reads Videogames > Console > Game on a Game's Status", async () => {
-            const { user } = renderScreens();
+        it("reads Status on a Game's Status, never the Game's title, wherever it was opened from", async () => {
+            const { user, unmount } = renderScreens();
 
             await chooseConsoleItems(user, "PlayStation 1");
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+            expect(locationText()).toBe("Status");
+            expect(location()).not.toHaveTextContent("Final Fantasy VII");
+            unmount();
 
-            expect(locationText()).toBe("Videogames > PlayStation 1 > Final Fantasy VII");
+            renderScreens({ entry: { kind: "game", gamePath: "/g/ff7" } });
+            expect(locationText()).toBe("Status");
         });
 
-        it("reads Videogames > Materia and Videogames > Config", async () => {
+        it("reads Materia and Config", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Materia" }));
-            expect(locationText()).toBe("Videogames > Materia");
+            expect(locationText()).toBe("Materia");
 
             await user.keyboard("{Escape}");
             await user.click(screen.getByRole("option", { name: "Config" }));
-            expect(locationText()).toBe("Videogames > Config");
+            expect(locationText()).toBe("Config");
         });
 
-        it("reads Videogames > Game when opened on a Game's Status", () => {
-            renderScreens({ entry: { kind: "game", gamePath: "/g/ff7" } });
-
-            expect(locationText()).toBe("Videogames > Final Fantasy VII");
-        });
-
-        it("makes every part but the last a link, and the last the current screen", async () => {
+        it("holds only Back, the title and Sound: no path to follow", async () => {
             const { user } = renderScreens();
 
             await chooseConsoleItems(user, "PlayStation 1");
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
 
+            expect(within(location()).queryAllByRole("link")).toHaveLength(0);
             expect(
                 within(location())
-                    .getAllByRole("link", { current: false })
-                    .map((link) => link.textContent),
-            ).toEqual(["Videogames", "PlayStation 1"]);
-            expect(within(location()).getByText("Final Fantasy VII")).toHaveAttribute("aria-current", "page");
-        });
-
-        it("returns to the Main menu when Videogames is clicked", async () => {
-            const { user } = renderScreens();
-
-            await chooseConsoleItems(user, "PlayStation 1");
-            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-            await user.click(within(location()).getByRole("link", { name: "Videogames" }));
-
-            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
-            expect(locationText()).toBe("Videogames");
-        });
-
-        it("returns to a Console's Items when the Console is clicked in the path", async () => {
-            const { user } = renderScreens();
-
-            await chooseConsoleItems(user, "PlayStation 1");
-            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-            await user.click(within(location()).getByRole("link", { name: "PlayStation 1" }));
-
-            expect(screen.getByRole("listbox", { name: "PlayStation 1 items" })).toBeInTheDocument();
-            expect(locationText()).toBe("Videogames > PlayStation 1");
-        });
-
-        it("puts a separator between two parts, and none before the first or after the last", async () => {
-            const { user } = renderScreens();
-            const separators = () => location().querySelectorAll('li[aria-hidden="true"]');
-
-            expect(separators()).toHaveLength(0);
-
-            await chooseConsoleItems(user, "PlayStation 1");
-            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-
-            expect(separators()).toHaveLength(2);
-            expect(location().querySelector("ol")?.firstElementChild).not.toBe(separators()[0]);
-            expect(location().querySelector("ol")?.lastElementChild).not.toBe(separators()[1]);
-            expect(separators()[0]).toHaveTextContent("›");
-        });
-
-        it("takes over the click on a part, so the browser does not follow its link", async () => {
-            const { user } = renderScreens();
-
-            await user.click(screen.getByRole("option", { name: "Config" }));
-
-            expect(fireEvent.click(within(location()).getByRole("link", { name: "Videogames" }))).toBe(false);
-        });
-
-        it("activates a part with Enter, and does not follow its link", async () => {
-            const { user } = renderScreens();
-
-            await user.click(screen.getByRole("option", { name: "Config" }));
-            const link = within(location()).getByRole("link", { name: "Videogames" });
-            link.focus();
-            await user.keyboard("{Enter}");
-
-            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
-            expect(window.location.hash).toBe("");
+                    .getAllByRole("button")
+                    .map((button) => button.textContent),
+            ).toEqual(["‹ Back", "Sound: off"]);
         });
 
         it("has a Back button on every screen but the Main menu, that goes back one screen", async () => {

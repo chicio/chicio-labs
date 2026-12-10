@@ -14,7 +14,7 @@ import type { ComponentStore } from "matrix-component-store";
 import { collectionStatsOf, type CollectionStats } from "@/lib/content/videogames/collection-stats";
 import { consoleCardsOf } from "@/lib/simulation/console-cards";
 import { gameByPath } from "@/lib/simulation/items";
-import { locationOf } from "@/lib/simulation/location";
+import { locationTitleOf } from "@/lib/simulation/location";
 import {
     consoleNameOf,
     currentScreenOf,
@@ -28,7 +28,6 @@ import { defaultWindowColorName, isWindowColorName, windowColorVariables } from 
 import { readWindowColor, windowColorChangeEvent, writeWindowColor } from "@/lib/simulation/window-color-preference";
 import type {
     ConsoleCardFacts,
-    LocationPart,
     SimulationData,
     SimulationCommand,
     SimulationEntry,
@@ -53,7 +52,8 @@ interface SimulationScreensState {
     screenKey: string;
     section: SimulationSection;
     motionEnabled: boolean;
-    path: LocationPart[];
+    title: string;
+    canGoBack: boolean;
     cards: ConsoleCardFacts[];
     stats: CollectionStats;
     game: SimulationGame | undefined;
@@ -74,7 +74,6 @@ interface SimulationScreensEffects {
     handleGameChoose: (value: string | null) => void;
     handleOpenPage: (value: string | null) => void;
     handleCancel: () => void;
-    handleBackTo: (depth: number) => void;
     handleWindowColorChange: (value: string) => void;
     handleSoundChange: (checked: boolean) => void;
     handleMusicChange: (checked: boolean) => void;
@@ -244,8 +243,6 @@ export const useSimulationScreensStore = ({
 
     const handleCancel = () => dispatch({ type: "cancel" });
 
-    const handleBackTo = (depth: number) => dispatch({ type: "backTo", depth });
-
     const handleWindowColorChange = (value: string) => {
         if (isWindowColorName(value)) {
             writeWindowColor(value);
@@ -266,7 +263,8 @@ export const useSimulationScreensStore = ({
             screenKey: `${navigation.stack.length}-${screenKeyOf(screen)}`,
             section: sectionOf(navigation.stack),
             motionEnabled,
-            path: locationOf(navigation.stack, data.games),
+            title: locationTitleOf(screen),
+            canGoBack: navigation.stack.length > 1,
             cards,
             stats: collectionStatsOf(data.consoles, data.games, now),
             game: screen.kind === "status" ? gameByPath(data.games, screen.gamePath) : undefined,
@@ -286,7 +284,6 @@ export const useSimulationScreensStore = ({
             handleGameChoose,
             handleOpenPage,
             handleCancel,
-            handleBackTo,
             handleWindowColorChange,
             handleSoundChange,
             handleMusicChange,

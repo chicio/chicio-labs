@@ -37,8 +37,6 @@ const everyAction = (): NavigationAction[] => [
     ...screens.map((screen): NavigationAction => ({ type: "choose", screen })),
     ...roots.map((screen): NavigationAction => ({ type: "jump", screen })),
     { type: "cancel" },
-    { type: "backTo", depth: 0 },
-    { type: "backTo", depth: 1 },
 ];
 
 /** Every state reachable from an opening with up to `steps` actions that does not leave. */
@@ -130,68 +128,6 @@ describe("navigation", () => {
         });
     });
 
-    describe("backTo", () => {
-        const deepState = () => {
-            let state = initialNavigationState({ kind: "main" });
-            state = choose(state, { kind: "items", consoleName: "Switch" });
-            state = choose(state, { kind: "status", gamePath: "/g/mario" });
-
-            return state;
-        };
-
-        it("returns to the screen at the given depth, dropping everything above it", () => {
-            const state = navigationReducer(deepState(), { type: "backTo", depth: 1 });
-
-            expect(state.stack).toEqual([{ kind: "main" }, { kind: "items", consoleName: "Switch" }]);
-            expect(state.leaving).toBe(false);
-        });
-
-        it("returns to the Main menu at depth 0", () => {
-            const state = navigationReducer(deepState(), { type: "backTo", depth: 0 });
-
-            expect(state.stack).toEqual([{ kind: "main" }]);
-            expect(state.leaving).toBe(false);
-        });
-
-        it("leaves exactly depth + 1 screens, for every depth below the current one", () => {
-            const deep = deepState();
-
-            for (let depth = 0; depth < deep.stack.length - 1; depth += 1) {
-                const state = navigationReducer(deep, { type: "backTo", depth });
-
-                expect(state.stack).toHaveLength(depth + 1);
-                expect(state.stack).toEqual(deep.stack.slice(0, depth + 1));
-            }
-        });
-
-        it("changes nothing at the current depth, or deeper than it", () => {
-            const deep = deepState();
-
-            expect(navigationReducer(deep, { type: "backTo", depth: deep.stack.length - 1 })).toBe(deep);
-            expect(navigationReducer(deep, { type: "backTo", depth: deep.stack.length + 3 })).toBe(deep);
-        });
-
-        it("changes nothing on the Main menu", () => {
-            const main = initialNavigationState({ kind: "main" });
-
-            expect(navigationReducer(main, { type: "backTo", depth: 0 })).toBe(main);
-        });
-
-        it("never goes above the Main menu, whatever the depth", () => {
-            const state = navigationReducer(deepState(), { type: "backTo", depth: -4 });
-
-            expect(state.stack).toEqual([{ kind: "main" }]);
-        });
-
-        it("is what Cancel does, to the screen just below: Cancel equals back to length - 2", () => {
-            const deep = deepState();
-
-            expect(navigationReducer(deep, { type: "cancel" })).toEqual(
-                navigationReducer(deep, { type: "backTo", depth: deep.stack.length - 2 }),
-            );
-        });
-    });
-
     describe("leave", () => {
         it("marks the Simulation as leaving from any screen", () => {
             const state = navigationReducer(choose(initialNavigationState({ kind: "main" }), { kind: "config" }), {
@@ -208,7 +144,6 @@ describe("navigation", () => {
 
             expect(choose(leaving, { kind: "config" })).toBe(leaving);
             expect(navigationReducer(leaving, { type: "cancel" })).toBe(leaving);
-            expect(navigationReducer(leaving, { type: "backTo", depth: 0 })).toBe(leaving);
             expect(navigationReducer(leaving, { type: "leave" })).toBe(leaving);
         });
     });
@@ -257,14 +192,13 @@ describe("navigation", () => {
             }
         });
 
-        it("keeps Cancel and Back working from where it landed", () => {
+        it("keeps Cancel working from where it landed", () => {
             const landed = jump(
                 choose(initialNavigationState({ kind: "main" }), { kind: "items", consoleName: "Switch" }),
                 { kind: "materia" },
             );
 
             expect(navigationReducer(landed, { type: "cancel" }).stack).toEqual([{ kind: "main" }]);
-            expect(navigationReducer(landed, { type: "backTo", depth: 0 }).stack).toEqual([{ kind: "main" }]);
         });
 
         it("leaves a stack that starts with the Main menu and has at most two screens, from every reachable one", () => {

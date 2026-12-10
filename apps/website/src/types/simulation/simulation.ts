@@ -89,11 +89,4 @@ export type NavigationAction =
     | { type: "choose"; screen: SimulationScreen }
     | { type: "jump"; screen: SimulationRootScreen }
     | { type: "cancel" }
-    | { type: "backTo"; depth: number }
     | { type: "leave" };
-
-/** One part of the location bar: the label of a screen of the navigation stack and the depth that returns to it. */
-export type LocationPart = {
-    label: string;
-    depth: number;
-};

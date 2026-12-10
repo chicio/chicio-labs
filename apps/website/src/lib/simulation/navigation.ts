@@ -84,9 +84,8 @@ const sameStack = (stack: SimulationScreen[], another: SimulationScreen[]): bool
     stack.length === another.length && stack.every((screen, i) => screenKeyOf(screen) === screenKeyOf(another[i]));
 
 /**
- * Choose pushes a screen and Cancel returns to the one chosen from. Back to a depth returns to the screen at that
- * depth of the stack, whatever is above it; to the current depth, or below the Main menu, it changes nothing. Cancel on
- * the Main menu, or Leave from anywhere, marks the Simulation as leaving; once it is leaving nothing moves any more.
+ * Choose pushes a screen and Cancel returns to the one chosen from. Cancel on the Main menu, or Leave from anywhere,
+ * marks the Simulation as leaving; once it is leaving nothing moves any more.
  * Jump lands on the root of a section whatever the stack was, with the Main menu below it, and changes nothing when the
  * stack already is that.
  */
@@ -105,12 +104,6 @@ export const navigationReducer = (state: NavigationState, action: NavigationActi
         }
         case "cancel":
             return state.stack.length > 1 ? { ...state, stack: state.stack.slice(0, -1) } : { ...state, leaving: true };
-        case "backTo":
-            if (action.depth >= state.stack.length - 1) {
-                return state;
-            }
-
-            return { ...state, stack: state.stack.slice(0, Math.max(0, action.depth) + 1) };
         case "leave":
             return { ...state, leaving: true };
     }
