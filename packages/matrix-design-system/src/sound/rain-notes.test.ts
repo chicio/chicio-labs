@@ -32,6 +32,17 @@ const rainSeconds = (input: RainSoundInput, seed: number, seconds: number) => {
     return generator.notesBetween(input, 0, seconds);
 };
 
+const rainOver = (input: RainSoundInput, seed: number, seconds: number) => {
+    const generator = createRainNoteGenerator(createSeededRandom(seed));
+    const notes: RainNote[] = [];
+
+    for (let from = 0; from < seconds; from += 5) {
+        notes.push(...generator.notesBetween(input, from, from + 5));
+    }
+
+    return notes;
+};
+
 const classic: RainSoundInput = {
     stepRate: MATRIX_RAIN_DEFAULTS.rain.stepRate,
     density: MATRIX_RAIN_DEFAULTS.rain.density,
@@ -125,7 +136,7 @@ describe("rain notes", () => {
             const fastest = { stepRate: MAX_STEP_RATE, density: 0, columns: MAX_COLUMNS };
 
             [{ stepRate: overload.stepRate, density: overload.density, columns: 120 }, fastest].forEach((input) => {
-                const notes = rainSeconds(input, 8, 20);
+                const notes = rainOver(input, 8, 20);
 
                 for (let second = 0; second < 19; second++) {
                     const inSecond = notes.filter((note) => note.time >= second && note.time < second + 1).length;
@@ -143,21 +154,21 @@ describe("rain notes", () => {
         });
 
         it("starts on a faster rain no later than a slower rain would, step by step", () => {
-            const slow = rainSeconds({ ...classic, stepRate: 4, density: 0.5 }, 6, 60);
-            const fast = rainSeconds({ ...classic, stepRate: 14, density: 0.5 }, 6, 60);
+            const slow = rainOver({ ...classic, stepRate: 4, density: 0.5 }, 6, 60);
+            const fast = rainOver({ ...classic, stepRate: 14, density: 0.5 }, 6, 60);
 
             expect(fast.length).toBeGreaterThan(slow.length);
         });
 
         it("starts fewer notes in a sparser rain", () => {
-            const dense = rainSeconds({ ...classic, density: 0.8 }, 6, 120);
-            const sparse = rainSeconds({ ...classic, density: 0.99 }, 6, 120);
+            const dense = rainOver({ ...classic, density: 0.8 }, 6, 120);
+            const sparse = rainOver({ ...classic, density: 0.99 }, 6, 120);
 
             expect(sparse.length).toBeLessThan(dense.length);
         });
 
         it("starts no note in a rain that never starts one (the sparsest)", () => {
-            expect(rainSeconds({ ...classic, density: 1 }, 6, 120)).toEqual([]);
+            expect(rainOver({ ...classic, density: 1 }, 6, 120)).toEqual([]);
         });
 
         it("does not look further ahead than the longest window", () => {
@@ -166,11 +177,47 @@ describe("rain notes", () => {
             notes.forEach((note) => expect(note.time).toBeLessThan(MAX_WINDOW));
         });
 
-        it("returns nothing for an empty or backwards window", () => {
+        it("returns nothing for an empty or backwards window, and carries on afterwards", () => {
             const generator = createRainNoteGenerator(createSeededRandom(1));
+            const rain = { ...classic, density: 0.5 };
 
-            expect(generator.notesBetween(classic, 5, 5)).toEqual([]);
-            expect(generator.notesBetween(classic, 5, 1)).toEqual([]);
+            expect(generator.notesBetween(rain, 5, 5)).toEqual([]);
+            expect(generator.notesBetween(rain, 5, 1)).toEqual([]);
+            expect(generator.notesBetween(rain, 0, 3).length).toBeGreaterThan(0);
+        });
+
+        it.each([Number.NaN, Infinity, -Infinity])("is not broken by a window starting or ending at %s", (bad) => {
+            const generator = createRainNoteGenerator(createSeededRandom(1));
+            const rain = { ...classic, density: 0.5 };
+
+            expect(generator.notesBetween(rain, bad, 5)).toEqual([]);
+            expect(generator.notesBetween(rain, 0, bad)).toEqual([]);
+            expect(generator.notesBetween(rain, 0, 3).length).toBeGreaterThan(0);
+        });
+
+        it("starts about (1 - Density) x 4 notes per Step", () => {
+            const notes = rainOver({ stepRate: 10, density: 0.95, columns: 60 }, 21, 200);
+
+            expect(notes.length / 200).toBeGreaterThan(1.6);
+            expect(notes.length / 200).toBeLessThan(2.4);
+        });
+
+        it("starts a note on every Step of a rain with Density 0.75, being under the cap", () => {
+            const notes = rainOver({ stepRate: 5, density: 0.75, columns: 60 }, 21, 200);
+
+            expect(notes.length / 200).toBeGreaterThan(4.9);
+            expect(notes.length / 200).toBeLessThan(5.1);
+        });
+
+        it("spreads its notes across the Columns, left to right", () => {
+            const notes = rainOver({ stepRate: 20, density: 0.5, columns: 60 }, 4, 120);
+            const pans = new Set(notes.map((note) => note.pan));
+            const frequencies = new Set(notes.map((note) => note.frequency));
+
+            expect(pans.size).toBeGreaterThan(20);
+            expect(frequencies.size).toBeGreaterThan(8);
+            expect(Math.min(...pans)).toBeLessThan(-0.7);
+            expect(Math.max(...pans)).toBeGreaterThan(0.7);
         });
 
         it("does not replay notes it has already given for an overlapping window", () => {
@@ -212,7 +259,7 @@ describe("rain notes", () => {
         });
 
         it("gives the notes of a long rain a spread of loudnesses", () => {
-            const gains = new Set(rainSeconds({ ...classic, density: 0.5 }, 1, 120).map((note) => note.gain));
+            const gains = new Set(rainOver({ ...classic, density: 0.5 }, 1, 120).map((note) => note.gain));
 
             expect(gains.size).toBeGreaterThan(5);
         });
@@ -220,6 +267,30 @@ describe("rain notes", () => {
 
     describe("Columns", () => {
         const columnCounts = [1, 2, 5, 10, 40, 100, 250, MAX_COLUMNS];
+
+        it("pitches the Columns of a small rain on a pentatonic scale from C3", () => {
+            const pitches = [0, 4, 8, 12, 16, 19].map((column) => columnFrequency(column, 20));
+
+            expect(pitches[0]).toBeCloseTo(130.81, 2);
+            expect(pitches[1]).toBeCloseTo(146.83, 1);
+            expect(pitches[2]).toBeCloseTo(164.81, 1);
+            expect(pitches[3]).toBeCloseTo(196.0, 0);
+            expect(pitches[4]).toBeCloseTo(220.0, 0);
+            expect(pitches[5]).toBeCloseTo(220.0, 0);
+        });
+
+        it("climbs an octave every five degrees over a wide rain", () => {
+            expect(columnFrequency(0, 100)).toBeCloseTo(130.81, 2);
+            expect(columnFrequency(25, 100)).toBeCloseTo(261.62, 1);
+            expect(columnFrequency(99, 100)).toBeCloseTo(1760, 0);
+            expect(MIN_FREQUENCY).toBeCloseTo(130.81, 2);
+            expect(MAX_FREQUENCY).toBeCloseTo(1760, 0);
+        });
+
+        it("pans a Column beyond the right edge no further than the edge", () => {
+            expect(columnPan(1e9, 10)).toBeCloseTo(0.2, 6);
+            expect(columnPan(-1e9, 10)).toBeCloseTo(-0.2, 6);
+        });
 
         it("pitches higher to the right: frequency is monotonic in the Column", () => {
             columnCounts.forEach((columns) => {

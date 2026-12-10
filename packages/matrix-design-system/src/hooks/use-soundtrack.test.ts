@@ -362,6 +362,7 @@ describe("useSoundtrack", () => {
             writeSound("effects-and-music");
             const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
             expect(result.current.playing).toBe(false);
+            expect(result.current.blocked).toBe(false);
 
             await flush();
 
@@ -406,6 +407,26 @@ describe("useSoundtrack", () => {
             expect(FakeAudio.instances.at(-1)?.play).toHaveBeenCalled();
             expect(result.current.playing).toBe(true);
             expect(result.current.blocked).toBe(false);
+        });
+
+        it("plays again on every click while the browser keeps refusing", async () => {
+            FakeAudio.playResult = notAllowed;
+            writeSound("effects-and-music");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            await flush();
+            const afterAutoplay = FakeAudio.instances.length;
+
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(afterAutoplay + 2);
+            expect(result.current.blocked).toBe(true);
         });
 
         it.each(["off", "effects"] as const)(

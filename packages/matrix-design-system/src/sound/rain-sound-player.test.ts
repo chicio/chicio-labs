@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
+import type { FakeGain, FakePanner } from "../test-utils/fake-audio-context";
 import { writeRainSound } from "../state/rain-sound/rain-sound";
 import { reportRainFalling } from "../state/rain-sound/rain-sound-falling";
 import { requestRainSoundSilence } from "../state/rain-sound/rain-sound-silence";
@@ -192,6 +193,81 @@ describe("acquireRainSoundPlayer", () => {
             const wide = Math.max(...context().panners.map((panner) => Math.abs(panner.pan.value)));
 
             expect(wide).toBeGreaterThan(narrow);
+        });
+    });
+
+    describe("how a note is made", () => {
+        it("makes each note a sine tone with a quick attack and a fade, panned and routed into the bus", () => {
+            hold();
+            fall();
+
+            const [oscillator] = context().oscillators;
+            const gain = oscillator.connected[0] as unknown as FakeGain;
+            const panner = gain.connected[0] as unknown as FakePanner;
+            const start = oscillator.start.mock.calls[0][0] as number;
+            const peak = gain.gain.linearRampToValueAtTime.mock.calls[0][0] as number;
+
+            expect(oscillator.type).toBe("sine");
+            expect(oscillator.frequency.setValueAtTime).toHaveBeenCalledWith(expect.any(Number), start);
+            expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, start);
+            expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(peak, expect.closeTo(start + 0.01, 6));
+            expect(peak).toBeGreaterThan(0);
+            expect(peak).toBeLessThanOrEqual(0.05);
+            expect(gain.gain.exponentialRampToValueAtTime).toHaveBeenCalledWith(
+                0.0001,
+                expect.closeTo(start + 0.45, 6),
+            );
+            expect(oscillator.stop.mock.calls[0][0]).toBeCloseTo(start + 0.46, 6);
+            expect(panner.connected).toContain(context().gains[1]);
+        });
+
+        it("lets go of a note's panner when its oscillator ends", () => {
+            hold();
+            fall();
+            const [oscillator] = context().oscillators;
+            const panner = (oscillator.connected[0] as unknown as FakeGain).connected[0] as unknown as FakePanner;
+
+            oscillator.onended?.();
+
+            expect(panner.disconnect).toHaveBeenCalled();
+        });
+
+        it("makes its first notes straight away, without waiting for the next tick", () => {
+            hold();
+            fall();
+
+            expect(context().oscillators.length).toBeGreaterThan(0);
+        });
+
+        it("plays straight away when the rain is already falling and the switch already on as it is held", () => {
+            fall();
+            hold();
+
+            expect(context().oscillators.length).toBeGreaterThan(0);
+        });
+
+        it("seeds its notes from chance: a different draw gives a different rain", () => {
+            const play = (draw: number) => {
+                FakeAudioContext.reset();
+                resetAudioEngine();
+                vi.spyOn(Math, "random").mockReturnValue(draw);
+                const release = acquireRainSoundPlayer();
+                const releaseRain = reportRainFalling(() => ({ stepRate: 20, density: 0.5, columns: 60 }));
+                advance(3);
+                const notes = context().oscillators.map((oscillator) => [
+                    oscillator.start.mock.calls[0][0],
+                    oscillator.frequency.setValueAtTime.mock.calls[0][0],
+                ]);
+                releaseRain();
+                release();
+                vi.restoreAllMocks();
+
+                return notes;
+            };
+
+            expect(play(0.1).length).toBeGreaterThan(0);
+            expect(play(0.1)).toEqual(play(0.1));
+            expect(play(0.1)).not.toEqual(play(0.9));
         });
     });
 
@@ -433,15 +509,44 @@ describe("acquireRainSoundPlayer", () => {
             expect(context().oscillators.length).toBeGreaterThan(before);
         });
 
-        it("stops listening to everything once the last holder lets go", () => {
+        it.each([
+            ["the Rain Sound switch", () => writeRainSound(true)],
+            ["the Sound Preference", () => writeSound("effects-and-music")],
+            ["the tab's visibility", () => setHidden(false)],
+            ["a silence request", () => requestRainSoundSilence()()],
+        ])("stops listening to %s once the last holder lets go", (_, change) => {
             const release = hold();
             release();
 
             fall();
-            writeRainSound(true);
+            change();
             advance(3);
 
             expect(FakeAudioContext.instances).toHaveLength(0);
+        });
+
+        it("does not start a second bus when something changes while it is already playing", () => {
+            hold();
+            fall();
+            advance(1);
+
+            writeSound("effects-and-music");
+            writeRainSound(true);
+            setHidden(false);
+            advance(1);
+
+            const [master] = context().gains;
+            expect(context().gains.filter((gain) => gain.connected.includes(master))).toHaveLength(1);
+        });
+
+        it("stops its timer for good when it stops, however long it is left", () => {
+            hold();
+            fall();
+            advance(1);
+
+            writeRainSound(false);
+
+            expect(vi.getTimerCount()).toBe(1);
         });
     });
 });

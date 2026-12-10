@@ -43,7 +43,7 @@ const randomSeed = () => Math.floor(Math.random() * 0x100000000);
 const readGate = () => ({
     switchedOn: readRainSound(),
     level: readSound(),
-    hidden: typeof document !== "undefined" && document.hidden,
+    hidden: document.hidden,
     falling: isRainFalling(),
     silenced: isRainSoundSilenced(),
 });
@@ -52,12 +52,7 @@ const runPlayer = (): (() => void) => {
     const generator = createRainNoteGenerator(createSeededRandom(randomSeed()));
     let session: { engine: AudioEngine; bus: GainNode; timer: ReturnType<typeof setInterval> } | null = null;
 
-    const tick = () => {
-        if (session === null) {
-            return;
-        }
-
-        const { engine, bus } = session;
+    const tick = (engine: AudioEngine, bus: GainNode) => {
         const { context } = engine;
 
         try {
@@ -89,10 +84,10 @@ const runPlayer = (): (() => void) => {
         try {
             const bus = engine.context.createGain();
             bus.connect(engine.output);
-            session = { engine, bus, timer: setInterval(tick, TICK_MS) };
-            tick();
+            session = { engine, bus, timer: setInterval(() => tick(engine, bus), TICK_MS) };
+            tick(engine, bus);
         } catch {
-            session = null;
+            // a context that cannot make its bus stays silent
         }
     };
 
@@ -106,9 +101,7 @@ const runPlayer = (): (() => void) => {
         clearInterval(timer);
 
         try {
-            const now = engine.context.currentTime;
-            bus.gain.cancelScheduledValues(now);
-            bus.gain.setTargetAtTime(0, now, FADE_OUT_SECONDS);
+            bus.gain.setTargetAtTime(0, engine.context.currentTime, FADE_OUT_SECONDS);
             setTimeout(() => bus.disconnect(), 1000);
         } catch {
             // nothing to fade

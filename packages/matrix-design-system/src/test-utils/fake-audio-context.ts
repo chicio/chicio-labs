@@ -37,7 +37,7 @@ export class FakePanner extends FakeAudioNode {
     pan = new FakeAudioParam();
 }
 
-type FakeState = "running" | "suspended" | "closed";
+type FakeState = "running" | "suspended" | "interrupted" | "closed";
 
 /**
  * A stand-in for the browser's AudioContext, for jsdom (which has none). It records every node a sound creates so a

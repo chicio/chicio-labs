@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
+import type { FakeGain } from "../test-utils/fake-audio-context";
 import { writeSound } from "../state/sound/sound";
 import type { SoundLevel } from "../state/sound/sound";
 import { getAudioEngine, resetAudioEngine } from "./audio-engine";
@@ -53,6 +54,67 @@ describe("playTerminalSound", () => {
             playTerminalSound("key");
 
             expect(context().oscillators).toHaveLength(1);
+        });
+    });
+
+    describe("how each sound is shaped", () => {
+        it("gives the boot beep two square tones, the second 0.12 s after the first, each ending a little after its release", () => {
+            playTerminalSound("boot");
+            const [first, second] = context().oscillators;
+
+            expect([first.type, second.type]).toEqual(["square", "square"]);
+            expect(first.start).toHaveBeenCalledWith(0);
+            expect(first.stop.mock.calls[0][0]).toBeCloseTo(0.11, 6);
+            expect(second.start.mock.calls[0][0]).toBeCloseTo(0.12, 6);
+            expect(second.stop.mock.calls[0][0]).toBeCloseTo(0.3, 6);
+        });
+
+        it("starts every tone at the context's clock, not at zero", () => {
+            vi.stubGlobal(
+                "AudioContext",
+                class extends FakeAudioContext {
+                    currentTime = 42;
+                },
+            );
+
+            playTerminalSound("boot");
+
+            const [first, second] = context().oscillators;
+            expect(first.start.mock.calls[0][0]).toBeCloseTo(42, 6);
+            expect(second.start.mock.calls[0][0]).toBeCloseTo(42.12, 6);
+        });
+
+        it("makes a key click a square tone sliding from 2200 Hz to 1400 Hz", () => {
+            playTerminalSound("key");
+
+            const [oscillator] = context().oscillators;
+            expect(oscillator.type).toBe("square");
+            expect(oscillator.frequency.setValueAtTime).toHaveBeenCalledWith(2200, 0);
+            expect(oscillator.frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(
+                1400,
+                expect.closeTo(0.03, 6),
+            );
+        });
+
+        it("makes Enter a triangle tone falling from 520 Hz to 180 Hz", () => {
+            playTerminalSound("enter");
+
+            const [oscillator] = context().oscillators;
+            expect(oscillator.type).toBe("triangle");
+            expect(oscillator.frequency.setValueAtTime).toHaveBeenCalledWith(520, 0);
+            expect(oscillator.frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(
+                180,
+                expect.closeTo(0.14, 6),
+            );
+        });
+
+        it("shapes each tone's loudness: silent, a quick attack to its peak, then a fade to silent", () => {
+            playTerminalSound("key");
+
+            const gain = context().oscillators[0].connected[0] as unknown as FakeGain;
+            expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 0);
+            expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.07, expect.closeTo(0.004, 6));
+            expect(gain.gain.exponentialRampToValueAtTime).toHaveBeenCalledWith(0.0001, expect.closeTo(0.03, 6));
         });
     });
 
@@ -110,6 +172,27 @@ describe("playTerminalSound", () => {
             vi.stubGlobal("AudioContext", undefined);
 
             expect(() => playTerminalSound(sound)).not.toThrow();
+        });
+
+        it("is silent, and does not even try to resume, in a state that is neither running nor suspended", () => {
+            FakeAudioContext.initialState = "interrupted";
+
+            playTerminalSound("key");
+
+            expect(context().resume).not.toHaveBeenCalled();
+            expect(context().oscillators).toHaveLength(0);
+        });
+
+        it("stays silent when resume succeeds but the context is still not running", async () => {
+            FakeAudioContext.initialState = "suspended";
+            getAudioEngine();
+            context().resume.mockImplementation(() => Promise.resolve());
+
+            playTerminalSound("key");
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(context().oscillators).toHaveLength(0);
         });
 
         it("is silent when a closed context is all there is", () => {

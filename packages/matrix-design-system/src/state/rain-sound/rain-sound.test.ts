@@ -20,6 +20,7 @@ describe("rain sound switch", () => {
 
         writeRainSound(false);
         expect(readRainSound()).toBe(false);
+        expect(localStorage.getItem("fabrizioduroni_rain-sound")).toBe("off");
     });
 
     it("lives in its own fabrizioduroni_rain-sound key", () => {

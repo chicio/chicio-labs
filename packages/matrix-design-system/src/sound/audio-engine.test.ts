@@ -37,6 +37,13 @@ describe("getAudioEngine", () => {
             expect(getAudioEngine()).not.toBeNull();
         });
 
+        it("is null on the server, where there is no window", () => {
+            vi.stubGlobal("window", undefined);
+
+            expect(getAudioEngine()).toBeNull();
+            expect(FakeAudioContext.instances).toHaveLength(0);
+        });
+
         it("is null in a browser without Web Audio", () => {
             vi.stubGlobal("AudioContext", undefined);
 
@@ -83,6 +90,19 @@ describe("getAudioEngine", () => {
             expect(context.resume).toHaveBeenCalledTimes(1);
         });
 
+        it("keeps listening while resume succeeds but the context is still not running", async () => {
+            FakeAudioContext.initialState = "suspended";
+            const context = getAudioEngine()?.context as unknown as FakeAudioContext;
+            context.resume.mockImplementation(() => Promise.resolve());
+
+            window.dispatchEvent(new Event("keydown"));
+            await Promise.resolve();
+            await Promise.resolve();
+            window.dispatchEvent(new Event("keydown"));
+
+            expect(context.resume).toHaveBeenCalledTimes(2);
+        });
+
         it("keeps listening while the browser still refuses, and never throws", async () => {
             FakeAudioContext.initialState = "suspended";
             FakeAudioContext.resumeSucceeds = false;
@@ -96,7 +116,7 @@ describe("getAudioEngine", () => {
             expect(context.resume).toHaveBeenCalledTimes(2);
         });
 
-        it("does not throw when resume itself throws", () => {
+        it("does not throw when resume itself throws, and gives up listening", () => {
             FakeAudioContext.initialState = "suspended";
             const context = getAudioEngine()?.context as unknown as FakeAudioContext;
             context.resume.mockImplementation(() => {
@@ -104,6 +124,9 @@ describe("getAudioEngine", () => {
             });
 
             expect(() => window.dispatchEvent(new Event("keydown"))).not.toThrow();
+            window.dispatchEvent(new Event("keydown"));
+
+            expect(context.resume).toHaveBeenCalledTimes(1);
         });
     });
 });
