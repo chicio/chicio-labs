@@ -60,8 +60,14 @@ describe("party", () => {
             });
         });
 
-        it("scores every Console by the years it has been owned out of the years since the earliest acquisition", () => {
-            expect(partyMembersOf(aCollection(), now).map((member) => member.experience)).toEqual([100, 85, 18]);
+        it("maps every Console of the collection, scoring experience from the earliest acquisition year", () => {
+            const image = "/media/ps1.jpeg";
+
+            expect(partyMembersOf(aCollection(), now)).toEqual([
+                { name: "Game Boy", path: "/c/gb", image, level: 4, hp: 1, mp: 8, experience: 100, limit: 33 },
+                { name: "PlayStation 1", path: "/c/ps1", image, level: 5, hp: 3, mp: 32, experience: 85, limit: 100 },
+                { name: "Switch", path: "/c/switch", image, level: 8, hp: 2, mp: 64, experience: 18, limit: 67 },
+            ]);
         });
 
         it("keeps the order of the Consoles", () => {
