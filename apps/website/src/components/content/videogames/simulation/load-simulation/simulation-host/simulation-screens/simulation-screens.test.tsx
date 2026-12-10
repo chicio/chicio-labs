@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -197,6 +197,15 @@ describe("SimulationScreens", () => {
             });
         });
 
+        it("draws the Games bar without any number of its own: the count above it is the only one", () => {
+            renderScreens({ data: cardsCollection() });
+            const card = within(screen.getByRole("listbox", { name: "Consoles" }))
+                .getByText("PlayStation 1")
+                .closest(".simulation-console-card") as HTMLElement;
+
+            expect(within(card).getByRole("meter", { name: "Games" }).textContent).toBe("");
+        });
+
         it("labels no card with a Final Fantasy term", () => {
             renderScreens({ data: cardsCollection() });
             const text = screen.getByRole("listbox", { name: "Consoles" }).textContent;
@@ -240,6 +249,16 @@ describe("SimulationScreens", () => {
             await user.keyboard("{Escape}");
 
             expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
+        });
+    });
+
+    describe("Choosing a Console on the Main menu with no Console", () => {
+        it("does nothing, and does not throw, when there is no Console to move the cursor to", async () => {
+            const { user } = renderScreens({ data: { consoles: [], games: [] } });
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
         });
     });
 
@@ -514,6 +533,29 @@ describe("SimulationScreens", () => {
             expect(locationText()).toBe("Videogames > PlayStation 1");
         });
 
+        it("puts a separator between two parts, and none before the first or after the last", async () => {
+            const { user } = renderScreens();
+            const separators = () => location().querySelectorAll('li[aria-hidden="true"]');
+
+            expect(separators()).toHaveLength(0);
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+
+            expect(separators()).toHaveLength(2);
+            expect(location().querySelector("ol")?.firstElementChild).not.toBe(separators()[0]);
+            expect(location().querySelector("ol")?.lastElementChild).not.toBe(separators()[1]);
+            expect(separators()[0]).toHaveTextContent("›");
+        });
+
+        it("takes over the click on a part, so the browser does not follow its link", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+
+            expect(fireEvent.click(within(location()).getByRole("link", { name: "Videogames" }))).toBe(false);
+        });
+
         it("activates a part with Enter, and does not follow its link", async () => {
             const { user } = renderScreens();
 
@@ -672,6 +714,18 @@ describe("SimulationScreens", () => {
             await user.click(screen.getByRole("option", { name: "Final Fantasy IX" }));
 
             expect(screen.getByLabelText("Final Fantasy IX status")).toBeInTheDocument();
+        });
+    });
+
+    describe("Materia with no Final Fantasy Game", () => {
+        it("explains an empty list instead of listing nothing silently", async () => {
+            const data = collection();
+            data.games = data.games.filter((game) => !game.title.startsWith("Final Fantasy"));
+            const { user } = renderScreens({ data });
+
+            await user.click(screen.getByRole("option", { name: "Materia" }));
+
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("No Final Fantasy games here yet.");
         });
     });
 

@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { requestMatrixRainPause } from "./matrix-rain-pause";
@@ -25,5 +27,14 @@ describe("useMatrixRainPauseStore", () => {
         expect(result.current).toBe(true);
 
         act(() => release());
+    });
+
+    it("renders as not paused on the server, whatever was requested, so the page hydrates the same", () => {
+        const release = requestMatrixRainPause();
+        const Probe = () => createElement("span", null, String(useMatrixRainPauseStore()));
+
+        expect(renderToString(createElement(Probe))).toContain("false");
+
+        release();
     });
 });
