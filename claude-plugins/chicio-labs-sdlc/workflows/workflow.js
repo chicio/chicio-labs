@@ -113,7 +113,12 @@ const REVIEW_SCHEMA = {
     type: 'object',
     properties: {
         verdict: { type: 'string', enum: ['PASS', 'CHANGES_REQUIRED'] },
-        blocking: { type: 'array', items: FINDING },
+        blocking: {
+            type: 'array',
+            items: FINDING,
+            description: 'only the findings still open after this round: empty on a PASS. A finding fixed or withdrawn ' +
+                'is not listed here; put its ruling in nonBlocking if it is worth keeping',
+        },
         nonBlocking: { type: 'array', items: { type: 'string' } },
         rebuttalDecisions: {
             type: 'array',
@@ -261,10 +266,12 @@ const RESTATE =
     'earlier round (for example an accepted one a test-only change now kills, which the run reports as skipped), ' +
     'restate it in `mutation.survivors` with its new label and `supersedes` set to that round and id.'
 
+// The verdict decides: a PASS leaves nothing open, even when the reviewer kept a finding it ruled resolved in
+// `blocking` to put the ruling on record.
 function reviewOpen(review, rebutted) {
     const reasserted = (review.rebuttalDecisions || []).filter((d) => d.decision === 'reassert')
     const withdrawn = new Set((review.rebuttalDecisions || []).filter((d) => d.decision === 'withdraw').map((d) => d.id))
-    const blocking = review.blocking.filter((f) => !withdrawn.has(f.id))
+    const blocking = review.verdict === 'PASS' ? [] : review.blocking.filter((f) => !withdrawn.has(f.id))
     return { blocking, reasserted: reasserted.filter((d) => rebutted.includes(d.id)) }
 }
 

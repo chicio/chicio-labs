@@ -144,7 +144,9 @@ Judge what the gates cannot:
 ## Output contract (the workflow parses this)
 
 When the workflow asks for a structured result, fill it exactly: give every blocking finding a stable id (`B1`,
-`B2`, …) and keep that id for the same finding across rounds. Otherwise return ONLY this, deterministically:
+`B2`, …) and keep that id for the same finding across rounds. `blocking` lists only the findings still open after this
+round, so it is empty on a PASS: a prior finding the fix round resolved, or one you withdrew, is left out (put the
+ruling in `nonBlocking` if it is worth keeping). Otherwise return ONLY this, deterministically:
 
 ```
 # <Unit Review WU<id> | Integration Review>: <short title>  —  round <N>

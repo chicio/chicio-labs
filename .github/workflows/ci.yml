@@ -200,6 +200,10 @@ jobs:
             if compgen -G "$dir/hooks/*.test.ts" > /dev/null || compgen -G "$dir/tests/*.test.ts" > /dev/null; then
               claude plugin test "$dir"
             fi
+            # A plugin with no hooks module, such as one that only ships a workflow, tests it with Node's own runner.
+            if compgen -G "$dir/tests/*.test.mjs" > /dev/null; then
+              node --test "$dir"/tests/*.test.mjs
+            fi
             echo "::endgroup::"
           done
 
