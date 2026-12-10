@@ -257,6 +257,7 @@ describe("swirl-renderer", () => {
                 expect.anything(),
                 0,
             );
+            expect(calls.bindFramebuffer).toHaveBeenCalledTimes(4);
             expect(calls.bindFramebuffer).toHaveBeenCalledWith(gl.FRAMEBUFFER, expect.anything());
             expect(calls.clearColor).toHaveBeenCalledTimes(2);
             expect(calls.clearColor).toHaveBeenCalledWith(0, 0, 0, 1);
