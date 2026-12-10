@@ -359,7 +359,7 @@ describe("SiteCommandPalette", () => {
             expect(screen.getByPlaceholderText("type to search_")).toBeInTheDocument();
         });
 
-        it("cycles the Sound Preference through the three levels without closing the palette", async () => {
+        it("starts at effects and music, then cycles the Sound Preference through the three levels without closing the palette", async () => {
             localStorage.removeItem("fabrizioduroni_sound");
             const user = userEvent.setup();
             render(
@@ -372,13 +372,13 @@ describe("SiteCommandPalette", () => {
             openViaShortcut();
             const toggleSound = () => screen.getByRole("option", { name: "toggle sound music effects" });
 
+            expect(toggleSound()).toHaveTextContent("[MUSIC]");
+            await user.click(toggleSound());
             expect(toggleSound()).toHaveTextContent("[OFF]");
             await user.click(toggleSound());
             expect(toggleSound()).toHaveTextContent("[EFFECTS]");
             await user.click(toggleSound());
             expect(toggleSound()).toHaveTextContent("[MUSIC]");
-            await user.click(toggleSound());
-            expect(toggleSound()).toHaveTextContent("[OFF]");
             expect(screen.getByPlaceholderText("type to search_")).toBeInTheDocument();
         });
 
