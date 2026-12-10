@@ -1,11 +1,27 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSound, writeMotion, writeSound } from "matrix-design-system";
-import { aCollection, aGame } from "@/lib/simulation/simulation-fixtures";
+import { aCollection, aConsole, aGame } from "@/lib/simulation/simulation-fixtures";
 import { readWindowColor } from "@/lib/simulation/window-color-preference";
 import type { SimulationData, SimulationEntry } from "@/types/simulation/simulation";
 import { SimulationScreens, type SimulationScreensProps } from "./simulation-screens";
+
+const soundProviderEnabled = vi.hoisted(() => vi.fn<(enabled: boolean | undefined) => void>());
+
+vi.mock("@bruceblay/materia-ui", async (importOriginal) => {
+    const original = await importOriginal<typeof import("@bruceblay/materia-ui")>();
+
+    return {
+        ...original,
+        SoundProvider: (props: ComponentProps<typeof original.SoundProvider>) => {
+            soundProviderEnabled(props.enabled);
+
+            return <original.SoundProvider {...props} />;
+        },
+    };
+});
 
 const collection = (): SimulationData => {
     const data = aCollection();
@@ -48,6 +64,45 @@ const collection = (): SimulationData => {
         ],
     };
 };
+
+const partyCollection = (): SimulationData => ({
+    consoles: [
+        aConsole({
+            name: "Game Boy",
+            path: "/c/gb",
+            image: "/media/gb.jpg",
+            generation: "4th",
+            bits: "8 bit",
+            acquiredYear: "1992",
+        }),
+        aConsole({
+            name: "PlayStation 1",
+            path: "/c/ps1",
+            image: "/media/ps1.jpg",
+            generation: "5th",
+            bits: "32 bit",
+            acquiredYear: "2009",
+        }),
+    ],
+    games: [
+        aGame({ title: "Tetris", path: "/g/tetris", console: "Game Boy" }),
+        aGame({ title: "Final Fantasy VII", path: "/g/ff7", console: "PlayStation 1" }),
+        aGame({ title: "Final Fantasy IX", path: "/g/ff9", console: "PlayStation 1" }),
+        aGame({ title: "Gran Turismo", path: "/g/gt", console: "PlayStation 1" }),
+        aGame({ title: "Crash Bandicoot", path: "/g/crash", console: "PlayStation 1" }),
+    ],
+});
+
+const partyMemberCard = (card: HTMLElement) => ({
+    level: within(card).getByText("LV").nextElementSibling?.textContent,
+    hp: within(card).getByRole("meter", { name: "HP" }).textContent,
+    mp: within(card).getByRole("meter", { name: "MP" }).textContent,
+    expPercent: within(card).getByRole("meter", { name: "next level" }).getAttribute("aria-valuenow"),
+    limitPercent: within(card)
+        .getByRole("meter", { name: /^Limit level/ })
+        .getAttribute("aria-valuenow"),
+    portrait: within(card).getByRole("img").getAttribute("src"),
+});
 
 const renderScreens = (overrides: Partial<SimulationScreensProps> = {}) => {
     const props: SimulationScreensProps = {
@@ -107,6 +162,34 @@ describe("SimulationScreens", () => {
             expect(within(screen.getByLabelText("Location")).getByText("Videogames")).toBeInTheDocument();
         });
 
+        it("shows each Console as a party member with its generation, Games, bits, ownership and portrait", () => {
+            vi.useFakeTimers({ toFake: ["Date"] });
+            vi.setSystemTime(new Date("2026-06-01"));
+            renderScreens({ data: partyCollection() });
+            const party = screen.getByLabelText("Party");
+
+            expect(
+                partyMemberCard(within(party).getByText("Game Boy").closest(".mako-character") as HTMLElement),
+            ).toEqual({
+                level: "4",
+                hp: "HP1/1",
+                mp: "MP8/8",
+                expPercent: "100",
+                limitPercent: "25",
+                portrait: "/media/gb.jpg",
+            });
+            expect(
+                partyMemberCard(within(party).getByText("PlayStation 1").closest(".mako-character") as HTMLElement),
+            ).toEqual({
+                level: "5",
+                hp: "HP4/4",
+                mp: "MP32/32",
+                expPercent: "50",
+                limitPercent: "100",
+                portrait: "/media/ps1.jpg",
+            });
+        });
+
         it("shows the Time window", () => {
             renderScreens();
 
@@ -155,6 +238,34 @@ describe("SimulationScreens", () => {
             await user.keyboard("{ArrowDown}");
 
             expect(within(screen.getByLabelText("Selected console")).getByText("PlayStation 1")).toBeInTheDocument();
+        });
+
+        it("shows the selected Console's own generation, Games, bits, ownership and portrait", async () => {
+            vi.useFakeTimers({ toFake: ["Date"] });
+            vi.setSystemTime(new Date("2026-06-01"));
+            const { user } = renderScreens({ data: partyCollection() });
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(partyMemberCard(screen.getByLabelText("Selected console"))).toEqual({
+                level: "4",
+                hp: "HP1/1",
+                mp: "MP8/8",
+                expPercent: "100",
+                limitPercent: "25",
+                portrait: "/media/gb.jpg",
+            });
+
+            await user.keyboard("{ArrowDown}");
+
+            expect(partyMemberCard(screen.getByLabelText("Selected console"))).toEqual({
+                level: "5",
+                hp: "HP4/4",
+                mp: "MP32/32",
+                expPercent: "50",
+                limitPercent: "100",
+                portrait: "/media/ps1.jpg",
+            });
         });
 
         it("lists every Game by release year from the Items command", async () => {
@@ -394,6 +505,37 @@ describe("SimulationScreens", () => {
             act(() => writeSound("effects-and-music"));
 
             expect(screen.getByRole("button", { name: /Change sound/ })).toHaveTextContent("Sound: music");
+        });
+    });
+
+    describe("Sound provider", () => {
+        const lastEnabled = () => soundProviderEnabled.mock.lastCall?.[0];
+
+        beforeEach(() => {
+            soundProviderEnabled.mockClear();
+        });
+
+        it("keeps the library's own sounds off at the Sound Preference off", () => {
+            renderScreens();
+
+            expect(lastEnabled()).toBe(false);
+        });
+
+        it.each(["effects", "effects-and-music"] as const)("turns them on at %s", (level) => {
+            writeSound(level);
+            renderScreens();
+
+            expect(lastEnabled()).toBe(true);
+        });
+
+        it("follows a Sound Preference changed while it is open", () => {
+            renderScreens();
+
+            act(() => writeSound("effects"));
+            expect(lastEnabled()).toBe(true);
+
+            act(() => writeSound("off"));
+            expect(lastEnabled()).toBe(false);
         });
     });
 
