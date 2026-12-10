@@ -72,4 +72,22 @@ describe("Threshold rain", () => {
 
         expect(createRenderer).toHaveBeenCalledTimes(1);
     });
+
+    it("draws the swirl on its own canvas and samples the rain from the canvas the rain handed over", () => {
+        const { container } = renderThreshold();
+        const rainCanvas = document.createElement("canvas");
+
+        act(() => {
+            (rainProps.current!.onCanvas as (canvas: HTMLCanvasElement) => void)(rainCanvas);
+        });
+        act(() => {
+            vi.advanceTimersByTime(100);
+        });
+
+        const [drawOn, sampleFrom] = createRenderer.mock.calls[0];
+
+        expect(sampleFrom).toBe(rainCanvas);
+        expect(drawOn).toBe(container.querySelector("canvas"));
+        expect(drawOn).not.toBe(rainCanvas);
+    });
 });

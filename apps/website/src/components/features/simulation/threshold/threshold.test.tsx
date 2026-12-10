@@ -489,5 +489,29 @@ describe("Threshold", () => {
 
             expect(screen.getByRole("status")).toHaveTextContent("Leaving Chrono Trigger");
         });
+
+        it("never shows the old announcement when the Simulation or the direction changes before it fires", () => {
+            const { props, rerender } = renderThreshold();
+
+            advance(30);
+            rerender(<Threshold {...props} name="Chrono Trigger" />);
+            advance(30);
+
+            expect(screen.getByRole("status")).not.toHaveTextContent("Final Fantasy VII");
+
+            advance(30);
+
+            expect(screen.getByRole("status")).toHaveTextContent("Loading Chrono Trigger");
+
+            rerender(<Threshold {...props} name="Chrono Trigger" direction="out" />);
+            advance(30);
+
+            expect(screen.getByRole("status")).not.toHaveTextContent("Leaving");
+            expect(screen.getByRole("status")).toHaveTextContent("Loading Chrono Trigger");
+
+            advance(30);
+
+            expect(screen.getByRole("status")).toHaveTextContent("Leaving Chrono Trigger");
+        });
     });
 });
