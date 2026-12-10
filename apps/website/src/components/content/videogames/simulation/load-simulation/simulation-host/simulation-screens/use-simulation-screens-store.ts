@@ -89,9 +89,8 @@ const soundLabels: Record<SoundLevel, string> = {
 
 const tabStops = '[role="option"][tabindex="0"], [role="radio"][tabindex="0"]';
 
-/** Where a screen's cursor goes: the tab stop of its list or radio group, else its first enabled button. */
-const cursorOf = (el: HTMLElement | null): HTMLElement | null | undefined =>
-    el?.querySelector<HTMLElement>(tabStops) ?? el?.querySelector<HTMLElement>("button:not(:disabled)");
+/** Where a screen's cursor goes: the tab stop of its list or radio group. */
+const cursorOf = (el: HTMLElement | null): HTMLElement | null | undefined => el?.querySelector<HTMLElement>(tabStops);
 
 const currentCommand = '[role="option"][aria-selected="true"]';
 

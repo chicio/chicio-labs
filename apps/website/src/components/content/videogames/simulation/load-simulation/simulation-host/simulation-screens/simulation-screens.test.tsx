@@ -710,6 +710,18 @@ describe("SimulationScreens", () => {
         });
     });
 
+    describe("Menu on an empty collection", () => {
+        it("jumps back to the Main menu with no card to move the cursor to, without throwing", async () => {
+            const { user } = renderScreens({ data: { consoles: [], games: [] } });
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(locationText()).toBe("Videogames");
+            expect(screen.queryAllByRole("option", { name: /Gen/ })).toHaveLength(0);
+        });
+    });
+
     describe("One cursor", () => {
         const highlighted = () => Array.from(document.querySelectorAll("[data-highlighted]"));
 
@@ -763,6 +775,22 @@ describe("SimulationScreens", () => {
             await user.hover(screen.getByRole("option", { name: "Mario Odyssey2017" }));
 
             expect(coverSource()).toBe("/media/mario.jpg");
+        });
+
+        it("keeps the cover when focus lands on the list window itself rather than on an option", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+            const listWindow = document.querySelector(".simulation-items .simulation-list-window") as HTMLElement;
+
+            fireEvent.focus(listWindow);
+
+            expect(coverSource()).toBe("/media/tetris.jpg");
+
+            await user.click(screen.getByRole("option", { name: "Materia" }));
+            fireEvent.focus(document.querySelector(".simulation-items .simulation-list-window") as HTMLElement);
+
+            expect(coverSource()).toBe("/media/ff7.jpg");
         });
 
         it("makes the cover follow the pointer on Materia too", async () => {
