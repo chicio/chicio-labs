@@ -18,6 +18,10 @@ interface FakeGlOptions {
     nulls?: string[];
     /** The 1-based call of createFramebuffer that hands back null. */
     nullFramebufferAt?: number;
+    /** The 1-based call of createShader that hands back null. */
+    nullShaderAt?: number;
+    /** The 1-based call of getProgramParameter that reports a failed link. */
+    failLinkAt?: number;
 }
 
 /**
@@ -30,6 +34,8 @@ const fakeGl = ({
     hasLoseContext = true,
     nulls = [],
     nullFramebufferAt,
+    nullShaderAt,
+    failLinkAt,
 }: FakeGlOptions = {}): FakeGl => {
     const spies: Calls = {};
     const loseContext = vi.fn();
@@ -47,6 +53,14 @@ const fakeGl = ({
     };
 
     let framebuffers = 0;
+    let shaders = 0;
+    let linkChecks = 0;
+    if (nullShaderAt !== undefined) {
+        behaviours.createShader = () => (++shaders === nullShaderAt ? null : token());
+    }
+    if (failLinkAt !== undefined) {
+        behaviours.getProgramParameter = () => ++linkChecks !== failLinkAt;
+    }
     for (const name of nulls) {
         behaviours[name] = () => null;
     }
@@ -54,6 +68,14 @@ const fakeGl = ({
         behaviours.createFramebuffer = () => (++framebuffers === nullFramebufferAt ? null : token());
     }
 
+    const constants = new Map<string, number>();
+    const constant = (name: string) => {
+        if (!constants.has(name)) {
+            constants.set(name, 1000 + constants.size);
+        }
+
+        return constants.get(name);
+    };
     const spy = (name: string) => (spies[name] ??= vi.fn(behaviours[name]));
     const calls = new Proxy({} as Calls, { get: (_target, property: string) => spy(property) });
 
@@ -62,7 +84,7 @@ const fakeGl = ({
         {
             get: (_target, property: string) => {
                 if (property === property.toUpperCase()) {
-                    return property.length;
+                    return constant(property);
                 }
 
                 return spy(property);
@@ -105,6 +127,48 @@ describe("swirl-renderer", () => {
 
         it("returns null when a program does not link", () => {
             expect(createSwirlRenderer(canvasWith(fakeGl({ links: false }).gl), rainCanvas(10, 10))).toBeNull();
+        });
+
+        it.each([1, 2])("returns null when shader %i of a program cannot be created", (call) => {
+            expect(createSwirlRenderer(canvasWith(fakeGl({ nullShaderAt: call }).gl), rainCanvas(10, 10))).toBeNull();
+        });
+
+        it.each([1, 2])("returns null when program %i does not link", (call) => {
+            expect(createSwirlRenderer(canvasWith(fakeGl({ failLinkAt: call }).gl), rainCanvas(10, 10))).toBeNull();
+        });
+
+        it("does not touch a shader that was never created", () => {
+            const { gl, calls } = fakeGl({ nulls: ["createShader"] });
+
+            createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10));
+
+            expect(calls.shaderSource).not.toHaveBeenCalled();
+            expect(calls.compileShader).not.toHaveBeenCalled();
+        });
+
+        it("does not configure a texture that was never created", () => {
+            const { gl, calls } = fakeGl({ nulls: ["createTexture"] });
+
+            createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10));
+
+            expect(calls.bindTexture).not.toHaveBeenCalled();
+            expect(calls.texParameteri).not.toHaveBeenCalled();
+        });
+
+        it("filters the textures linearly and wraps them mirrored", () => {
+            const { gl, calls } = fakeGl();
+
+            createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10));
+
+            const parameters = calls.texParameteri.mock.calls.map(([, name, value]) => [name, value]);
+
+            expect(calls.bindTexture).toHaveBeenCalledWith(gl.TEXTURE_2D, expect.anything());
+            expect(parameters).toEqual([
+                [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+                [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT],
+                [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT],
+            ]);
         });
 
         it.each(["createShader", "createProgram", "createTexture"])(
@@ -166,6 +230,38 @@ describe("swirl-renderer", () => {
             expect(calls.uniform1f).toHaveBeenCalledWith(expect.anything(), 0.25);
             expect(calls.uniform2f).toHaveBeenCalledWith(expect.anything(), 640, 360);
             expect(calls.bindFramebuffer).toHaveBeenLastCalledWith(expect.anything(), null);
+        });
+
+        it("starts each render target as an empty black texture attached to its own framebuffer", () => {
+            const { gl, calls } = fakeGl();
+            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(640, 360))!;
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(calls.texImage2D).toHaveBeenCalledWith(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                640,
+                360,
+                0,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                null,
+            );
+            expect(calls.framebufferTexture2D).toHaveBeenCalledTimes(2);
+            expect(calls.framebufferTexture2D).toHaveBeenCalledWith(
+                gl.FRAMEBUFFER,
+                gl.COLOR_ATTACHMENT0,
+                gl.TEXTURE_2D,
+                expect.anything(),
+                0,
+            );
+            expect(calls.bindFramebuffer).toHaveBeenCalledWith(gl.FRAMEBUFFER, expect.anything());
+            expect(calls.clearColor).toHaveBeenCalledTimes(2);
+            expect(calls.clearColor).toHaveBeenCalledWith(0, 0, 0, 1);
+            expect(calls.clear).toHaveBeenCalledTimes(2);
+            expect(calls.clear).toHaveBeenCalledWith(gl.COLOR_BUFFER_BIT);
         });
 
         it("sizes its canvas to the rain's", () => {

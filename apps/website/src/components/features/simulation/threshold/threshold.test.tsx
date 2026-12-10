@@ -402,6 +402,22 @@ describe("Threshold", () => {
             expect(stop).toHaveBeenCalledTimes(1);
         });
 
+        it("does not play the swirl sound again when the motion preference is turned off mid-swirl", () => {
+            renderThreshold({ soundOn: true });
+
+            advance(800);
+
+            expect(playSound).toHaveBeenCalledTimes(1);
+
+            act(() => {
+                localStorage.setItem("fabrizioduroni_motion", "off");
+                window.dispatchEvent(new Event("motion-change"));
+            });
+            advance(100);
+
+            expect(playSound).toHaveBeenCalledTimes(1);
+        });
+
         it("stays silent with sound off, and going out", () => {
             const { unmount } = renderThreshold({ soundOn: false });
             advanceInSteps(thresholdDuration);
