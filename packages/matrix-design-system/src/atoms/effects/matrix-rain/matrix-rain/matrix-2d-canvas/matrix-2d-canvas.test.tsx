@@ -41,6 +41,37 @@ describe("Matrix2DCanvas", () => {
             expect(second).not.toHaveBeenCalled();
         });
 
+        it("tells the latest callback, not the first, when it unmounts", () => {
+            const first = vi.fn();
+            const second = vi.fn();
+
+            const { rerender, unmount } = render(
+                <Matrix2DCanvas fontSize={16} density={0.95} paused={false} onCanvas={first} />,
+            );
+            rerender(<Matrix2DCanvas fontSize={16} density={0.95} paused={false} onCanvas={second} />);
+            unmount();
+
+            expect(first).toHaveBeenCalledTimes(1);
+            expect(second).toHaveBeenCalledTimes(1);
+            expect(second).toHaveBeenCalledWith(null);
+        });
+
+        it("still draws the rain on the canvas it hands over", () => {
+            const context = { scale: vi.fn(), fillRect: vi.fn(), fillText: vi.fn() };
+            vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(
+                context as unknown as CanvasRenderingContext2D,
+            );
+            vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({
+                width: 160,
+                height: 160,
+            } as DOMRect);
+
+            render(<Matrix2DCanvas fontSize={16} density={0.95} paused onCanvas={vi.fn()} />);
+
+            expect(context.fillRect).toHaveBeenCalled();
+            expect(context.fillText).toHaveBeenCalled();
+        });
+
         it("renders without a callback", () => {
             const { container } = render(<Matrix2DCanvas fontSize={16} density={0.95} paused={false} />);
 
