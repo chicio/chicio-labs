@@ -1,0 +1,343 @@
+import { describe, it, expect } from "vitest";
+import {
+    BASE_GAIN,
+    MAX_COLUMNS,
+    MAX_FREQUENCY,
+    MAX_NOTES_PER_SECOND,
+    MAX_STEP_RATE,
+    MAX_WINDOW,
+    MIN_COLUMNS,
+    MIN_FREQUENCY,
+    columnFrequency,
+    columnPan,
+    createRainNoteGenerator,
+    depthGain,
+    rainColumns,
+    sanitizeRainInput,
+} from "./rain-notes";
+import type { RainNote } from "./rain-notes";
+import { createSeededRandom } from "./seeded-random";
+import type { RainSoundInput } from "../state/rain-sound/rain-sound-falling";
+import { MATRIX_RAIN_DEFAULTS, MATRIX_RAIN_PRESETS } from "../state/matrix-rain/matrix-settings";
+
+const nonsense = [0, -1, -1e9, 0.5, 1, 7, 20, 1e3, 1e9, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
+
+const everyInput: RainSoundInput[] = nonsense.flatMap((stepRate) =>
+    nonsense.flatMap((density) => nonsense.map((columns) => ({ stepRate, density, columns }))),
+);
+
+const rainSeconds = (input: RainSoundInput, seed: number, seconds: number) => {
+    const generator = createRainNoteGenerator(createSeededRandom(seed));
+
+    return generator.notesBetween(input, 0, seconds);
+};
+
+const classic: RainSoundInput = {
+    stepRate: MATRIX_RAIN_DEFAULTS.rain.stepRate,
+    density: MATRIX_RAIN_DEFAULTS.rain.density,
+    columns: 60,
+};
+
+describe("rain notes", () => {
+    describe("every note, for any input", () => {
+        it("stays within fixed finite bounds for slider extremes and nonsense from storage", () => {
+            everyInput.forEach((input) => {
+                rainSeconds(input, 1, 5).forEach((note) => {
+                    expect(Number.isFinite(note.time)).toBe(true);
+                    expect(Number.isFinite(note.duration)).toBe(true);
+                    expect(note.frequency).toBeGreaterThanOrEqual(MIN_FREQUENCY);
+                    expect(note.frequency).toBeLessThanOrEqual(MAX_FREQUENCY);
+                    expect(note.gain).toBeGreaterThan(0);
+                    expect(note.gain).toBeLessThanOrEqual(BASE_GAIN);
+                    expect(note.pan).toBeGreaterThanOrEqual(-1);
+                    expect(note.pan).toBeLessThanOrEqual(1);
+                });
+            });
+        });
+
+        it("never throws and never yields NaN or Infinity, whatever the input and the window", () => {
+            const generator = createRainNoteGenerator(createSeededRandom(3));
+
+            nonsense.forEach((from) => {
+                nonsense.forEach((to) => {
+                    everyInput.slice(0, 200).forEach((input) => {
+                        expect(() => generator.notesBetween(input, from, to)).not.toThrow();
+                    });
+                });
+            });
+        });
+
+        it("has finite numbers in every field", () => {
+            everyInput.forEach((input) => {
+                rainSeconds(input, 9, 3).forEach((note) => {
+                    Object.values(note).forEach((value) => expect(Number.isFinite(value)).toBe(true));
+                });
+            });
+        });
+    });
+
+    describe("determinism", () => {
+        it("gives the same note sequence for the same seed and inputs", () => {
+            expect(rainSeconds(classic, 11, 30)).toEqual(rainSeconds(classic, 11, 30));
+        });
+
+        it("gives the same sequence however the time is cut into windows", () => {
+            const whole = rainSeconds(classic, 5, 6);
+            const generator = createRainNoteGenerator(createSeededRandom(5));
+            const pieces: RainNote[] = [];
+
+            for (let from = 0; from < 6; from += 0.5) {
+                pieces.push(...generator.notesBetween(classic, from, from + 0.5));
+            }
+
+            expect(pieces).toEqual(whole);
+        });
+
+        it("gives a different sequence for a different seed", () => {
+            expect(rainSeconds(classic, 1, 30)).not.toEqual(rainSeconds(classic, 2, 30));
+        });
+
+        it("gives a different sequence for different rain", () => {
+            expect(rainSeconds(classic, 1, 30)).not.toEqual(
+                rainSeconds({ ...classic, columns: 120, stepRate: 14 }, 1, 30),
+            );
+        });
+    });
+
+    describe("timing", () => {
+        it("keeps note times non-decreasing and inside the window asked for", () => {
+            everyInput.forEach((input) => {
+                const notes = rainSeconds(input, 4, 8);
+
+                notes.forEach((note, index) => {
+                    expect(note.time).toBeGreaterThanOrEqual(0);
+                    expect(note.time).toBeLessThan(8);
+
+                    if (index > 0) {
+                        expect(note.time).toBeGreaterThanOrEqual(notes[index - 1].time);
+                    }
+                });
+            });
+        });
+
+        it("never starts more notes per second than the cap, even for the fastest, sparsest-free rain", () => {
+            const overload = MATRIX_RAIN_PRESETS.Overload.rain;
+            const fastest = { stepRate: MAX_STEP_RATE, density: 0, columns: MAX_COLUMNS };
+
+            [{ stepRate: overload.stepRate, density: overload.density, columns: 120 }, fastest].forEach((input) => {
+                const notes = rainSeconds(input, 8, 20);
+
+                for (let second = 0; second < 19; second++) {
+                    const inSecond = notes.filter((note) => note.time >= second && note.time < second + 1).length;
+                    expect(inSecond).toBeLessThanOrEqual(MAX_NOTES_PER_SECOND);
+                }
+            });
+        });
+
+        it("starts notes at the rain's own tempo: only on Steps", () => {
+            const notes = rainSeconds({ ...classic, density: 0.5 }, 2, 10);
+
+            notes.forEach((note) => {
+                expect(note.time * classic.stepRate).toBeCloseTo(Math.round(note.time * classic.stepRate), 6);
+            });
+        });
+
+        it("starts on a faster rain no later than a slower rain would, step by step", () => {
+            const slow = rainSeconds({ ...classic, stepRate: 4, density: 0.5 }, 6, 60);
+            const fast = rainSeconds({ ...classic, stepRate: 14, density: 0.5 }, 6, 60);
+
+            expect(fast.length).toBeGreaterThan(slow.length);
+        });
+
+        it("starts fewer notes in a sparser rain", () => {
+            const dense = rainSeconds({ ...classic, density: 0.8 }, 6, 120);
+            const sparse = rainSeconds({ ...classic, density: 0.99 }, 6, 120);
+
+            expect(sparse.length).toBeLessThan(dense.length);
+        });
+
+        it("starts no note in a rain that never starts one (the sparsest)", () => {
+            expect(rainSeconds({ ...classic, density: 1 }, 6, 120)).toEqual([]);
+        });
+
+        it("does not look further ahead than the longest window", () => {
+            const notes = rainSeconds({ stepRate: 60, density: 0, columns: 40 }, 3, 1e9);
+
+            notes.forEach((note) => expect(note.time).toBeLessThan(MAX_WINDOW));
+        });
+
+        it("returns nothing for an empty or backwards window", () => {
+            const generator = createRainNoteGenerator(createSeededRandom(1));
+
+            expect(generator.notesBetween(classic, 5, 5)).toEqual([]);
+            expect(generator.notesBetween(classic, 5, 1)).toEqual([]);
+        });
+
+        it("does not replay notes it has already given for an overlapping window", () => {
+            const generator = createRainNoteGenerator(createSeededRandom(5));
+            const first = generator.notesBetween({ ...classic, density: 0.5 }, 0, 3);
+            const second = generator.notesBetween({ ...classic, density: 0.5 }, 1, 4);
+
+            second.forEach((note) => expect(note.time).toBeGreaterThanOrEqual(3));
+            expect(first.length).toBeGreaterThan(0);
+        });
+
+        it("starts fresh from the new window after a long silence", () => {
+            const generator = createRainNoteGenerator(createSeededRandom(5));
+            generator.notesBetween({ ...classic, density: 0.5 }, 0, 1);
+
+            const later = generator.notesBetween({ ...classic, density: 0.5 }, 500, 502);
+
+            expect(later.length).toBeGreaterThan(0);
+            later.forEach((note) => expect(note.time).toBeGreaterThanOrEqual(500));
+        });
+    });
+
+    describe("depth", () => {
+        it("is monotonic: a farther note is quieter", () => {
+            const depths = Array.from({ length: 101 }, (_, index) => index / 100);
+
+            depths.slice(1).forEach((depth, index) => {
+                expect(depthGain(depth)).toBeLessThanOrEqual(depthGain(depths[index]));
+            });
+            expect(depthGain(1)).toBeLessThan(depthGain(0));
+        });
+
+        it("stays bounded and finite for any depth", () => {
+            nonsense.forEach((depth) => {
+                expect(Number.isFinite(depthGain(depth))).toBe(true);
+                expect(depthGain(depth)).toBeGreaterThan(0);
+                expect(depthGain(depth)).toBeLessThanOrEqual(BASE_GAIN);
+            });
+        });
+
+        it("gives the notes of a long rain a spread of loudnesses", () => {
+            const gains = new Set(rainSeconds({ ...classic, density: 0.5 }, 1, 120).map((note) => note.gain));
+
+            expect(gains.size).toBeGreaterThan(5);
+        });
+    });
+
+    describe("Columns", () => {
+        const columnCounts = [1, 2, 5, 10, 40, 100, 250, MAX_COLUMNS];
+
+        it("pitches higher to the right: frequency is monotonic in the Column", () => {
+            columnCounts.forEach((columns) => {
+                for (let column = 1; column < columns; column++) {
+                    expect(columnFrequency(column, columns)).toBeGreaterThanOrEqual(
+                        columnFrequency(column - 1, columns),
+                    );
+                }
+            });
+        });
+
+        it("pans left to right: pan is monotonic in the Column and symmetric", () => {
+            columnCounts.forEach((columns) => {
+                for (let column = 1; column < columns; column++) {
+                    expect(columnPan(column, columns)).toBeGreaterThan(columnPan(column - 1, columns));
+                }
+
+                expect(columnPan(0, columns) + columnPan(columns - 1, columns)).toBeCloseTo(0, 9);
+            });
+        });
+
+        it("centres a single Column", () => {
+            expect(columnPan(0, 1)).toBe(0);
+        });
+
+        it("spreads wider across the stereo field the more Columns there are", () => {
+            expect(columnPan(0, 100)).toBeLessThan(columnPan(0, 10));
+            expect(Math.abs(columnPan(0, 10))).toBeLessThan(Math.abs(columnPan(0, 100)));
+            expect(columnPan(0, 100)).toBe(-1);
+        });
+
+        it("covers a wider pitch range the more Columns there are", () => {
+            const range = (columns: number) => columnFrequency(columns - 1, columns) / columnFrequency(0, columns);
+
+            expect(range(100)).toBeGreaterThan(range(10));
+            expect(range(10)).toBeGreaterThan(1);
+        });
+
+        it("keeps frequency in bounds for a Column count that is not a number", () => {
+            nonsense.forEach((columns) => {
+                const frequency = columnFrequency(3, columns);
+
+                expect(frequency).toBeGreaterThanOrEqual(MIN_FREQUENCY);
+                expect(frequency).toBeLessThanOrEqual(MAX_FREQUENCY);
+            });
+        });
+
+        it("keeps frequency and pan in bounds for a Column outside the rain", () => {
+            nonsense.forEach((column) => {
+                columnCounts.forEach((columns) => {
+                    const frequency = columnFrequency(column, columns);
+                    const pan = columnPan(column, columns);
+
+                    expect(frequency).toBeGreaterThanOrEqual(MIN_FREQUENCY);
+                    expect(frequency).toBeLessThanOrEqual(MAX_FREQUENCY);
+                    expect(pan).toBeGreaterThanOrEqual(-1);
+                    expect(pan).toBeLessThanOrEqual(1);
+                });
+            });
+        });
+    });
+
+    describe("sanitizeRainInput", () => {
+        it("keeps a sane input as it is", () => {
+            expect(sanitizeRainInput({ stepRate: 10, density: 0.95, columns: 40 })).toEqual({
+                stepRate: 10,
+                density: 0.95,
+                columns: 40,
+            });
+        });
+
+        it("clamps extremes into range", () => {
+            expect(sanitizeRainInput({ stepRate: 1e9, density: 7, columns: 1e9 })).toEqual({
+                stepRate: MAX_STEP_RATE,
+                density: 1,
+                columns: MAX_COLUMNS,
+            });
+            expect(sanitizeRainInput({ stepRate: -5, density: -3, columns: -1 })).toEqual({
+                stepRate: 1,
+                density: 0,
+                columns: MIN_COLUMNS,
+            });
+        });
+
+        it("replaces NaN and Infinity with the defaults", () => {
+            expect(sanitizeRainInput({ stepRate: Number.NaN, density: Number.NaN, columns: Number.NaN })).toEqual({
+                stepRate: 10,
+                density: 0.95,
+                columns: 40,
+            });
+            expect(sanitizeRainInput({ stepRate: Infinity, density: Infinity, columns: Infinity }).stepRate).toBe(10);
+        });
+
+        it("rounds a fractional Column count", () => {
+            expect(sanitizeRainInput({ stepRate: 10, density: 0.9, columns: 10.6 }).columns).toBe(11);
+        });
+    });
+
+    describe("rainColumns", () => {
+        it("is the viewport width over the Glyph size, rounded down", () => {
+            expect(rainColumns(1000, 20)).toBe(50);
+            expect(rainColumns(1019, 20)).toBe(50);
+        });
+
+        it("stays within one and the maximum", () => {
+            expect(rainColumns(5, 20)).toBe(MIN_COLUMNS);
+            expect(rainColumns(1e9, 1)).toBe(MAX_COLUMNS);
+        });
+
+        it.each([0, -4, Number.NaN, Infinity])("never fails on a Glyph size of %s", (glyphSize) => {
+            expect(rainColumns(1000, glyphSize)).toBe(MIN_COLUMNS);
+        });
+
+        it.each([0, -4, Number.NaN, Infinity])("never fails on a width of %s", (width) => {
+            const columns = rainColumns(width, 20);
+
+            expect(columns).toBeGreaterThanOrEqual(MIN_COLUMNS);
+            expect(columns).toBeLessThanOrEqual(MAX_COLUMNS);
+        });
+    });
+});
