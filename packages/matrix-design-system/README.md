@@ -199,6 +199,24 @@ There is no theme or context provider to wrap anything in. Components read their
 custom properties, and the two global preferences (motion, glassmorphism variant) come from
 `localStorage` with sensible defaults.
 
+## Sound
+
+The design system plays its own sound, and a host never opens an audio context of its own. Every sound goes through
+the **Sound Preference** (`useSoundStore`, `writeSound`): `"off"`, `"effects"` (short sounds) or
+`"effects-and-music"` (adds continuous sound), which is effects and music until the visitor chooses. Browsers still
+keep a page silent until the visitor's first click or keypress; nothing here works around that.
+
+- `playTerminalSound("boot" | "key" | "enter")` plays one of the Terminal's synthesized sounds (no audio files).
+  Silent at `"off"` and in a browser without Web Audio; it never throws.
+- The **Rain Sound** is generated beside `MatrixRain` from the rain's speed, Density and Columns, and is shared by
+  every `MatrixRain` on the page. It plays only while its own switch is on (`useRainSoundStore`, `writeRainSound`; off
+  until the visitor turns it on, stored apart from the Matrix Rain settings), the Sound Preference is effects and
+  music, the tab is visible and some rain is falling. A host that owns the page's sound for a while (a video clip, say)
+  calls `requestRainSoundSilence()` and calls the function it returns to give it back.
+- `useSoundtrack(src, active)` plays one looping track at effects and music and returns `{ playing, blocked, toggle }`:
+  `blocked` says the browser refused to autoplay, and `toggle` is the visitor's explicit play or pause, which plays at
+  any level and never writes the Sound Preference.
+
 ## License
 
 MIT © Fabrizio Duroni
