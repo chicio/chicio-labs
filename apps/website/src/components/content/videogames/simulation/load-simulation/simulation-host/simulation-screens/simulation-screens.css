@@ -3,18 +3,32 @@
     inset: 0;
     z-index: 60;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.simulation-frame {
+    --simulation-margin: 16px;
+
+    display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 24px;
+    width: min(calc(100vw - 2 * var(--simulation-margin)), calc((100dvh - 2 * var(--simulation-margin)) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    container-type: size;
     overflow: hidden;
 }
 
 .simulation-stage {
+    --mako-font-size: clamp(14px, 2.5cqw, 52px);
+
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.4em;
     min-height: 0;
+    padding: 0.5em;
+    font-size: var(--mako-font-size);
     transform-origin: center;
     animation: simulation-grow 280ms steps(7, end) both;
 }
@@ -23,39 +37,135 @@
     animation: simulation-collapse 240ms steps(6, end) both;
 }
 
+.simulation-stage .mako-label {
+    font-size: 0.47em;
+}
+
+.simulation-stage .mako-num,
+.simulation-stage .mako-list-item-qty {
+    font-size: 0.42em;
+}
+
 .simulation-screen {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.4em;
     min-height: 0;
+}
+
+.simulation-location {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6em;
+}
+
+.simulation-location .simulation-path {
+    flex: 1;
+    min-width: 0;
+}
+
+.simulation-location .mako-button {
+    flex: none;
+    left: 0;
+    padding: 0.1em 0.5em;
+    font-size: 0.8em;
+    white-space: nowrap;
 }
 
 .simulation-main {
     display: grid;
     flex: 1;
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    gap: 12px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0.4em;
     min-height: 0;
 }
 
 .simulation-main-side {
     display: flex;
+    grid-column: 2;
+    grid-row: 1;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.4em;
+    min-height: 0;
 }
 
 .simulation-party {
-    display: grid;
-    gap: 18px;
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.simulation-commands {
+    flex: 1;
+}
+
+.simulation-list-window {
+    padding-left: 1.6em;
     min-height: 0;
     overflow-y: auto;
 }
 
-.simulation-list-window {
-    padding-left: 44px;
-    min-height: 0;
-    overflow-y: auto;
+.simulation-party .mako-list--grid {
+    column-gap: 2.2em;
+    row-gap: 0.5em;
+}
+
+.simulation-party .mako-list-item {
+    padding-left: 0;
+    align-items: stretch;
+}
+
+.simulation-console-card {
+    display: grid;
+    grid-template-columns: 3.2em minmax(0, 1fr);
+    gap: 0.4em;
+    align-items: start;
+    width: 100%;
+    --simulation-label-column: 2.6em;
+}
+
+.simulation-console-portrait {
+    position: relative;
+    width: 100%;
+    height: 3.6em;
+}
+
+.simulation-console-portrait img {
+    object-fit: contain;
+    image-rendering: auto;
+}
+
+.simulation-console-facts {
+    display: grid;
+    gap: 0.1em;
+    min-width: 0;
+}
+
+.simulation-console-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.simulation-console-fact {
+    display: grid;
+    grid-template-columns: var(--simulation-label-column) minmax(0, 1fr);
+    align-items: end;
+    gap: 0.1em;
+}
+
+.simulation-console-fact .mako-num {
+    justify-self: end;
+}
+
+.simulation-console-facts .mako-gauge--thin {
+    grid-template-columns: var(--simulation-label-column) minmax(0, 1fr);
+}
+
+.simulation-console-facts .mako-gauge-track--thin {
+    height: 0.14em;
+    min-height: 3px;
 }
 
 .simulation-scroll {
@@ -64,23 +174,30 @@
     overflow-y: auto;
 }
 
-.simulation-two-column {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
-    gap: 12px;
-    min-height: 0;
+.simulation-items .simulation-list-window {
+    flex: 1;
+}
+
+.simulation-items .mako-list--grid {
+    column-gap: 2.2em;
 }
 
 .simulation-status {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: 8em minmax(0, 1fr);
+    gap: 0.6em;
     align-items: start;
 }
 
+.simulation-status-window {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
 .simulation-cover {
-    width: 120px;
-    height: 160px;
+    width: 8em;
+    height: 10.5em;
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
@@ -88,18 +205,11 @@
 
 .simulation-options {
     display: grid;
-    gap: 14px;
+    gap: 0.4em;
 }
 
-.simulation-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.simulation-footer .simulation-cancel {
-    display: none;
+.simulation-config {
+    flex: 1;
 }
 
 .simulation-motion-off,
@@ -112,44 +222,78 @@
 
 @media (max-width: 767px) {
     .simulation-root {
+        align-items: stretch;
+    }
+
+    .simulation-frame {
+        width: 100%;
+        aspect-ratio: auto;
+        container-type: normal;
+    }
+
+    .simulation-stage {
         --mako-font-size: 22px;
+
+        gap: 12px;
         padding: 12px;
     }
 
-    .simulation-main,
-    .simulation-two-column {
+    .simulation-stage .mako-label {
+        font-size: 15px;
+    }
+
+    .simulation-stage .mako-num,
+    .simulation-stage .mako-list-item-qty {
+        font-size: 13px;
+    }
+
+    .simulation-location {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .simulation-main {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
         overflow-y: auto;
     }
 
-    .simulation-main-side {
-        flex-direction: column;
+    .simulation-main-side,
+    .simulation-party {
+        grid-column: 1;
+        grid-row: auto;
     }
 
-    .simulation-party .mako-character {
-        grid-template-columns: 70px minmax(0, 1fr);
-        gap: 10px;
+    .simulation-commands {
+        flex: none;
     }
 
-    .simulation-party .mako-character > :nth-child(3) {
-        grid-column: 1 / -1;
-    }
-
-    .simulation-party .mako-portrait {
-        width: 70px;
-        height: 78px;
-    }
-
+    .simulation-party .mako-list--grid,
     .simulation-items .mako-list--grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .simulation-console-card {
+        grid-template-columns: 70px minmax(0, 1fr);
+        gap: 10px;
+        --simulation-label-column: 56px;
+    }
+
+    .simulation-console-portrait {
+        height: 78px;
     }
 
     .simulation-list-window {
         padding-left: 40px;
     }
 
-    .simulation-footer .simulation-cancel {
-        display: inline-flex;
+    .simulation-status {
+        grid-template-columns: 90px minmax(0, 1fr);
+    }
+
+    .simulation-cover {
+        width: 90px;
+        height: 120px;
     }
 }
 

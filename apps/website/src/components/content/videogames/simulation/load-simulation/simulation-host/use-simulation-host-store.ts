@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { hasChosenSound, useMotionStore, useSoundStore, useSoundtrack, writeSound } from "matrix-design-system";
+import {
+    hasChosenSound,
+    requestMatrixRainPause,
+    useMotionStore,
+    useSoundStore,
+    useSoundtrack,
+    writeSound,
+} from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
 import { getAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
 import { getOsReducedMotion, subscribeOsReducedMotion } from "@/lib/threshold/os-reduced-motion";
@@ -80,7 +87,17 @@ export const useSimulationHostStore = ({
         latest.current = { view, finish };
     });
 
-    useSoundtrack(preludeUrl, view === "open" || view === "closing");
+    const covering = view === "open" || view === "closing";
+
+    useSoundtrack(preludeUrl, covering);
+
+    useEffect(() => {
+        if (!covering) {
+            return;
+        }
+
+        return requestMatrixRainPause();
+    }, [covering]);
 
     useEffect(() => {
         const appRoot = getAppRootElement();
