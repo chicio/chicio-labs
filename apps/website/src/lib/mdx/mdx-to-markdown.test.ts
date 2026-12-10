@@ -197,6 +197,14 @@ Some prose after the heading.
 
             expect(result).toBe("intro\n\noutro");
         });
+
+        it("emits nothing for the Simulation entry control, with or without a Game to open on", () => {
+            const result = mdxToMarkdown(
+                `intro\n\n<LoadSimulation />\n\n<LoadSimulation gamePath="/videogames/console/playstation1/game/final-fantasy-7" />\n\noutro`,
+            );
+
+            expect(result).toBe("intro\n\noutro");
+        });
     });
 
     describe("About me Open Source section", () => {
