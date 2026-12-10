@@ -1,5 +1,6 @@
 import {
     NavigationAction,
+    SimulationCommand,
     NavigationState,
     SimulationEntry,
     SimulationRootScreen,
@@ -53,6 +54,12 @@ export const rootScreenOf = (section: SimulationSection): SimulationRootScreen =
             return { kind: "config" };
     }
 };
+
+const commands: readonly SimulationCommand[] = ["consoles", "items", "materia", "config", "quit"];
+
+/** The menu command a listbox value names, or none for any other value. */
+export const commandOf = (value: string | null): SimulationCommand | undefined =>
+    commands.find((command) => command === value);
 
 /** What tells one screen from another: its kind and the Console or Game it is about. */
 export const screenKeyOf = (screen: SimulationScreen): string => {

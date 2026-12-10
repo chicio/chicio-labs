@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+    commandOf,
     consoleNameOf,
     currentScreenOf,
     initialNavigationState,
@@ -343,6 +344,21 @@ describe("navigation", () => {
             expect(rootScreenOf("items")).toEqual({ kind: "items" });
             expect(rootScreenOf("materia")).toEqual({ kind: "materia" });
             expect(rootScreenOf("config")).toEqual({ kind: "config" });
+        });
+    });
+
+    describe("commandOf", () => {
+        it("reads each of the five commands", () => {
+            for (const command of ["consoles", "items", "materia", "config", "quit"] as const) {
+                expect(commandOf(command)).toBe(command);
+            }
+        });
+
+        it("reads nothing else", () => {
+            expect(commandOf(null)).toBeUndefined();
+            expect(commandOf("")).toBeUndefined();
+            expect(commandOf("Items")).toBeUndefined();
+            expect(commandOf("/g/ff7")).toBeUndefined();
         });
     });
 
