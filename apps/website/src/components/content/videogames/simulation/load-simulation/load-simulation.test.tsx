@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSound, writeMotion, writeSound } from "matrix-design-system";
@@ -16,8 +16,8 @@ const { loadSimulationAssets, runThreshold } = vi.hoisted(() => ({
 vi.mock("./load-simulation-assets", () => ({ loadSimulationAssets }));
 vi.mock("@/components/features/simulation/threshold", () => ({ runThreshold }));
 
-const aHost = ({ entry, data, onClosed }: SimulationHostProps) => (
-    <div data-testid="host" data-entry={JSON.stringify(entry)} data-games={data.games.length}>
+const aHost = ({ entry, data, entered, onClosed }: SimulationHostProps) => (
+    <div data-testid="host" data-entry={JSON.stringify(entry)} data-games={data.games.length} data-entered={entered}>
         <button onClick={onClosed}>close</button>
     </div>
 );
@@ -33,19 +33,43 @@ const stubOsReducedMotion = () => {
     );
 };
 
+const intersectionCallbacks = new Set<(entries: IntersectionObserverEntry[]) => void>();
+
+class RecordingIntersectionObserver {
+    private readonly callback: (entries: IntersectionObserverEntry[]) => void;
+
+    constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
+        this.callback = callback;
+    }
+
+    observe() {
+        intersectionCallbacks.add(this.callback);
+    }
+
+    disconnect() {
+        intersectionCallbacks.delete(this.callback);
+    }
+}
+
+const scrollTo = (isIntersecting: boolean) =>
+    act(() => {
+        intersectionCallbacks.forEach((callback) => callback([{ isIntersecting } as IntersectionObserverEntry]));
+    });
+
 const loadsTheSimulation = () => {
     loadSimulationAssets.mockResolvedValue({ SimulationHost: aHost, data: aCollection() });
 };
 
+const entry = () => screen.getByRole("button", { name: /load videogames simulation/ });
 const panel = () => screen.getByRole("group", { name: "load videogames simulation" });
-const startYes = () => screen.getByRole("button", { name: "Y, start the simulation" });
-const startNo = () => screen.getByRole("button", { name: "n, not now" });
 const soundYes = () => screen.getByRole("button", { name: "Y, play sound and music" });
 const soundNo = () => screen.getByRole("button", { name: "n, stay silent" });
+const pressEnterOnThePage = () => fireEvent.keyDown(document.body, { key: "Enter" });
 
 describe("LoadSimulation", () => {
     beforeEach(() => {
         localStorage.clear();
+        intersectionCallbacks.clear();
         loadSimulationAssets.mockReset();
         runThreshold.mockReset();
         runThreshold.mockImplementation(async ({ update }) => update());
@@ -56,58 +80,57 @@ describe("LoadSimulation", () => {
         vi.unstubAllGlobals();
     });
 
-    describe("the terminal", () => {
-        it("shows the command, the caption and the start question, and loads nothing", () => {
+    describe("the terminal, idle", () => {
+        it("shows the command and the hint, and loads nothing", () => {
             render(<LoadSimulation />);
 
-            expect(panel()).toHaveTextContent("> load videogames simulation");
-            expect(panel()).toHaveTextContent("Browse the collection as a Final Fantasy VII menu");
-            expect(panel()).toHaveTextContent("start simulation? [Y/n]");
+            expect(entry()).toHaveTextContent("> load videogames simulation");
+            expect(entry()).toHaveTextContent("press enter to continue");
             expect(screen.queryByTestId("host")).toBeNull();
             expect(loadSimulationAssets).not.toHaveBeenCalled();
         });
 
-        it("is a full-width panel", () => {
+        it("is one button for the whole panel, named for its command and described by its hint", () => {
             render(<LoadSimulation />);
 
-            expect(panel().className).toContain("w-full");
+            expect(screen.getAllByRole("button")).toHaveLength(1);
+            expect(entry()).toHaveAccessibleName("> load videogames simulation");
+            expect(entry()).toHaveAccessibleDescription(/press enter to continue/);
+            expect(entry().className).toContain("w-full");
+            expect(screen.queryByRole("group")).toBeNull();
         });
 
-        it("is a labelled group whose name is its visible command, described by its caption", () => {
+        it.each([undefined, "/videogames/console/playstation1/game/final-fantasy-7"])(
+            "carries no Final Fantasy caption, with the game path %s",
+            (gamePath) => {
+                render(<LoadSimulation gamePath={gamePath} />);
+
+                expect(document.body).not.toHaveTextContent(/Final Fantasy/);
+                expect(entry()).not.toHaveAccessibleDescription(/Final Fantasy/);
+            },
+        );
+
+        it("says tap instead of enter on touch screens, by CSS, so the markup is the same everywhere", () => {
             render(<LoadSimulation />);
 
-            expect(panel()).toHaveAccessibleName("load videogames simulation");
-            expect(panel()).toHaveAccessibleDescription("Browse the collection as a Final Fantasy VII menu");
-        });
+            const touch = "[@media(hover:none)_and_(pointer:coarse)]";
 
-        it("has two buttons, named for what they do", () => {
-            render(<LoadSimulation />);
-
-            expect(screen.getAllByRole("button")).toHaveLength(2);
-            expect(startYes()).toHaveTextContent("[Y]");
-            expect(startNo()).toHaveTextContent("[n]");
-            expect(startYes()).toHaveAttribute("aria-expanded", "false");
-        });
-
-        it("says it sees a Game, not the collection, when it is given a Game", () => {
-            render(<LoadSimulation gamePath="/videogames/console/playstation1/game/final-fantasy-7" />);
-
-            expect(panel()).toHaveTextContent("See this Game in a Final Fantasy VII menu");
-            expect(panel()).not.toHaveTextContent("Browse the collection");
-            expect(panel()).toHaveAccessibleDescription("See this Game in a Final Fantasy VII menu");
+            expect(screen.getByText("press enter to continue").className).toContain(`${touch}:hidden`);
+            expect(screen.getByText("tap to continue").className).toContain("hidden");
+            expect(screen.getByText("tap to continue").className).toContain(`${touch}:inline`);
         });
 
         it("blinks its cursor, and holds it still once the Motion Preference is off", () => {
             const { unmount } = render(<LoadSimulation />);
 
-            expect(panel().querySelector(".animate-blink")).not.toBeNull();
+            expect(entry().querySelector(".animate-blink")).not.toBeNull();
 
             unmount();
             writeMotion("off");
             render(<LoadSimulation />);
 
-            expect(panel().querySelector(".animate-blink")).toBeNull();
-            expect(panel()).toHaveTextContent("start simulation? [Y/n]_");
+            expect(entry().querySelector(".animate-blink")).toBeNull();
+            expect(entry()).toHaveTextContent("_");
         });
 
         it("follows the Motion Preference while it is shown", () => {
@@ -115,74 +138,60 @@ describe("LoadSimulation", () => {
 
             act(() => writeMotion("off"));
 
-            expect(panel().querySelector(".animate-blink")).toBeNull();
+            expect(entry().querySelector(".animate-blink")).toBeNull();
         });
 
-        it("announces what it prints politely", () => {
-            render(<LoadSimulation />);
+        it("keeps a polite live region for what it prints", () => {
+            const { container } = render(<LoadSimulation />);
 
-            expect(panel().querySelector("[aria-live]")).toHaveAttribute("aria-live", "polite");
-        });
-    });
-
-    describe("answering no", () => {
-        it("echoes n, says nothing was loaded, and is ready to be asked again, loading nothing", async () => {
-            const user = userEvent.setup();
-            render(<LoadSimulation />);
-
-            await user.click(startNo());
-
-            expect(panel()).toHaveTextContent("start simulation? [Y/n] n");
-            expect(panel()).toHaveTextContent("simulation not loaded.");
-            expect(startYes()).toBeEnabled();
-            expect(startNo()).toBeEnabled();
-            expect(loadSimulationAssets).not.toHaveBeenCalled();
-            expect(screen.queryByTestId("host")).toBeNull();
-        });
-
-        it("leaves the focus where it was when the N key answers, rather than jumping to the start Y", async () => {
-            render(<LoadSimulation />);
-            startNo().focus();
-
-            fireEvent.keyDown(startNo(), { key: "n" });
-
-            expect(startNo()).toHaveFocus();
-        });
-
-        it("answers to the N key", async () => {
-            render(<LoadSimulation />);
-
-            fireEvent.keyDown(startYes(), { key: "N" });
-
-            expect(panel()).toHaveTextContent("simulation not loaded.");
+            expect(container.querySelector("[aria-live]")).toHaveAttribute("aria-live", "polite");
         });
     });
 
-    describe("answering yes with the Sound Preference unchosen", () => {
-        it("echoes y, asks the sound question and moves the focus to its Y, without writing anything", async () => {
+    describe("continuing with the Sound Preference unchosen", () => {
+        it("asks the sound question and moves the focus to its Y, without writing anything", async () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
 
-            expect(panel()).toHaveTextContent("start simulation? [Y/n] y");
+            expect(panel()).toHaveTextContent("> load videogames simulation");
             expect(panel()).toHaveTextContent("sound? [Y/n]");
             expect(soundYes()).toHaveFocus();
-            expect(startYes()).toBeDisabled();
             expect(readSound()).toBe("off");
+            expect(localStorage.length).toBe(0);
             expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("renders no idle button while asking, and no disabled control", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+
+            expect(screen.queryByRole("button", { name: /load videogames simulation/ })).toBeNull();
+            expect(screen.queryByText("press enter to continue")).toBeNull();
+            expect(screen.getAllByRole("button")).toHaveLength(2);
+            screen.getAllByRole("button").forEach((button) => expect(button).toBeEnabled());
+        });
+
+        it("announces the question politely", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+
+            expect(screen.getByText("sound? [Y/n]").closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
         });
 
         it("writes effects-and-music on Y and loads", async () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.click(soundYes());
 
             expect(readSound()).toBe("effects-and-music");
-            expect(panel()).toHaveTextContent("sound? [Y/n] y");
-            expect(panel()).toHaveTextContent("loading…");
             expect(await screen.findByTestId("host")).toBeInTheDocument();
         });
 
@@ -190,7 +199,7 @@ describe("LoadSimulation", () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.click(soundNo());
 
             expect(readSound()).toBe("off");
@@ -198,43 +207,41 @@ describe("LoadSimulation", () => {
             expect(await screen.findByTestId("host")).toBeInTheDocument();
         });
 
-        it("goes back to the start question on Esc, writing nothing, with the focus on its Y", async () => {
+        it("goes back to idle on Esc, writing nothing, with the focus on its button", async () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.keyboard("{Escape}");
 
             expect(localStorage.length).toBe(0);
             expect(screen.queryByRole("button", { name: "Y, play sound and music" })).toBeNull();
-            expect(startYes()).toBeEnabled();
-            expect(startYes()).toHaveFocus();
+            expect(screen.queryByText("sound? [Y/n]")).toBeNull();
+            expect(entry()).toHaveFocus();
             expect(loadSimulationAssets).not.toHaveBeenCalled();
         });
 
-        it("answers the sound question to the Y and N keys", async () => {
+        it("answers to the Y key and to the N key", async () => {
             const user = userEvent.setup();
-            render(<LoadSimulation />);
+            const { unmount } = render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.keyboard("y");
 
             expect(readSound()).toBe("effects-and-music");
-        });
 
-        it("answers no to the sound question to the n key", async () => {
-            const user = userEvent.setup();
+            unmount();
+            localStorage.clear();
             render(<LoadSimulation />);
-
-            await user.click(startYes());
-            await user.keyboard("n");
+            await user.click(entry());
+            await user.keyboard("N");
 
             expect(readSound()).toBe("off");
             expect(localStorage.length).toBeGreaterThan(0);
         });
     });
 
-    describe("answering yes with the Sound Preference already chosen", () => {
+    describe("continuing with the Sound Preference already chosen", () => {
         beforeEach(() => {
             writeSound("effects");
         });
@@ -243,100 +250,238 @@ describe("LoadSimulation", () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
 
             expect(screen.queryByRole("button", { name: "Y, play sound and music" })).toBeNull();
             expect(readSound()).toBe("effects");
             expect(await screen.findByTestId("host")).toBeInTheDocument();
         });
 
-        it("answers to the Y key from the panel", async () => {
-            render(<LoadSimulation />);
-
-            fireEvent.keyDown(startNo(), { key: "y" });
-
-            expect(await screen.findByTestId("host")).toBeInTheDocument();
-        });
-
-        it("reports the start question expanded while it loads, and cannot be answered again", async () => {
+        it("shows loading, with no button at all, and cannot be started again", async () => {
             let resolve: (assets: SimulationAssets) => void = () => {};
             loadSimulationAssets.mockReturnValue(new Promise((done) => (resolve = done)));
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
 
             expect(panel()).toHaveTextContent("loading…");
-            expect(startYes()).toHaveAttribute("aria-expanded", "true");
-            expect(startYes()).toBeDisabled();
+            expect(screen.queryAllByRole("button")).toHaveLength(0);
 
+            scrollTo(true);
+            pressEnterOnThePage();
             fireEvent.keyDown(panel(), { key: "y" });
             fireEvent.keyDown(panel(), { key: "n" });
 
             expect(loadSimulationAssets).toHaveBeenCalledOnce();
 
             await act(async () => resolve({ SimulationHost: aHost, data: aCollection() }));
-
-            expect(startYes()).toHaveAttribute("aria-expanded", "true");
         });
     });
 
-    describe("keys", () => {
-        it.each(["Enter", " ", "a", "Tab", "ArrowDown"])("does nothing on %j", (key) => {
+    describe("keys inside the panel", () => {
+        it.each(["Enter", " ", "a", "Tab", "ArrowDown"])("does nothing on %j while idle", (key) => {
+            const { container } = render(<LoadSimulation />);
+
+            fireEvent.keyDown(container.firstElementChild!.firstElementChild!, { key });
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+            expect(screen.getByRole("button", { name: /load videogames simulation/ })).toBeInTheDocument();
+        });
+
+        it("does not read Y or N as anything while idle", () => {
             render(<LoadSimulation />);
 
-            fireEvent.keyDown(panel(), { key });
-
-            expect(panel()).not.toHaveTextContent("simulation not loaded.");
-            expect(loadSimulationAssets).not.toHaveBeenCalled();
+            expect(fireEvent.keyDown(entry(), { key: "y" })).toBe(true);
+            expect(fireEvent.keyDown(entry(), { key: "n" })).toBe(true);
+            expect(readSound()).toBe("off");
+            expect(localStorage.length).toBe(0);
         });
 
         it.each([{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { repeat: true }])(
-            "ignores Y with %o",
-            (modifier) => {
+            "ignores a sound answer pressed with %o",
+            async (modifier) => {
+                const user = userEvent.setup();
                 render(<LoadSimulation />);
+                await user.click(entry());
 
-                fireEvent.keyDown(panel(), { key: "y", ...modifier });
+                fireEvent.keyDown(soundYes(), { key: "y", ...modifier });
 
-                expect(screen.queryByRole("button", { name: "Y, play sound and music" })).toBeNull();
-                expect(panel()).not.toHaveTextContent("start simulation? [Y/n] y");
+                expect(localStorage.length).toBe(0);
+                expect(loadSimulationAssets).not.toHaveBeenCalled();
             },
         );
 
-        it("leaves Escape alone while the start question is being asked", () => {
+        it("takes the keys it uses while asking, so they do not do anything else", async () => {
+            const user = userEvent.setup();
             render(<LoadSimulation />);
+            await user.click(entry());
 
-            const notPrevented = fireEvent.keyDown(panel(), { key: "Escape" });
-
-            expect(notPrevented).toBe(true);
+            expect(fireEvent.keyDown(soundYes(), { key: "Tab" })).toBe(true);
+            expect(fireEvent.keyDown(soundYes(), { key: "n" })).toBe(false);
         });
 
-        it("takes the keys it uses, so they do not do anything else", () => {
+        it("does not listen outside its own panel", async () => {
+            const user = userEvent.setup();
             render(<LoadSimulation />);
-
-            expect(fireEvent.keyDown(panel(), { key: "n" })).toBe(false);
-        });
-
-        it("does not listen outside its own panel", () => {
-            render(<LoadSimulation />);
+            await user.click(entry());
 
             fireEvent.keyDown(document.body, { key: "n" });
 
-            expect(panel()).not.toHaveTextContent("simulation not loaded.");
+            expect(localStorage.length).toBe(0);
+            expect(panel()).toHaveTextContent("sound? [Y/n]");
+        });
+    });
+
+    describe("Enter", () => {
+        beforeEach(() => {
+            writeSound("effects");
+            vi.stubGlobal("IntersectionObserver", RecordingIntersectionObserver);
+        });
+
+        it("starts from the focused button with a single start, and a click does too", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+            scrollTo(true);
+            entry().focus();
+
+            await user.keyboard("{Enter}");
+
+            expect(await screen.findByTestId("host")).toBeInTheDocument();
+            expect(loadSimulationAssets).toHaveBeenCalledOnce();
+        });
+
+        it("starts from Space on the focused button", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+            entry().focus();
+
+            await user.keyboard(" ");
+
+            expect(await screen.findByTestId("host")).toBeInTheDocument();
+        });
+
+        it("starts without focusing the panel, when it is in view and nothing has the focus", async () => {
+            render(<LoadSimulation />);
+            scrollTo(true);
+
+            const notPrevented = pressEnterOnThePage();
+
+            expect(notPrevented).toBe(false);
+            expect(await screen.findByTestId("host")).toBeInTheDocument();
+        });
+
+        it("does not start when the panel has not scrolled into view yet", () => {
+            render(<LoadSimulation />);
+
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("stops listening once the panel has scrolled out of view", () => {
+            render(<LoadSimulation />);
+            scrollTo(true);
+            scrollTo(false);
+
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("does not start when something else has the focus, which keeps its own Enter", () => {
+            render(
+                <>
+                    <a href="#elsewhere">elsewhere</a>
+                    <LoadSimulation />
+                </>,
+            );
+            scrollTo(true);
+            const link = screen.getByRole("link", { name: "elsewhere" });
+            link.focus();
+
+            const notPrevented = fireEvent.keyDown(link, { key: "Enter" });
+
+            expect(notPrevented).toBe(true);
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ["Control", { ctrlKey: true }],
+            ["Meta", { metaKey: true }],
+            ["Alt", { altKey: true }],
+            ["Shift", { shiftKey: true }],
+            ["a repeat", { repeat: true }],
+            ["an IME composition", { isComposing: true }],
+        ])("does not start with %s", (_name, change) => {
+            render(<LoadSimulation />);
+            scrollTo(true);
+
+            fireEvent.keyDown(document.body, { key: "Enter", ...change });
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("does not start for an Enter someone already handled", () => {
+            render(<LoadSimulation />);
+            scrollTo(true);
+            const handle = (event: Event) => event.preventDefault();
+            window.addEventListener("keydown", handle, true);
+
+            pressEnterOnThePage();
+
+            window.removeEventListener("keydown", handle, true);
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("does not start from any other key", () => {
+            render(<LoadSimulation />);
+            scrollTo(true);
+
+            fireEvent.keyDown(document.body, { key: " " });
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
+        });
+
+        it("stops listening for good once started, so a later Enter does nothing", async () => {
+            let resolve: (assets: SimulationAssets) => void = () => {};
+            loadSimulationAssets.mockReturnValue(new Promise((done) => (resolve = done)));
+            render(<LoadSimulation />);
+            scrollTo(true);
+
+            pressEnterOnThePage();
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).toHaveBeenCalledOnce();
+
+            await act(async () => resolve({ SimulationHost: aHost, data: aCollection() }));
+        });
+
+        it("stops listening when the panel goes away", () => {
+            const { unmount } = render(<LoadSimulation />);
+            scrollTo(true);
+
+            unmount();
+            pressEnterOnThePage();
+
+            expect(loadSimulationAssets).not.toHaveBeenCalled();
         });
     });
 
     describe("opening through the Threshold", () => {
+        beforeEach(() => {
+            writeSound("effects");
+        });
+
         it("loads first, then runs the Threshold's way in, and mounts the Simulation in its update", async () => {
             let update = () => {};
             runThreshold.mockImplementation(async (run) => {
                 update = run.update;
             });
-            writeSound("effects");
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await vi.waitFor(() => expect(runThreshold).toHaveBeenCalledOnce());
 
             expect(screen.queryByTestId("host")).toBeNull();
@@ -347,12 +492,58 @@ describe("LoadSimulation", () => {
             expect(screen.getByTestId("host")).toHaveAttribute("data-games", "6");
         });
 
+        it("tells the Simulation it has entered only once the way in has finished", async () => {
+            let finishWayIn = () => {};
+            runThreshold.mockImplementation(
+                ({ update }) =>
+                    new Promise<void>((resolve) => {
+                        update();
+                        finishWayIn = resolve;
+                    }),
+            );
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+
+            expect(await screen.findByTestId("host")).toHaveAttribute("data-entered", "false");
+
+            await act(async () => finishWayIn());
+
+            expect(screen.getByTestId("host")).toHaveAttribute("data-entered", "true");
+        });
+
+        it("does not carry a way in that finishes after the Simulation closed over to the next one", async () => {
+            const finishers: Array<() => void> = [];
+            runThreshold.mockImplementation(
+                ({ update }) =>
+                    new Promise<void>((resolve) => {
+                        update();
+                        finishers.push(resolve);
+                    }),
+            );
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+            await user.click(await screen.findByRole("button", { name: "close" }));
+            await user.click(entry());
+            await screen.findByTestId("host");
+            await act(async () => finishers[0]());
+
+            expect(screen.getByTestId("host")).toHaveAttribute("data-entered", "false");
+
+            await act(async () => finishers[1]());
+
+            expect(screen.getByTestId("host")).toHaveAttribute("data-entered", "true");
+        });
+
         it("tells the Threshold to animate, with the swirl sound, when motion and sound are on", async () => {
             writeSound("effects-and-music");
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await screen.findByTestId("host");
 
             expect(runThreshold.mock.calls[0][0]).toMatchObject({
@@ -367,41 +558,40 @@ describe("LoadSimulation", () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await screen.findByTestId("host");
 
             expect(runThreshold.mock.calls[0][0].soundUrl).toBeUndefined();
         });
 
         it("tells the Threshold not to animate when the Motion Preference is off", async () => {
-            writeSound("effects");
             writeMotion("off");
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await screen.findByTestId("host");
 
             expect(runThreshold.mock.calls[0][0].animated).toBe(false);
         });
 
         it("tells the Threshold not to animate under the operating system's reduced motion", async () => {
-            writeSound("effects");
             stubOsReducedMotion();
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await screen.findByTestId("host");
 
             expect(runThreshold.mock.calls[0][0].animated).toBe(false);
         });
 
         it("tells the Threshold the sound the visitor has just chosen, not the one before", async () => {
+            localStorage.clear();
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.click(soundYes());
             await screen.findByTestId("host");
 
@@ -409,11 +599,10 @@ describe("LoadSimulation", () => {
         });
 
         it("opens on the Status of a Game when given its path", async () => {
-            writeSound("effects");
             const user = userEvent.setup();
             render(<LoadSimulation gamePath="/videogames/console/playstation1/game/final-fantasy-7" />);
 
-            await user.click(startYes());
+            await user.click(entry());
 
             expect(await screen.findByTestId("host")).toHaveAttribute(
                 "data-entry",
@@ -422,13 +611,12 @@ describe("LoadSimulation", () => {
         });
 
         it("does not open for a load answered after the panel went away", async () => {
-            writeSound("effects");
             let resolve: (assets: SimulationAssets) => void = () => {};
             loadSimulationAssets.mockReturnValue(new Promise((done) => (resolve = done)));
             const user = userEvent.setup();
             const { unmount } = render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             unmount();
             await act(async () => resolve({ SimulationHost: aHost, data: aCollection() }));
 
@@ -437,30 +625,46 @@ describe("LoadSimulation", () => {
     });
 
     describe("when the Simulation cannot be loaded", () => {
-        it("prints that it failed, asks the start question again and puts the focus back on its Y", async () => {
+        beforeEach(() => {
             writeSound("effects");
             loadSimulationAssets.mockRejectedValue(new Error("offline"));
+        });
+
+        it("prints that it failed, goes back to idle and puts the focus back on its button", async () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
 
             expect(await screen.findByText("simulation failed to load.")).toBeInTheDocument();
-            expect(startYes()).toBeEnabled();
-            expect(startYes()).toHaveAttribute("aria-expanded", "false");
-            expect(startYes()).toHaveFocus();
+            expect(entry()).toHaveTextContent("press enter to continue");
+            expect(entry()).toHaveFocus();
             expect(runThreshold).not.toHaveBeenCalled();
             expect(screen.queryByTestId("host")).toBeNull();
         });
 
+        it("keeps that one line until the next start, then replaces it", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+            await screen.findByText("simulation failed to load.");
+
+            loadSimulationAssets.mockReturnValue(new Promise(() => {}));
+            await user.click(entry());
+
+            expect(screen.queryByText("simulation failed to load.")).toBeNull();
+            expect(panel()).toHaveTextContent("loading…");
+        });
+
         it("does not print for a failure that arrives after the panel went away", async () => {
-            writeSound("effects");
             let reject: (reason: unknown) => void = () => {};
+            loadSimulationAssets.mockReset();
             loadSimulationAssets.mockReturnValue(new Promise((_done, fail) => (reject = fail)));
             const user = userEvent.setup();
             const { unmount } = render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             unmount();
 
             await expect(act(async () => reject(new Error("late")))).resolves.not.toThrow();
@@ -468,21 +672,19 @@ describe("LoadSimulation", () => {
     });
 
     describe("when the Simulation closes", () => {
-        it("unloads it, returns to its three lines and puts the focus back on the start question's Y", async () => {
+        it("unloads it, is idle again and puts the focus back on its button", async () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.click(soundYes());
             await user.click(await screen.findByRole("button", { name: "close" }));
 
             expect(screen.queryByTestId("host")).toBeNull();
-            expect(panel()).not.toHaveTextContent("loading…");
-            expect(panel()).not.toHaveTextContent("sound?");
-            expect(within(panel()).getAllByRole("button")).toHaveLength(2);
-            expect(startYes()).toBeEnabled();
-            expect(startYes()).toHaveAttribute("aria-expanded", "false");
-            expect(startYes()).toHaveFocus();
+            expect(screen.queryByText("loading…")).toBeNull();
+            expect(screen.queryByText("sound? [Y/n]")).toBeNull();
+            expect(entry()).toHaveTextContent("press enter to continue");
+            expect(entry()).toHaveFocus();
         });
 
         it("can be started again", async () => {
@@ -490,9 +692,9 @@ describe("LoadSimulation", () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             await user.click(await screen.findByRole("button", { name: "close" }));
-            await user.click(startYes());
+            await user.click(entry());
 
             expect(await screen.findByTestId("host")).toBeInTheDocument();
             expect(loadSimulationAssets).toHaveBeenCalledTimes(2);
@@ -505,12 +707,12 @@ describe("LoadSimulation", () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
-            await user.click(startYes());
+            await user.click(entry());
             fireEvent.keyDown(await screen.findByTestId("host"), { key: "n" });
             fireEvent.keyDown(screen.getByTestId("host"), { key: "Escape" });
 
-            expect(panel()).not.toHaveTextContent("simulation not loaded.");
             expect(screen.getByTestId("host")).toBeInTheDocument();
+            expect(readSound()).toBe("effects");
         });
     });
 });

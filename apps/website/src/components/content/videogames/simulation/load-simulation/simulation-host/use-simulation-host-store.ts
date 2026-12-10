@@ -12,6 +12,8 @@ import type { SimulationData, SimulationEntry } from "@/types/simulation/simulat
 export interface SimulationHostProps {
     entry: SimulationEntry;
     data: SimulationData;
+    /** The Threshold's way in has finished: the Prelude starts only then, so it never overlaps the swirl sound. */
+    entered: boolean;
     onClosed: () => void;
 }
 
@@ -35,12 +37,13 @@ const getServerSnapshot = () => false;
 
 /**
  * The Simulation, already open: the entry panel loads its code and data and mounts this inside the Threshold's way
- * in. It owns the history entry, the inert page behind it, the soundtrack and the rain pause, and runs the
+ * in, then tells it when the way in has finished. It owns the history entry, the inert page behind it, the soundtrack and the rain pause, and runs the
  * Threshold's way out once a screen has asked to leave and the windows have collapsed.
  */
 export const useSimulationHostStore = ({
     entry,
     data,
+    entered,
     onClosed,
 }: SimulationHostProps): ComponentStore<SimulationHostState, SimulationHostEffects> => {
     const router = useRouter();
@@ -73,7 +76,7 @@ export const useSimulationHostStore = ({
         latest.current = { finish, animated, destination };
     });
 
-    useSoundtrack(preludeUrl, true);
+    useSoundtrack(preludeUrl, entered);
 
     useEffect(() => requestMatrixRainPause(), []);
 
