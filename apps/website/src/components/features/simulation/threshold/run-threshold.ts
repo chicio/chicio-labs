@@ -18,6 +18,13 @@ export const thresholdAttribute = "data-threshold";
 
 const crossfade = "crossfade";
 
+/**
+ * A browser runs the update once it has captured the old page, which takes a rendered frame, normally a few
+ * milliseconds. If none has come by then, the update runs anyway: a page that is not painting must not leave the
+ * panel waiting on the swap forever.
+ */
+const updateGraceMs = 1000;
+
 /** The run that set the attribute last: only it may take the attribute off, so an earlier run cannot clear a later one. */
 let latestRun: symbol | null = null;
 
@@ -31,12 +38,31 @@ const perform = async ({ direction, animated, soundUrl, update }: ThresholdRun):
     const run = Symbol(direction);
     let stopSound = () => {};
     let over = false;
+    let updated = false;
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+
+    const updateOnce = () => {
+        clearTimeout(watchdog);
+
+        if (!updated) {
+            updated = true;
+            update();
+        }
+    };
 
     latestRun = run;
     root.setAttribute(thresholdAttribute, animated ? direction : crossfade);
 
     try {
-        const transition = document.startViewTransition(update);
+        const transition = document.startViewTransition(updateOnce);
+
+        watchdog = setTimeout(() => {
+            try {
+                updateOnce();
+            } catch (error) {
+                console.error("The Threshold could not swap the page.", error);
+            }
+        }, updateGraceMs);
 
         transition.ready.then(
             () => {
@@ -51,6 +77,7 @@ const perform = async ({ direction, animated, soundUrl, update }: ThresholdRun):
         await transition.finished;
     } finally {
         over = true;
+        clearTimeout(watchdog);
 
         if (latestRun === run) {
             latestRun = null;

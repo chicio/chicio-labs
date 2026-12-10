@@ -159,6 +159,114 @@ describe("runThreshold", () => {
             }
         });
 
+        describe("a browser that does not run the update", () => {
+            const stubSilentTransition = () => {
+                let callBrowserUpdate = () => {};
+                let finish = () => {};
+                const finished = new Promise<void>((resolve) => {
+                    finish = resolve;
+                });
+
+                Object.defineProperty(document, "startViewTransition", {
+                    value: (update: () => void) => {
+                        callBrowserUpdate = update;
+                        return { ready: Promise.resolve(), finished, updateCallbackDone: Promise.resolve() };
+                    },
+                    configurable: true,
+                });
+
+                return { callBrowserUpdate: () => callBrowserUpdate(), finish };
+            };
+
+            beforeEach(() => {
+                vi.useFakeTimers();
+            });
+
+            afterEach(() => {
+                vi.useRealTimers();
+            });
+
+            it("waits a second for the browser before it runs the update itself", async () => {
+                const { finish } = stubSilentTransition();
+                const update = vi.fn();
+
+                const run = runThreshold({ direction: "in", animated: true, update });
+                await vi.advanceTimersByTimeAsync(999);
+
+                expect(update).not.toHaveBeenCalled();
+
+                await vi.advanceTimersByTimeAsync(1);
+
+                expect(update).toHaveBeenCalledOnce();
+
+                finish();
+                await run;
+            });
+
+            it("does not run the update a second time when the browser comes round to it late", async () => {
+                const { callBrowserUpdate, finish } = stubSilentTransition();
+                const update = vi.fn();
+
+                const run = runThreshold({ direction: "in", animated: true, update });
+                await vi.advanceTimersByTimeAsync(1000);
+                callBrowserUpdate();
+                finish();
+                await run;
+
+                expect(update).toHaveBeenCalledOnce();
+            });
+
+            it("never runs the update itself once the browser has run it", async () => {
+                const { callBrowserUpdate, finish } = stubSilentTransition();
+                const update = vi.fn();
+
+                const run = runThreshold({ direction: "in", animated: true, update });
+                await vi.advanceTimersByTimeAsync(10);
+                callBrowserUpdate();
+                await vi.advanceTimersByTimeAsync(5000);
+
+                expect(update).toHaveBeenCalledOnce();
+                expect(vi.getTimerCount()).toBe(0);
+
+                finish();
+                await run;
+            });
+
+            it("lets nothing run the update once the transition is over", async () => {
+                const { finish } = stubSilentTransition();
+                const update = vi.fn();
+
+                const run = runThreshold({ direction: "in", animated: true, update });
+                finish();
+                await run;
+
+                expect(vi.getTimerCount()).toBe(0);
+
+                await vi.advanceTimersByTimeAsync(5000);
+
+                expect(update).not.toHaveBeenCalled();
+            });
+
+            it("logs a failing update it ran itself, and the run still ends", async () => {
+                const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+                const { finish } = stubSilentTransition();
+                const update = vi.fn(() => {
+                    throw new Error("boom");
+                });
+
+                const run = runThreshold({ direction: "in", animated: true, update });
+                await vi.advanceTimersByTimeAsync(1000);
+
+                expect(logged).toHaveBeenCalledOnce();
+                expect(logged.mock.calls[0][1]).toEqual(new Error("boom"));
+
+                finish();
+                await expect(run).resolves.toBeUndefined();
+                expect(attributeValue()).toBeNull();
+                logged.mockRestore();
+            });
+        });
+
         describe("two overlapping runs", () => {
             const stubControlledTransitions = () => {
                 const finishers: Array<() => void> = [];
