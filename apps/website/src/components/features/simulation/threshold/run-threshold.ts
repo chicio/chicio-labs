@@ -18,21 +18,21 @@ export const thresholdAttribute = "data-threshold";
 
 const crossfade = "crossfade";
 
-/**
- * Runs one direction of the Threshold around `update`: the browser's View Transition, scoped to this run by an
- * attribute on `<html>` that is gone again once the transition has finished, however it ended. A browser without
- * View Transitions swaps at once, with no animation.
- */
-export const runThreshold = async ({ direction, animated, soundUrl, update }: ThresholdRun): Promise<void> => {
+/** The run that set the attribute last: only it may take the attribute off, so an earlier run cannot clear a later one. */
+let latestRun: symbol | null = null;
+
+const perform = async ({ direction, animated, soundUrl, update }: ThresholdRun): Promise<void> => {
     if (typeof document.startViewTransition !== "function") {
         update();
         return;
     }
 
     const root = document.documentElement;
+    const run = Symbol(direction);
     let stopSound = () => {};
     let over = false;
 
+    latestRun = run;
     root.setAttribute(thresholdAttribute, animated ? direction : crossfade);
 
     try {
@@ -46,11 +46,31 @@ export const runThreshold = async ({ direction, animated, soundUrl, update }: Th
             },
             () => {},
         );
+        transition.updateCallbackDone.catch(() => {});
 
         await transition.finished;
     } finally {
         over = true;
-        root.removeAttribute(thresholdAttribute);
+
+        if (latestRun === run) {
+            latestRun = null;
+            root.removeAttribute(thresholdAttribute);
+        }
+
         stopSound();
+    }
+};
+
+/**
+ * Runs one direction of the Threshold around `update`: the browser's View Transition, scoped to this run by an
+ * attribute on `<html>` that is gone again once the last overlapping run has finished, however it ended. A browser
+ * without View Transitions swaps at once, with no animation. The promise never rejects: a failing `update` is
+ * logged, so a caller that does not await it leaves no unhandled rejection behind.
+ */
+export const runThreshold = async (run: ThresholdRun): Promise<void> => {
+    try {
+        await perform(run);
+    } catch (error) {
+        console.error("The Threshold could not swap the page.", error);
     }
 };

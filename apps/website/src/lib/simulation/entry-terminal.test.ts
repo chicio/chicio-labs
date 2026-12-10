@@ -3,19 +3,26 @@ import {
     entryTerminalKeyEvent,
     entryTerminalStep,
     initialEntryTerminalState,
+    shouldStartOnEnter,
+    type EntryEnterContext,
+    type EntryEnterKey,
     type EntryTerminalEvent,
     type EntryTerminalState,
 } from "./entry-terminal";
 
-const asking: EntryTerminalState = initialEntryTerminalState;
-const askingSound: EntryTerminalState = { stage: "sound", lines: ["start simulation? [Y/n] y"] };
-const loading: EntryTerminalState = { stage: "loading", lines: ["start simulation? [Y/n] y", "loading…"] };
-const open: EntryTerminalState = { stage: "open", lines: ["start simulation? [Y/n] y", "loading…"] };
+const idle: EntryTerminalState = initialEntryTerminalState;
+const failed: EntryTerminalState = { stage: "idle", line: "simulation failed to load." };
+const askingSound: EntryTerminalState = { stage: "sound", line: "sound? [Y/n]" };
+const loading: EntryTerminalState = { stage: "loading", line: "loading…" };
+const open: EntryTerminalState = { stage: "open", line: "loading…" };
+
+const allStates = [idle, failed, askingSound, loading, open];
 
 const allEvents: EntryTerminalEvent[] = [
-    { type: "yes", soundChosen: true },
-    { type: "yes", soundChosen: false },
-    { type: "no" },
+    { type: "start", soundChosen: true },
+    { type: "start", soundChosen: false },
+    { type: "answer", answer: "effects-and-music" },
+    { type: "answer", answer: "off" },
     { type: "escape" },
     { type: "loaded" },
     { type: "failed" },
@@ -24,73 +31,52 @@ const allEvents: EntryTerminalEvent[] = [
 
 describe("entry terminal", () => {
     describe("entryTerminalStep", () => {
-        it("starts asking whether to start, with nothing printed", () => {
-            expect(initialEntryTerminalState).toEqual({ stage: "start", lines: [] });
+        it("starts idle, with nothing printed", () => {
+            expect(initialEntryTerminalState).toEqual({ stage: "idle", line: null });
         });
 
-        describe("yes to starting", () => {
+        describe("start", () => {
             it("asks the sound question when the Sound Preference is unchosen, writing nothing yet", () => {
-                const result = entryTerminalStep(asking, { type: "yes", soundChosen: false });
+                const result = entryTerminalStep(idle, { type: "start", soundChosen: false });
 
-                expect(result.state).toEqual({ stage: "sound", lines: ["start simulation? [Y/n] y"] });
+                expect(result.state).toEqual({ stage: "sound", line: "sound? [Y/n]" });
                 expect(result.write).toBeNull();
             });
 
             it("goes straight to loading when the Sound Preference is already chosen", () => {
-                const result = entryTerminalStep(asking, { type: "yes", soundChosen: true });
+                const result = entryTerminalStep(idle, { type: "start", soundChosen: true });
 
-                expect(result.state).toEqual({ stage: "loading", lines: ["start simulation? [Y/n] y", "loading…"] });
-                expect(result.write).toBeNull();
-            });
-        });
-
-        describe("no to starting", () => {
-            it("prints that nothing was loaded and asks again", () => {
-                const result = entryTerminalStep(asking, { type: "no" });
-
-                expect(result.state).toEqual({
-                    stage: "start",
-                    lines: ["start simulation? [Y/n] n", "simulation not loaded."],
-                });
+                expect(result.state).toEqual({ stage: "loading", line: "loading…" });
                 expect(result.write).toBeNull();
             });
 
-            it("keeps what an earlier refusal printed", () => {
-                const once = entryTerminalStep(asking, { type: "no" }).state;
-                const twice = entryTerminalStep(once, { type: "no" }).state;
+            it("replaces the line a failed start left, instead of piling up", () => {
+                const result = entryTerminalStep(failed, { type: "start", soundChosen: true });
 
-                expect(twice.lines).toHaveLength(4);
-                expect(twice.lines.slice(0, 2)).toEqual(once.lines);
+                expect(result.state).toEqual({ stage: "loading", line: "loading…" });
             });
         });
 
         describe("the sound question", () => {
-            it("writes effects-and-music on yes and moves on to loading", () => {
-                const result = entryTerminalStep(askingSound, { type: "yes", soundChosen: false });
+            it("writes effects-and-music on a yes answer and moves on to loading", () => {
+                const result = entryTerminalStep(askingSound, { type: "answer", answer: "effects-and-music" });
 
                 expect(result.write).toBe("effects-and-music");
-                expect(result.state).toEqual({
-                    stage: "loading",
-                    lines: ["start simulation? [Y/n] y", "sound? [Y/n] y", "loading…"],
-                });
+                expect(result.state).toEqual({ stage: "loading", line: "loading…" });
             });
 
-            it("writes off on no and moves on to loading", () => {
-                const result = entryTerminalStep(askingSound, { type: "no" });
+            it("writes off on a no answer and moves on to loading", () => {
+                const result = entryTerminalStep(askingSound, { type: "answer", answer: "off" });
 
                 expect(result.write).toBe("off");
-                expect(result.state).toEqual({
-                    stage: "loading",
-                    lines: ["start simulation? [Y/n] y", "sound? [Y/n] n", "loading…"],
-                });
+                expect(result.state).toEqual({ stage: "loading", line: "loading…" });
             });
 
-            it("goes back to the start question on Esc and writes nothing", () => {
+            it("goes back to idle on Esc, printing nothing and writing nothing", () => {
                 const result = entryTerminalStep(askingSound, { type: "escape" });
 
                 expect(result.write).toBeNull();
-                expect(result.state.stage).toBe("start");
-                expect(result.state.lines).toEqual(["start simulation? [Y/n] y", "sound? [Y/n] ^C"]);
+                expect(result.state).toEqual({ stage: "idle", line: null });
             });
         });
 
@@ -98,23 +84,20 @@ describe("entry terminal", () => {
             it("opens once loaded", () => {
                 const result = entryTerminalStep(loading, { type: "loaded" });
 
-                expect(result.state).toEqual({ stage: "open", lines: loading.lines });
+                expect(result.state.stage).toBe("open");
                 expect(result.write).toBeNull();
             });
 
-            it("prints that it failed and asks the start question again", () => {
+            it("prints that it failed and goes back to idle, so the visitor can try again", () => {
                 const result = entryTerminalStep(loading, { type: "failed" });
 
-                expect(result.state).toEqual({
-                    stage: "start",
-                    lines: [...loading.lines, "simulation failed to load."],
-                });
+                expect(result.state).toEqual({ stage: "idle", line: "simulation failed to load." });
                 expect(result.write).toBeNull();
             });
         });
 
         describe("closed", () => {
-            it.each([asking, askingSound, loading, open])("returns to the initial state from $stage", (from) => {
+            it.each(allStates)("returns to the initial state from $stage", (from) => {
                 expect(entryTerminalStep(from, { type: "closed" })).toEqual({
                     state: initialEntryTerminalState,
                     write: null,
@@ -124,17 +107,19 @@ describe("entry terminal", () => {
 
         describe("events that mean nothing in a stage", () => {
             it.each([
-                ["escape", asking, { type: "escape" } as const],
-                ["loaded", asking, { type: "loaded" } as const],
-                ["failed", asking, { type: "failed" } as const],
+                ["escape", idle, { type: "escape" } as const],
+                ["loaded", idle, { type: "loaded" } as const],
+                ["failed", idle, { type: "failed" } as const],
+                ["answer", idle, { type: "answer", answer: "off" } as const],
+                ["start", askingSound, { type: "start", soundChosen: true } as const],
                 ["loaded", askingSound, { type: "loaded" } as const],
                 ["failed", askingSound, { type: "failed" } as const],
-                ["yes", loading, { type: "yes", soundChosen: false } as const],
-                ["no", loading, { type: "no" } as const],
+                ["start", loading, { type: "start", soundChosen: false } as const],
+                ["answer", loading, { type: "answer", answer: "off" } as const],
                 ["escape", loading, { type: "escape" } as const],
                 ["failed", open, { type: "failed" } as const],
-                ["yes", open, { type: "yes", soundChosen: false } as const],
-                ["no", open, { type: "no" } as const],
+                ["start", open, { type: "start", soundChosen: false } as const],
+                ["answer", open, { type: "answer", answer: "effects-and-music" } as const],
                 ["escape", open, { type: "escape" } as const],
                 ["loaded", open, { type: "loaded" } as const],
             ])("%s leaves %o as it is", (_name, state, event) => {
@@ -145,42 +130,118 @@ describe("entry terminal", () => {
             });
         });
 
-        it("writes the Sound Preference only on an answer to the sound question", () => {
-            const stages = [asking, askingSound, loading, open];
-            const writers = stages.flatMap((state) =>
-                allEvents
-                    .filter((event) => entryTerminalStep(state, event).write !== null)
-                    .map((event) => `${state.stage}:${event.type}`),
-            );
+        describe("properties", () => {
+            it("writes the Sound Preference only on an answer to the sound question", () => {
+                const writers = allStates.flatMap((state) =>
+                    allEvents
+                        .filter((event) => entryTerminalStep(state, event).write !== null)
+                        .map((event) => `${state.stage}:${event.type}`),
+                );
 
-            expect(writers).toEqual(["sound:yes", "sound:yes", "sound:no"]);
-        });
+                expect(writers).toEqual(["sound:answer", "sound:answer"]);
+            });
 
-        it("never mutates the state it is given", () => {
-            const before = structuredClone(asking);
+            it("asks the sound question exactly when the Sound Preference is unchosen", () => {
+                for (const soundChosen of [true, false]) {
+                    const { state } = entryTerminalStep(idle, { type: "start", soundChosen });
 
-            entryTerminalStep(asking, { type: "no" });
+                    expect(state.stage === "sound").toBe(!soundChosen);
+                }
+            });
 
-            expect(asking).toEqual(before);
+            it("reaches only five states, each with at most the one line, whatever the events", () => {
+                const reachable = new Set<EntryTerminalState>([idle]);
+                const frontier = [idle];
+
+                while (frontier.length > 0) {
+                    const from = frontier.pop()!;
+
+                    for (const event of allEvents) {
+                        const { state } = entryTerminalStep(from, event);
+
+                        if (![...reachable].some((seen) => seen.stage === state.stage && seen.line === state.line)) {
+                            reachable.add(state);
+                            frontier.push(state);
+                        }
+                    }
+                }
+
+                expect([...reachable].map(({ stage, line }) => `${stage}:${line}`).sort()).toEqual([
+                    "idle:null",
+                    "idle:simulation failed to load.",
+                    "loading:loading…",
+                    "open:loading…",
+                    "sound:sound? [Y/n]",
+                ]);
+            });
+
+            it("never mutates the state it is given", () => {
+                const before = structuredClone(askingSound);
+
+                entryTerminalStep(askingSound, { type: "answer", answer: "off" });
+
+                expect(askingSound).toEqual(before);
+            });
         });
     });
 
     describe("entryTerminalKeyEvent", () => {
-        it.each(["y", "Y"])("reads %s as yes, carrying whether the Sound Preference is chosen", (key) => {
-            expect(entryTerminalKeyEvent(key, true)).toEqual({ type: "yes", soundChosen: true });
-            expect(entryTerminalKeyEvent(key, false)).toEqual({ type: "yes", soundChosen: false });
+        it.each(["y", "Y"])("reads %s as a yes answer", (key) => {
+            expect(entryTerminalKeyEvent(key)).toEqual({ type: "answer", answer: "effects-and-music" });
         });
 
-        it.each(["n", "N"])("reads %s as no", (key) => {
-            expect(entryTerminalKeyEvent(key, false)).toEqual({ type: "no" });
+        it.each(["n", "N"])("reads %s as a no answer", (key) => {
+            expect(entryTerminalKeyEvent(key)).toEqual({ type: "answer", answer: "off" });
         });
 
         it("reads Escape as escape", () => {
-            expect(entryTerminalKeyEvent("Escape", false)).toEqual({ type: "escape" });
+            expect(entryTerminalKeyEvent("Escape")).toEqual({ type: "escape" });
         });
 
         it.each(["Enter", " ", "Tab", "a", "ArrowDown", "yes", ""])("reads %j as nothing", (key) => {
-            expect(entryTerminalKeyEvent(key, false)).toBeNull();
+            expect(entryTerminalKeyEvent(key)).toBeNull();
+        });
+    });
+
+    describe("shouldStartOnEnter", () => {
+        const plainEnter: EntryEnterKey = {
+            key: "Enter",
+            ctrlKey: false,
+            metaKey: false,
+            altKey: false,
+            shiftKey: false,
+            repeat: false,
+            isComposing: false,
+            defaultPrevented: false,
+        };
+        const waiting: EntryEnterContext = { focus: "page", idle: true, inView: true };
+
+        it.each(["page", "panel"] as const)("starts on a plain Enter with the focus on the %s", (focus) => {
+            expect(shouldStartOnEnter(plainEnter, { ...waiting, focus })).toBe(true);
+        });
+
+        it("leaves Enter to whatever else has the focus", () => {
+            expect(shouldStartOnEnter(plainEnter, { ...waiting, focus: "elsewhere" })).toBe(false);
+        });
+
+        it.each([
+            ["another key", { key: " " }],
+            ["Control", { ctrlKey: true }],
+            ["Meta", { metaKey: true }],
+            ["Alt", { altKey: true }],
+            ["Shift", { shiftKey: true }],
+            ["a repeat", { repeat: true }],
+            ["an IME composition", { isComposing: true }],
+            ["an event someone already handled", { defaultPrevented: true }],
+        ] as const)("does not start on %s", (_name, change) => {
+            expect(shouldStartOnEnter({ ...plainEnter, ...change }, waiting)).toBe(false);
+        });
+
+        it.each([
+            ["the panel is not idle", { idle: false }],
+            ["the panel is out of view", { inView: false }],
+        ] as const)("does not start when %s", (_name, change) => {
+            expect(shouldStartOnEnter(plainEnter, { ...waiting, ...change })).toBe(false);
         });
     });
 });

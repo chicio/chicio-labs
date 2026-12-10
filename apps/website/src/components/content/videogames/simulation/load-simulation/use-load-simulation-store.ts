@@ -9,6 +9,8 @@ import {
     entryTerminalKeyEvent,
     entryTerminalStep,
     initialEntryTerminalState,
+    shouldStartOnEnter,
+    type EntryEnterContext,
     type EntryTerminalEvent,
 } from "@/lib/simulation/entry-terminal";
 import { getOsReducedMotion, subscribeOsReducedMotion } from "@/lib/threshold/os-reduced-motion";
@@ -22,26 +24,26 @@ export interface LoadSimulationProps {
 
 interface LoadSimulationState {
     entry: SimulationEntry;
-    caption: string;
-    captionId: string;
-    lines: string[];
-    startActive: boolean;
+    line: string | null;
+    idle: boolean;
     soundActive: boolean;
-    expanded: boolean;
     motionEnabled: boolean;
+    commandId: string;
+    hintId: string;
+    /** The Threshold's way in has finished: the Simulation, already mounted inside it, can start its Prelude. */
+    entered: boolean;
     assets: SimulationAssets | null;
 }
 
 interface LoadSimulationEffects {
     setContainerEl: (el: HTMLDivElement | null) => void;
     handleKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
-    handleYes: () => void;
-    handleNo: () => void;
+    handleStart: () => void;
+    handleSoundYes: () => void;
+    handleSoundNo: () => void;
     handleClosed: () => void;
 }
 
-const menuCaption = "Browse the collection as a Final Fantasy VII menu";
-const gameCaption = "See this Game in a Final Fantasy VII menu";
 const swirlSoundUrl = "/media/audio/final-fantasy-7-battle-swirl.mp3";
 
 const getServerSnapshot = () => false;
@@ -52,18 +54,23 @@ export const useLoadSimulationStore = ({
     const motionEnabled = useMotionStore();
     const osReducedMotion = useSyncExternalStore(subscribeOsReducedMotion, getOsReducedMotion, getServerSnapshot);
     const soundLevel = useSoundStore();
-    const captionId = useId();
+    const commandId = useId();
+    const hintId = useId();
     const [terminal, setTerminal] = useState(initialEntryTerminalState);
     const [assets, setAssets] = useState<SimulationAssets | null>(null);
+    const [entered, setEntered] = useState(false);
+    const [inView, setInView] = useState(false);
     const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
     const current = useRef(terminal);
+    const wayIn = useRef(0);
 
-    const { stage, lines } = terminal;
+    const { stage, line } = terminal;
+    const idle = stage === "idle";
     const animated = motionEnabled && !osReducedMotion;
     const soundOn = soundLevel !== "off";
 
     const focusPrompt = (name: "start" | "sound") =>
-        containerEl?.querySelector<HTMLElement>(`[data-prompt="${name}"] button`)?.focus();
+        containerEl?.querySelector<HTMLElement>(`[data-prompt="${name}"]${name === "sound" ? " button" : ""}`)?.focus();
 
     const send = (event: EntryTerminalEvent): boolean => {
         const step = entryTerminalStep(current.current, event);
@@ -94,11 +101,54 @@ export const useLoadSimulationStore = ({
         return handled;
     };
 
-    const latest = useRef({ animated, soundOn, send, sendThenFocusStart, focusPrompt });
+    const start = () => send({ type: "start", soundChosen: hasChosenSound() });
+
+    const focusContext = (): EntryEnterContext["focus"] => {
+        const active = document.activeElement;
+
+        if (!active || active === document.body || active === document.documentElement) {
+            return "page";
+        }
+
+        return containerEl?.contains(active) ? "panel" : "elsewhere";
+    };
+
+    const latest = useRef({ animated, soundOn, send, sendThenFocusStart, focusPrompt, start, focusContext });
 
     useEffect(() => {
-        latest.current = { animated, soundOn, send, sendThenFocusStart, focusPrompt };
+        latest.current = { animated, soundOn, send, sendThenFocusStart, focusPrompt, start, focusContext };
     });
+
+    useEffect(() => {
+        if (!containerEl) {
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            setInView(entries.at(-1)?.isIntersecting === true);
+        });
+
+        observer.observe(containerEl);
+
+        return () => observer.disconnect();
+    }, [containerEl]);
+
+    useEffect(() => {
+        if (!idle || !inView) {
+            return;
+        }
+
+        const handleDocumentKeyDown = (event: globalThis.KeyboardEvent) => {
+            if (shouldStartOnEnter(event, { focus: latest.current.focusContext(), idle: true, inView: true })) {
+                event.preventDefault();
+                latest.current.start();
+            }
+        };
+
+        document.addEventListener("keydown", handleDocumentKeyDown);
+
+        return () => document.removeEventListener("keydown", handleDocumentKeyDown);
+    }, [idle, inView]);
 
     useEffect(() => {
         if (stage === "sound") {
@@ -119,6 +169,8 @@ export const useLoadSimulationStore = ({
                     return;
                 }
 
+                const run = ++wayIn.current;
+
                 void runThreshold({
                     direction: "in",
                     animated: latest.current.animated,
@@ -128,6 +180,10 @@ export const useLoadSimulationStore = ({
                             latest.current.send({ type: "loaded" });
                             setAssets(loaded);
                         }),
+                }).then(() => {
+                    if (wayIn.current === run) {
+                        setEntered(true);
+                    }
                 });
             },
             () => {
@@ -142,16 +198,20 @@ export const useLoadSimulationStore = ({
         };
     }, [stage]);
 
-    const handleYes = () => {
-        send({ type: "yes", soundChosen: hasChosenSound() });
+    const handleStart = () => {
+        start();
     };
 
-    const handleNo = () => {
-        send({ type: "no" });
+    const handleSoundYes = () => {
+        send({ type: "answer", answer: "effects-and-music" });
+    };
+
+    const handleSoundNo = () => {
+        send({ type: "answer", answer: "off" });
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        const keyEvent = entryTerminalKeyEvent(event.key, hasChosenSound());
+        const keyEvent = entryTerminalKeyEvent(event.key);
 
         if (!keyEvent || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
             return;
@@ -165,8 +225,10 @@ export const useLoadSimulationStore = ({
     };
 
     const handleClosed = () => {
+        wayIn.current += 1;
         flushSync(() => {
             setAssets(null);
+            setEntered(false);
             send({ type: "closed" });
         });
         focusPrompt("start");
@@ -175,15 +237,15 @@ export const useLoadSimulationStore = ({
     return {
         state: {
             entry: gamePath ? { kind: "game", gamePath } : { kind: "main" },
-            caption: gamePath ? gameCaption : menuCaption,
-            captionId,
-            lines,
-            startActive: stage === "start",
+            line,
+            idle,
             soundActive: stage === "sound",
-            expanded: stage === "loading" || stage === "open",
             motionEnabled,
+            commandId,
+            hintId,
+            entered,
             assets,
         },
-        effects: { setContainerEl, handleKeyDown, handleYes, handleNo, handleClosed },
+        effects: { setContainerEl, handleKeyDown, handleStart, handleSoundYes, handleSoundNo, handleClosed },
     };
 };

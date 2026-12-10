@@ -33,9 +33,12 @@ vi.mock("./simulation-screens", () => ({
     ),
 }));
 
-const renderHost = (entry: { kind: "main" } | { kind: "game"; gamePath: string } = { kind: "main" }) => {
+const renderHost = (
+    entry: { kind: "main" } | { kind: "game"; gamePath: string } = { kind: "main" },
+    entered = true,
+) => {
     const onClosed = vi.fn();
-    const result = render(<SimulationHost entry={entry} data={aCollection()} onClosed={onClosed} />);
+    const result = render(<SimulationHost entry={entry} data={aCollection()} entered={entered} onClosed={onClosed} />);
 
     return { onClosed, user: userEvent.setup(), ...result };
 };
@@ -116,15 +119,25 @@ describe("SimulationHost", () => {
         it("pushes exactly one history entry for the same URL, even when effects run twice", () => {
             render(
                 <StrictMode>
-                    <SimulationHost entry={{ kind: "main" }} data={aCollection()} onClosed={vi.fn()} />
+                    <SimulationHost entry={{ kind: "main" }} data={aCollection()} entered onClosed={vi.fn()} />
                 </StrictMode>,
             );
 
             expect(pushState).toHaveBeenCalledExactlyOnceWith(null, "", window.location.href);
         });
 
-        it("plays the Prelude from the moment it is open", () => {
-            renderHost();
+        it("plays the Prelude once the Threshold's way in has finished", () => {
+            renderHost({ kind: "main" }, true);
+
+            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
+        });
+
+        it("holds the Prelude back while the Threshold's way in is still running, then starts it", () => {
+            const { rerender } = renderHost({ kind: "main" }, false);
+
+            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", false);
+
+            rerender(<SimulationHost entry={{ kind: "main" }} data={aCollection()} entered onClosed={vi.fn()} />);
 
             expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
         });

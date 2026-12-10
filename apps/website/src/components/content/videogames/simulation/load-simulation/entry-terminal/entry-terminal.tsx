@@ -1,74 +1,71 @@
 import { FC, KeyboardEvent } from "react";
-import { startQuestion, soundQuestion } from "@/lib/simulation/entry-terminal";
-import { EntryTerminalPrompt } from "./entry-terminal-prompt";
+import { Cursor } from "matrix-design-system";
+import { EntryTerminalSoundAnswer } from "./entry-terminal-sound-answer";
 
 export interface EntryTerminalProps {
-    caption: string;
-    /** What the terminal has printed under its fixed lines. */
-    lines: string[];
-    startActive: boolean;
+    /** The one status or question line under the command, or null. */
+    line: string | null;
+    /** The panel waits for its Enter: it is one button, with the hint under the command. */
+    idle: boolean;
     soundActive: boolean;
-    /** True while the Simulation loads or is open: the start question's Y then reports it expanded. */
-    expanded: boolean;
     motionEnabled: boolean;
-    captionId: string;
+    commandId: string;
+    hintId: string;
     handleKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void;
-    handleYes: () => void;
-    handleNo: () => void;
+    handleStart: () => void;
+    handleSoundYes: () => void;
+    handleSoundNo: () => void;
 }
 
+const commandLine = "> load videogames simulation";
+const lineRowClassName = "flex flex-wrap items-center gap-x-4 px-3";
+const lineClassName = "text-accent font-mono text-lg text-shadow-sm";
+
 export const EntryTerminal: FC<EntryTerminalProps> = ({
-    caption,
-    lines,
-    startActive,
+    line,
+    idle,
     soundActive,
-    expanded,
     motionEnabled,
-    captionId,
+    commandId,
+    hintId,
     handleKeyDown,
-    handleYes,
-    handleNo,
+    handleStart,
+    handleSoundYes,
+    handleSoundNo,
 }) => (
     <div
-        role="group"
-        aria-label="load videogames simulation"
-        aria-describedby={captionId}
+        role={idle ? undefined : "group"}
+        aria-label={idle ? undefined : "load videogames simulation"}
         onKeyDown={handleKeyDown}
-        className="glow-border text-primary-text flex w-full flex-col gap-1 p-3 shadow-lg"
+        className="glow-border text-primary-text flex w-full flex-col shadow-lg"
     >
-        <span className="text-accent font-mono text-lg text-shadow-sm">{"> load videogames simulation"}</span>
-        <span id={captionId} className="text-primary-text/60 font-mono text-xs">
-            {caption}
-        </span>
-        <EntryTerminalPrompt
-            name="start"
-            question={startQuestion}
-            yesLabel="Y, start the simulation"
-            noLabel="n, not now"
-            active={startActive}
-            expanded={expanded}
-            motionEnabled={motionEnabled}
-            onYes={handleYes}
-            onNo={handleNo}
-        />
-        <div aria-live="polite" className="flex flex-col gap-1">
-            {lines.map((line, index) => (
-                <span key={`${index}-${line}`} className="text-accent font-mono text-lg text-shadow-sm">
-                    {line}
+        {idle ? (
+            <button
+                type="button"
+                data-prompt="start"
+                aria-labelledby={commandId}
+                aria-describedby={hintId}
+                onClick={handleStart}
+                className="focus-visible:outline-accent flex w-full cursor-pointer flex-col gap-1 p-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+                <span id={commandId} className={lineClassName}>
+                    {commandLine}
                 </span>
-            ))}
-        </div>
-        {soundActive && (
-            <EntryTerminalPrompt
-                name="sound"
-                question={soundQuestion}
-                yesLabel="Y, play sound and music"
-                noLabel="n, stay silent"
-                active
-                motionEnabled={motionEnabled}
-                onYes={handleYes}
-                onNo={handleNo}
-            />
+                <span id={hintId} className="text-primary-text/60 font-mono text-xs">
+                    <span className="[@media(hover:none)_and_(pointer:coarse)]:hidden">press enter to continue</span>
+                    <span className="hidden [@media(hover:none)_and_(pointer:coarse)]:inline">tap to continue</span>
+                    {motionEnabled ? <Cursor /> : <span>_</span>}
+                </span>
+            </button>
+        ) : (
+            <span className={`${lineClassName} px-3 pt-3 pb-1`}>{commandLine}</span>
         )}
+        <div className={line ? `${lineRowClassName} pb-3` : lineRowClassName}>
+            <span aria-live="polite" className={lineClassName}>
+                {line}
+                {soundActive && (motionEnabled ? <Cursor /> : <span>_</span>)}
+            </span>
+            {soundActive && <EntryTerminalSoundAnswer onYes={handleSoundYes} onNo={handleSoundNo} />}
+        </div>
     </div>
 );
