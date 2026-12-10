@@ -32,6 +32,7 @@ const collection = (): SimulationData => {
             aGame({
                 title: "Tetris",
                 path: "/g/tetris",
+                image: "/media/tetris.jpg",
                 console: "Game Boy",
                 releaseYear: "1989",
                 developer: "Elorg",
@@ -40,6 +41,7 @@ const collection = (): SimulationData => {
             aGame({
                 title: "Final Fantasy IX",
                 path: "/g/ff9",
+                image: "/media/ff9.jpg",
                 console: "PlayStation 1",
                 releaseYear: "2000",
                 developer: "Square",
@@ -48,6 +50,7 @@ const collection = (): SimulationData => {
             aGame({
                 title: "Final Fantasy VII",
                 path: "/g/ff7",
+                image: "/media/ff7.jpg",
                 console: "PlayStation 1",
                 releaseYear: "1997",
                 developer: "SquareSoft",
@@ -58,6 +61,7 @@ const collection = (): SimulationData => {
             aGame({
                 title: "Mario Odyssey",
                 path: "/g/mario",
+                image: "/media/mario.jpg",
                 console: "Switch",
                 releaseYear: "2017",
                 developer: "Nintendo",
@@ -110,6 +114,13 @@ const consoleCard = (name: string) => {
         portrait: decodeURIComponent(card.querySelector("img")?.getAttribute("src") ?? ""),
     };
 };
+
+const coverWindow = () => document.querySelector(".simulation-game-cover-window");
+
+const coverSource = () =>
+    decodeURIComponent(coverWindow()?.querySelector("img")?.getAttribute("src") ?? "")
+        .replace(/^\/_next\/image\?url=/, "")
+        .replace(/&w=.*$/, "");
 
 const location = () => screen.getByLabelText("Location");
 
@@ -342,17 +353,69 @@ describe("SimulationScreens", () => {
     });
 
     describe("Items and Status", () => {
-        it("lists the Games of the chosen Console by release year and shows the highlighted one's short facts", async () => {
+        it("lists the Games of the chosen Console by release year, with the cover of the highlighted one", async () => {
             const { user } = renderScreens();
 
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("PlayStation 1"));
 
             expect(optionNames("PlayStation 1 items")).toEqual(["Final Fantasy VII1997", "Final Fantasy IX2000"]);
-            expect(screen.getByLabelText("Game facts")).toHaveTextContent("SquareSoft · RPG · 1997");
+            expect(coverSource()).toBe("/media/ff7.jpg");
 
             await user.keyboard("{ArrowDown}");
 
-            expect(screen.getByLabelText("Game facts")).toHaveTextContent("Square · JRPG · 2000");
+            expect(coverSource()).toBe("/media/ff9.jpg");
+        });
+
+        it("has no facts window, no matter which Game is highlighted", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+
+            expect(screen.queryByLabelText("Game facts")).toBeNull();
+            expect(screen.queryByText(/Elorg|Puzzle/)).toBeNull();
+        });
+
+        it("shows the cover as a decorative picture, since the list already names the Game", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+
+            expect(coverWindow()?.querySelector("img")).toHaveAttribute("alt", "");
+        });
+
+        it("shows the cover of the first Game before anything is highlighted, and keeps it in the list", async () => {
+            const { user } = renderScreens();
+
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("Switch"));
+
+            expect(coverSource()).toBe("/media/mario.jpg");
+        });
+
+        it("never shows the cover of a Game outside the list of the chosen Console", async () => {
+            const { user } = renderScreens();
+
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("PlayStation 1"));
+            await user.keyboard("{ArrowDown}{ArrowDown}");
+
+            expect(coverSource()).not.toBe("/media/tetris.jpg");
+            expect(coverSource()).not.toBe("/media/mario.jpg");
+        });
+
+        it("follows the highlight through every Game of the Items command", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+
+            expect(coverSource()).toBe("/media/tetris.jpg");
+
+            await user.keyboard("{ArrowDown}");
+            expect(coverSource()).toBe("/media/ff7.jpg");
+
+            await user.keyboard("{ArrowDown}");
+            expect(coverSource()).toBe("/media/ff9.jpg");
+
+            await user.keyboard("{ArrowDown}");
+            expect(coverSource()).toBe("/media/mario.jpg");
         });
 
         it("shows no SEO description anywhere in the Simulation", async () => {
@@ -381,24 +444,16 @@ describe("SimulationScreens", () => {
             ]);
         });
 
-        it("leaves out the facts a Game does not have, with their separators", async () => {
-            const data = collection();
-            data.games[0] = { ...data.games[0], developer: "" };
-            const { user } = renderScreens({ data });
-
-            await user.click(screen.getByRole("option", { name: "Items" }));
-
-            expect(screen.getByLabelText("Game facts").textContent).toBe("Puzzle · 1989");
-        });
-
-        it("explains an empty Console instead of listing nothing silently", async () => {
+        it("explains an empty Console inside the list window, with no cover and no empty list", async () => {
             const data = collection();
             data.games = data.games.filter((game) => game.console !== "Switch");
             const { user } = renderScreens({ data });
 
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("Switch"));
 
-            expect(screen.getByLabelText("Game facts")).toHaveTextContent("No games here yet.");
+            expect(document.querySelector(".simulation-list-window")).toHaveTextContent("No games here yet.");
+            expect(coverWindow()).toBeNull();
+            expect(screen.queryByRole("listbox", { name: "Switch items" })).toBeNull();
         });
 
         it("shows the Status of the chosen Game and opens its page through the Threshold", async () => {
@@ -705,11 +760,12 @@ describe("SimulationScreens", () => {
             await user.click(screen.getByRole("option", { name: "Materia" }));
 
             expect(optionNames("Materia")).toEqual(["Final Fantasy VII", "Final Fantasy IX"]);
-            expect(screen.getByLabelText("Game facts")).toHaveTextContent("SquareSoft · RPG · 1997");
+            expect(screen.queryByLabelText("Game facts")).toBeNull();
+            expect(coverSource()).toBe("/media/ff7.jpg");
 
             await user.keyboard("{ArrowDown}");
 
-            expect(screen.getByLabelText("Game facts")).toHaveTextContent("Square · JRPG · 2000");
+            expect(coverSource()).toBe("/media/ff9.jpg");
 
             await user.click(screen.getByRole("option", { name: "Final Fantasy IX" }));
 
@@ -725,7 +781,10 @@ describe("SimulationScreens", () => {
 
             await user.click(screen.getByRole("option", { name: "Materia" }));
 
-            expect(screen.getByLabelText("Game facts")).toHaveTextContent("No Final Fantasy games here yet.");
+            expect(document.querySelector(".simulation-list-window")).toHaveTextContent(
+                "No Final Fantasy games here yet.",
+            );
+            expect(coverWindow()).toBeNull();
         });
     });
 

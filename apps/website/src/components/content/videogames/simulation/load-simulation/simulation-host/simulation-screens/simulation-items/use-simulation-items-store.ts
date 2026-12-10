@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import type { ComponentStore } from "matrix-component-store";
-import { itemsOf, shortFactsOf } from "@/lib/simulation/items";
+import { itemsOf } from "@/lib/simulation/items";
 import type { SimulationGame } from "@/types/simulation/simulation";
 
 interface SimulationItemsState {
     items: SimulationGame[];
-    facts: string;
+    highlighted: SimulationGame | undefined;
 }
 
 interface SimulationItemsEffects {
@@ -25,7 +25,7 @@ export const useSimulationItemsStore = (
     const handleHighlight = (value: string | null) => setHighlightedPath(value);
 
     return {
-        state: { items, facts: highlighted ? shortFactsOf(highlighted) : "No games here yet." },
+        state: { items, highlighted },
         effects: { handleHighlight },
     };
 };

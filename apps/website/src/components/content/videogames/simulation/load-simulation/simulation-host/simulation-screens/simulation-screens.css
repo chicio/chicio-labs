@@ -179,8 +179,29 @@
     overflow-y: auto;
 }
 
+.simulation-items {
+    flex-direction: row;
+}
+
 .simulation-items .simulation-list-window {
-    flex: 1;
+    flex: 3;
+    min-width: 0;
+}
+
+.simulation-game-cover-window {
+    position: relative;
+    flex: 2;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.simulation-game-cover {
+    position: absolute;
+    inset: 0.5em;
+}
+
+.simulation-game-cover img {
+    object-fit: contain;
 }
 
 .simulation-items .mako-list--grid {
@@ -277,6 +298,10 @@
 
     .simulation-commands {
         flex: none;
+    }
+
+    .simulation-game-cover-window {
+        display: none;
     }
 
     .simulation-party .mako-list--grid,
