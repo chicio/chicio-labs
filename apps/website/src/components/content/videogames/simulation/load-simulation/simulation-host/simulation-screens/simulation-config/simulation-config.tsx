@@ -24,7 +24,7 @@ export const SimulationConfig: FC<SimulationConfigProps> = ({
         <Window badge compact>
             Config
         </Window>
-        <Window className="simulation-list-window">
+        <Window className="simulation-list-window simulation-config">
             <div className="simulation-options">
                 <span className="mako-label">Window Color</span>
                 <RadioGroup value={windowColor} onValueChange={onWindowColorChange} aria-label="Window Color">

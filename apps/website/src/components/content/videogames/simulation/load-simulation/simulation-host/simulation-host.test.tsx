@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readSound, useSoundtrack, writeMotion, writeSound } from "matrix-design-system";
+import { isMatrixRainPaused, readSound, useSoundtrack, writeMotion, writeSound } from "matrix-design-system";
 import { aCollection } from "@/lib/simulation/simulation-fixtures";
 import { registerAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
 import type { ThresholdProps } from "@/components/features/simulation/threshold";
@@ -392,6 +392,40 @@ describe("SimulationHost", () => {
             });
 
             expect(onClosed).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("the site's own rain", () => {
+        it("keeps running while the Threshold plays in, and pauses once the Simulation covers the page", async () => {
+            const { user } = renderHost();
+
+            expect(isMatrixRainPaused()).toBe(false);
+
+            await openScreens(user);
+
+            expect(isMatrixRainPaused()).toBe(true);
+        });
+
+        it("stays paused while the Simulation collapses, and runs again when the Threshold plays out", async () => {
+            const { user } = renderHost();
+            await openScreens(user);
+
+            await user.click(screen.getByRole("button", { name: "leave" }));
+            expect(screen.getByRole("dialog")).toHaveAttribute("data-closing", "true");
+            expect(isMatrixRainPaused()).toBe(true);
+
+            await screen.findByTestId("threshold-out");
+
+            expect(isMatrixRainPaused()).toBe(false);
+        });
+
+        it("runs again when the Simulation goes away while it covers the page", async () => {
+            const { user, unmount } = renderHost();
+            await openScreens(user);
+
+            unmount();
+
+            expect(isMatrixRainPaused()).toBe(false);
         });
     });
 

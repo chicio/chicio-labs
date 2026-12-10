@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { finalFantasyGamesOf, gameByPath, gamesCountOf, itemsOf, statusRowsOf } from "./items";
+import { finalFantasyGamesOf, gameByPath, itemsOf, shortFactsOf, statusRowsOf } from "./items";
 import { aCollection, aGame } from "./simulation-fixtures";
 
 describe("items", () => {
@@ -55,9 +55,40 @@ describe("items", () => {
         });
     });
 
-    describe("gamesCountOf", () => {
-        it("is the number of Games", () => {
-            expect(gamesCountOf(aCollection().games)).toBe(6);
+    describe("shortFactsOf", () => {
+        it("is the developer, the genre and the release year, in that order", () => {
+            expect(shortFactsOf(aGame())).toBe("SquareSoft · RPG · 1997");
+        });
+
+        it("leaves out a missing fact together with its separator", () => {
+            expect(shortFactsOf(aGame({ developer: "" }))).toBe("RPG · 1997");
+            expect(shortFactsOf(aGame({ genre: "" }))).toBe("SquareSoft · 1997");
+            expect(shortFactsOf(aGame({ releaseYear: "" }))).toBe("SquareSoft · RPG");
+        });
+
+        it("treats a fact of only spaces as missing", () => {
+            expect(shortFactsOf(aGame({ developer: "  ", genre: " RPG " }))).toBe("RPG · 1997");
+        });
+
+        it("is empty when every fact is missing", () => {
+            expect(shortFactsOf(aGame({ developer: "", genre: "", releaseYear: "" }))).toBe("");
+        });
+
+        it("never starts or ends with a separator, nor doubles one, whichever facts are missing", () => {
+            const present = ["SquareSoft", ""];
+
+            for (const developer of present) {
+                for (const genre of ["RPG", ""]) {
+                    for (const releaseYear of ["1997", ""]) {
+                        const facts = shortFactsOf(aGame({ developer, genre, releaseYear }));
+
+                        expect(facts.startsWith(" ·")).toBe(false);
+                        expect(facts.endsWith("· ")).toBe(false);
+                        expect(facts).not.toContain("· ·");
+                        expect(facts.trim()).toBe(facts);
+                    }
+                }
+            }
         });
     });
 

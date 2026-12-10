@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { flushSync } from "react-dom";
+import { useMotionStore } from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
 import type { SimulationEntry } from "@/types/simulation/simulation";
 
@@ -13,6 +14,8 @@ export interface LoadSimulationProps {
 interface LoadSimulationState {
     open: boolean;
     entry: SimulationEntry;
+    caption: string;
+    motionEnabled: boolean;
 }
 
 interface LoadSimulationEffects {
@@ -21,9 +24,13 @@ interface LoadSimulationEffects {
     handleClosed: () => void;
 }
 
+const menuCaption = "Browse the collection as a Final Fantasy VII menu";
+const gameCaption = "See this Game in a Final Fantasy VII menu";
+
 export const useLoadSimulationStore = ({
     gamePath,
 }: LoadSimulationProps): ComponentStore<LoadSimulationState, LoadSimulationEffects> => {
+    const motionEnabled = useMotionStore();
     const [open, setOpen] = useState(false);
     const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
 
@@ -35,7 +42,12 @@ export const useLoadSimulationStore = ({
     };
 
     return {
-        state: { open, entry: gamePath ? { kind: "game", gamePath } : { kind: "main" } },
+        state: {
+            open,
+            entry: gamePath ? { kind: "game", gamePath } : { kind: "main" },
+            caption: gamePath ? gameCaption : menuCaption,
+            motionEnabled,
+        },
         effects: { setContainerEl, handleOpen, handleClosed },
     };
 };

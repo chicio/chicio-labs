@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,21 +34,22 @@ const collection = (): SimulationData => {
                 path: "/g/tetris",
                 console: "Game Boy",
                 releaseYear: "1989",
-                description: "Falling blocks",
+                developer: "Elorg",
+                genre: "Puzzle",
             }),
             aGame({
                 title: "Final Fantasy IX",
                 path: "/g/ff9",
                 console: "PlayStation 1",
                 releaseYear: "2000",
-                description: "Zidane and Garnet",
+                developer: "Square",
+                genre: "JRPG",
             }),
             aGame({
                 title: "Final Fantasy VII",
                 path: "/g/ff7",
                 console: "PlayStation 1",
                 releaseYear: "1997",
-                description: "Cloud and Sephiroth",
                 developer: "SquareSoft",
                 publisher: "Sony",
                 region: "PAL",
@@ -59,13 +60,14 @@ const collection = (): SimulationData => {
                 path: "/g/mario",
                 console: "Switch",
                 releaseYear: "2017",
-                description: "Cappy",
+                developer: "Nintendo",
+                genre: "Platform",
             }),
         ],
     };
 };
 
-const partyCollection = (): SimulationData => ({
+const cardsCollection = (): SimulationData => ({
     consoles: [
         aConsole({
             name: "Game Boy",
@@ -83,6 +85,7 @@ const partyCollection = (): SimulationData => ({
             bits: "32 bit",
             acquiredYear: "2009",
         }),
+        aConsole({ name: "Wii", path: "/c/wii", image: "/media/wii.jpg", generation: "7th", bits: "64 bit" }),
     ],
     games: [
         aGame({ title: "Tetris", path: "/g/tetris", console: "Game Boy" }),
@@ -93,16 +96,28 @@ const partyCollection = (): SimulationData => ({
     ],
 });
 
-const partyMemberCard = (card: HTMLElement) => ({
-    level: within(card).getByText("LV").nextElementSibling?.textContent,
-    hp: within(card).getByRole("meter", { name: "HP" }).textContent,
-    mp: within(card).getByRole("meter", { name: "MP" }).textContent,
-    expPercent: within(card).getByRole("meter", { name: "next level" }).getAttribute("aria-valuenow"),
-    limitPercent: within(card)
-        .getByRole("meter", { name: /^Limit level/ })
-        .getAttribute("aria-valuenow"),
-    portrait: within(card).getByRole("img").getAttribute("src"),
-});
+const consoleCard = (name: string) => {
+    const card = within(screen.getByRole("listbox", { name: "Consoles" }))
+        .getByText(name)
+        .closest(".simulation-console-card") as HTMLElement;
+
+    return {
+        gen: within(card).getByText("Gen").nextElementSibling?.textContent,
+        games: within(card).getByText("Games").nextElementSibling?.textContent,
+        gamesPercent: within(card).getByRole("meter", { name: "Games" }).getAttribute("aria-valuenow"),
+        bits: within(card).getByText("Bits").nextElementSibling?.textContent,
+        since: within(card).getByText("Since").nextElementSibling?.textContent,
+        portrait: decodeURIComponent(card.querySelector("img")?.getAttribute("src") ?? ""),
+    };
+};
+
+const location = () => screen.getByLabelText("Location");
+
+const locationText = () =>
+    within(location())
+        .getAllByRole("listitem")
+        .map((item) => item.textContent)
+        .join(" > ");
 
 const renderScreens = (overrides: Partial<SimulationScreensProps> = {}) => {
     const props: SimulationScreensProps = {
@@ -146,54 +161,78 @@ describe("SimulationScreens", () => {
         it("shows no other screen than the Main menu", () => {
             renderScreens();
 
-            expect(screen.getAllByRole("listbox")).toHaveLength(1);
+            expect(screen.getAllByRole("listbox")).toHaveLength(2);
             expect(screen.queryByText("This game is not in the collection.")).toBeNull();
             expect(screen.queryByRole("radiogroup")).toBeNull();
         });
 
-        it("shows every Console as a party member and the number of Games as Gil", () => {
+        it("shows every Console as a card in the party window", () => {
             renderScreens();
-            const party = screen.getByLabelText("Party");
+            const consoles = within(screen.getByRole("listbox", { name: "Consoles" }));
 
-            expect(within(party).getByText("Game Boy")).toBeInTheDocument();
-            expect(within(party).getByText("PlayStation 1")).toBeInTheDocument();
-            expect(within(party).getByText("Switch")).toBeInTheDocument();
-            expect(within(screen.getByLabelText("Gil")).getByText("4")).toBeInTheDocument();
-            expect(within(screen.getByLabelText("Location")).getByText("Videogames")).toBeInTheDocument();
+            expect(consoles.getAllByRole("option")).toHaveLength(3);
+            expect(consoles.getByText("Game Boy")).toBeInTheDocument();
+            expect(consoles.getByText("PlayStation 1")).toBeInTheDocument();
+            expect(consoles.getByText("Switch")).toBeInTheDocument();
         });
 
-        it("shows each Console as a party member with its generation, Games, bits, ownership and portrait", () => {
+        it("says each Console's generation, Games, bits, ownership and portrait, in plain words", () => {
+            renderScreens({ data: cardsCollection() });
+
+            expect(consoleCard("Game Boy")).toEqual({
+                gen: "4",
+                games: "1",
+                gamesPercent: "25",
+                bits: "8",
+                since: "1992",
+                portrait: expect.stringContaining("/media/gb.jpg"),
+            });
+            expect(consoleCard("PlayStation 1")).toEqual({
+                gen: "5",
+                games: "4",
+                gamesPercent: "100",
+                bits: "32",
+                since: "2009",
+                portrait: expect.stringContaining("/media/ps1.jpg"),
+            });
+        });
+
+        it("draws the Games bar without any number of its own: the count above it is the only one", () => {
+            renderScreens({ data: cardsCollection() });
+            const card = within(screen.getByRole("listbox", { name: "Consoles" }))
+                .getByText("PlayStation 1")
+                .closest(".simulation-console-card") as HTMLElement;
+
+            expect(within(card).getByRole("meter", { name: "Games" }).textContent).toBe("");
+        });
+
+        it("labels no card with a Final Fantasy term", () => {
+            renderScreens({ data: cardsCollection() });
+            const text = screen.getByRole("listbox", { name: "Consoles" }).textContent;
+
+            expect(text).not.toMatch(/\bLV\b|\bHP\b|\bMP\b|next level|Limit/);
+        });
+
+        it("makes a Console with no Games look like any other: no red name, no empty-bar warning", () => {
+            renderScreens({ data: cardsCollection() });
+
+            expect(consoleCard("Wii")).toMatchObject({ games: "0", gamesPercent: "0" });
+            expect(screen.getByRole("listbox", { name: "Consoles" }).querySelector(".mako-red")).toBeNull();
+            expect(screen.getByRole("listbox", { name: "Consoles" }).querySelector(".mako-yellow")).toBeNull();
+        });
+
+        it("has no Time or Gil window, and one Counter with Consoles, Games, Generations and Years", () => {
             vi.useFakeTimers({ toFake: ["Date"] });
-            vi.setSystemTime(new Date("2026-06-01"));
-            renderScreens({ data: partyCollection() });
-            const party = screen.getByLabelText("Party");
-
-            expect(
-                partyMemberCard(within(party).getByText("Game Boy").closest(".mako-character") as HTMLElement),
-            ).toEqual({
-                level: "4",
-                hp: "HP1/1",
-                mp: "MP8/8",
-                expPercent: "100",
-                limitPercent: "25",
-                portrait: "/media/gb.jpg",
-            });
-            expect(
-                partyMemberCard(within(party).getByText("PlayStation 1").closest(".mako-character") as HTMLElement),
-            ).toEqual({
-                level: "5",
-                hp: "HP4/4",
-                mp: "MP32/32",
-                expPercent: "50",
-                limitPercent: "100",
-                portrait: "/media/ps1.jpg",
-            });
-        });
-
-        it("shows the Time window", () => {
+            vi.setSystemTime(new Date("2026-06-01T12:00:00"));
             renderScreens();
+            const counter = within(screen.getByLabelText("Collection"));
 
-            expect(screen.getByLabelText("Time")).toHaveTextContent(/^Time\s?\d{6,}:\d{2}:\d{2}$/);
+            expect(screen.queryByLabelText("Time")).toBeNull();
+            expect(screen.queryByLabelText("Gil")).toBeNull();
+            expect(counter.getByText("Consoles").nextElementSibling).toHaveTextContent("3");
+            expect(counter.getByText("Games").nextElementSibling).toHaveTextContent("4");
+            expect(counter.getByText("Generations").nextElementSibling).toHaveTextContent("3");
+            expect(counter.getByText("Years").nextElementSibling).toHaveTextContent("34");
         });
 
         it("leaves when Quit is chosen", async () => {
@@ -213,59 +252,120 @@ describe("SimulationScreens", () => {
         });
     });
 
-    describe("Consoles, Items and Status", () => {
-        it("lists the Games of the chosen Console by release year and describes the highlighted one", async () => {
+    describe("Choosing a Console on the Main menu with no Console", () => {
+        it("does nothing, and does not throw, when there is no Console to move the cursor to", async () => {
+            const { user } = renderScreens({ data: { consoles: [], games: [] } });
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+        });
+    });
+
+    describe("Choosing a Console on the Main menu", () => {
+        const consoleOption = (name: RegExp) =>
+            within(screen.getByRole("listbox", { name: "Consoles" })).getByRole("option", { name });
+
+        it("moves the cursor into the party window, onto the first Console, with the Consoles command", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Consoles" }));
-            await user.click(screen.getByRole("option", { name: /PlayStation 1/ }));
+
+            expect(consoleOption(/Game Boy/)).toHaveFocus();
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+        });
+
+        it("does the same from the keyboard", async () => {
+            const { user } = renderScreens();
+
+            await user.keyboard("{Enter}");
+
+            expect(consoleOption(/Game Boy/)).toHaveFocus();
+        });
+
+        it("moves the cursor into the party window every time Consoles is chosen", async () => {
+            const { user } = renderScreens();
+
+            await user.keyboard("{Enter}");
+            await user.keyboard("{Escape}");
+            await user.keyboard("{Enter}");
+
+            expect(consoleOption(/Game Boy/)).toHaveFocus();
+        });
+
+        it("returns the cursor to the command column on Escape, and stays on the Main menu", async () => {
+            const { props, user } = renderScreens();
+
+            await user.keyboard("{Enter}");
+            await user.keyboard("{Escape}");
+
+            expect(screen.getByRole("option", { name: "Consoles" })).toHaveFocus();
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(props.onLeave).not.toHaveBeenCalled();
+        });
+
+        it("leaves on a second Escape, once the cursor is back in the command column", async () => {
+            const { props, user } = renderScreens();
+
+            await user.keyboard("{Enter}");
+            await user.keyboard("{Escape}");
+            await user.keyboard("{Escape}");
+
+            expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
+        });
+
+        it("opens the Console's Items on Enter, from the keyboard", async () => {
+            const { user } = renderScreens();
+
+            await user.keyboard("{Enter}");
+            await user.keyboard("{ArrowDown}{Enter}");
+
+            expect(screen.getByRole("listbox", { name: "PlayStation 1 items" })).toBeInTheDocument();
+        });
+
+        it("opens the Console's Items on a click or tap on its card", async () => {
+            const { user } = renderScreens();
+
+            await user.click(consoleOption(/Switch/));
+
+            expect(optionNames("Switch items")).toEqual(["Mario Odyssey2017"]);
+        });
+
+        it("has no separate Consoles screen", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(screen.queryByLabelText("Selected console")).toBeNull();
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+        });
+    });
+
+    describe("Items and Status", () => {
+        it("lists the Games of the chosen Console by release year and shows the highlighted one's short facts", async () => {
+            const { user } = renderScreens();
+
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("PlayStation 1"));
 
             expect(optionNames("PlayStation 1 items")).toEqual(["Final Fantasy VII1997", "Final Fantasy IX2000"]);
-            expect(screen.getByLabelText("Description")).toHaveTextContent("Cloud and Sephiroth");
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("SquareSoft · RPG · 1997");
 
             await user.keyboard("{ArrowDown}");
 
-            expect(screen.getByLabelText("Description")).toHaveTextContent("Zidane and Garnet");
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("Square · JRPG · 2000");
         });
 
-        it("shows the selected Console as a party member while choosing", async () => {
-            const { user } = renderScreens();
+        it("shows no SEO description anywhere in the Simulation", async () => {
+            const data = collection();
+            const withDescription = {
+                ...data,
+                games: data.games.map((game) => ({ ...game, description: "SEO text" })),
+            };
+            const { user } = renderScreens({ data: withDescription });
 
-            await user.click(screen.getByRole("option", { name: "Consoles" }));
+            await user.click(screen.getByRole("option", { name: "Items" }));
 
-            expect(within(screen.getByLabelText("Selected console")).getByText("Game Boy")).toBeInTheDocument();
-
-            await user.keyboard("{ArrowDown}");
-
-            expect(within(screen.getByLabelText("Selected console")).getByText("PlayStation 1")).toBeInTheDocument();
-        });
-
-        it("shows the selected Console's own generation, Games, bits, ownership and portrait", async () => {
-            vi.useFakeTimers({ toFake: ["Date"] });
-            vi.setSystemTime(new Date("2026-06-01"));
-            const { user } = renderScreens({ data: partyCollection() });
-
-            await user.click(screen.getByRole("option", { name: "Consoles" }));
-
-            expect(partyMemberCard(screen.getByLabelText("Selected console"))).toEqual({
-                level: "4",
-                hp: "HP1/1",
-                mp: "MP8/8",
-                expPercent: "100",
-                limitPercent: "25",
-                portrait: "/media/gb.jpg",
-            });
-
-            await user.keyboard("{ArrowDown}");
-
-            expect(partyMemberCard(screen.getByLabelText("Selected console"))).toEqual({
-                level: "5",
-                hp: "HP4/4",
-                mp: "MP32/32",
-                expPercent: "50",
-                limitPercent: "100",
-                portrait: "/media/ps1.jpg",
-            });
+            expect(screen.queryByText("SEO text")).toBeNull();
         });
 
         it("lists every Game by release year from the Items command", async () => {
@@ -281,15 +381,24 @@ describe("SimulationScreens", () => {
             ]);
         });
 
+        it("leaves out the facts a Game does not have, with their separators", async () => {
+            const data = collection();
+            data.games[0] = { ...data.games[0], developer: "" };
+            const { user } = renderScreens({ data });
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+
+            expect(screen.getByLabelText("Game facts").textContent).toBe("Puzzle · 1989");
+        });
+
         it("explains an empty Console instead of listing nothing silently", async () => {
             const data = collection();
             data.games = data.games.filter((game) => game.console !== "Switch");
             const { user } = renderScreens({ data });
 
-            await user.click(screen.getByRole("option", { name: "Consoles" }));
-            await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("Switch"));
 
-            expect(screen.getByLabelText("Description")).toHaveTextContent("No games here yet.");
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("No games here yet.");
         });
 
         it("shows the Status of the chosen Game and opens its page through the Threshold", async () => {
@@ -329,6 +438,174 @@ describe("SimulationScreens", () => {
 
             expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
             expect(props.onLeave).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("Location bar", () => {
+        const chooseConsoleItems = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText(name));
+        };
+
+        it("reads Videogames on the Main menu, as the current screen, with no Back button", () => {
+            renderScreens();
+
+            expect(locationText()).toBe("Videogames");
+            expect(within(location()).getByText("Videogames")).toHaveAttribute("aria-current", "page");
+            expect(location().querySelector("a")).toBeNull();
+            expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+        });
+
+        it("reads Videogames > Items on all the Items", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Items" }));
+
+            expect(locationText()).toBe("Videogames > Items");
+        });
+
+        it("reads Videogames > Console on a Console's Items", async () => {
+            const { user } = renderScreens();
+
+            await chooseConsoleItems(user, "PlayStation 1");
+
+            expect(locationText()).toBe("Videogames > PlayStation 1");
+        });
+
+        it("reads Videogames > Console > Game on a Game's Status", async () => {
+            const { user } = renderScreens();
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+
+            expect(locationText()).toBe("Videogames > PlayStation 1 > Final Fantasy VII");
+        });
+
+        it("reads Videogames > Materia and Videogames > Config", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Materia" }));
+            expect(locationText()).toBe("Videogames > Materia");
+
+            await user.keyboard("{Escape}");
+            await user.click(screen.getByRole("option", { name: "Config" }));
+            expect(locationText()).toBe("Videogames > Config");
+        });
+
+        it("reads Videogames > Game when opened on a Game's Status", () => {
+            renderScreens({ entry: { kind: "game", gamePath: "/g/ff7" } });
+
+            expect(locationText()).toBe("Videogames > Final Fantasy VII");
+        });
+
+        it("makes every part but the last a link, and the last the current screen", async () => {
+            const { user } = renderScreens();
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+
+            expect(
+                within(location())
+                    .getAllByRole("link", { current: false })
+                    .map((link) => link.textContent),
+            ).toEqual(["Videogames", "PlayStation 1"]);
+            expect(within(location()).getByText("Final Fantasy VII")).toHaveAttribute("aria-current", "page");
+        });
+
+        it("returns to the Main menu when Videogames is clicked", async () => {
+            const { user } = renderScreens();
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+            await user.click(within(location()).getByRole("link", { name: "Videogames" }));
+
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(locationText()).toBe("Videogames");
+        });
+
+        it("returns to a Console's Items when the Console is clicked in the path", async () => {
+            const { user } = renderScreens();
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+            await user.click(within(location()).getByRole("link", { name: "PlayStation 1" }));
+
+            expect(screen.getByRole("listbox", { name: "PlayStation 1 items" })).toBeInTheDocument();
+            expect(locationText()).toBe("Videogames > PlayStation 1");
+        });
+
+        it("puts a separator between two parts, and none before the first or after the last", async () => {
+            const { user } = renderScreens();
+            const separators = () => location().querySelectorAll('li[aria-hidden="true"]');
+
+            expect(separators()).toHaveLength(0);
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+
+            expect(separators()).toHaveLength(2);
+            expect(location().querySelector("ol")?.firstElementChild).not.toBe(separators()[0]);
+            expect(location().querySelector("ol")?.lastElementChild).not.toBe(separators()[1]);
+            expect(separators()[0]).toHaveTextContent("›");
+        });
+
+        it("takes over the click on a part, so the browser does not follow its link", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+
+            expect(fireEvent.click(within(location()).getByRole("link", { name: "Videogames" }))).toBe(false);
+        });
+
+        it("activates a part with Enter, and does not follow its link", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+            const link = within(location()).getByRole("link", { name: "Videogames" });
+            link.focus();
+            await user.keyboard("{Enter}");
+
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(window.location.hash).toBe("");
+        });
+
+        it("has a Back button on every screen but the Main menu, that goes back one screen", async () => {
+            const { user } = renderScreens();
+
+            await chooseConsoleItems(user, "PlayStation 1");
+            await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
+
+            await user.click(screen.getByRole("button", { name: "Back" }));
+            expect(screen.getByRole("listbox", { name: "PlayStation 1 items" })).toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", { name: "Back" }));
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+        });
+
+        it("has a Back button on a Game's Status opened from its page", () => {
+            renderScreens({ entry: { kind: "game", gamePath: "/g/ff7" } });
+
+            expect(screen.getByRole("button", { name: "Back" })).toHaveTextContent("‹ Back");
+        });
+
+        it("keeps the sound control inside the bar, at its right end, on every screen", async () => {
+            const { user } = renderScreens();
+            const sound = () => within(location()).getByRole("button", { name: /Change sound/ });
+
+            expect(sound()).toBeInTheDocument();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+
+            expect(sound()).toBeInTheDocument();
+            expect(location().lastElementChild).toBe(sound());
+        });
+
+        it("has no footer Cancel button any more", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Config" }));
+
+            expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
         });
     });
 
@@ -387,15 +664,27 @@ describe("SimulationScreens", () => {
             expect(removeEventListener).toHaveBeenCalledWith("keydown", expect.any(Function));
         });
 
-        it("is also a visible button, for touch", async () => {
+        it("is also the Back button, for touch, which stops at the Main menu where it is not shown", async () => {
             const { props, user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Config" }));
-            await user.click(screen.getByRole("button", { name: "Cancel" }));
-            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            await user.click(screen.getByRole("button", { name: "Back" }));
 
-            await user.click(screen.getByRole("button", { name: "Cancel" }));
-            expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
+            expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+            expect(props.onLeave).not.toHaveBeenCalled();
+        });
+
+        it("leaves Escape to a handler that already took it, such as the party window's", () => {
+            const { props } = renderScreens();
+            const event = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+            event.preventDefault();
+
+            act(() => {
+                window.dispatchEvent(event);
+            });
+
+            expect(props.onLeave).not.toHaveBeenCalled();
         });
 
         it("ignores Escape and every control while the Simulation is closing", async () => {
@@ -416,10 +705,27 @@ describe("SimulationScreens", () => {
             await user.click(screen.getByRole("option", { name: "Materia" }));
 
             expect(optionNames("Materia")).toEqual(["Final Fantasy VII", "Final Fantasy IX"]);
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("SquareSoft · RPG · 1997");
+
+            await user.keyboard("{ArrowDown}");
+
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("Square · JRPG · 2000");
 
             await user.click(screen.getByRole("option", { name: "Final Fantasy IX" }));
 
             expect(screen.getByLabelText("Final Fantasy IX status")).toBeInTheDocument();
+        });
+    });
+
+    describe("Materia with no Final Fantasy Game", () => {
+        it("explains an empty list instead of listing nothing silently", async () => {
+            const data = collection();
+            data.games = data.games.filter((game) => !game.title.startsWith("Final Fantasy"));
+            const { user } = renderScreens({ data });
+
+            await user.click(screen.getByRole("option", { name: "Materia" }));
+
+            expect(screen.getByLabelText("Game facts")).toHaveTextContent("No Final Fantasy games here yet.");
         });
     });
 

@@ -13,13 +13,13 @@ export interface SimulationItemsProps {
 
 export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, onChoose }) => {
     const { state, effects } = useSimulationItemsStore(games, consoleName);
-    const { items, description } = state;
+    const { items, facts } = state;
     const { handleHighlight } = effects;
 
     return (
         <div className="simulation-screen simulation-items">
-            <Window compact aria-label="Description">
-                {description}
+            <Window compact aria-label="Game facts">
+                {facts}
             </Window>
             <Window className="simulation-list-window">
                 <Command

@@ -19,7 +19,7 @@ export const SimulationStatus: FC<SimulationStatusProps> = ({ game, onOpenPage }
 
     return (
         <div className="simulation-screen">
-            <Window aria-label={`${game.title} status`}>
+            <Window className="simulation-status-window" aria-label={`${game.title} status`}>
                 <div className="simulation-status">
                     <div
                         role="img"

@@ -117,5 +117,7 @@ export * from "./state/command-palette/command-palette-events";
 export * from "./state/command-palette/command-palette-change-cause";
 export * from "./state/lightbox/lightbox-events";
 export * from "./state/matrix-rain/matrix-settings";
+export * from "./state/matrix-rain-pause/matrix-rain-pause";
+export * from "./state/matrix-rain-pause/use-matrix-rain-pause-store";
 export * from "./state/motion/motion";
 export * from "./state/sound/sound";

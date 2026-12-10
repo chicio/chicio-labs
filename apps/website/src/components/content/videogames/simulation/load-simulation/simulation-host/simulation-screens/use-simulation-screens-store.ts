@@ -3,13 +3,16 @@
 import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { nextSoundLevel, useMotionStore, useSoundStore, writeSound, type SoundLevel } from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
-import { gameByPath, gamesCountOf } from "@/lib/simulation/items";
+import { collectionStatsOf, type CollectionStats } from "@/lib/content/videogames/collection-stats";
+import { consoleCardsOf } from "@/lib/simulation/console-cards";
+import { gameByPath } from "@/lib/simulation/items";
+import { locationOf } from "@/lib/simulation/location";
 import { currentScreenOf, initialNavigationState, navigationReducer } from "@/lib/simulation/navigation";
-import { partyMembersOf } from "@/lib/simulation/party";
 import { defaultWindowColorName, isWindowColorName, windowColorVariables } from "@/lib/simulation/window-color";
 import { readWindowColor, windowColorChangeEvent, writeWindowColor } from "@/lib/simulation/window-color-preference";
 import type {
-    PartyMember,
+    ConsoleCardFacts,
+    LocationPart,
     SimulationData,
     SimulationEntry,
     SimulationGame,
@@ -29,8 +32,9 @@ interface SimulationScreensState {
     rootClassName: string;
     rootStyle: Record<string, string>;
     screen: SimulationScreen;
-    party: PartyMember[];
-    gil: number;
+    path: LocationPart[];
+    cards: ConsoleCardFacts[];
+    stats: CollectionStats;
     game: SimulationGame | undefined;
     windowColor: WindowColorName;
     soundOn: boolean;
@@ -45,6 +49,7 @@ interface SimulationScreensEffects {
     handleGameChoose: (value: string | null) => void;
     handleOpenPage: (value: string | null) => void;
     handleCancel: () => void;
+    handleBackTo: (depth: number) => void;
     handleWindowColorChange: (value: string) => void;
     handleSoundChange: (checked: boolean) => void;
     handleMusicChange: (checked: boolean) => void;
@@ -103,7 +108,7 @@ export const useSimulationScreensStore = ({
         }
 
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && !event.defaultPrevented) {
                 event.preventDefault();
                 dispatch({ type: "cancel" });
             }
@@ -118,8 +123,6 @@ export const useSimulationScreensStore = ({
 
     const handleMainCommand = (value: string | null) => {
         switch (value) {
-            case "consoles":
-                return choose({ kind: "consoles" });
             case "items":
                 return choose({ kind: "items" });
             case "materia":
@@ -152,6 +155,8 @@ export const useSimulationScreensStore = ({
 
     const handleCancel = () => dispatch({ type: "cancel" });
 
+    const handleBackTo = (depth: number) => dispatch({ type: "backTo", depth });
+
     const handleWindowColorChange = (value: string) => {
         if (isWindowColorName(value)) {
             writeWindowColor(value);
@@ -169,8 +174,9 @@ export const useSimulationScreensStore = ({
             rootClassName: `mako-root simulation-root${motionEnabled ? "" : " simulation-motion-off"}`,
             rootStyle: windowColorVariables(windowColor),
             screen,
-            party: partyMembersOf(data, now),
-            gil: gamesCountOf(data.games),
+            path: locationOf(navigation.stack, data.games),
+            cards: consoleCardsOf(data),
+            stats: collectionStatsOf(data.consoles, data.games, now),
             game: screen.kind === "status" ? gameByPath(data.games, screen.gamePath) : undefined,
             windowColor,
             soundOn: soundLevel !== "off",
@@ -184,6 +190,7 @@ export const useSimulationScreensStore = ({
             handleGameChoose,
             handleOpenPage,
             handleCancel,
+            handleBackTo,
             handleWindowColorChange,
             handleSoundChange,
             handleMusicChange,
