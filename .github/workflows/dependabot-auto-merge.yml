@@ -2,7 +2,8 @@ name: Dependabot auto-merge
 
 # Squash-merges a Dependabot PR once CI has gone green on its head commit, provided every update in it is a patch or a
 # minor. Majors stay for a human, for the reason the `others` group in dependabot.yml gives: a rendering change passes
-# every gate while shipping a visible regression.
+# every gate while shipping a visible regression. It also never merges the packages in `held` below, whatever the
+# bump.
 #
 # It waits for CI itself instead of using GitHub's auto-merge, which needs a required status check, and a required
 # check would also block release-website.yml from pushing to main (ADR-0009, which supersedes ADR-0005). It is a
@@ -95,6 +96,22 @@ jobs:
             echo "#$number contains a $(tr '\n' ' ' <<<"$update_types")update. Leaving it for a human."
             exit 0
           fi
+
+          # Some packages are never merged by the workflow, patch or not. materia-ui is a young fan-made library on
+          # exact-pinned beta dependencies, drawn only inside the Final Fantasy VII Simulation (ADR 0003 of the
+          # Website): a new version may change how every menu looks without a single gate noticing. Dependabot still
+          # opens the PR; a human looks at the Simulation and merges it. Names come from the `dependency-name` lines of
+          # the commit message (grouped PRs), and from the title for the lockfile-only case that has no metadata.
+          held="@bruceblay/materia-ui @bruceblay/materia-ui-css"
+          touched=$(jq -r '.commits[] | select(any(.authors[]; .login == "dependabot[bot]")) | .messageBody' \
+            <<<"$details" | sed -n 's/^ *- dependency-name: //p' | tr -d '"')
+          title=" $(jq -r '.title' <<<"$details") "
+          for dependency in $held; do
+            if grep -qxF "$dependency" <<<"$touched" || grep -qF " $dependency " <<<"$title"; then
+              echo "#$number touches $dependency, which a human merges. Leaving it alone."
+              exit 0
+            fi
+          done
 
           gh pr merge "$number" --squash --match-head-commit "$SHA"
           echo "Merged #$number ($(tr '\n' ' ' <<<"$update_types"| sed 's/ $//'))."
