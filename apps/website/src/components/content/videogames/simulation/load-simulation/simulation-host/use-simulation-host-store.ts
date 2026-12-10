@@ -2,72 +2,58 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import {
-    hasChosenSound,
-    requestMatrixRainPause,
-    useMotionStore,
-    useSoundStore,
-    useSoundtrack,
-    writeSound,
-} from "matrix-design-system";
+import { requestMatrixRainPause, useMotionStore, useSoundtrack } from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
+import { runThreshold } from "@/components/features/simulation/threshold";
 import { getAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
 import { getOsReducedMotion, subscribeOsReducedMotion } from "@/lib/threshold/os-reduced-motion";
-import type { ThresholdSoundAnswer } from "@/lib/threshold/sound-prompt";
 import type { SimulationData, SimulationEntry } from "@/types/simulation/simulation";
 
 export interface SimulationHostProps {
     entry: SimulationEntry;
+    data: SimulationData;
     onClosed: () => void;
 }
 
-export type SimulationView = "in" | "open" | "closing" | "out";
-
 interface SimulationHostState {
-    view: SimulationView;
+    closing: boolean;
     name: string;
-    data: SimulationData | null;
+    data: SimulationData;
     entry: SimulationEntry;
-    askSound: boolean;
-    soundOn: boolean;
-    swirlSoundUrl: string;
 }
 
 interface SimulationHostEffects {
-    handleSoundAnswer: (answer: ThresholdSoundAnswer) => void;
-    handleInComplete: () => void;
-    handleOutComplete: () => void;
-    handleAbort: () => void;
     handleLeave: (destination?: string) => void;
 }
 
 export const simulationName = "Final Fantasy VII";
 
-const dataUrl = "/videogames/simulation.json";
 const preludeUrl = "/media/audio/final-fantasy-7-prelude.mp3";
-const swirlSoundUrl = "/media/audio/final-fantasy-7-battle-swirl.mp3";
 const collapseDuration = 240;
 
 const getServerSnapshot = () => false;
 
+/**
+ * The Simulation, already open: the entry panel loads its code and data and mounts this inside the Threshold's way
+ * in. It owns the history entry, the inert page behind it, the soundtrack and the rain pause, and runs the
+ * Threshold's way out once a screen has asked to leave and the windows have collapsed.
+ */
 export const useSimulationHostStore = ({
     entry,
+    data,
     onClosed,
 }: SimulationHostProps): ComponentStore<SimulationHostState, SimulationHostEffects> => {
     const router = useRouter();
     const motionEnabled = useMotionStore();
     const osReducedMotion = useSyncExternalStore(subscribeOsReducedMotion, getOsReducedMotion, getServerSnapshot);
-    const soundLevel = useSoundStore();
-    const [askSound] = useState(() => !hasChosenSound());
-    const [data, setData] = useState<SimulationData | null>(null);
-    const [inDone, setInDone] = useState(false);
-    const [phase, setPhase] = useState<SimulationView>("in");
+    const [closing, setClosing] = useState(false);
     const [destination, setDestination] = useState<string | undefined>(undefined);
     const pushedEntry = useRef(false);
     const historyConsumed = useRef(false);
     const ignorePopState = useRef(false);
+    const leaving = useRef(false);
 
-    const view: SimulationView = phase === "in" && inDone && data !== null ? "open" : phase;
+    const animated = motionEnabled && !osReducedMotion;
 
     const finish = (target?: string) => {
         if (target) {
@@ -81,23 +67,15 @@ export const useSimulationHostStore = ({
         onClosed();
     };
 
-    const latest = useRef({ view, finish });
+    const latest = useRef({ finish, animated, destination });
 
     useEffect(() => {
-        latest.current = { view, finish };
+        latest.current = { finish, animated, destination };
     });
 
-    const covering = view === "open" || view === "closing";
+    useSoundtrack(preludeUrl, true);
 
-    useSoundtrack(preludeUrl, covering);
-
-    useEffect(() => {
-        if (!covering) {
-            return;
-        }
-
-        return requestMatrixRainPause();
-    }, [covering]);
+    useEffect(() => requestMatrixRainPause(), []);
 
     useEffect(() => {
         const appRoot = getAppRootElement();
@@ -124,12 +102,7 @@ export const useSimulationHostStore = ({
             }
 
             historyConsumed.current = true;
-
-            if (latest.current.view === "in") {
-                latest.current.finish();
-            } else if (latest.current.view === "open") {
-                setPhase("closing");
-            }
+            setClosing(true);
         };
 
         window.addEventListener("popstate", handlePopState);
@@ -138,66 +111,36 @@ export const useSimulationHostStore = ({
     }, []);
 
     useEffect(() => {
-        let cancelled = false;
-
-        fetch(dataUrl)
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error(`Simulation data ${response.status}`);
-                }
-
-                return response.json() as Promise<SimulationData>;
-            })
-            .then((json) => {
-                if (!cancelled) {
-                    setData(json);
-                }
-            })
-            .catch(() => {
-                if (!cancelled) {
-                    latest.current.finish();
-                }
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    useEffect(() => {
-        if (phase !== "closing") {
+        if (!closing) {
             return;
         }
 
-        const delay = motionEnabled && !osReducedMotion ? collapseDuration : 0;
-        const timer = setTimeout(() => setPhase("out"), delay);
+        const timer = setTimeout(
+            () => {
+                if (leaving.current) {
+                    return;
+                }
+
+                leaving.current = true;
+                void runThreshold({
+                    direction: "out",
+                    animated: latest.current.animated,
+                    update: () => latest.current.finish(latest.current.destination),
+                });
+            },
+            animated ? collapseDuration : 0,
+        );
 
         return () => clearTimeout(timer);
-    }, [phase, motionEnabled, osReducedMotion]);
-
-    const handleSoundAnswer = (answer: ThresholdSoundAnswer) => writeSound(answer);
-
-    const handleInComplete = () => setInDone(true);
-
-    const handleOutComplete = () => finish(destination);
-
-    const handleAbort = () => finish();
+    }, [closing, animated]);
 
     const handleLeave = (target?: string) => {
         setDestination(target);
-        setPhase("closing");
+        setClosing(true);
     };
 
     return {
-        state: {
-            view,
-            name: simulationName,
-            data,
-            entry,
-            askSound,
-            soundOn: soundLevel !== "off",
-            swirlSoundUrl,
-        },
-        effects: { handleSoundAnswer, handleInComplete, handleOutComplete, handleAbort, handleLeave },
+        state: { closing, name: simulationName, data, entry },
+        effects: { handleLeave },
     };
 };

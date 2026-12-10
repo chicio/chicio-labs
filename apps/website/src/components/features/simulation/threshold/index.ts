@@ -1,2 +1,2 @@
-export { Threshold } from "./threshold";
-export type { ThresholdProps } from "./threshold";
+export { runThreshold } from "./run-threshold";
+export type { ThresholdRun } from "./run-threshold";

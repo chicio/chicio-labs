@@ -95,6 +95,6 @@
 - [Anonymous Page Views](feature_anonymous_page_views.md) — tracker state machine, /api/page-view checks, Playwright can't see unload beacons (2026-12-05)
 
 ## Features (continued 14)
-- [Threshold](feature_threshold.md) — Simulation entry/exit overlay (features/simulation/threshold + lib/threshold); slow website mutation run needs direct stryker with --dryRunTimeoutMinutes (2026-12-10)
+- [Threshold](feature_threshold.md) — now a View Transition (runThreshold, data-threshold attr) behind the entry terminal panel; old canvas swirl removed (2026-12-10)
 - [FF7 Simulation (materia-ui)](feature_ff7_simulation_materia_ui.md) — lazy host/portal/history-entry wiring, materia-ui listbox + jsdom quirks, Dependabot held-dependency rule (2026-12-10)
 - [Readable Simulation (WU5)](feature_ff7_simulation_readable.md) — materia Command value={null} re-select, DOM-order focus, turbo build + throwaway e2e recipe (2026-12-10)

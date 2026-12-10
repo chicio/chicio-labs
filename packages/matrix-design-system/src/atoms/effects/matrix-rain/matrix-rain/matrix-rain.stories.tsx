@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Matrix2DCanvas, MatrixRain } from ".";
+import { MatrixRain } from ".";
 import { Cursor, TerminalLine } from "../../../typography/terminal-blocks";
 
 // Typed as plain Meta/StoryObj rather than Meta<typeof Component>. These stories render
@@ -55,15 +55,6 @@ const TerminalBackdropStory = () => (
     </div>
 );
 
-// The 2D renderer on its own, the one a host samples (as a texture, say) through `onCanvas`. It
-// needs the same sized, positioned box as MatrixRain.
-const TwoDRendererStory = () => (
-    <div className="border-accent relative h-64 w-full overflow-hidden border bg-black">
-        <Matrix2DCanvas fontSize={16} density={0.95} paused={false} />
-    </div>
-);
-
 export const Default: Story = { render: () => <DefaultStory /> };
-export const TwoDRenderer: Story = { render: () => <TwoDRendererStory /> };
 export const BehindContent: Story = { render: () => <BehindContentStory /> };
 export const TerminalBackdrop: Story = { render: () => <TerminalBackdropStory /> };

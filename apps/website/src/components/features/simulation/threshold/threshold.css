@@ -1,0 +1,103 @@
+html[data-threshold]::view-transition {
+    background: #000;
+}
+
+html[data-threshold="crossfade"]::view-transition-group(root),
+html[data-threshold="crossfade"]::view-transition-old(root),
+html[data-threshold="crossfade"]::view-transition-new(root) {
+    animation-duration: 300ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-threshold="in"]::view-transition {
+        animation: threshold-ground-in 1000ms linear both;
+    }
+
+    html[data-threshold="in"]::view-transition-old(root) {
+        transform-origin: 50% 50%;
+        mix-blend-mode: normal;
+        animation: threshold-spin-away 1000ms cubic-bezier(0.55, 0, 1, 0.45) both;
+    }
+
+    html[data-threshold="in"]::view-transition-new(root) {
+        mix-blend-mode: normal;
+        animation: threshold-reveal-in 1000ms linear both;
+    }
+
+    html[data-threshold="out"]::view-transition-old(root) {
+        mix-blend-mode: normal;
+        animation: threshold-fade-out 300ms ease-in both;
+    }
+
+    html[data-threshold="out"]::view-transition-new(root) {
+        mix-blend-mode: normal;
+        animation: threshold-fade-in 600ms linear both;
+    }
+}
+
+@keyframes threshold-spin-away {
+    0% {
+        transform: rotate(0deg) scale(1);
+        filter: blur(0);
+        opacity: 1;
+    }
+
+    70% {
+        transform: rotate(540deg) scale(4);
+        filter: blur(14px);
+        opacity: 0.2;
+    }
+
+    70.1%,
+    100% {
+        transform: rotate(540deg) scale(4);
+        filter: blur(14px);
+        opacity: 0;
+    }
+}
+
+@keyframes threshold-ground-in {
+    0%,
+    69.9% {
+        background-color: #000;
+    }
+
+    70%,
+    100% {
+        background-color: #fff;
+    }
+}
+
+@keyframes threshold-reveal-in {
+    0%,
+    70% {
+        opacity: 0;
+        animation-timing-function: ease-out;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes threshold-fade-out {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes threshold-fade-in {
+    0%,
+    50% {
+        opacity: 0;
+        animation-timing-function: ease-out;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
