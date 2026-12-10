@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FocusEvent } from "react";
 import type { ComponentStore } from "matrix-component-store";
 import { finalFantasyGamesOf } from "@/lib/simulation/items";
 import type { SimulationGame } from "@/types/simulation/simulation";
+import { focusedOptionIndexOf } from "../focused-option-index";
 
 interface SimulationMateriaState {
     items: SimulationGame[];
@@ -11,7 +12,7 @@ interface SimulationMateriaState {
 }
 
 interface SimulationMateriaEffects {
-    handleHighlight: (value: string | null) => void;
+    handleFocus: (event: FocusEvent<HTMLDivElement>) => void;
 }
 
 export const useSimulationMateriaStore = (
@@ -21,10 +22,17 @@ export const useSimulationMateriaStore = (
     const items = finalFantasyGamesOf(games);
     const highlighted = items.find((game) => game.path === highlightedPath) ?? items[0];
 
-    const handleHighlight = (value: string | null) => setHighlightedPath(value);
+    /** The cover follows the focus, however it moved: an arrow, the pointer, a Tab or the menu's left arrow. */
+    const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+        const focused = items[focusedOptionIndexOf(event.target)];
+
+        if (focused) {
+            setHighlightedPath(focused.path);
+        }
+    };
 
     return {
         state: { items, highlighted },
-        effects: { handleHighlight },
+        effects: { handleFocus },
     };
 };

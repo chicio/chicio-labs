@@ -26,6 +26,7 @@ describe("console-cards", () => {
                 generation: 4,
                 games: 1,
                 gamesPercent: 33,
+                hasMostGames: false,
                 bits: 8,
                 since: 1992,
             });
@@ -72,6 +73,45 @@ describe("console-cards", () => {
             };
 
             expect(consoleCardsOf(data).map((card) => card.gamesPercent)).toEqual([100, 100]);
+        });
+
+        it("marks the Console with the most Games, every Console tied for it, and no other", () => {
+            expect(consoleCardsOf(aCollection()).map((card) => card.hasMostGames)).toEqual([false, true, false]);
+
+            const tied = {
+                consoles: [aConsole({ name: "A" }), aConsole({ name: "B" }), aConsole({ name: "C" })],
+                games: [
+                    aGame({ console: "A" }),
+                    aGame({ console: "B" }),
+                    aGame({ console: "C" }),
+                    aGame({ console: "C" }),
+                ],
+            };
+
+            expect(consoleCardsOf(tied).map((card) => card.hasMostGames)).toEqual([false, false, true]);
+            expect(consoleCardsOf({ ...tied, games: tied.games.slice(0, 2) }).map((card) => card.hasMostGames)).toEqual(
+                [true, true, false],
+            );
+        });
+
+        it("marks no Console when none has a Game", () => {
+            expect(
+                consoleCardsOf({ consoles: [aConsole({ name: "A" }), aConsole({ name: "B" })], games: [] }).map(
+                    (card) => card.hasMostGames,
+                ),
+            ).toEqual([false, false]);
+        });
+
+        it("marks a Console with almost as many Games as the most as not having the most, whatever its bar rounds to", () => {
+            const games = Array.from({ length: 250 }, () => aGame({ console: "A" }));
+            const data = {
+                consoles: [aConsole({ name: "A" }), aConsole({ name: "B" })],
+                games: [...games, ...games.slice(0, 249).map(() => aGame({ console: "B" }))],
+            };
+            const [a, b] = consoleCardsOf(data);
+
+            expect(b.gamesPercent).toBe(100);
+            expect([a.hasMostGames, b.hasMostGames]).toEqual([true, false]);
         });
 
         it("gives a Console with no Games an empty bar, like any other, when there are no Games at all", () => {

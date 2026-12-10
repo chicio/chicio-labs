@@ -15,11 +15,11 @@ export interface SimulationItemsProps {
 export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, onChoose }) => {
     const { state, effects } = useSimulationItemsStore(games, consoleName);
     const { items, highlighted } = state;
-    const { handleHighlight } = effects;
+    const { handleFocus } = effects;
 
     return (
         <div className="simulation-screen simulation-items">
-            <Window className="simulation-list-window">
+            <Window className="simulation-list-window" onFocus={handleFocus}>
                 {items.length === 0 ? (
                     <span>No games here yet.</span>
                 ) : (
@@ -27,7 +27,6 @@ export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, 
                         aria-label={consoleName ? `${consoleName} items` : "Items"}
                         columns={2}
                         onValueChange={onChoose}
-                        onHighlight={handleHighlight}
                     >
                         {items.map((game) => (
                             <CommandItem key={game.path} value={game.path} quantity={game.releaseYear}>

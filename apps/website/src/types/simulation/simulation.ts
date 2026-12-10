@@ -37,6 +37,8 @@ export type ConsoleCardFacts = {
     games: number;
     /** The Console's number of Games as a share of the Console with the most Games, from 0 to 100. */
     gamesPercent: number;
+    /** Whether no other Console has more Games than this one, which has at least one. */
+    hasMostGames: boolean;
     bits: number;
     since: number;
 };
@@ -75,8 +77,17 @@ export type NavigationState = {
     leaving: boolean;
 };
 
+/** The screens a jump lands on: the root of a section, never a Status. */
+export type SimulationRootScreen = Exclude<SimulationScreen, { kind: "status" }>;
+
+/** The sections the menu marks: the Main menu and a Console's Games are Consoles. */
+export type SimulationSection = "consoles" | "items" | "materia" | "config";
+
+export type SimulationCommand = SimulationSection | "quit";
+
 export type NavigationAction =
     | { type: "choose"; screen: SimulationScreen }
+    | { type: "jump"; screen: SimulationRootScreen }
     | { type: "cancel" }
     | { type: "backTo"; depth: number }
     | { type: "leave" };

@@ -9,6 +9,7 @@ import { SimulationItems } from "./simulation-items";
 import { SimulationLocation } from "./simulation-location";
 import { SimulationMainMenu } from "./simulation-main-menu";
 import { SimulationMateria } from "./simulation-materia";
+import { SimulationMenu } from "./simulation-menu";
 import { SimulationStatus } from "./simulation-status";
 import { useSimulationScreensStore, type SimulationScreensProps } from "./use-simulation-screens-store";
 
@@ -17,11 +18,29 @@ export type { SimulationScreensProps };
 export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
     const { state, effects } = useSimulationScreensStore(props);
     const { name, data, closing } = props;
-    const { rootClassName, rootStyle, screen, path, cards, stats, game, windowColor, soundOn, musicOn, soundLabel } =
-        state;
+    const {
+        rootClassName,
+        rootStyle,
+        screen,
+        screenKey,
+        section,
+        motionEnabled,
+        path,
+        cards,
+        stats,
+        game,
+        windowColor,
+        soundOn,
+        musicOn,
+        soundLabel,
+    } = state;
     const {
         setScreenEl,
-        handleMainCommand,
+        setMenuEl,
+        handleCommand,
+        handleEnterContent,
+        handleScreenKeyDown,
+        handlePointerMove,
         handleConsoleChoose,
         handleGameChoose,
         handleOpenPage,
@@ -45,36 +64,53 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                             onNavigate={handleBackTo}
                             onSoundCycle={handleSoundCycle}
                         />
-                        <div key={`${path.length}-${screen.kind}`} ref={setScreenEl} className="simulation-screen">
-                            {screen.kind === "main" && (
-                                <SimulationMainMenu
-                                    cards={cards}
+                        <div className="simulation-body" data-screen={screen.kind} onPointerMove={handlePointerMove}>
+                            <div
+                                key={screenKey}
+                                ref={setScreenEl}
+                                className="simulation-screen"
+                                data-screen={screen.kind}
+                                onKeyDown={handleScreenKeyDown}
+                            >
+                                {screen.kind === "main" && (
+                                    <SimulationMainMenu
+                                        cards={cards}
+                                        pulse={motionEnabled}
+                                        onConsoleChoose={handleConsoleChoose}
+                                    />
+                                )}
+                                {screen.kind === "items" && (
+                                    <SimulationItems
+                                        games={data.games}
+                                        consoleName={screen.consoleName}
+                                        onChoose={handleGameChoose}
+                                    />
+                                )}
+                                {screen.kind === "status" && (
+                                    <SimulationStatus game={game} onOpenPage={handleOpenPage} />
+                                )}
+                                {screen.kind === "materia" && (
+                                    <SimulationMateria games={data.games} onChoose={handleGameChoose} />
+                                )}
+                                {screen.kind === "config" && (
+                                    <SimulationConfig
+                                        windowColor={windowColor}
+                                        soundOn={soundOn}
+                                        musicOn={musicOn}
+                                        onWindowColorChange={handleWindowColorChange}
+                                        onSoundChange={handleSoundChange}
+                                        onMusicChange={handleMusicChange}
+                                    />
+                                )}
+                            </div>
+                            <div ref={setMenuEl} className="simulation-side">
+                                <SimulationMenu
+                                    section={section}
                                     stats={stats}
-                                    onCommand={handleMainCommand}
-                                    onConsoleChoose={handleConsoleChoose}
+                                    onCommand={handleCommand}
+                                    onEnterContent={handleEnterContent}
                                 />
-                            )}
-                            {screen.kind === "items" && (
-                                <SimulationItems
-                                    games={data.games}
-                                    consoleName={screen.consoleName}
-                                    onChoose={handleGameChoose}
-                                />
-                            )}
-                            {screen.kind === "status" && <SimulationStatus game={game} onOpenPage={handleOpenPage} />}
-                            {screen.kind === "materia" && (
-                                <SimulationMateria games={data.games} onChoose={handleGameChoose} />
-                            )}
-                            {screen.kind === "config" && (
-                                <SimulationConfig
-                                    windowColor={windowColor}
-                                    soundOn={soundOn}
-                                    musicOn={musicOn}
-                                    onWindowColorChange={handleWindowColorChange}
-                                    onSoundChange={handleSoundChange}
-                                    onMusicChange={handleMusicChange}
-                                />
-                            )}
+                            </div>
                         </div>
                     </div>
                 </div>
