@@ -24,7 +24,7 @@ export const SimulationMateria: FC<SimulationMateriaProps> = ({ games, onChoose 
                 {items.length === 0 ? (
                     <span>No Final Fantasy games here yet.</span>
                 ) : (
-                    <Command aria-label="Materia" columns={2} onValueChange={onChoose}>
+                    <Command aria-label="Materia" onValueChange={onChoose}>
                         {items.map((game, index) => (
                             <CommandItem
                                 key={game.path}

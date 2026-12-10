@@ -179,9 +179,8 @@
     color: var(--mako-ink-yellow);
 }
 
-.simulation-party .mako-list--grid {
-    column-gap: 2.2em;
-    row-gap: 0.5em;
+.simulation-party .mako-list {
+    gap: 0.5em;
 }
 
 .simulation-party .mako-list-item {
@@ -270,10 +269,6 @@
     height: auto;
     min-height: 0;
     object-fit: contain;
-}
-
-.simulation-items .mako-list--grid {
-    column-gap: 2.2em;
 }
 
 .simulation-status {
@@ -407,11 +402,6 @@
 
     .simulation-game-cover-window {
         display: none;
-    }
-
-    .simulation-party .mako-list--grid,
-    .simulation-items .mako-list--grid {
-        grid-template-columns: minmax(0, 1fr);
     }
 
     .simulation-console-card {

@@ -23,11 +23,7 @@ export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, 
                 {items.length === 0 ? (
                     <span>No games here yet.</span>
                 ) : (
-                    <Command
-                        aria-label={consoleName ? `${consoleName} items` : "Items"}
-                        columns={2}
-                        onValueChange={onChoose}
-                    >
+                    <Command aria-label={consoleName ? `${consoleName} items` : "Items"} onValueChange={onChoose}>
                         {items.map((game) => (
                             <CommandItem key={game.path} value={game.path} quantity={game.releaseYear}>
                                 {game.title}

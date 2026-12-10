@@ -14,7 +14,7 @@ export interface SimulationMainMenuProps {
 /** The Main menu's own content: the party window of Console cards. Its commands are the menu beside every screen. */
 export const SimulationMainMenu: FC<SimulationMainMenuProps> = ({ cards, pulse, onConsoleChoose }) => (
     <Window className="simulation-list-window simulation-party" aria-label="Party">
-        <Command aria-label="Consoles" columns={2} onValueChange={onConsoleChoose}>
+        <Command aria-label="Consoles" onValueChange={onConsoleChoose}>
             {cards.map((card) => (
                 <CommandItem key={card.path} value={card.name}>
                     <SimulationConsoleCard card={card} pulse={pulse} />
