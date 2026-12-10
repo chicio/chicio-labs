@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useReducedMotions } from "../../../../hooks/use-reduced-motions";
+import { useMatrixRainPauseStore } from "../../../../state/matrix-rain-pause/use-matrix-rain-pause-store";
 
 export function useMatrixRainActivity(element: HTMLElement | null): boolean {
     const reducedMotion = useReducedMotions();
+    const pauseRequested = useMatrixRainPauseStore();
     const [onScreen, setOnScreen] = useState(true);
 
     useEffect(() => {
@@ -25,5 +27,5 @@ export function useMatrixRainActivity(element: HTMLElement | null): boolean {
         };
     }, [element]);
 
-    return reducedMotion || !onScreen;
+    return reducedMotion || pauseRequested || !onScreen;
 }
