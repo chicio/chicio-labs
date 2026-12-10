@@ -32,7 +32,9 @@ describe("Matrix2DCanvas", () => {
             const first = vi.fn();
             const second = vi.fn();
 
-            const { rerender } = render(<Matrix2DCanvas fontSize={16} density={0.95} paused={false} onCanvas={first} />);
+            const { rerender } = render(
+                <Matrix2DCanvas fontSize={16} density={0.95} paused={false} onCanvas={first} />,
+            );
             rerender(<Matrix2DCanvas fontSize={16} density={0.95} paused={false} onCanvas={second} />);
 
             expect(first).toHaveBeenCalledTimes(1);
