@@ -7,7 +7,7 @@ export const loadCommand = (name: string): string => {
     const word = name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "");
+        .replace(/^_|_$/g, "");
 
     return `load ${word}`;
 };

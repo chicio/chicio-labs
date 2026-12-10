@@ -65,7 +65,7 @@ export const useThresholdStore = ({
     const [swirlCanvas, setSwirlCanvas] = useState<HTMLCanvasElement | null>(null);
     const [dialogEl, setDialogEl] = useState<HTMLDivElement | null>(null);
     const [opacity, setOpacity] = useState(direction === "in" ? 0 : 1);
-    const [phase, setPhase] = useState<ThresholdPhase>(direction === "in" ? "rain" : "flash");
+    const [phase, setPhase] = useState<ThresholdPhase>("rain");
     const [announcement, setAnnouncement] = useState("");
     const latest = useRef({ soundOn, onSoundAnswer, onComplete, onAbort });
     const stopSound = useRef<() => void>(() => {});
@@ -91,7 +91,7 @@ export const useThresholdStore = ({
     }, [direction, name]);
 
     useEffect(() => {
-        if (!playing || mode !== "swirl" || !rainCanvas || !swirlCanvas) {
+        if (!rainCanvas || !swirlCanvas) {
             return;
         }
 
@@ -139,7 +139,7 @@ export const useThresholdStore = ({
             cancelAnimationFrame(frameId);
             renderer?.dispose();
         };
-    }, [playing, mode, direction, rainCanvas, swirlCanvas]);
+    }, [direction, rainCanvas, swirlCanvas]);
 
     useEffect(() => {
         if (!playing || mode !== "crossfade") {

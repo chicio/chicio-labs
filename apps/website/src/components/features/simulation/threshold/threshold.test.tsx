@@ -36,6 +36,12 @@ const advance = (ms: number) => {
     });
 };
 
+const advanceInSteps = (ms: number, step = 100) => {
+    for (let elapsed = 0; elapsed < ms; elapsed += step) {
+        advance(step);
+    }
+};
+
 describe("Threshold", () => {
     let renderFrame: Mock<(frame: SwirlFrame) => void>;
     let dispose: Mock<() => void>;
@@ -64,6 +70,8 @@ describe("Threshold", () => {
             expect(dialog).toHaveTextContent("> load final_fantasy_vii");
             expect(dialog).toHaveTextContent("sound? [Y/n]");
             expect(dialog).toHaveFocus();
+            expect(dialog).toHaveAttribute("tabindex", "-1");
+            expect(dialog).toHaveAttribute("aria-modal", "true");
         });
 
         it.each([
@@ -100,6 +108,26 @@ describe("Threshold", () => {
             expect(props.onAbort).toHaveBeenCalledTimes(1);
             expect(props.onSoundAnswer).not.toHaveBeenCalled();
             expect(screen.getByRole("dialog")).toBeInTheDocument();
+        });
+
+        it("claims the keys it answers, so they do not also act on the page, and leaves the others alone", () => {
+            renderThreshold({ askSound: true });
+            const dialog = screen.getByRole("dialog");
+
+            expect(fireEvent.keyDown(dialog, { key: "q" })).toBe(true);
+            expect(fireEvent.keyDown(dialog, { key: "Escape" })).toBe(false);
+            expect(fireEvent.keyDown(dialog, { key: "n" })).toBe(false);
+        });
+
+        it("answers a letter key even while a button has the focus", async () => {
+            const user = userEvent.setup();
+            const { props } = renderThreshold({ askSound: true });
+
+            screen.getByRole("button", { name: /^Y,/ }).focus();
+            await user.keyboard("n");
+
+            expect(props.onSoundAnswer).toHaveBeenCalledTimes(1);
+            expect(props.onSoundAnswer).toHaveBeenCalledWith("off");
         });
 
         it("ignores other keys", async () => {
@@ -375,15 +403,28 @@ describe("Threshold", () => {
         });
 
         it("stays silent with sound off, and going out", () => {
-            renderThreshold({ soundOn: false });
-            advance(thresholdDuration);
+            const { unmount } = renderThreshold({ soundOn: false });
+            advanceInSteps(thresholdDuration);
 
             expect(playSound).not.toHaveBeenCalled();
 
+            unmount();
             renderThreshold({ soundOn: true, direction: "out" });
-            advance(thresholdDuration);
+            advanceInSteps(thresholdDuration);
 
             expect(playSound).not.toHaveBeenCalled();
+        });
+
+        it("uses the latest callbacks and sound setting, not the ones it was mounted with", () => {
+            const first = renderThreshold({ soundOn: false });
+            const onComplete = vi.fn();
+
+            first.rerender(<Threshold {...first.props} soundOn onComplete={onComplete} />);
+            advanceInSteps(thresholdDuration + 100);
+
+            expect(first.props.onComplete).not.toHaveBeenCalled();
+            expect(onComplete).toHaveBeenCalledTimes(1);
+            expect(playSound).toHaveBeenCalledTimes(1);
         });
 
         it("starts the swirl only after the sound prompt is answered", () => {
@@ -416,6 +457,21 @@ describe("Threshold", () => {
 
             expect(screen.getByRole("status")).toHaveTextContent(text);
             expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+        });
+
+        it("announces again when the Simulation or the direction changes", () => {
+            const { props, rerender } = renderThreshold();
+
+            advance(100);
+            rerender(<Threshold {...props} name="Chrono Trigger" />);
+            advance(100);
+
+            expect(screen.getByRole("status")).toHaveTextContent("Loading Chrono Trigger");
+
+            rerender(<Threshold {...props} name="Chrono Trigger" direction="out" />);
+            advance(100);
+
+            expect(screen.getByRole("status")).toHaveTextContent("Leaving Chrono Trigger");
         });
     });
 });

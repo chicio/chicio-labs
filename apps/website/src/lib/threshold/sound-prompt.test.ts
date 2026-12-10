@@ -29,8 +29,11 @@ describe("sound-prompt", () => {
             expect(loadCommand("  Chrono: Trigger!! ")).toBe("load chrono_trigger");
         });
 
-        it.each(["Final Fantasy VII", "A  B", "x-y.z", "ÀB c", "9 lives"])("always yields a load command for %j", (name) => {
-            expect(loadCommand(name)).toMatch(/^load [a-z0-9_]*$/);
-        });
+        it.each(["Final Fantasy VII", "A  B", "x-y.z", "ÀB c", "9 lives"])(
+            "always yields a load command for %j",
+            (name) => {
+                expect(loadCommand(name)).toMatch(/^load [a-z0-9_]*$/);
+            },
+        );
     });
 });

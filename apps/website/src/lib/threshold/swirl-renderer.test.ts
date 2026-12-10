@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { copyFragmentSource, swirlFragmentSource, vertexShaderSource } from "./shaders";
 import { createSwirlRenderer } from "./swirl-renderer";
 
 type Calls = Record<string, ReturnType<typeof vi.fn>>;
@@ -13,13 +14,23 @@ interface FakeGlOptions {
     compiles?: boolean;
     links?: boolean;
     hasLoseContext?: boolean;
+    /** Methods that hand back null, as a context does when it runs out of resources. */
+    nulls?: string[];
+    /** The 1-based call of createFramebuffer that hands back null. */
+    nullFramebufferAt?: number;
 }
 
 /**
  * jsdom has no WebGL2, so the context is a stand-in: constants are numbers, every method records its
  * calls, and objects the renderer asks for (shaders, textures, ...) are fresh tokens.
  */
-const fakeGl = ({ compiles = true, links = true, hasLoseContext = true }: FakeGlOptions = {}): FakeGl => {
+const fakeGl = ({
+    compiles = true,
+    links = true,
+    hasLoseContext = true,
+    nulls = [],
+    nullFramebufferAt,
+}: FakeGlOptions = {}): FakeGl => {
     const spies: Calls = {};
     const loseContext = vi.fn();
     let serial = 0;
@@ -34,6 +45,14 @@ const fakeGl = ({ compiles = true, links = true, hasLoseContext = true }: FakeGl
         getProgramParameter: () => links,
         getExtension: () => (hasLoseContext ? { loseContext } : null),
     };
+
+    let framebuffers = 0;
+    for (const name of nulls) {
+        behaviours[name] = () => null;
+    }
+    if (nullFramebufferAt !== undefined) {
+        behaviours.createFramebuffer = () => (++framebuffers === nullFramebufferAt ? null : token());
+    }
 
     const spy = (name: string) => (spies[name] ??= vi.fn(behaviours[name]));
     const calls = new Proxy({} as Calls, { get: (_target, property: string) => spy(property) });
@@ -87,6 +106,42 @@ describe("swirl-renderer", () => {
         it("returns null when a program does not link", () => {
             expect(createSwirlRenderer(canvasWith(fakeGl({ links: false }).gl), rainCanvas(10, 10))).toBeNull();
         });
+
+        it.each(["createShader", "createProgram", "createTexture"])(
+            "returns null when %s hands back nothing",
+            (name) => {
+                expect(createSwirlRenderer(canvasWith(fakeGl({ nulls: [name] }).gl), rainCanvas(10, 10))).toBeNull();
+            },
+        );
+
+        it("builds both programs from the shader sources and links them", () => {
+            const { gl, calls } = fakeGl();
+
+            createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10));
+
+            const sources = calls.shaderSource.mock.calls.map(([, source]) => source);
+
+            expect(sources).toEqual([vertexShaderSource, swirlFragmentSource, vertexShaderSource, copyFragmentSource]);
+            expect(calls.compileShader).toHaveBeenCalledTimes(4);
+            expect(calls.attachShader).toHaveBeenCalledTimes(4);
+            expect(calls.linkProgram).toHaveBeenCalledTimes(2);
+        });
+
+        it("looks up the uniforms by the names the shaders declare", () => {
+            const { gl, calls } = fakeGl();
+
+            createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10));
+
+            const names = calls.getUniformLocation.mock.calls.map(([, name]) => name as string);
+
+            expect(names).toEqual(["uRain", "uPrevious", "uResolution", "uStrength", "uSource", "uCover"]);
+            for (const name of names.slice(0, 4)) {
+                expect(swirlFragmentSource).toContain(` ${name};`);
+            }
+            for (const name of names.slice(4)) {
+                expect(copyFragmentSource).toContain(` ${name};`);
+            }
+        });
     });
 
     describe("render", () => {
@@ -123,13 +178,107 @@ describe("swirl-renderer", () => {
             expect(canvas.height).toBe(360);
         });
 
-        it("draws nothing while the rain canvas has no size", () => {
+        it.each([
+            [0, 0],
+            [0, 10],
+            [10, 0],
+        ])("draws nothing while the rain canvas is %i by %i", (width, height) => {
             const { gl, calls } = fakeGl();
-            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(0, 0))!;
+            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(width, height))!;
 
             renderer.render({ strength: 1, cover: 0 });
 
             expect(calls.drawArrays).not.toHaveBeenCalled();
+        });
+
+        it("stops drawing when the rain canvas loses its size after it has drawn", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(10, 10);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+
+            renderer.render({ strength: 0, cover: 0 });
+            const draws = calls.drawArrays.mock.calls.length;
+            rain.width = 0;
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(calls.drawArrays).toHaveBeenCalledTimes(draws);
+        });
+
+        it("uses the viewport of the rain canvas and the two programs in turn, with textures 0 and 1", () => {
+            const { gl, calls } = fakeGl();
+            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(640, 360))!;
+
+            renderer.render({ strength: 0.5, cover: 0.25 });
+
+            const programs = calls.useProgram.mock.calls.map(([program]) => program);
+
+            expect(calls.viewport).toHaveBeenCalledWith(0, 0, 640, 360);
+            expect(programs).toHaveLength(2);
+            expect(programs[0]).not.toBe(programs[1]);
+            expect(calls.uniform1i.mock.calls.map(([, unit]) => unit)).toEqual([0, 1, 0]);
+        });
+
+        it("draws a frame as: upload the rain, swirl into the next texture, copy it to the screen", () => {
+            const { gl, calls } = fakeGl();
+            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10))!;
+            const order: string[] = [];
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            for (const name of [
+                "viewport",
+                "activeTexture",
+                "bindTexture",
+                "texImage2D",
+                "bindFramebuffer",
+                "useProgram",
+                "drawArrays",
+            ]) {
+                calls[name].mockImplementation(() => {
+                    order.push(name);
+                });
+            }
+
+            renderer.render({ strength: 0.5, cover: 0.25 });
+
+            expect(order).toEqual([
+                "viewport",
+                "activeTexture",
+                "bindTexture",
+                "texImage2D",
+                "activeTexture",
+                "bindTexture",
+                "bindFramebuffer",
+                "useProgram",
+                "drawArrays",
+                "activeTexture",
+                "bindTexture",
+                "bindFramebuffer",
+                "useProgram",
+                "drawArrays",
+            ]);
+        });
+
+        it.each([1, 2])("draws nothing when render target %i cannot be created", (call) => {
+            const { gl, calls } = fakeGl({ nullFramebufferAt: call });
+            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10))!;
+
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(calls.drawArrays).not.toHaveBeenCalled();
+        });
+
+        it("rebuilds its textures when only the height of the rain canvas changes", () => {
+            const { gl, calls } = fakeGl();
+            const rain = rainCanvas(10, 10);
+            const renderer = createSwirlRenderer(canvasWith(gl), rain)!;
+
+            renderer.render({ strength: 0, cover: 0 });
+            rain.height = 20;
+            renderer.render({ strength: 0, cover: 0 });
+
+            expect(calls.deleteTexture).toHaveBeenCalledTimes(2);
+            expect(calls.uniform2f).toHaveBeenLastCalledWith(expect.anything(), 10, 20);
         });
 
         it("swaps which texture is written and which is read on every frame", () => {
@@ -166,16 +315,6 @@ describe("swirl-renderer", () => {
             expect(calls.deleteTexture).toHaveBeenCalledTimes(2);
             expect(calls.uniform2f).toHaveBeenLastCalledWith(expect.anything(), 20, 10);
         });
-
-        it("draws nothing when it cannot create a render target", () => {
-            const { gl, calls } = fakeGl();
-            const renderer = createSwirlRenderer(canvasWith(gl), rainCanvas(10, 10))!;
-
-            calls.createFramebuffer.mockReturnValue(null);
-            renderer.render({ strength: 0, cover: 0 });
-
-            expect(calls.drawArrays).not.toHaveBeenCalled();
-        });
     });
 
     describe("dispose", () => {
@@ -190,6 +329,7 @@ describe("swirl-renderer", () => {
             expect(calls.deleteFramebuffer).toHaveBeenCalledTimes(2);
             expect(calls.deleteProgram).toHaveBeenCalledTimes(2);
             expect(loseContext).toHaveBeenCalledTimes(1);
+            expect(calls.getExtension).toHaveBeenCalledWith("WEBGL_lose_context");
         });
 
         it("copes with a context that cannot be lost", () => {

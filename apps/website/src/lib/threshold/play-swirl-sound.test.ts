@@ -7,7 +7,6 @@ const stubAudio = (play: () => unknown) => {
     class FakeAudio {
         readonly play = vi.fn(play);
         readonly pause = vi.fn();
-        readonly addEventListener = vi.fn();
 
         constructor(readonly url: string) {
             instances.push(this);

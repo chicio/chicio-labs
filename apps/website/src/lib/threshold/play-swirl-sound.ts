@@ -6,7 +6,6 @@ export const playSwirlSound = (url: string): (() => void) => {
     try {
         const audio = new Audio(url);
 
-        audio.addEventListener("error", () => {});
         void Promise.resolve(audio.play()).catch(() => {});
 
         return () => {
