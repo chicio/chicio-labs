@@ -16,11 +16,11 @@ const orbKinds = ["magic", "support", "command", "independent", "summon"] as con
 export const SimulationMateria: FC<SimulationMateriaProps> = ({ games, onChoose }) => {
     const { state, effects } = useSimulationMateriaStore(games);
     const { items, highlighted } = state;
-    const { handleHighlight } = effects;
+    const { handleHighlight, handleFocus } = effects;
 
     return (
         <div className="simulation-screen simulation-items">
-            <Window className="simulation-list-window">
+            <Window className="simulation-list-window" onFocus={handleFocus}>
                 {items.length === 0 ? (
                     <span>No Final Fantasy games here yet.</span>
                 ) : (

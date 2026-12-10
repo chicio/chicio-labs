@@ -1,22 +1,40 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import {
+    useEffect,
+    useReducer,
+    useRef,
+    useState,
+    useSyncExternalStore,
+    type KeyboardEvent as ReactKeyboardEvent,
+    type PointerEvent,
+} from "react";
 import { nextSoundLevel, useMotionStore, useSoundStore, writeSound, type SoundLevel } from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
 import { collectionStatsOf, type CollectionStats } from "@/lib/content/videogames/collection-stats";
 import { consoleCardsOf } from "@/lib/simulation/console-cards";
 import { gameByPath } from "@/lib/simulation/items";
 import { locationOf } from "@/lib/simulation/location";
-import { currentScreenOf, initialNavigationState, navigationReducer } from "@/lib/simulation/navigation";
+import {
+    consoleNameOf,
+    currentScreenOf,
+    initialNavigationState,
+    navigationReducer,
+    rootScreenOf,
+    screenKeyOf,
+    sectionOf,
+} from "@/lib/simulation/navigation";
 import { defaultWindowColorName, isWindowColorName, windowColorVariables } from "@/lib/simulation/window-color";
 import { readWindowColor, windowColorChangeEvent, writeWindowColor } from "@/lib/simulation/window-color-preference";
 import type {
     ConsoleCardFacts,
     LocationPart,
     SimulationData,
+    SimulationCommand,
     SimulationEntry,
     SimulationGame,
     SimulationScreen,
+    SimulationSection,
     WindowColorName,
 } from "@/types/simulation/simulation";
 
@@ -32,6 +50,9 @@ interface SimulationScreensState {
     rootClassName: string;
     rootStyle: Record<string, string>;
     screen: SimulationScreen;
+    screenKey: string;
+    section: SimulationSection;
+    motionEnabled: boolean;
     path: LocationPart[];
     cards: ConsoleCardFacts[];
     stats: CollectionStats;
@@ -44,7 +65,11 @@ interface SimulationScreensState {
 
 interface SimulationScreensEffects {
     setScreenEl: (el: HTMLDivElement | null) => void;
-    handleMainCommand: (value: string | null) => void;
+    setMenuEl: (el: HTMLDivElement | null) => void;
+    handleCommand: (command: SimulationCommand) => void;
+    handleEnterContent: () => void;
+    handleScreenKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
+    handlePointerMove: (event: PointerEvent<HTMLDivElement>) => void;
     handleConsoleChoose: (value: string | null) => void;
     handleGameChoose: (value: string | null) => void;
     handleOpenPage: (value: string | null) => void;
@@ -62,7 +87,16 @@ const soundLabels: Record<SoundLevel, string> = {
     "effects-and-music": "music",
 };
 
-const focusTargets = '[role="option"][tabindex="0"], [role="radio"][tabindex="0"], button:not(:disabled)';
+const tabStops = '[role="option"][tabindex="0"], [role="radio"][tabindex="0"]';
+
+/** Where a screen's cursor goes: the tab stop of its list or radio group, else its first enabled button. */
+const cursorOf = (el: HTMLElement | null): HTMLElement | null | undefined =>
+    el?.querySelector<HTMLElement>(tabStops) ?? el?.querySelector<HTMLElement>("button:not(:disabled)");
+
+const currentCommand = '[role="option"][aria-selected="true"]';
+
+/** Where the cursor goes on the Main menu once a jump lands there: the party window, on a card when one is meant. */
+type Arrival = { partyIndex: number };
 
 const subscribeWindowColor = (callback: () => void) => {
     window.addEventListener(windowColorChangeEvent, callback);
@@ -84,9 +118,12 @@ export const useSimulationScreensStore = ({
     const [navigation, dispatch] = useReducer(navigationReducer, entry, initialNavigationState);
     const [destination, setDestination] = useState<string | undefined>(undefined);
     const [screenEl, setScreenEl] = useState<HTMLDivElement | null>(null);
+    const [menuEl, setMenuEl] = useState<HTMLDivElement | null>(null);
     const [now] = useState(() => new Date());
     const latest = useRef({ onLeave, destination });
+    const arrival = useRef<Arrival | null>(null);
     const screen = currentScreenOf(navigation);
+    const cards = consoleCardsOf(data);
 
     useEffect(() => {
         latest.current = { onLeave, destination };
@@ -99,8 +136,23 @@ export const useSimulationScreensStore = ({
     }, [navigation.leaving]);
 
     useEffect(() => {
-        screenEl?.querySelector<HTMLElement>(focusTargets)?.focus();
-    }, [screenEl]);
+        if (!screenEl) {
+            return;
+        }
+
+        const arrived = arrival.current;
+        arrival.current = null;
+
+        if (screenEl.dataset.screen !== "main") {
+            cursorOf(screenEl)?.focus();
+        } else if (arrived) {
+            const options = screenEl.querySelectorAll<HTMLElement>('[role="option"]');
+
+            (options[arrived.partyIndex] ?? options[0])?.focus();
+        } else {
+            menuEl?.querySelector<HTMLElement>(currentCommand)?.focus();
+        }
+    }, [screenEl, menuEl]);
 
     useEffect(() => {
         if (closing) {
@@ -121,16 +173,54 @@ export const useSimulationScreensStore = ({
 
     const choose = (next: SimulationScreen) => dispatch({ type: "choose", screen: next });
 
-    const handleMainCommand = (value: string | null) => {
-        switch (value) {
-            case "items":
-                return choose({ kind: "items" });
-            case "materia":
-                return choose({ kind: "materia" });
-            case "config":
-                return choose({ kind: "config" });
-            case "quit":
-                return dispatch({ type: "leave" });
+    const handleCommand = (command: SimulationCommand) => {
+        if (command === "quit") {
+            dispatch({ type: "leave" });
+
+            return;
+        }
+
+        const root = rootScreenOf(command);
+
+        if (screenKeyOf(root) === screenKeyOf(screen)) {
+            cursorOf(screenEl)?.focus();
+
+            return;
+        }
+
+        if (command === "consoles") {
+            const cameFrom = consoleNameOf(navigation.stack);
+
+            arrival.current = {
+                partyIndex: Math.max(
+                    0,
+                    cards.findIndex((card) => card.name === cameFrom),
+                ),
+            };
+        }
+
+        dispatch({ type: "jump", screen: root });
+    };
+
+    const handleEnterContent = () => cursorOf(screenEl)?.focus();
+
+    const handleScreenKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+        if (event.key === "Escape" && screen.kind === "main") {
+            event.preventDefault();
+            menuEl?.querySelector<HTMLElement>(currentCommand)?.focus();
+        }
+    };
+
+    const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+        const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null;
+
+        if (
+            option &&
+            event.pointerType !== "touch" &&
+            option.getAttribute("aria-disabled") !== "true" &&
+            option.ownerDocument.activeElement !== option
+        ) {
+            option.focus({ preventScroll: true });
         }
     };
 
@@ -174,8 +264,11 @@ export const useSimulationScreensStore = ({
             rootClassName: `mako-root simulation-root${motionEnabled ? "" : " simulation-motion-off"}`,
             rootStyle: windowColorVariables(windowColor),
             screen,
+            screenKey: `${navigation.stack.length}-${screenKeyOf(screen)}`,
+            section: sectionOf(navigation.stack),
+            motionEnabled,
             path: locationOf(navigation.stack, data.games),
-            cards: consoleCardsOf(data),
+            cards,
             stats: collectionStatsOf(data.consoles, data.games, now),
             game: screen.kind === "status" ? gameByPath(data.games, screen.gamePath) : undefined,
             windowColor,
@@ -185,7 +278,11 @@ export const useSimulationScreensStore = ({
         },
         effects: {
             setScreenEl,
-            handleMainCommand,
+            setMenuEl,
+            handleCommand,
+            handleEnterContent,
+            handleScreenKeyDown,
+            handlePointerMove,
             handleConsoleChoose,
             handleGameChoose,
             handleOpenPage,
