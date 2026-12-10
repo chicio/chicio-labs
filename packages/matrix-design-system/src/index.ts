@@ -106,6 +106,8 @@ export * from "./hooks/use-os-modifier-key";
 export * from "./hooks/use-reading-progress";
 export * from "./hooks/use-reduced-motions";
 export * from "./hooks/use-scroll-direction";
+export * from "./hooks/use-sound-store";
+export * from "./hooks/use-soundtrack";
 export * from "./hooks/use-webgpu-supported";
 export * from "./hooks/use-typewriter";
 
@@ -116,3 +118,4 @@ export * from "./state/command-palette/command-palette-change-cause";
 export * from "./state/lightbox/lightbox-events";
 export * from "./state/matrix-rain/matrix-settings";
 export * from "./state/motion/motion";
+export * from "./state/sound/sound";
