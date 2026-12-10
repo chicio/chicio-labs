@@ -31,9 +31,30 @@ export const aGame = (overrides: Partial<SimulationGame> = {}): SimulationGame =
 
 export const aCollection = (): SimulationData => ({
     consoles: [
-        aConsole({ name: "Game Boy", path: "/c/gb", generation: "4th", bits: "8 bit", acquiredYear: "1992" }),
-        aConsole({ name: "PlayStation 1", path: "/c/ps1", generation: "5th", bits: "32 bit", acquiredYear: "1997" }),
-        aConsole({ name: "Switch", path: "/c/switch", generation: "8th", bits: "64 bit", acquiredYear: "2020" }),
+        aConsole({
+            name: "Game Boy",
+            path: "/c/gb",
+            generation: "4th",
+            bits: "8 bit",
+            releaseYear: "1989",
+            acquiredYear: "1992",
+        }),
+        aConsole({
+            name: "PlayStation 1",
+            path: "/c/ps1",
+            generation: "5th",
+            bits: "32 bit",
+            releaseYear: "1994",
+            acquiredYear: "1997",
+        }),
+        aConsole({
+            name: "Switch",
+            path: "/c/switch",
+            generation: "8th",
+            bits: "64 bit",
+            releaseYear: "2017",
+            acquiredYear: "2020",
+        }),
     ],
     games: [
         aGame({ title: "Tetris", path: "/g/tetris", console: "Game Boy", releaseYear: "1989" }),

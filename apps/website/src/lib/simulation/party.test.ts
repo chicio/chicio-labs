@@ -60,6 +60,10 @@ describe("party", () => {
             });
         });
 
+        it("scores every Console by the years it has been owned out of the years since the earliest acquisition", () => {
+            expect(partyMembersOf(aCollection(), now).map((member) => member.experience)).toEqual([100, 85, 18]);
+        });
+
         it("keeps the order of the Consoles", () => {
             expect(partyMembersOf(aCollection(), now).map((member) => member.name)).toEqual([
                 "Game Boy",
