@@ -14,10 +14,10 @@ describe("useSoundStore", () => {
         vi.restoreAllMocks();
     });
 
-    it("reads off when nothing is stored", () => {
+    it("reads effects and music when nothing is stored", () => {
         const { result } = renderHook(() => useSoundStore());
 
-        expect(result.current).toBe("off");
+        expect(result.current).toBe("effects-and-music");
     });
 
     it("reads the stored level", () => {

@@ -31,7 +31,7 @@ describe("ToggleSoundItem", () => {
         it("renders the toggle sound item", () => {
             render(<ToggleSoundItem />);
 
-            expect(screen.getByRole("button")).toHaveTextContent("> Toggle Sound [OFF]");
+            expect(screen.getByRole("button")).toHaveTextContent("> Toggle Sound [MUSIC]");
         });
 
         it.each([
@@ -46,10 +46,10 @@ describe("ToggleSoundItem", () => {
             expect(screen.getByTestId(testId)).toBeInTheDocument();
         });
 
-        it("shows [OFF] when nothing has been chosen", () => {
+        it("shows [MUSIC] when nothing has been chosen", () => {
             render(<ToggleSoundItem />);
 
-            expect(screen.getByText("[OFF]")).toBeInTheDocument();
+            expect(screen.getByText("[MUSIC]")).toBeInTheDocument();
         });
 
         it.each([
@@ -65,9 +65,13 @@ describe("ToggleSoundItem", () => {
     });
 
     describe("interaction", () => {
-        it("cycles off, effects, music, off and stores each level", async () => {
+        it("cycles music, off, effects, music and stores each level", async () => {
             render(<ToggleSoundItem />);
             const item = screen.getByRole("button", { name: itemName });
+
+            await userEvent.click(item);
+            expect(screen.getByText("[OFF]")).toBeInTheDocument();
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("off");
 
             await userEvent.click(item);
             expect(screen.getByText("[EFFECTS]")).toBeInTheDocument();
@@ -76,10 +80,6 @@ describe("ToggleSoundItem", () => {
             await userEvent.click(item);
             expect(screen.getByText("[MUSIC]")).toBeInTheDocument();
             expect(localStorage.getItem("fabrizioduroni_sound")).toBe("effects-and-music");
-
-            await userEvent.click(item);
-            expect(screen.getByText("[OFF]")).toBeInTheDocument();
-            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("off");
         });
 
         it("calls onTrack when the item is selected", async () => {
@@ -109,7 +109,7 @@ describe("ToggleSoundItem", () => {
 
             await userEvent.click(screen.getByRole("button", { name: itemName }));
 
-            expect(screen.getByText("[EFFECTS]")).toBeInTheDocument();
+            expect(screen.getByText("[OFF]")).toBeInTheDocument();
         });
     });
 });

@@ -13,7 +13,8 @@ const subscribe = (callback: () => void) => {
  * React hook to subscribe to the Sound Preference using useSyncExternalStore.
  * Returns "off", "effects" or "effects-and-music".
  *
- * SSR: defaults to "off", so no sound is ever promised before the browser has been asked.
+ * Effects and music until the visitor chooses. SSR: "off", so the server promises no sound; the first client render
+ * reads the real level.
  */
 export const useSoundStore = () => useSyncExternalStore(subscribe, readSound, () => "off" as const);
 

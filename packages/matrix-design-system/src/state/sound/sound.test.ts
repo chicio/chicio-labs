@@ -39,24 +39,27 @@ describe("sound", () => {
     });
 
     describe("when nothing valid is stored", () => {
-        it("reads as off and not chosen when absent", () => {
-            expect(readSound()).toBe("off");
+        it("reads as effects and music, and not chosen, when absent", () => {
+            expect(readSound()).toBe("effects-and-music");
             expect(hasChosenSound()).toBe(false);
         });
 
-        it.each(["", "on", "music", "EFFECTS", "null", "{}"])("reads %j as off and not chosen", (value) => {
-            localStorage.setItem(STORAGE_KEY, value);
+        it.each(["", "on", "music", "EFFECTS", "null", "{}"])(
+            "reads %j as effects and music and not chosen",
+            (value) => {
+                localStorage.setItem(STORAGE_KEY, value);
 
-            expect(readSound()).toBe("off");
-            expect(hasChosenSound()).toBe(false);
-        });
+                expect(readSound()).toBe("effects-and-music");
+                expect(hasChosenSound()).toBe(false);
+            },
+        );
 
-        it("reads as off and not chosen when localStorage throws", () => {
+        it("reads as effects and music, and not chosen, when localStorage throws", () => {
             vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
                 throw new Error("denied");
             });
 
-            expect(readSound()).toBe("off");
+            expect(readSound()).toBe("effects-and-music");
             expect(hasChosenSound()).toBe(false);
         });
     });

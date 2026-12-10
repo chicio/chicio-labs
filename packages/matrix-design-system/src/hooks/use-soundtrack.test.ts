@@ -63,11 +63,11 @@ describe("useSoundtrack", () => {
             expect(FakeAudio.instances).toHaveLength(0);
         });
 
-        it("never plays when nothing has been chosen", async () => {
+        it("plays when nothing has been chosen, because the default is effects and music", async () => {
             renderHook(() => useSoundtrack("/track.mp3", true));
             await flush();
 
-            expect(FakeAudio.instances).toHaveLength(0);
+            expect(FakeAudio.instances).toHaveLength(1);
         });
 
         it("does not play at effects-and-music when the caller says it is inactive", async () => {

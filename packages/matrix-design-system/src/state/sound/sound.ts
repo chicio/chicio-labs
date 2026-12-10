@@ -21,7 +21,9 @@ const readStoredSound = () => {
     }
 };
 
-export const readSound = (): SoundLevel => readStoredSound() ?? "off";
+const defaultSoundLevel: SoundLevel = "effects-and-music";
+
+export const readSound = (): SoundLevel => readStoredSound() ?? defaultSoundLevel;
 
 export const hasChosenSound = () => readStoredSound() !== null;
 
