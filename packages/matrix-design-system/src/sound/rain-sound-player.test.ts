@@ -182,7 +182,6 @@ describe("acquireRainSoundPlayer", () => {
         it("follows the rain's current Columns without being told again", () => {
             let columns = 5;
             hold();
-            fall();
             cleanups.push(reportRainFalling(() => ({ stepRate: 20, density: 0, columns })));
 
             advance(2);
