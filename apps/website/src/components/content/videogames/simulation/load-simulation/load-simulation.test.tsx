@@ -120,14 +120,25 @@ describe("LoadSimulation", () => {
             },
         );
 
-        it("says tap instead of enter on touch screens, by CSS, so the markup is the same everywhere", () => {
+        it("holds both wordings in the markup, swapped by a touch-screen media query, so it is the same everywhere", () => {
             render(<LoadSimulation />);
 
-            const touch = "[@media(hover:none)_and_(pointer:coarse)]";
+            expect(screen.getByText("press enter to continue")).toHaveClass(
+                "[@media(hover:none)_and_(pointer:coarse)]:hidden",
+            );
+            expect(screen.getByText("tap to continue")).toHaveClass(
+                "hidden",
+                "[@media(hover:none)_and_(pointer:coarse)]:inline",
+            );
+        });
 
-            expect(screen.getByText("press enter to continue").className).toContain(`${touch}:hidden`);
-            expect(screen.getByText("tap to continue").className).toContain("hidden");
-            expect(screen.getByText("tap to continue").className).toContain(`${touch}:inline`);
+        it("keeps the status line's padding as separate classes, with no bottom padding when it prints nothing", () => {
+            render(<LoadSimulation />);
+
+            const lineRow = screen.getByText("tap to continue").closest("button")!.nextElementSibling!;
+
+            expect(lineRow).toHaveClass("px-3");
+            expect(lineRow).not.toHaveClass("pb-3");
         });
 
         it("blinks its cursor, and holds it still once the Motion Preference is off", () => {
@@ -200,6 +211,18 @@ describe("LoadSimulation", () => {
             expect(screen.queryByText("press enter to continue")).toBeNull();
             expect(screen.getAllByRole("button")).toHaveLength(2);
             screen.getAllByRole("button").forEach((button) => expect(button).toBeEnabled());
+        });
+
+        it("pads the question like the command above it, as separate classes", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+
+            const lineRow = screen.getByText("sound? [Y/n]").closest("[aria-live]")!.parentElement!;
+
+            expect(lineRow).toHaveClass("px-3", "pb-3");
+            expect(lineRow.className).not.toContain("px-3pb-3");
         });
 
         it("announces the question politely", async () => {
@@ -517,6 +540,47 @@ describe("LoadSimulation", () => {
             expect(loadSimulationAssets).not.toHaveBeenCalled();
         });
 
+        it.each([
+            ["Y", soundYes, "effects-and-music"],
+            ["n", soundNo, "off"],
+        ])(
+            "leaves the Enter of the focused %s button to the button while the sound is asked",
+            async (_name, button, written) => {
+                localStorage.clear();
+                const user = userEvent.setup();
+                render(<LoadSimulation />);
+                scrollTo(true);
+                await user.click(entry());
+                button().focus();
+
+                const notPrevented = fireEvent.keyDown(button(), { key: "Enter" });
+
+                expect(notPrevented).toBe(true);
+
+                await user.keyboard("{Enter}");
+
+                expect(readSound()).toBe(written);
+                expect(localStorage.length).toBeGreaterThan(0);
+                expect(await screen.findByTestId("host")).toBeInTheDocument();
+            },
+        );
+
+        it("does not take an Enter on the page while the sound is asked or the Simulation loads", async () => {
+            localStorage.clear();
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+            scrollTo(true);
+            await user.click(entry());
+
+            expect(pressEnterOnThePage()).toBe(true);
+            expect(localStorage.length).toBe(0);
+
+            await user.click(soundYes());
+
+            expect(pressEnterOnThePage()).toBe(true);
+            expect(loadSimulationAssets).toHaveBeenCalledOnce();
+        });
+
         it("stops listening for good once started, so a later Enter does nothing", async () => {
             let resolve: (assets: SimulationAssets) => void = () => {};
             loadSimulationAssets.mockReturnValue(new Promise((done) => (resolve = done)));
@@ -610,6 +674,50 @@ describe("LoadSimulation", () => {
             await act(async () => finishers[1]());
 
             expect(screen.getByTestId("host")).toHaveAttribute("data-entered", "true");
+        });
+
+        describe("the way in handed to the next opening", () => {
+            const finishers: Array<() => void> = [];
+
+            beforeEach(() => {
+                finishers.length = 0;
+                runThreshold.mockImplementation(
+                    ({ update }) =>
+                        new Promise<void>((resolve) => {
+                            update();
+                            finishers.push(resolve);
+                        }),
+                );
+            });
+
+            it("starts the next opening not entered, after a way in that had finished before the close", async () => {
+                const user = userEvent.setup();
+                render(<LoadSimulation />);
+
+                await user.click(entry());
+                await screen.findByTestId("host");
+                await act(async () => finishers[0]());
+
+                expect(screen.getByTestId("host")).toHaveAttribute("data-entered", "true");
+
+                await user.click(screen.getByRole("button", { name: "close" }));
+                await user.click(entry());
+
+                expect(await screen.findByTestId("host")).toHaveAttribute("data-entered", "false");
+            });
+
+            it("starts the next opening not entered, when a way in settles between the close and the next start", async () => {
+                const user = userEvent.setup();
+                render(<LoadSimulation />);
+
+                await user.click(entry());
+                await screen.findByTestId("host");
+                await user.click(screen.getByRole("button", { name: "close" }));
+                await act(async () => finishers[0]());
+                await user.click(entry());
+
+                expect(await screen.findByTestId("host")).toHaveAttribute("data-entered", "false");
+            });
         });
 
         it("tells the Threshold to animate, with the swirl sound, when motion and sound are on", async () => {
@@ -715,6 +823,18 @@ describe("LoadSimulation", () => {
             expect(entry()).toHaveFocus();
             expect(runThreshold).not.toHaveBeenCalled();
             expect(screen.queryByTestId("host")).toBeNull();
+        });
+
+        it("pads that line like the command above it, as separate classes", async () => {
+            const user = userEvent.setup();
+            render(<LoadSimulation />);
+
+            await user.click(entry());
+
+            const lineRow = (await screen.findByText("simulation failed to load.")).parentElement!;
+
+            expect(lineRow).toHaveClass("px-3", "pb-3");
+            expect(lineRow.className).not.toContain("px-3pb-3");
         });
 
         it("keeps that one line until the next start, then replaces it", async () => {
