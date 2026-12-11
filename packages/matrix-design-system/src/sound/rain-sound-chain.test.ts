@@ -54,8 +54,14 @@ describe("createRainSoundChain", () => {
             const { out } = build(0.5);
 
             expect(out.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 2);
-            expect(out.gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, expect.closeTo(2.05, 10));
+            expect(out.gain.linearRampToValueAtTime).toHaveBeenCalledWith(expect.any(Number), expect.closeTo(2.05, 10));
             expect(out.connected).toEqual([master]);
+        });
+
+        it("fades in to 3.42 dB of makeup gain, the lift the listening page's limiter gave everything it carried", () => {
+            const { out } = build(0.5);
+
+            expect(out.gain.linearRampToValueAtTime).toHaveBeenCalledWith(expect.closeTo(1.4825, 3), expect.anything());
         });
     });
 

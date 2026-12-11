@@ -5,6 +5,8 @@ import type { RoomSlice } from "./rain-room";
 
 const SILENT = 0.0001;
 const FADE_IN_SECONDS = 0.05;
+/** The listening page's limiter (threshold -6 dB, knee 0, ratio 20) lifts all it carries by 3.42 dB of makeup gain. */
+const OUTPUT_LEVEL = 10 ** (3.42 / 20);
 const FADE_OUT_TIME_CONSTANT = 0.15;
 const GLIDE_TIME_CONSTANT = 0.4;
 const RELEASE_AFTER_MS = 1200;
@@ -23,7 +25,7 @@ export interface RainSoundChain {
     playPacket: (packet: RainPacket) => void;
     /** Plays one slice of the room file, crossfaded in and out, through the room's tone and level. */
     playSlice: (room: AudioBuffer, slice: RoomSlice) => void;
-    /** Plays the opening boom once at `time`, at unity gain, straight into the output. */
+    /** Plays the opening boom once at `time`, at unity gain, straight into the output gain. */
     playBoom: (boom: AudioBuffer, time: number) => void;
     /** Glides the room to how hard it rains now (0.2..1), without a click, a gap or a restart. */
     setIntensity: (intensity: number) => void;
@@ -55,7 +57,7 @@ export const createRainSoundChain = (engine: AudioEngine, intensity: number): Ra
     const curves = crossfadeCurves();
 
     out.gain.setValueAtTime(SILENT, now);
-    out.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
+    out.gain.linearRampToValueAtTime(OUTPUT_LEVEL, now + FADE_IN_SECONDS);
     out.connect(engine.output);
 
     tone.type = "lowpass";
