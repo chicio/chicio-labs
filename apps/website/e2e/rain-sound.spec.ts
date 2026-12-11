@@ -239,7 +239,12 @@ test.describe("Rain Sound", () => {
 
     test("plays the chirps alone, with no error, when the two files cannot be had", async ({ page }) => {
         const errors: string[] = [];
-        page.on("pageerror", (error) => errors.push(error.message));
+        // the suite blocks service workers, which makes the Serwist provider throw on `registration.waiting`: not the sound
+        page.on("pageerror", (error) => {
+            if (!error.message.includes("waiting")) {
+                errors.push(error.message);
+            }
+        });
 
         await page.goto("/blog");
         await page.mouse.click(10, 10);
