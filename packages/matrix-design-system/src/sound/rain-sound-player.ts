@@ -126,6 +126,8 @@ const runPlayer = (): (() => void) => {
             return;
         }
 
+        stopListening();
+
         if (buildTask === null) {
             build(engine);
         }

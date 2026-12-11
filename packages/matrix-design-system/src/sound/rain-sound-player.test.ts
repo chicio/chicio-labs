@@ -531,6 +531,27 @@ describe("acquireRainSoundPlayer", () => {
             expect(bedSources()).toHaveLength(2);
         });
 
+        it("builds one chain only when the page is activated with no event and another rain then falls while it waits", () => {
+            hold();
+            fall();
+
+            userActivation.activate();
+            fall();
+            expect(bedSources()).toHaveLength(2);
+
+            window.dispatchEvent(new Event("click"));
+            vi.advanceTimersByTime(0);
+
+            expect(bedSources()).toHaveLength(2);
+            expect(context().buffers).toHaveLength(1);
+
+            writeSound("off");
+            const scheduled = context().sources.length;
+            advance(2);
+            expect(context().sources).toHaveLength(scheduled);
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
         it("keeps waiting through a key that is not an activation, such as Escape", () => {
             hold();
             fall();
