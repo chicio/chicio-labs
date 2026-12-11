@@ -215,6 +215,41 @@ describe("rain drops", () => {
             });
         });
 
+        it("uses the whole range of offsets, bands and sharpness", () => {
+            const drops = dropsOver(classic, 20, 60);
+            const spans = (values: number[], min: number, max: number) =>
+                Math.min(...values) < min + (max - min) * 0.05 && Math.max(...values) > max - (max - min) * 0.05;
+
+            expect(
+                spans(
+                    drops.map((drop) => drop.offset),
+                    0,
+                    MAX_DROP_OFFSET,
+                ),
+            ).toBe(true);
+            expect(
+                spans(
+                    drops.map((drop) => drop.frequency),
+                    MIN_DROP_FREQUENCY,
+                    MAX_DROP_FREQUENCY,
+                ),
+            ).toBe(true);
+            expect(
+                spans(
+                    drops.map((drop) => drop.q),
+                    MIN_DROP_Q,
+                    MAX_DROP_Q,
+                ),
+            ).toBe(true);
+            expect(
+                spans(
+                    drops.map((drop) => drop.decay),
+                    MIN_DROP_DECAY,
+                    MAX_DROP_DECAY,
+                ),
+            ).toBe(true);
+        });
+
         it("peaks at a quarter to the full of 0.35 plus 0.25 for each unit of intensity", () => {
             const drops = dropsOver({ stepRate: 60, density: 0, columns: 60 }, 3, 30);
             const peaks = drops.map((drop) => drop.peak);
@@ -350,6 +385,36 @@ describe("rain drops", () => {
             expect(createRainDropGenerator(createSeededRandom(18)).dropsBetween(classic, from, to)).toEqual([]);
         });
 
+        it("recover from a window that is not a number, and carry on from where they were", () => {
+            const generator = createRainDropGenerator(createSeededRandom(19));
+            generator.dropsBetween(classic, 0, 1);
+
+            generator.dropsBetween(classic, Number.NaN, 2);
+            const drops = generator.dropsBetween(classic, 2, 4);
+
+            expect(drops.length).toBeGreaterThan(0);
+            expect(drops.every((drop) => drop.time >= 2 && drop.time < 4)).toBe(true);
+        });
+
+        it.each([
+            ["backwards", 5, 4],
+            ["empty", 5, 5],
+        ])("leave the generator where it was after a %s window", (_, from, to) => {
+            const generator = createRainDropGenerator(createSeededRandom(21));
+
+            generator.dropsBetween(classic, from, to);
+            const drops = generator.dropsBetween(classic, 0, 1);
+
+            expect(drops.length).toBeGreaterThan(0);
+            expect(drops[0].time).toBe(0);
+        });
+
+        it("end at the end of the window, which is not part of it", () => {
+            const drops = createRainDropGenerator(() => 0).dropsBetween(classic, 0, 0.001);
+
+            expect(drops.map((drop) => drop.time)).toEqual([0, 0.0005]);
+        });
+
         it("cannot loop forever, even on a random source that always answers 0", () => {
             const drops = createRainDropGenerator(() => 0).dropsBetween(classic, 0, 1);
 
@@ -375,6 +440,30 @@ describe("fillPinkNoise", () => {
 
         expect(Math.max(...data)).toBe(1);
         expect(data.every((sample) => sample >= -1 && sample <= 1)).toBe(true);
+    });
+
+    it("filters white noise the way the Paul Kellet pink filter does", () => {
+        const data = new Float32Array(4);
+
+        fillPinkNoise(data, () => 1);
+
+        expect(Array.from(data)).toEqual([
+            expect.closeTo(0.181190416, 6),
+            expect.closeTo(0.287897741, 6),
+            expect.closeTo(0.360328865, 6),
+            expect.closeTo(0.422701628, 6),
+        ]);
+    });
+
+    it("has no offset: it swings around zero", () => {
+        const data = new Float32Array(44100 * 2);
+        fillPinkNoise(data, createSeededRandom(3));
+
+        const mean = data.reduce((sum, sample) => sum + sample, 0) / data.length;
+
+        expect(Math.abs(mean)).toBeLessThan(0.05);
+        expect(Math.min(...data)).toBeLessThan(-0.1);
+        expect(Math.max(...data)).toBeGreaterThan(0.1);
     });
 
     it("is not silence, and not white: low frequencies carry more than high ones", () => {

@@ -336,6 +336,46 @@ describe("useSoundtrack", () => {
         });
     });
 
+    describe("a play that settles after the track was released", () => {
+        let settle: (outcome: "play" | "refuse") => void = () => {};
+
+        beforeEach(() => {
+            FakeAudio.playResult = () =>
+                new Promise<void>((resolve, reject) => {
+                    settle = (outcome) => (outcome === "play" ? resolve() : reject(new Error("blocked")));
+                });
+        });
+
+        it("does not start a fade once it has been unmounted", async () => {
+            writeSound("on");
+            const { unmount } = renderHook(() => useSoundtrack("/track.mp3", true));
+            const [audio] = FakeAudio.instances;
+            unmount();
+
+            settle("play");
+            await flush();
+            act(() => {
+                vi.advanceTimersByTime(3000);
+            });
+
+            expect(vi.getTimerCount()).toBe(0);
+            expect(audio.volume).toBe(0);
+        });
+
+        it("does not silence the released track a second time when the play is refused", async () => {
+            writeSound("on");
+            const { unmount } = renderHook(() => useSoundtrack("/track.mp3", true));
+            const [audio] = FakeAudio.instances;
+            unmount();
+            const pauses = audio.pause.mock.calls.length;
+
+            settle("refuse");
+            await flush();
+
+            expect(audio.pause).toHaveBeenCalledTimes(pauses);
+        });
+    });
+
     describe("failures stay silent", () => {
         it("does not throw when play is rejected", async () => {
             FakeAudio.playResult = () => Promise.reject(new Error("blocked"));

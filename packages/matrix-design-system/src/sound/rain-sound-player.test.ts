@@ -161,6 +161,17 @@ describe("acquireRainSoundPlayer", () => {
             expect(context().sources.every((source) => source.buffer === context().buffers[0])).toBe(true);
         });
 
+        it.each([
+            ["Classic", classic, 0.12 + 0.33 * 0.28],
+            ["Overload", overload, 0.12 + 0.33],
+        ])("starts the bed at the intensity of the rain that is falling: %s", (_, rain, hiss) => {
+            hold();
+            fall(rain);
+
+            const [, , , hissLevel] = context().gains;
+            expect(hissLevel.gain.value).toBeCloseTo(hiss, 10);
+        });
+
         it("keeps its drops in order and starts none in the past", () => {
             hold();
             fall();
