@@ -102,6 +102,9 @@ test.describe("404 page rain sound control", () => {
 
         await page.goto(missingPage);
         await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+        // The rain's canvas is drawn only on the client, so once it is there the page has hydrated and a control
+        // would already have rendered: a count of 0 before that would prove nothing.
+        await expect(page.locator("canvas").first()).toBeAttached();
 
         await expect(page.getByRole("button", { name: anyControl })).toHaveCount(0);
     });
