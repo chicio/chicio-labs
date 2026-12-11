@@ -182,6 +182,7 @@ describe("MatrixRainControlPanel", () => {
                 label: tracking.label.body,
                 action: tracking.action.command_palette_toggle_rain_sound,
             });
+            expect(tracking.action.command_palette_toggle_rain_sound).toBe("command_palette_toggle_rain_sound");
         });
 
         it("leaves the Matrix Rain settings, and so the preset highlight, untouched", async () => {

@@ -216,6 +216,7 @@ describe("NotFoundSoundtrack", () => {
                 label: tracking.label.body,
                 action: tracking.action.notfound_toggle_music,
             });
+            expect(tracking.action.notfound_toggle_music).toBe("notfound_toggle_music");
         });
 
         it("tracks nothing for the autoplay itself", async () => {
