@@ -17,3 +17,11 @@ no page request, `useSoundtrack` returns void. Old bells/echo/rain-notes are gon
 - The generator's `MIN_GAP` guards an infinite loop when `random()` returns 0; `fillPinkNoise` clamps to -1..1.
 - Equivalent mutants worth knowing: unreachable `readFallingRain() === null` and `engine === null` in the player (try/catch swallows), typed-array `i <= length`.
 - `site-command-palette.test.tsx` (unowned) pins the Toggle Sound label cycle: it must be updated when the labels change; the whole-website Stryker dry run fails on it, so a WU that does not own it cannot run mutation without a temporary edit.
+
+**Follow-up 3 (2026-12-11): no audio before the first gesture.** `getAudioEngine()` returns null until
+`navigator.userActivation.hasBeenActive` (absent API = created on first request, as before); a context made after the gesture is
+resumed in the same call (WebKit). The player waits on keydown/click/pointerup/touchend (capture, window), creates only the context
+inside the gesture and builds noise + chain in a `setTimeout(0)` task, cancelled by `end()`. jsdom has no `userActivation`: use
+`test-utils/user-activation.ts` (`stubUserActivation`). The audio engine no longer exports `isAudioRunning`/`subscribeAudioRunning`.
+Baseline in Playwright Chromium logged 3 "AudioContext was not allowed to start" warnings on /blog; now 0 and 0 contexts before a click.
+`npm run test:mutation -- <path>:<start>-<end>` uses a HYPHEN range; a colon range reports "skipped".
