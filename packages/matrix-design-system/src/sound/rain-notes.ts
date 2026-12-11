@@ -18,9 +18,9 @@ export const MAX_STEP_RATE = 60;
 export const MIN_COLUMNS = 1;
 export const MAX_COLUMNS = 500;
 export const MAX_NOTES_PER_SECOND = 6;
-export const NOTE_DURATION = 0.45;
+export const NOTE_DURATION = 1.3;
 export const MAX_WINDOW = 10;
-export const BASE_GAIN = 0.05;
+export const BASE_GAIN = 0.22;
 export const DEPTH_DIM = 0.3;
 
 const DEFAULT_STEP_RATE = 10;
@@ -28,13 +28,16 @@ const DEFAULT_DENSITY = 0.95;
 const DEFAULT_COLUMNS = 40;
 const CHANCE_PER_UNIT_OF_SPARSITY = 4;
 const PENTATONIC = [0, 2, 4, 7, 9] as const;
-const BASE_FREQUENCY = 130.81;
+const BASE_FREQUENCY = 261.63;
 const COLUMNS_PER_DEGREE = 4;
 const MIN_DEGREES = 5;
-const MAX_DEGREES = 20;
+const MAX_DEGREES = 15;
 const FULL_SPREAD_COLUMNS = 50;
 const MIN_SPREAD = 0.2;
 const CAP_TOLERANCE = 1e-9;
+const ECHO_STEPS = 3;
+const MIN_ECHO_DELAY = 0.1;
+export const MAX_ECHO_DELAY = 1;
 
 const degreeFrequency = (degree: number) => {
     const octave = Math.floor(degree / PENTATONIC.length);
@@ -55,6 +58,26 @@ export const sanitizeRainInput = (input: RainSoundInput): RainSoundInput => ({
     density: clamp(finiteOr(input.density, DEFAULT_DENSITY), 0, 1),
     columns: clamp(Math.round(finiteOr(input.columns, DEFAULT_COLUMNS)), MIN_COLUMNS, MAX_COLUMNS),
 });
+
+/** Feedback of the echo: below 1, so every repeat is quieter than the one before and the echo always dies away. */
+export const ECHO_FEEDBACK = 0.42;
+
+/** Where the echo's loop rolls its highs off, in Hz, so the repeats get softer as well as quieter. */
+export const ECHO_TONE_FREQUENCY = 2400;
+
+/** How loud the echo is next to the notes heard dry. */
+export const ECHO_WET_LEVEL = 0.55;
+
+/**
+ * How long the echo waits before each repeat: three Steps of the rain, so its speed sets the rhythm of the echoes,
+ * kept within 0.1 to 1 second whatever the rate (a rate that is not a number, zero or negative included).
+ */
+export const echoDelaySeconds = (stepRate: number): number =>
+    clamp(
+        ECHO_STEPS / sanitizeRainInput({ stepRate, density: DEFAULT_DENSITY, columns: DEFAULT_COLUMNS }).stepRate,
+        MIN_ECHO_DELAY,
+        MAX_ECHO_DELAY,
+    );
 
 /** How many Columns fit across `width` pixels of rain drawn with Glyphs `glyphSize` pixels wide. */
 export const rainColumns = (width: number, glyphSize: number): number =>

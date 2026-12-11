@@ -103,6 +103,7 @@ export * from "./hooks/use-lock-body-scroll";
 export * from "./hooks/use-matrix-settings-store";
 export * from "./hooks/use-motion-store";
 export * from "./hooks/use-os-modifier-key";
+export * from "./hooks/use-rain-sound-request";
 export * from "./hooks/use-rain-sound-store";
 export * from "./hooks/use-reading-progress";
 export * from "./hooks/use-reduced-motions";

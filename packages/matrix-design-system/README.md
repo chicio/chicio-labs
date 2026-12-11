@@ -212,7 +212,14 @@ keep a page silent until the visitor's first click or keypress; nothing here wor
   every `MatrixRain` on the page. It plays only while its own switch is on (`useRainSoundStore`, `writeRainSound`; off
   until the visitor turns it on, stored apart from the Matrix Rain settings), the Sound Preference is effects and
   music, the tab is visible and some rain is falling. A host that owns the page's sound for a while (a video clip, say)
-  calls `requestRainSoundSilence()` and calls the function it returns to give it back.
+  calls `requestRainSoundSilence()` and calls the function it returns to give it back. Its voice is a soft bell
+  (a triangle with a sine an octave above it) through an echo three Steps long, so the rain's speed sets the rhythm of
+  the echoes.
+- A page whose mood is the Rain Sound (the 404) calls `useRainSoundRequest()` to play it for as long as it is mounted,
+  without the switch, and gets `{ playing, blocked, falling, pressed, toggle }` back. It starts on its own only at
+  effects and music; `toggle` is the visitor's explicit Play (any level, never writes the Sound Preference or the
+  switch) or Pause (silent for this page view, even with the switch on); `blocked` says the browser has not let audio
+  start yet; "off" ends an explicit Play.
 - `useSoundtrack(src, active)` plays one looping track at effects and music and returns `{ playing, blocked, toggle }`:
   `blocked` says the browser refused to autoplay, and `toggle` is the visitor's explicit play or pause, which plays at
   any level and never writes the Sound Preference.

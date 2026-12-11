@@ -12,6 +12,10 @@ import {
     columnPan,
     createRainNoteGenerator,
     depthGain,
+    echoDelaySeconds,
+    ECHO_FEEDBACK,
+    MAX_ECHO_DELAY,
+    NOTE_DURATION,
     rainColumns,
     sanitizeRainInput,
 } from "./rain-notes";
@@ -383,22 +387,23 @@ describe("rain notes", () => {
     describe("Columns", () => {
         const columnCounts = [1, 2, 5, 10, 40, 100, 250, MAX_COLUMNS];
 
-        it("pitches the Columns of a small rain on a pentatonic scale from C3", () => {
+        it("pitches the Columns of a small rain on a pentatonic scale from C4", () => {
             const pitches = [0, 4, 8, 12, 16, 19].map((column) => columnFrequency(column, 20));
 
-            expect(pitches[0]).toBeCloseTo(130.81, 2);
-            expect(pitches[1]).toBeCloseTo(146.83, 1);
-            expect(pitches[2]).toBeCloseTo(164.81, 1);
-            expect(pitches[3]).toBeCloseTo(196.0, 0);
-            expect(pitches[4]).toBeCloseTo(220.0, 0);
-            expect(pitches[5]).toBeCloseTo(220.0, 0);
+            expect(pitches[0]).toBeCloseTo(261.63, 2);
+            expect(pitches[1]).toBeCloseTo(293.66, 1);
+            expect(pitches[2]).toBeCloseTo(329.63, 1);
+            expect(pitches[3]).toBeCloseTo(392.0, 0);
+            expect(pitches[4]).toBeCloseTo(440.0, 0);
+            expect(pitches[5]).toBeCloseTo(440.0, 0);
         });
 
         it("climbs an octave every five degrees over a wide rain", () => {
-            expect(columnFrequency(0, 100)).toBeCloseTo(130.81, 2);
-            expect(columnFrequency(25, 100)).toBeCloseTo(261.62, 1);
+            expect(columnFrequency(0, 100)).toBeCloseTo(261.63, 2);
+            expect(columnFrequency(34, 100)).toBeCloseTo(523.25, 1);
+            expect(columnFrequency(67, 100)).toBeCloseTo(1046.5, 0);
             expect(columnFrequency(99, 100)).toBeCloseTo(1760, 0);
-            expect(MIN_FREQUENCY).toBeCloseTo(130.81, 2);
+            expect(MIN_FREQUENCY).toBeCloseTo(261.63, 2);
             expect(MAX_FREQUENCY).toBeCloseTo(1760, 0);
         });
 
@@ -524,6 +529,52 @@ describe("rain notes", () => {
 
             expect(columns).toBeGreaterThanOrEqual(MIN_COLUMNS);
             expect(columns).toBeLessThanOrEqual(MAX_COLUMNS);
+        });
+    });
+
+    describe("the voice", () => {
+        it("lives above the laptop speaker's weak range: C4 at the bottom, three octaves at most", () => {
+            expect(MIN_FREQUENCY).toBeGreaterThan(250);
+            expect(MAX_FREQUENCY).toBeLessThan(MIN_FREQUENCY * 8);
+        });
+
+        it("peaks at 0.22 for the nearest note, and lasts 1.3 seconds", () => {
+            expect(BASE_GAIN).toBe(0.22);
+            expect(NOTE_DURATION).toBe(1.3);
+        });
+    });
+
+    describe("the echo", () => {
+        it("is three Steps long", () => {
+            expect(echoDelaySeconds(10)).toBeCloseTo(0.3, 10);
+            expect(echoDelaySeconds(14)).toBeCloseTo(3 / 14, 10);
+            expect(echoDelaySeconds(5)).toBeCloseTo(0.6, 10);
+        });
+
+        it("is clamped to 0.1 to 1 second at the extremes of the rain's speed", () => {
+            expect(echoDelaySeconds(60)).toBeCloseTo(0.1, 10);
+            expect(echoDelaySeconds(1)).toBeCloseTo(1, 10);
+            expect(MAX_ECHO_DELAY).toBe(1);
+        });
+
+        it("stays within 0.1 to 1 second for any rate, nonsense included", () => {
+            nonsense.forEach((rate) => {
+                expect(echoDelaySeconds(rate)).toBeGreaterThanOrEqual(0.1);
+                expect(echoDelaySeconds(rate)).toBeLessThanOrEqual(1);
+            });
+        });
+
+        it("gets slower as the rain gets slower", () => {
+            const rates = [60, 30, 20, 10, 5, 3, 1];
+
+            rates.slice(1).forEach((rate, index) => {
+                expect(echoDelaySeconds(rate)).toBeGreaterThanOrEqual(echoDelaySeconds(rates[index]));
+            });
+        });
+
+        it("has a feedback below 1, so it always dies away", () => {
+            expect(ECHO_FEEDBACK).toBeGreaterThan(0);
+            expect(ECHO_FEEDBACK).toBeLessThan(1);
         });
     });
 });
