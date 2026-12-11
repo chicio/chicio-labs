@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "./fixtures";
 
 const missingPage = "/this-page-does-not-exist";
-const trackPattern = /\/media\/audio\/the-matrix-404\.mp3/;
+const anyControl = /(play|pause) rain sound/i;
 
 const chooseSound = async (page: Page, level: "off" | "effects" | "effects-and-music") => {
     await page.addInitScript((value) => {
@@ -9,16 +9,9 @@ const chooseSound = async (page: Page, level: "off" | "effects" | "effects-and-m
     }, level);
 };
 
-const trackRequests = (page: Page) => {
-    const urls: string[] = [];
-    page.on("request", (request) => {
-        urls.push(request.url());
-    });
+const storedValue = (page: Page, key: string) => page.evaluate((name) => localStorage.getItem(name), key);
 
-    return urls;
-};
-
-test.describe("404 page music control", () => {
+test.describe("404 page rain sound control", () => {
     test.beforeEach(async ({ page }) => {
         // The consent banner covers the control on a 720px viewport, and it appears only after hydration, so a
         // click on its button right after goto races it. A visitor who already answered never sees it.
@@ -34,54 +27,89 @@ test.describe("404 page music control", () => {
         await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
     });
 
-    test("at effects, nothing autoplays and the control offers to play", async ({ page }) => {
+    test("the 404 downloads no audio file at all: the rain sound is generated", async ({ page }) => {
+        const audioRequests: string[] = [];
+        page.on("request", (request) => {
+            if (request.url().includes("/media/audio/")) {
+                audioRequests.push(request.url());
+            }
+        });
         await chooseSound(page, "effects");
-        const requests = trackRequests(page);
+
+        await page.goto(missingPage);
+        await page.getByRole("button", { name: "Play rain sound" }).click();
+        await expect(page.getByRole("button", { name: "Pause rain sound" })).toBeVisible();
+
+        expect(audioRequests).toHaveLength(0);
+    });
+
+    test("at effects, nothing starts on its own and the control offers to play", async ({ page }) => {
+        await chooseSound(page, "effects");
 
         await page.goto(missingPage);
 
-        await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
-        expect(requests.filter((url) => trackPattern.test(url))).toHaveLength(0);
+        await expect(page.getByRole("button", { name: "Play rain sound" })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Pause rain sound" })).toHaveCount(0);
     });
 
-    test("at off, nothing autoplays and the control offers to play", async ({ page }) => {
+    test("at off, nothing starts on its own and the control offers to play", async ({ page }) => {
         await chooseSound(page, "off");
-        const requests = trackRequests(page);
 
         await page.goto(missingPage);
 
-        await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
-        expect(requests.filter((url) => trackPattern.test(url))).toHaveLength(0);
+        await expect(page.getByRole("button", { name: "Play rain sound" })).toBeVisible();
     });
 
-    test("pressing play asks for the track and leaves the Sound Preference alone", async ({ page }) => {
+    test("pressing play plays it, and leaves the Sound Preference and the switch alone", async ({ page }) => {
         await chooseSound(page, "effects");
         await page.goto(missingPage);
 
-        const trackRequest = page.waitForRequest(trackPattern);
-        await page.getByRole("button", { name: "Play music" }).click();
-        await trackRequest;
+        await page.getByRole("button", { name: "Play rain sound" }).click();
 
-        expect(await page.evaluate(() => localStorage.getItem("fabrizioduroni_sound"))).toBe("effects");
+        await expect(page.getByRole("button", { name: "Pause rain sound" })).toBeVisible();
+        expect(await storedValue(page, "fabrizioduroni_sound")).toBe("effects");
+        expect(await storedValue(page, "fabrizioduroni_rain-sound")).toBeNull();
     });
 
-    test("offline, there is no control, and it comes back online", async ({ page, context }) => {
+    test("pausing keeps a Play control, which plays it again", async ({ page }) => {
         await chooseSound(page, "effects");
         await page.goto(missingPage);
-        const control = page.getByRole("button", { name: /(play|pause) music/i });
-        await expect(control).toBeVisible();
+        await page.getByRole("button", { name: "Play rain sound" }).click();
 
-        await context.setOffline(true);
-        await expect(control).toBeHidden();
+        await page.getByRole("button", { name: "Pause rain sound" }).click();
+        await expect(page.getByRole("button", { name: "Play rain sound" })).toBeVisible();
 
-        await context.setOffline(false);
-        await expect(control).toBeVisible();
+        await page.getByRole("button", { name: "Play rain sound" }).click();
+        await expect(page.getByRole("button", { name: "Pause rain sound" })).toBeVisible();
     });
 
-    test("a page that exists has no music control", async ({ page }) => {
+    test("at effects and music it has a control, to pause it or to start it once the browser allows", async ({
+        page,
+    }) => {
+        await chooseSound(page, "effects-and-music");
+
+        await page.goto(missingPage);
+
+        await expect(page.getByRole("button", { name: anyControl })).toBeVisible();
+        expect(await storedValue(page, "fabrizioduroni_rain-sound")).toBeNull();
+    });
+
+    test("with the rain not falling (motion off) there is no control", async ({ page }) => {
+        await page.addInitScript(() => {
+            localStorage.setItem("fabrizioduroni_motion", "off");
+        });
+        await chooseSound(page, "effects");
+
+        await page.goto(missingPage);
+        await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+
+        await expect(page.getByRole("button", { name: anyControl })).toHaveCount(0);
+    });
+
+    test("a page that exists has no rain sound control", async ({ page }) => {
         await chooseSound(page, "effects");
         await page.goto("/");
 
-        await expect(page.getByRole("button", { name: /(play|pause) music/i })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: anyControl })).toHaveCount(0);
     });
 });

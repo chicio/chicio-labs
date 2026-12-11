@@ -3,10 +3,10 @@
 import { FC } from "react";
 import { Button } from "matrix-design-system";
 import { MdMusicNote, MdMusicOff } from "react-icons/md";
-import { useNotFoundSoundtrackStore } from "./use-not-found-soundtrack-store";
+import { useNotFoundRainSoundStore } from "./use-not-found-rain-sound-store";
 
-export const NotFoundSoundtrack: FC = () => {
-    const { state, effects } = useNotFoundSoundtrackStore();
+export const NotFoundRainSound: FC = () => {
+    const { state, effects } = useNotFoundRainSoundStore();
 
     if (!state.visible) {
         return null;
@@ -15,7 +15,7 @@ export const NotFoundSoundtrack: FC = () => {
     return (
         <Button type="button" onClick={effects.handleToggle} className="mt-3 justify-center">
             {state.playing ? <MdMusicOff aria-hidden size={18} /> : <MdMusicNote aria-hidden size={18} />}
-            {state.playing ? "Pause music" : "Play music"}
+            {state.playing ? "Pause rain sound" : "Play rain sound"}
         </Button>
     );
 };

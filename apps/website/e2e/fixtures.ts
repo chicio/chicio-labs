@@ -39,8 +39,8 @@ import { test as base, expect } from "@playwright/test";
  * that needs to observe the tag (consent.spec.ts) routes it itself.
  *
  * It aborts `/media/audio/**` for the same reason as the images: no audio file is committed (Fabrizio supplies
- * them), so a request for one would reach the server's not-found page and be abandoned with the context. The 404's
- * music, the Simulation's tracks and anything that follows all ask for audio, and no spec is about what it sounds
+ * them), so a request for one would reach the server's not-found page and be abandoned with the context. The
+ * Simulation's tracks and anything that follows ask for audio, and no spec is about what it sounds
  * like (autoplay is not assertable headless), so refusing it at the network leaves nothing in flight whatever a test
  * does. A page-level route still wins over this one, so a spec that wants to observe the request routes it itself.
  */
