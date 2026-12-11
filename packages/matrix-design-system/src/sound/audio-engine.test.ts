@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
-import { getAudioEngine, isAudioRunning, resetAudioEngine, subscribeAudioRunning } from "./audio-engine";
+import { getAudioEngine, resetAudioEngine } from "./audio-engine";
 
 describe("getAudioEngine", () => {
     beforeEach(() => {
@@ -160,56 +160,6 @@ describe("getAudioEngine", () => {
             await activate("keydown");
 
             expect(context.resume).not.toHaveBeenCalled();
-        });
-    });
-
-    describe("whether it is running", () => {
-        it("is not running before the engine exists", () => {
-            expect(isAudioRunning()).toBe(false);
-        });
-
-        it("is running once a context that may run exists", () => {
-            getAudioEngine();
-
-            expect(isAudioRunning()).toBe(true);
-        });
-
-        it.each(["suspended", "interrupted"] as const)("is not running while the context is %s", (state) => {
-            FakeAudioContext.initialState = state;
-            getAudioEngine();
-
-            expect(isAudioRunning()).toBe(false);
-        });
-
-        it("tells a subscriber when the engine is created", () => {
-            const listener = vi.fn();
-            const unsubscribe = subscribeAudioRunning(listener);
-
-            getAudioEngine();
-            getAudioEngine();
-
-            expect(listener).toHaveBeenCalledTimes(1);
-
-            unsubscribe();
-        });
-
-        it("tells a subscriber when the context changes state, and not after it unsubscribed", () => {
-            FakeAudioContext.initialState = "suspended";
-            const context = getAudioEngine()?.context as unknown as FakeAudioContext;
-            const listener = vi.fn();
-            const unsubscribe = subscribeAudioRunning(listener);
-
-            context.changeState("running");
-            expect(listener).toHaveBeenCalledTimes(1);
-            expect(isAudioRunning()).toBe(true);
-
-            context.changeState("interrupted");
-            expect(listener).toHaveBeenCalledTimes(2);
-            expect(isAudioRunning()).toBe(false);
-
-            unsubscribe();
-            context.changeState("running");
-            expect(listener).toHaveBeenCalledTimes(2);
         });
     });
 });

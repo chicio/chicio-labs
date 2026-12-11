@@ -33,10 +33,6 @@ export class FakeGain extends FakeAudioNode {
     gain = new FakeAudioParam();
 }
 
-export class FakeDelay extends FakeAudioNode {
-    delayTime = new FakeAudioParam();
-}
-
 export class FakeBiquadFilter extends FakeAudioNode {
     type = "lowpass";
     frequency = new FakeAudioParam();
@@ -99,20 +95,13 @@ export class FakeAudioContext {
     oscillators: FakeOscillator[] = [];
     gains: FakeGain[] = [];
     panners: FakePanner[] = [];
-    delays: FakeDelay[] = [];
     filters: FakeBiquadFilter[] = [];
     sources: FakeBufferSource[] = [];
     buffers: FakeAudioBuffer[] = [];
     sampleRate = 8000;
-    private stateListeners: Array<() => void> = [];
-    addEventListener = vi.fn((type: string, listener: () => void) => {
-        if (type === "statechange") {
-            this.stateListeners.push(listener);
-        }
-    });
     resume = vi.fn(() => {
         if (FakeAudioContext.resumeSucceeds) {
-            this.changeState("running");
+            this.state = "running";
 
             return Promise.resolve();
         }
@@ -128,12 +117,6 @@ export class FakeAudioContext {
         FakeAudioContext.instances.push(this);
     }
 
-    /** Moves the context to `state` and fires `statechange`, the way a browser does. */
-    changeState(state: FakeState) {
-        this.state = state;
-        this.stateListeners.forEach((listener) => listener());
-    }
-
     createOscillator() {
         const oscillator = new FakeOscillator();
         this.oscillators.push(oscillator);
@@ -146,13 +129,6 @@ export class FakeAudioContext {
         this.gains.push(gain);
 
         return gain;
-    }
-
-    createDelay() {
-        const delay = new FakeDelay();
-        this.delays.push(delay);
-
-        return delay;
     }
 
     createBiquadFilter() {

@@ -9,12 +9,6 @@ export interface AudioEngine {
 
 let engine: AudioEngine | null = null;
 
-const runningListeners = new Set<() => void>();
-
-const notifyRunning = () => {
-    runningListeners.forEach((listener) => listener());
-};
-
 const audioContextConstructor = (): AudioContextConstructor | undefined => {
     if (typeof window === "undefined") {
         return undefined;
@@ -83,26 +77,12 @@ export const getAudioEngine = (): AudioEngine | null => {
         output.gain.value = MASTER_GAIN;
         output.connect(context.destination);
         resumeOnActivation(context);
-        context.addEventListener("statechange", notifyRunning);
         engine = { context, output };
-        notifyRunning();
 
         return engine;
     } catch {
         return null;
     }
-};
-
-/** Whether the page's audio context is running: false before the browser has let audio start (no click yet). */
-export const isAudioRunning = (): boolean => engine !== null && engine.context.state === "running";
-
-/** Tells `listener` whenever the audio context is created or changes state (running, suspended, interrupted, closed). */
-export const subscribeAudioRunning = (listener: () => void): (() => void) => {
-    runningListeners.add(listener);
-
-    return () => {
-        runningListeners.delete(listener);
-    };
 };
 
 /** Forgets the engine, for tests: the real page keeps its one context for as long as it lives. */
