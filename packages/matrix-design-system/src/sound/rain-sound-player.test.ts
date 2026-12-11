@@ -461,6 +461,8 @@ describe("acquireRainSoundPlayer", () => {
 
             expect(out.gain.setTargetAtTime).toHaveBeenCalledWith(0, expect.any(Number), expect.any(Number));
             expect(feedback.gain.setTargetAtTime).toHaveBeenCalledWith(0, expect.any(Number), expect.any(Number));
+            expect(out.gain.setTargetAtTime.mock.calls[0][2]).toBeGreaterThan(0);
+            expect(feedback.gain.setTargetAtTime.mock.calls[0][2]).toBeGreaterThan(0);
 
             nodes.forEach((node) => expect(node.disconnect).toHaveBeenCalled());
         });
@@ -472,10 +474,17 @@ describe("acquireRainSoundPlayer", () => {
 
             writeRainSound(false);
 
-            const [, voices, out] = context().gains;
-            expect(voices.disconnect).not.toHaveBeenCalled();
-            expect(out.disconnect).not.toHaveBeenCalled();
-            expect(context().delays[0].disconnect).not.toHaveBeenCalled();
+            const [, voices, out, feedback] = context().gains;
+            const nodes = [voices, out, feedback, context().delays[0], context().filters[0]];
+            nodes.forEach((node) => expect(node.disconnect).not.toHaveBeenCalled());
+
+            vi.advanceTimersByTime(400);
+
+            nodes.forEach((node) => expect(node.disconnect).not.toHaveBeenCalled());
+
+            vi.advanceTimersByTime(1000);
+
+            nodes.forEach((node) => expect(node.disconnect).toHaveBeenCalled());
         });
 
         it("plays again when the condition that stopped it ends", () => {
@@ -537,6 +546,7 @@ describe("acquireRainSoundPlayer", () => {
 
             expect(delay.delayTime.setTargetAtTime).toHaveBeenCalledTimes(1);
             expect(delay.delayTime.setTargetAtTime).toHaveBeenCalledWith(0.15, expect.any(Number), expect.any(Number));
+            expect(delay.delayTime.setTargetAtTime.mock.calls[0][2]).toBeGreaterThan(0);
             expect(context().delays).toHaveLength(1);
             expect(context().oscillators.length).toBeGreaterThan(oscillators);
             expect(context().gains[2].gain.setTargetAtTime).not.toHaveBeenCalled();
