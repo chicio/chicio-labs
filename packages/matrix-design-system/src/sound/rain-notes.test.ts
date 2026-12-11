@@ -234,6 +234,16 @@ describe("rain notes", () => {
                 expect(noteAfterSwitch(12, 18)).toBeCloseTo(2, 6);
             });
 
+            it("leaves the count alone when the speed stays the same, whatever its decimals", () => {
+                const generator = createRainNoteGenerator(createSeededRandom(1));
+                const input = { stepRate: 12.2, density: 0, columns: 60 };
+
+                expect(generator.notesBetween(input, 0, 2.5 / 12.2)).toHaveLength(1);
+                const [next] = generator.notesBetween(input, 3 / 12.2, 2);
+
+                expect(next.time).toBeCloseTo(3 / 12.2, 9);
+            });
+
             it("does nothing to a rain that has not played a note yet", () => {
                 const generator = createRainNoteGenerator(createSeededRandom(1));
 

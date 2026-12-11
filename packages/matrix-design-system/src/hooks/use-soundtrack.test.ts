@@ -608,6 +608,49 @@ describe("useSoundtrack", () => {
         });
     });
 
+    describe("a pause the visitor made", () => {
+        it("survives going through off and back to effects and music", async () => {
+            writeSound("effects-and-music");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            await flush();
+            act(() => {
+                result.current.toggle();
+            });
+
+            act(() => {
+                writeSound("off");
+            });
+            act(() => {
+                writeSound("effects-and-music");
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(1);
+            expect(result.current.playing).toBe(false);
+        });
+    });
+
+    describe("a click after the track stopped on its own", () => {
+        it("plays again once a load error has stopped it", async () => {
+            writeSound("effects-and-music");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            const [audio] = FakeAudio.instances;
+            await flush();
+            act(() => {
+                audio.listeners.get("error")?.();
+            });
+            expect(result.current.playing).toBe(false);
+
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(2);
+            expect(result.current.playing).toBe(true);
+        });
+    });
+
     describe("a second click while play is still pending", () => {
         let settle: () => void = () => {};
 
@@ -665,6 +708,27 @@ describe("useSoundtrack", () => {
 
             expect(FakeAudio.instances).toHaveLength(1);
             expect(result.current.playing).toBe(false);
+        });
+
+        it("ignores a refusal that arrives after the pause", async () => {
+            let refuse: (error: Error) => void = () => {};
+            FakeAudio.playResult = () =>
+                new Promise<void>((_, reject) => {
+                    refuse = reject;
+                });
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            act(() => {
+                result.current.toggle();
+            });
+
+            refuse(Object.assign(new Error("blocked"), { name: "NotAllowedError" }));
+            await flush();
+
+            expect(result.current.blocked).toBe(false);
         });
 
         it("plays again on the click after, once the pause has been made", async () => {
