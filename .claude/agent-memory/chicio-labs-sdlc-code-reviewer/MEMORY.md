@@ -92,3 +92,5 @@ No per-PR facts — those go stale.
 - [ds-deletion-leaves-private-helpers.md](ds-deletion-leaves-private-helpers.md) — knip is Website-only; a deleted DS module's private helpers survive via their tests; grep what it imported
 - [ui-label-rename-review-checks.md](ui-label-rename-review-checks.md) — label rename: pin every base occurrence exactly, move shared CSS classes, Playwright role names match substrings
 - [gesture-wait-latch-second-start-path.md](gesture-wait-latch-second-start-path.md) — wait-for-gesture latch: every start path must drop the listeners; child-frame clicks activate with no event
+- [reference-page-limiter-makeup-gain.md](reference-page-limiter-makeup-gain.md) — a reference page's DynamicsCompressor limiter adds +3.42 dB makeup; a chain copying its numbers ships quieter
+- [pre-click-e2e-assertion-after-locator-check.md](pre-click-e2e-assertion-after-locator-check.md) — a "nothing before the click" e2e assert after any locator check is gesture-contaminated; CPU x2 flips it red
