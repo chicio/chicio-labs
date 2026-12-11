@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { hasChosenSound, readSound, writeSound, type SoundLevel } from "matrix-design-system";
+import { closeEasterEgg, openEasterEgg } from "@/lib/easter-eggs/easter-egg-overlay-state";
 import { trackWith } from "@/lib/tracking/tracking";
 import { tracking } from "@/types/configuration/tracking";
 import { NotFoundSoundtrack } from "./not-found-soundtrack";
@@ -62,6 +63,9 @@ describe("NotFoundSoundtrack", () => {
     });
 
     afterEach(() => {
+        act(() => {
+            closeEasterEgg();
+        });
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
@@ -198,6 +202,80 @@ describe("NotFoundSoundtrack", () => {
 
             expect(FakeAudio.instances).toHaveLength(1);
             expect(pauseButton()).toBeInTheDocument();
+        });
+    });
+
+    describe("while an Easter Egg is open", () => {
+        const open = async () => {
+            await act(async () => {
+                openEasterEgg("the-one");
+            });
+            await flush();
+        };
+
+        const close = async () => {
+            await act(async () => {
+                closeEasterEgg();
+            });
+            await flush();
+        };
+
+        it("stops the autoplayed track, and plays it again when the egg closes", async () => {
+            await renderSoundtrack();
+            expect(FakeAudio.instances).toHaveLength(1);
+
+            await open();
+
+            expect(FakeAudio.instances[0].pause).toHaveBeenCalled();
+            expect(pauseButton()).not.toBeInTheDocument();
+
+            await close();
+
+            expect(FakeAudio.instances).toHaveLength(2);
+            expect(FakeAudio.instances[1].play).toHaveBeenCalled();
+            expect(pauseButton()).toBeInTheDocument();
+        });
+
+        it("stops a track the visitor pressed Play on, and plays it again when the egg closes", async () => {
+            writeSound("effects");
+            await renderSoundtrack();
+            fireEvent.click(playButton()!);
+            await flush();
+            expect(FakeAudio.instances).toHaveLength(1);
+
+            await open();
+
+            expect(FakeAudio.instances[0].pause).toHaveBeenCalled();
+
+            await close();
+
+            expect(FakeAudio.instances).toHaveLength(2);
+            expect(FakeAudio.instances[1].play).toHaveBeenCalled();
+            expect(pauseButton()).toBeInTheDocument();
+        });
+
+        it("keeps a Pause paused after the egg closes", async () => {
+            await renderSoundtrack();
+            fireEvent.click(pauseButton()!);
+            await flush();
+            const created = FakeAudio.instances.length;
+
+            await open();
+            await close();
+
+            expect(FakeAudio.instances).toHaveLength(created);
+            expect(playButton()).toBeInTheDocument();
+        });
+
+        it("starts nothing when the egg closes at a level where nothing plays on its own", async () => {
+            writeSound("effects");
+            await renderSoundtrack();
+
+            await open();
+            await close();
+
+            expect(FakeAudio.instances).toHaveLength(0);
+            expect(playButton()).toBeInTheDocument();
         });
     });
 
