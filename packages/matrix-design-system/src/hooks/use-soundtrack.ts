@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSoundStore } from "./use-sound-store";
 
 const FADE_STEP_MS = 50;
@@ -26,7 +26,8 @@ export interface Soundtrack {
  * start it, stays silent: nothing is thrown, and `blocked` says when the browser wanted a click.
  *
  * `toggle` is the visitor's explicit control: once clicked it plays the track at any level (an explicit click, so it
- * never writes the Sound Preference) or, if it is playing, pauses it for good until clicked again.
+ * never writes the Sound Preference) or, if it is playing or still starting, pauses it for good until clicked again.
+ * Choosing "off" ends a click's "play": "off" plays nothing, ever, and the next click plays again.
  */
 export const useSoundtrack = (src: string, active: boolean, options: UseSoundtrackOptions = {}): Soundtrack => {
     const { volume = 0.5, fadeInMs = 1500 } = options;
@@ -35,10 +36,21 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
     const [playing, setPlaying] = useState(false);
     const [blocked, setBlocked] = useState(false);
     const [attempt, setAttempt] = useState(0);
+    const [previousLevel, setPreviousLevel] = useState(level);
+    const starting = useRef(false);
+
+    if (level !== previousLevel) {
+        setPreviousLevel(level);
+
+        if (level === "off" && choice === "play") {
+            setChoice(null);
+        }
+    }
+
     const shouldPlay = active && (choice === "play" || (choice === null && level === "effects-and-music"));
 
     const toggle = useCallback(() => {
-        if (playing) {
+        if (playing || starting.current) {
             setChoice("pause");
 
             return;
@@ -54,6 +66,7 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         }
 
         const audio = new Audio(src);
+        let cancelled = false;
         audio.loop = true;
         audio.volume = 0;
 
@@ -87,14 +100,25 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         };
 
         const start = () => {
+            starting.current = true;
             audio
                 .play()
                 .then(() => {
+                    if (cancelled) {
+                        return;
+                    }
+
+                    starting.current = false;
                     setPlaying(true);
                     setBlocked(false);
                     fadeIn();
                 })
                 .catch((error: unknown) => {
+                    if (cancelled) {
+                        return;
+                    }
+
+                    starting.current = false;
                     silence();
                     setBlocked(error instanceof Error && error.name === "NotAllowedError");
                 });
@@ -116,6 +140,8 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         }
 
         return () => {
+            cancelled = true;
+            starting.current = false;
             stopFade();
             audio.removeEventListener("error", silence);
             document.removeEventListener("visibilitychange", handleVisibilityChange);

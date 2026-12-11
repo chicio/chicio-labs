@@ -539,4 +539,167 @@ describe("useSoundtrack", () => {
             expect(result.current.playing).toBe(false);
         });
     });
+
+    describe("choosing off", () => {
+        it("stops a track a click started, and clears the click's play", async () => {
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+            const [audio] = FakeAudio.instances;
+            expect(result.current.playing).toBe(true);
+
+            act(() => {
+                writeSound("off");
+            });
+
+            expect(audio.pause).toHaveBeenCalled();
+            expect(result.current.playing).toBe(false);
+
+            act(() => {
+                writeSound("effects");
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(1);
+            expect(result.current.playing).toBe(false);
+        });
+
+        it("still plays on a click at off afterwards", async () => {
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+            act(() => {
+                writeSound("off");
+            });
+
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(2);
+            expect(result.current.playing).toBe(true);
+        });
+
+        it("keeps a click's play while the level moves between the two others", async () => {
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            act(() => {
+                writeSound("effects-and-music");
+            });
+            act(() => {
+                writeSound("effects");
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(1);
+            expect(result.current.playing).toBe(true);
+        });
+    });
+
+    describe("a second click while play is still pending", () => {
+        let settle: () => void = () => {};
+
+        beforeEach(() => {
+            FakeAudio.playResult = () =>
+                new Promise<void>((resolve) => {
+                    settle = resolve;
+                });
+        });
+
+        it("pauses instead of starting the track again", async () => {
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            const [audio] = FakeAudio.instances;
+            expect(result.current.playing).toBe(false);
+
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(1);
+            expect(audio.pause).toHaveBeenCalled();
+            expect(result.current.playing).toBe(false);
+        });
+
+        it("stays paused when the pending play settles afterwards", async () => {
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            act(() => {
+                result.current.toggle();
+            });
+
+            settle();
+            await flush();
+
+            expect(result.current.playing).toBe(false);
+        });
+
+        it("pauses an autoplay that is still pending too", async () => {
+            writeSound("effects-and-music");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+
+            act(() => {
+                result.current.toggle();
+            });
+            settle();
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(1);
+            expect(result.current.playing).toBe(false);
+        });
+
+        it("plays again on the click after, once the pause has been made", async () => {
+            writeSound("effects");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            act(() => {
+                result.current.toggle();
+            });
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            act(() => {
+                result.current.toggle();
+            });
+
+            expect(FakeAudio.instances).toHaveLength(2);
+        });
+
+        it("starts a click again once a refused play has settled", async () => {
+            FakeAudio.playResult = () =>
+                Promise.reject(Object.assign(new Error("blocked"), { name: "NotAllowedError" }));
+            writeSound("effects-and-music");
+            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
+            await flush();
+            expect(result.current.blocked).toBe(true);
+
+            act(() => {
+                result.current.toggle();
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(2);
+            expect(result.current.blocked).toBe(true);
+        });
+    });
 });
