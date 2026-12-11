@@ -13,6 +13,8 @@ import { createSeededRandom } from "./seeded-random";
 const TICK_MS = 100;
 const LOOKAHEAD = 0.3;
 
+const activationEvents = ["keydown", "click", "pointerup", "touchend"] as const;
+
 const randomSeed = () => Math.floor(Math.random() * 0x100000000);
 
 const readGate = () => ({
@@ -25,6 +27,8 @@ const readGate = () => ({
 const runPlayer = (): (() => void) => {
     const generator = createRainDropGenerator(createSeededRandom(randomSeed()));
     let session: { chain: RainSoundChain; timer: ReturnType<typeof setInterval> } | null = null;
+    let waiting: { stop: () => void } | null = null;
+    let buildTask: ReturnType<typeof setTimeout> | null = null;
     let intensity = 0;
 
     const tick = (engine: AudioEngine, chain: RainSoundChain) => {
@@ -56,13 +60,7 @@ const runPlayer = (): (() => void) => {
         }
     };
 
-    const begin = () => {
-        const engine = getAudioEngine();
-
-        if (engine === null) {
-            return;
-        }
-
+    const build = (engine: AudioEngine) => {
         try {
             const input = readFallingRain();
 
@@ -77,7 +75,65 @@ const runPlayer = (): (() => void) => {
         }
     };
 
+    const stopListening = () => {
+        waiting?.stop();
+        waiting = null;
+    };
+
+    const stopWaiting = () => {
+        stopListening();
+
+        if (buildTask !== null) {
+            clearTimeout(buildTask);
+            buildTask = null;
+        }
+    };
+
+    const handleActivation = () => {
+        const engine = getAudioEngine();
+
+        if (engine === null) {
+            return;
+        }
+
+        stopListening();
+        buildTask = setTimeout(() => {
+            buildTask = null;
+
+            if (shouldPlayRainSound(readGate())) {
+                build(engine);
+            }
+        }, 0);
+    };
+
+    const waitForActivation = () => {
+        if (waiting !== null || buildTask !== null) {
+            return;
+        }
+
+        activationEvents.forEach((type) => window.addEventListener(type, handleActivation, true));
+        waiting = {
+            stop: () => activationEvents.forEach((type) => window.removeEventListener(type, handleActivation, true)),
+        };
+    };
+
+    const begin = () => {
+        const engine = getAudioEngine();
+
+        if (engine === null) {
+            waitForActivation();
+
+            return;
+        }
+
+        if (buildTask === null) {
+            build(engine);
+        }
+    };
+
     const end = () => {
+        stopWaiting();
+
         if (session === null) {
             return;
         }

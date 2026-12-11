@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
+import { stubUserActivation } from "../test-utils/user-activation";
 import type {
     FakeBiquadFilter as FakeBand,
     FakeBufferSource,
@@ -376,6 +377,229 @@ describe("acquireRainSoundPlayer", () => {
             } finally {
                 FakeAudioContext.prototype.createGain = original;
             }
+        });
+    });
+
+    describe("before the visitor's first gesture", () => {
+        let userActivation: ReturnType<typeof stubUserActivation>;
+
+        const gesture = (type = "click") => {
+            userActivation.activate();
+            window.dispatchEvent(new Event(type));
+        };
+
+        beforeEach(() => {
+            userActivation = stubUserActivation(false);
+        });
+
+        afterEach(() => {
+            userActivation.restore();
+        });
+
+        it("makes no audio context, no noise buffer and no timer for rain that falls at on", () => {
+            hold();
+            fall();
+
+            advance(3);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
+        it.each(["keydown", "click", "pointerup", "touchend"])(
+            "starts on the first %s, with no second gesture",
+            (type) => {
+                hold();
+                fall();
+
+                gesture(type);
+                vi.advanceTimersByTime(0);
+                advance(1);
+
+                expect(FakeAudioContext.instances).toHaveLength(1);
+                expect(bedSources()).toHaveLength(2);
+                expect(dropSources().length).toBeGreaterThan(0);
+            },
+        );
+
+        it("creates and resumes the context inside the gesture, and builds nothing until after it", () => {
+            FakeAudioContext.initialState = "suspended";
+            hold();
+            fall();
+            const seen: Array<{ contexts: number; resumed: boolean; buffers: number; sources: number }> = [];
+            window.addEventListener("click", () => {
+                seen.push({
+                    contexts: FakeAudioContext.instances.length,
+                    resumed: FakeAudioContext.instances[0]?.resume.mock.calls.length > 0,
+                    buffers: FakeAudioContext.instances[0]?.buffers.length,
+                    sources: FakeAudioContext.instances[0]?.sources.length,
+                });
+            });
+
+            gesture("click");
+
+            expect(seen).toEqual([{ contexts: 1, resumed: true, buffers: 0, sources: 0 }]);
+            expect(context().buffers).toHaveLength(0);
+            expect(context().sources).toHaveLength(0);
+
+            vi.advanceTimersByTime(0);
+
+            expect(context().buffers).toHaveLength(1);
+            expect(bedSources()).toHaveLength(2);
+        });
+
+        it("builds nothing if the Sound Preference is turned off before the task after the gesture runs", () => {
+            hold();
+            fall();
+
+            gesture();
+            writeSound("off");
+            advance(1);
+
+            expect(context().buffers).toHaveLength(0);
+            expect(context().sources).toHaveLength(0);
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
+        it("builds nothing if the Sound Preference is found off when the task runs, even with no event to say so", () => {
+            hold();
+            fall();
+
+            gesture();
+            localStorage.setItem("fabrizioduroni_sound", "off");
+            advance(1);
+
+            expect(context().sources).toHaveLength(0);
+        });
+
+        it("builds nothing if the rain stops in between, and builds it when the rain falls again", () => {
+            hold();
+            const release = fall();
+
+            gesture();
+            release();
+            advance(1);
+            expect(context().sources).toHaveLength(0);
+
+            fall();
+            advance(1);
+            expect(bedSources()).toHaveLength(2);
+        });
+
+        it("builds the chain once when something else asks for the sound before the task runs", () => {
+            hold();
+            fall();
+
+            gesture();
+            fall();
+            expect(context().sources).toHaveLength(0);
+            advance(1);
+
+            expect(bedSources()).toHaveLength(2);
+            expect(context().buffers).toHaveLength(1);
+        });
+
+        it("starts straight away when the engine already exists", () => {
+            userActivation.activate();
+            hold();
+            fall();
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(bedSources()).toHaveLength(2);
+        });
+
+        it("keeps waiting through a key that is not an activation, such as Escape", () => {
+            hold();
+            fall();
+
+            window.dispatchEvent(new Event("keydown"));
+            advance(1);
+            expect(FakeAudioContext.instances).toHaveLength(0);
+
+            gesture("click");
+            advance(1);
+
+            expect(bedSources()).toHaveLength(2);
+        });
+
+        it("ignores events that are not activations", () => {
+            hold();
+            fall();
+            userActivation.activate();
+
+            window.dispatchEvent(new Event("pointermove"));
+            window.dispatchEvent(new Event("pointerdown"));
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+        });
+
+        describe("its waiting listeners", () => {
+            const waitingListeners = () => {
+                const added = vi.spyOn(window, "addEventListener");
+                const removed = vi.spyOn(window, "removeEventListener");
+
+                return {
+                    added: () =>
+                        added.mock.calls.filter(([type]) =>
+                            ["keydown", "click", "pointerup", "touchend"].includes(type),
+                        ),
+                    removed: () => removed.mock.calls.map(([, listener]) => listener),
+                };
+            };
+
+            it("are all removed once it starts", () => {
+                const spies = waitingListeners();
+                hold();
+                fall();
+                const waiting = spies.added();
+                expect(waiting).toHaveLength(4);
+
+                gesture();
+                vi.advanceTimersByTime(0);
+
+                const removed = spies.removed();
+                expect(waiting.every(([, listener]) => removed.includes(listener))).toBe(true);
+            });
+
+            it("are all removed when the player stops, and a gesture afterwards does nothing", () => {
+                const spies = waitingListeners();
+                const release = hold();
+                fall();
+                const waiting = spies.added();
+                expect(waiting).toHaveLength(4);
+
+                release();
+
+                const removed = spies.removed();
+                expect(waiting.every(([, listener]) => removed.includes(listener))).toBe(true);
+                gesture();
+                advance(1);
+                expect(FakeAudioContext.instances).toHaveLength(0);
+            });
+
+            it("are all removed when the Sound Preference is turned off", () => {
+                const spies = waitingListeners();
+                hold();
+                fall();
+                const waiting = spies.added();
+                expect(waiting).toHaveLength(4);
+
+                writeSound("off");
+
+                const removed = spies.removed();
+                expect(waiting.every(([, listener]) => removed.includes(listener))).toBe(true);
+            });
+
+            it("are added once, however often the player is asked again", () => {
+                const spies = waitingListeners();
+                hold();
+                fall();
+                fall();
+                fall();
+
+                expect(spies.added()).toHaveLength(4);
+            });
         });
     });
 

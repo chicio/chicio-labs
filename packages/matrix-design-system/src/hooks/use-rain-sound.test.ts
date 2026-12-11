@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import { resetAudioEngine } from "../sound/audio-engine";
+import { stubUserActivation } from "../test-utils/user-activation";
 import { isRainFalling, readFallingRain, subscribeRainFalling } from "../state/rain-sound/rain-sound-falling";
 import { writeSound } from "../state/sound/sound";
 import { useRainSound } from "./use-rain-sound";
@@ -163,6 +164,26 @@ describe("useRainSound", () => {
             vi.advanceTimersByTime(2000);
 
             expect(FakeAudioContext.instances[0].oscillators).toHaveLength(created);
+        });
+
+        it("opens no audio context and builds no noise before the visitor's first gesture, then plays after it", () => {
+            const userActivation = stubUserActivation(false);
+
+            try {
+                renderHook(() => useRainSound(options));
+                vi.advanceTimersByTime(2000);
+                expect(FakeAudioContext.instances).toHaveLength(0);
+
+                userActivation.activate();
+                window.dispatchEvent(new Event("click"));
+                vi.advanceTimersByTime(400);
+
+                expect(FakeAudioContext.instances).toHaveLength(1);
+                expect(FakeAudioContext.instances[0].buffers).toHaveLength(1);
+                expect(FakeAudioContext.instances[0].sources.length).toBeGreaterThan(0);
+            } finally {
+                userActivation.restore();
+            }
         });
 
         it("plays nothing, and opens no audio context, while the Sound Preference is off", () => {
