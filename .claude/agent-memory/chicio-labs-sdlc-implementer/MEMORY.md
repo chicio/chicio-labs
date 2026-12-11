@@ -101,3 +101,5 @@
 - [Simulation menu + one cursor](feature_ff7_simulation_menu_cursor.md) — ui-sdk listbox focus vs onHighlight, selected-option re-choose, hover-hand override (2026-12-10)
 - [FF7 Simulation Y-path flake](feature_ff7_simulation_y_path_flake.md) — unreproduced e2e stall on "loading…"; watchdog + audio abort hardening, what to capture if it returns
 - [Matrix sound (DS)](feature_matrix_sound_ds.md) — engine, Rain Sound player, default effects-and-music; test/mutation gotchas (2026-12-11)
+- [Run format:check with the Unit Checks](feedback_run_format_check_in_unit_checks.md) — Prettier is not in the Unit Checks; CI format job and pre-push catch it
+- [Matrix sound, Website side](feature_matrix_sound_website.md) — where each sound is wired; jsdom DOMException/NotAllowedError, e2e panel-open and audio-abort gotchas

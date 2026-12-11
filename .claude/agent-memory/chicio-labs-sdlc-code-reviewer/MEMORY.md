@@ -86,3 +86,5 @@ No per-PR facts — those go stale.
 - [global-overlay-vs-command-palette-shortcut.md](global-overlay-vs-command-palette-shortcut.md) — portal overlays leave Cmd+K live: invisible palette under them, Escape handled twice; pre-existing (Terminal), non-blocking
 - [focus-after-click-is-engine-specific.md](focus-after-click-is-engine-specific.md) — cursor CSS keyed on `:focus` after a click is Chromium-only; WebKit never focuses a clicked button
 - [watchdog-around-browser-callback.md](watchdog-around-browser-callback.md) — unpinned "callback never ran" red fixed by a timer watchdog: once-guard, grace < e2e wait; getTimerCount kills are equivalent
+- [float-accumulated-rate-cap-boundary.md](float-accumulated-rate-cap-boundary.md) — `step += 1/rate` + `gap >= 1/N` cap misfires at rates that are multiples of N, drifting with the clock origin; replay from non-zero origins
+- [registry-reregister-flaps-global-gate.md](registry-reregister-flaps-global-gate.md) — settings in a registering effect's deps empty the registry per change; an "any registered" singleton stops and restarts
