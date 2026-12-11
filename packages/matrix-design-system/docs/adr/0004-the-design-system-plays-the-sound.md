@@ -18,4 +18,5 @@ Website's Terminal does.
 
 - A UI library now makes sound. Every sound goes through the Sound Preference, a single on/off: the Rain Sound plays
   wherever the rain falls while it is on, with no switch of its own and no page asking for it.
-- The engine and the Rain Sound are public exports: a minor release of `matrix-design-system`.
+- The Sound Preference, the Terminal sounds, the soundtrack and the Rain Sound's silence request are public exports
+  (the engine is not, and the Rain Sound plays inside `MatrixRain`): a minor release of `matrix-design-system`.
