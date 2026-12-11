@@ -23,14 +23,26 @@ const readStoredSound = () => {
 
 const defaultSoundLevel: SoundLevel = "effects-and-music";
 
-export const readSound = (): SoundLevel => readStoredSound() ?? defaultSoundLevel;
+let levelInMemory: SoundLevel | null = null;
+
+export const readSound = (): SoundLevel => readStoredSound() ?? levelInMemory ?? defaultSoundLevel;
 
 export const hasChosenSound = () => readStoredSound() !== null;
 
 export const nextSoundLevel = (level: SoundLevel): SoundLevel =>
     soundLevels[(soundLevels.indexOf(level) + 1) % soundLevels.length];
 
+/**
+ * Storage a browser refuses (private modes, blocked cookies) still lets the visitor choose for the visit: the level is
+ * kept in memory when it cannot be stored, so even "off" can be chosen there.
+ */
 export const writeSound = (value: SoundLevel) => {
-    localStorage.setItem(`${PREFIX}${key}`, value);
+    try {
+        localStorage.setItem(`${PREFIX}${key}`, value);
+        levelInMemory = null;
+    } catch {
+        levelInMemory = value;
+    }
+
     window.dispatchEvent(new Event(soundChangeEvent));
 };

@@ -73,6 +73,64 @@ describe("sound", () => {
         });
     });
 
+    describe("when localStorage throws on write", () => {
+        const blockStorage = () =>
+            vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+                throw new Error("denied");
+            });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+            writeSound("effects-and-music");
+            localStorage.clear();
+        });
+
+        it.each(soundLevels)("keeps %s in memory for the visit, so even off can be chosen", (level) => {
+            blockStorage();
+
+            expect(() => writeSound(level)).not.toThrow();
+
+            expect(readSound()).toBe(level);
+        });
+
+        it("still dispatches the sound-change event", () => {
+            blockStorage();
+            const listener = vi.fn();
+            window.addEventListener("sound-change", listener);
+
+            writeSound("off");
+            window.removeEventListener("sound-change", listener);
+
+            expect(listener).toHaveBeenCalledOnce();
+        });
+
+        it("keeps the default until the visitor chooses", () => {
+            blockStorage();
+
+            expect(readSound()).toBe("effects-and-music");
+        });
+
+        it("forgets the level kept in memory once a level can be stored again", () => {
+            const blocked = blockStorage();
+            writeSound("off");
+            blocked.mockRestore();
+
+            writeSound("effects");
+            localStorage.clear();
+
+            expect(readSound()).toBe("effects-and-music");
+        });
+
+        it("prefers a stored level to the one kept in memory", () => {
+            const blocked = blockStorage();
+            writeSound("off");
+            blocked.mockRestore();
+            localStorage.setItem(STORAGE_KEY, "effects");
+
+            expect(readSound()).toBe("effects");
+        });
+    });
+
     describe("nextSoundLevel", () => {
         it("cycles off, effects, effects-and-music, off", () => {
             expect(nextSoundLevel("off")).toBe("effects");
