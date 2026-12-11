@@ -461,6 +461,29 @@ describe("acquireRainSoundPlayer", () => {
             expect(vi.getTimerCount()).toBe(0);
         });
 
+        it("drops the task after the gesture as soon as the Sound Preference is turned off", () => {
+            hold();
+            fall();
+
+            gesture();
+            writeSound("off");
+
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
+        it("drops the task after the gesture when the player stops, and builds nothing afterwards", () => {
+            const release = hold();
+            fall();
+
+            gesture();
+            release();
+
+            expect(vi.getTimerCount()).toBe(0);
+            advance(1);
+            expect(context().sources).toHaveLength(0);
+            expect(context().buffers).toHaveLength(0);
+        });
+
         it("builds nothing if the Sound Preference is found off when the task runs, even with no event to say so", () => {
             hold();
             fall();

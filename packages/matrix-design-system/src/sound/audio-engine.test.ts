@@ -144,6 +144,13 @@ describe("getAudioEngine", () => {
             expect(FakeAudioContext.instances).toHaveLength(1);
         });
 
+        it("creates it too when there is no navigator at all, and never throws", () => {
+            vi.stubGlobal("navigator", undefined);
+
+            expect(() => getAudioEngine()).not.toThrow();
+            expect(FakeAudioContext.instances).toHaveLength(1);
+        });
+
         it("does not resume a context it has just created", () => {
             FakeAudioContext.initialState = "suspended";
 

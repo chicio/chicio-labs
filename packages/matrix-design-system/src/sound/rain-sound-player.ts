@@ -107,7 +107,7 @@ const runPlayer = (): (() => void) => {
     };
 
     const waitForActivation = () => {
-        if (waiting !== null || buildTask !== null) {
+        if (waiting !== null) {
             return;
         }
 
