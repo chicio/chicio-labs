@@ -64,43 +64,66 @@ describe("getAudioEngine", () => {
         });
     });
 
-    describe("the first gesture", () => {
-        it.each(["pointerdown", "keydown"])("resumes a suspended context on %s", async (type) => {
+    describe("user activation", () => {
+        const activate = async (type: string) => {
+            window.dispatchEvent(new Event(type));
+            await Promise.resolve();
+            await Promise.resolve();
+        };
+
+        it.each(["keydown", "click", "pointerup", "touchend"])("resumes a suspended context on %s", async (type) => {
             FakeAudioContext.initialState = "suspended";
             const context = getAudioEngine()?.context as unknown as FakeAudioContext;
             expect(context.resume).not.toHaveBeenCalled();
 
-            window.dispatchEvent(new Event(type));
-            await Promise.resolve();
+            await activate(type);
 
             expect(context.resume).toHaveBeenCalledTimes(1);
             expect(context.state).toBe("running");
         });
 
-        it("stops listening once the context is running", async () => {
-            FakeAudioContext.initialState = "suspended";
+        it("resumes a context the browser interrupted", async () => {
+            FakeAudioContext.initialState = "interrupted";
             const context = getAudioEngine()?.context as unknown as FakeAudioContext;
 
-            window.dispatchEvent(new Event("keydown"));
-            await Promise.resolve();
-            await Promise.resolve();
-            window.dispatchEvent(new Event("pointerdown"));
-            window.dispatchEvent(new Event("keydown"));
+            await activate("click");
 
             expect(context.resume).toHaveBeenCalledTimes(1);
+            expect(context.state).toBe("running");
         });
 
-        it("keeps listening while resume succeeds but the context is still not running", async () => {
+        it.each(["pointerdown", "pointermove", "touchstart", "mousedown"])(
+            "does not treat %s as an activation, since WebKit does not",
+            async (type) => {
+                FakeAudioContext.initialState = "suspended";
+                const context = getAudioEngine()?.context as unknown as FakeAudioContext;
+
+                await activate(type);
+
+                expect(context.resume).not.toHaveBeenCalled();
+            },
+        );
+
+        it("leaves a running context alone", async () => {
+            const context = getAudioEngine()?.context as unknown as FakeAudioContext;
+
+            await activate("click");
+            await activate("keydown");
+
+            expect(context.resume).not.toHaveBeenCalled();
+        });
+
+        it("resumes it again on a later activation after the context stopped once more", async () => {
             FakeAudioContext.initialState = "suspended";
             const context = getAudioEngine()?.context as unknown as FakeAudioContext;
-            context.resume.mockImplementation(() => Promise.resolve());
+            await activate("keydown");
+            expect(context.state).toBe("running");
 
-            window.dispatchEvent(new Event("keydown"));
-            await Promise.resolve();
-            await Promise.resolve();
-            window.dispatchEvent(new Event("keydown"));
+            context.state = "interrupted";
+            await activate("click");
 
             expect(context.resume).toHaveBeenCalledTimes(2);
+            expect(context.state).toBe("running");
         });
 
         it("keeps listening while the browser still refuses, and never throws", async () => {
@@ -108,15 +131,13 @@ describe("getAudioEngine", () => {
             FakeAudioContext.resumeSucceeds = false;
             const context = getAudioEngine()?.context as unknown as FakeAudioContext;
 
-            window.dispatchEvent(new Event("keydown"));
-            await Promise.resolve();
-            await Promise.resolve();
-            window.dispatchEvent(new Event("keydown"));
+            await activate("keydown");
+            await activate("keydown");
 
             expect(context.resume).toHaveBeenCalledTimes(2);
         });
 
-        it("does not throw when resume itself throws, and gives up listening", () => {
+        it("does not throw when resume itself throws, and tries again on the next activation", async () => {
             FakeAudioContext.initialState = "suspended";
             const context = getAudioEngine()?.context as unknown as FakeAudioContext;
             context.resume.mockImplementation(() => {
@@ -124,9 +145,21 @@ describe("getAudioEngine", () => {
             });
 
             expect(() => window.dispatchEvent(new Event("keydown"))).not.toThrow();
-            window.dispatchEvent(new Event("keydown"));
+            await activate("keydown");
 
-            expect(context.resume).toHaveBeenCalledTimes(1);
+            expect(context.resume).toHaveBeenCalledTimes(2);
+        });
+
+        it("stops listening once the context is closed, and does not resume it", async () => {
+            FakeAudioContext.initialState = "suspended";
+            const context = getAudioEngine()?.context as unknown as FakeAudioContext;
+            context.state = "closed";
+
+            await activate("keydown");
+            context.state = "suspended";
+            await activate("keydown");
+
+            expect(context.resume).not.toHaveBeenCalled();
         });
     });
 });

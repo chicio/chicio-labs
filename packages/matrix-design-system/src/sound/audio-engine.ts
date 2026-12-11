@@ -22,32 +22,37 @@ const audioContextConstructor = (): AudioContextConstructor | undefined => {
     return scoped.AudioContext ?? scoped.webkitAudioContext;
 };
 
-const unlockEvents = ["pointerdown", "keydown"] as const;
+const activationEvents = ["keydown", "click", "pointerup", "touchend"] as const;
 
 /**
- * Browsers start an audio context suspended until the visitor has clicked or pressed a key. The first such gesture
- * resumes it; once it is running the listeners are gone.
+ * A browser lets an audio context run only after a real user activation: a key press, a click, or the end of a tap (a
+ * touch `pointerdown` is not one in WebKit, so it is never listened to). Every activation resumes a context that is
+ * not running, a suspended one or one the browser interrupted (a phone call, a locked screen) alike, and not only the
+ * first one: the context can stop again, and the next click or key brings it back. The listeners stay for the life of
+ * the page, and are dropped only if the context is closed.
  */
-const unlockOnFirstGesture = (context: AudioContext) => {
-    const handleGesture = () => {
+const resumeOnActivation = (context: AudioContext) => {
+    const handleActivation = () => {
+        const state: string = context.state;
+
+        if (state === "running") {
+            return;
+        }
+
+        if (state === "closed") {
+            activationEvents.forEach((type) => window.removeEventListener(type, handleActivation, true));
+
+            return;
+        }
+
         try {
-            Promise.resolve(context.resume())
-                .then(() => {
-                    if (context.state === "running") {
-                        removeListeners();
-                    }
-                })
-                .catch(() => {});
+            Promise.resolve(context.resume()).catch(() => {});
         } catch {
-            removeListeners();
+            // a context that cannot resume stays silent
         }
     };
 
-    const removeListeners = () => {
-        unlockEvents.forEach((type) => window.removeEventListener(type, handleGesture, true));
-    };
-
-    unlockEvents.forEach((type) => window.addEventListener(type, handleGesture, true));
+    activationEvents.forEach((type) => window.addEventListener(type, handleActivation, true));
 };
 
 /**
@@ -71,7 +76,7 @@ export const getAudioEngine = (): AudioEngine | null => {
         const output = context.createGain();
         output.gain.value = MASTER_GAIN;
         output.connect(context.destination);
-        unlockOnFirstGesture(context);
+        resumeOnActivation(context);
         engine = { context, output };
 
         return engine;
