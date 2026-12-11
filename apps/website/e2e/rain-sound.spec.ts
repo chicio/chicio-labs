@@ -52,6 +52,24 @@ const watchContexts = async (page: Page) => {
     });
 };
 
+/**
+ * Reads a value from the page without activating it. Playwright runs its own evaluations (`page.evaluate` and every
+ * locator check) as a user gesture in Chromium, so they give the page the user activation the Rain Sound waits for: on
+ * a slow machine the rain starts falling after such a check and rightly makes its audio context. A plain DevTools
+ * evaluation is not a gesture.
+ */
+const readWithoutGesture = async <T>(page: Page, expression: string): Promise<T> => {
+    const session = await page.context().newCDPSession(page);
+
+    try {
+        const { result } = await session.send("Runtime.evaluate", { expression, returnByValue: true });
+
+        return result.value as T;
+    } finally {
+        await session.detach();
+    }
+};
+
 const chooseSound = (page: Page, value: "on" | "off") =>
     page.addInitScript((choice) => {
         localStorage.setItem("fabrizioduroni_sound", choice);
@@ -82,11 +100,17 @@ test.describe("Rain Sound", () => {
         page.on("console", (message) => messages.push(message.text()));
 
         await page.goto("/blog");
-        await expect(page.locator("canvas").first()).toBeAttached();
+        await expect
+            .poll(() => readWithoutGesture<number>(page, 'document.querySelectorAll("canvas").length'))
+            .toBeGreaterThan(0);
         await page.waitForTimeout(1500);
 
-        expect(await contextCount(page)).toBe(0);
-        expect(await dropCount(page)).toBe(0);
+        expect(
+            await readWithoutGesture(
+                page,
+                "({ active: navigator.userActivation.hasBeenActive, contexts: window.audioContexts, drops: window.rainDrops })",
+            ),
+        ).toEqual({ active: false, contexts: 0, drops: 0 });
         expect(messages.filter((text) => text.includes("AudioContext was not allowed to start"))).toEqual([]);
 
         await page.mouse.click(10, 10);
