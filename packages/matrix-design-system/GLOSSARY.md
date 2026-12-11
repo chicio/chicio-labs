@@ -74,8 +74,9 @@ the Simulations' included. On until they choose.
 _Avoid_: mute, audio setting, music preference
 
 **Rain Sound**:
-The sound of rain, generated to play along with the falling rain: how hard it rains follows its speed and Density,
-and how wide it spreads follows its Columns. It plays wherever the rain falls, while the Sound Preference is on.
+The sound that plays along with the falling rain: a room and an opening boom from the film, with the code's chirps on
+top. How busy it is follows the rain's speed and Density, and how wide it spreads follows its Columns. It plays
+wherever the rain falls, while the Sound Preference is on.
 _Avoid_: rain music, soundscape, ambient sound
 
 **Showcase**:

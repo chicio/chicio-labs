@@ -20,3 +20,5 @@ Website's Terminal does.
   wherever the rain falls while it is on, with no switch of its own and no page asking for it.
 - The Sound Preference, the Terminal sounds, the soundtrack and the Rain Sound's silence request are public exports
   (the engine is not, and the Rain Sound plays inside `MatrixRain`): a minor release of `matrix-design-system`.
+- The package ships no audio. The Rain Sound's room and opening boom are files the host supplies, as it supplies its
+  other assets (ADR-0001); without them the Rain Sound is the code's chirps alone.
