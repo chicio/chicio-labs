@@ -90,3 +90,5 @@ No per-PR facts — those go stale.
 - [registry-reregister-flaps-global-gate.md](registry-reregister-flaps-global-gate.md) — settings in a registering effect's deps empty the registry per change; an "any registered" singleton stops and restarts
 - [web-audio-loudness-like-for-like.md](web-audio-loudness-like-for-like.md) — match the reference's dBFS method: AnalyserNode downmix (-3 dB) + fade-in window (~-1.5 dB) before calling a gap
 - [ds-deletion-leaves-private-helpers.md](ds-deletion-leaves-private-helpers.md) — knip is Website-only; a deleted DS module's private helpers survive via their tests; grep what it imported
+- [ui-label-rename-review-checks.md](ui-label-rename-review-checks.md) — label rename: pin every base occurrence exactly, move shared CSS classes, Playwright role names match substrings
+- [gesture-wait-latch-second-start-path.md](gesture-wait-latch-second-start-path.md) — wait-for-gesture latch: every start path must drop the listeners; child-frame clicks activate with no event
