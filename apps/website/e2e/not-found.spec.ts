@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { readWithoutGesture } from "./read-without-gesture";
 
 const missingPage = "/this-page-does-not-exist";
 const anyControl = /rain sound|play|pause|music/i;
@@ -32,9 +33,12 @@ test.describe("404 page", () => {
         });
 
         await page.goto(missingPage);
-        await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
-        await expect(page.locator("canvas").first()).toBeAttached();
+        await expect
+            .poll(() => readWithoutGesture<number>(page, 'document.querySelectorAll("canvas").length'))
+            .toBeGreaterThan(0);
+        await page.waitForTimeout(1500);
 
+        expect(await readWithoutGesture(page, "navigator.userActivation.hasBeenActive")).toBe(false);
         expect(audioRequests).toEqual([]);
 
         await page.mouse.click(10, 10);
