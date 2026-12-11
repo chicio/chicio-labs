@@ -88,3 +88,5 @@ No per-PR facts — those go stale.
 - [watchdog-around-browser-callback.md](watchdog-around-browser-callback.md) — unpinned "callback never ran" red fixed by a timer watchdog: once-guard, grace < e2e wait; getTimerCount kills are equivalent
 - [float-accumulated-rate-cap-boundary.md](float-accumulated-rate-cap-boundary.md) — `step += 1/rate` + `gap >= 1/N` cap misfires at rates that are multiples of N, drifting with the clock origin; replay from non-zero origins
 - [registry-reregister-flaps-global-gate.md](registry-reregister-flaps-global-gate.md) — settings in a registering effect's deps empty the registry per change; an "any registered" singleton stops and restarts
+- [web-audio-loudness-like-for-like.md](web-audio-loudness-like-for-like.md) — match the reference's dBFS method: AnalyserNode downmix (-3 dB) + fade-in window (~-1.5 dB) before calling a gap
+- [ds-deletion-leaves-private-helpers.md](ds-deletion-leaves-private-helpers.md) — knip is Website-only; a deleted DS module's private helpers survive via their tests; grep what it imported
