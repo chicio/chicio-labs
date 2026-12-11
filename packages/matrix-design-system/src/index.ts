@@ -120,6 +120,8 @@ export * from "./state/matrix-rain/matrix-settings";
 export * from "./state/matrix-rain-pause/matrix-rain-pause";
 export * from "./state/matrix-rain-pause/use-matrix-rain-pause-store";
 export * from "./state/motion/motion";
+export { configureRainSoundFiles } from "./state/rain-sound/rain-sound-files";
+export type { RainSoundFiles } from "./state/rain-sound/rain-sound-files";
 export * from "./state/rain-sound/rain-sound-silence";
 export * from "./state/sound/sound";
 

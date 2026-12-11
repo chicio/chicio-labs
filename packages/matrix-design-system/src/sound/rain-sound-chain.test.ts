@@ -1,38 +1,38 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { FakeAudioContext } from "../test-utils/fake-audio-context";
-import type { FakeBiquadFilter, FakeBufferSource, FakeGain, FakePanner } from "../test-utils/fake-audio-context";
+import { FakeAudioBuffer, FakeAudioContext } from "../test-utils/fake-audio-context";
+import type { FakeBufferSource, FakeGain, FakeOscillator, FakePanner } from "../test-utils/fake-audio-context";
 import type { AudioEngine } from "./audio-engine";
-import type { RainDrop } from "./rain-drops";
+import type { RainPacket } from "./rain-chirps";
+import type { RoomSlice } from "./rain-room";
 import { createRainSoundChain } from "./rain-sound-chain";
 
-const drop: RainDrop = { time: 5, offset: 1.25, frequency: 3000, q: 3, peak: 0.4, decay: 0.03, pan: -0.5 };
+const packet: RainPacket = {
+    time: 5,
+    square: false,
+    peak: 0.06,
+    pan: -0.5,
+    chirps: [
+        { time: 5, frequency: 2000, decay: 0.01 },
+        { time: 5.03, frequency: 3000, decay: 0.012 },
+        { time: 5.06, frequency: 2000, decay: 0.008 },
+    ],
+};
+
+const slice: RoomSlice = { time: 8, offset: 12.5, length: 7, rate: 1.01 };
 
 describe("createRainSoundChain", () => {
     let context: FakeAudioContext;
     let master: FakeGain;
-    let noise: AudioBuffer;
+    let room: AudioBuffer;
+    let boom: AudioBuffer;
 
     const build = (intensity: number) => {
-        const chain = createRainSoundChain({ context, output: master } as unknown as AudioEngine, noise, intensity);
-        const [out, drops, hissLevel, rumbleLevel, wobbleDepth] = context.gains.slice(1);
-        const [hissHigh, hissLow, rumbleLow] = context.filters;
-        const [hiss, rumble] = context.sources;
-        const [wobble] = context.oscillators;
+        const chain = createRainSoundChain({ context, output: master } as unknown as AudioEngine, intensity);
+        const [out, level, chirps, bus, feedback, wet] = context.gains.slice(1);
+        const [tone, highpass, echoTone] = context.filters;
+        const [delay] = context.delays;
 
-        return {
-            chain,
-            out,
-            drops,
-            hissLevel,
-            rumbleLevel,
-            wobbleDepth,
-            hissHigh,
-            hissLow,
-            rumbleLow,
-            hiss,
-            rumble,
-            wobble,
-        };
+        return { chain, out, level, chirps, bus, feedback, wet, tone, highpass, echoTone, delay };
     };
 
     beforeEach(() => {
@@ -41,136 +41,226 @@ describe("createRainSoundChain", () => {
         context = new FakeAudioContext();
         context.currentTime = 2;
         master = context.createGain();
-        noise = context.createBuffer(2, 100, 8000) as unknown as AudioBuffer;
+        room = new FakeAudioBuffer(2, 34 * 8000, 8000) as unknown as AudioBuffer;
+        boom = new FakeAudioBuffer(1, 5 * 8000, 8000) as unknown as AudioBuffer;
     });
 
     afterEach(() => {
         vi.useRealTimers();
     });
 
-    describe("the bed", () => {
-        it("fades in over 1.5 seconds into the master gain", () => {
+    describe("the output", () => {
+        it("fades in over 50 milliseconds into the master gain, so the boom is not held back", () => {
             const { out } = build(0.5);
 
             expect(out.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 2);
-            expect(out.gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, 3.5);
+            expect(out.gain.linearRampToValueAtTime).toHaveBeenCalledWith(1, expect.closeTo(2.05, 10));
             expect(out.connected).toEqual([master]);
         });
+    });
 
-        it("is a looping hiss: highpass 500 Hz, lowpass 2500 + 5000 times the intensity, gain 0.12 + 0.33 times it", () => {
-            const { hiss, hissHigh, hissLow, hissLevel, out } = build(0.5);
+    describe("the room's tone and level", () => {
+        it("is a lowpass at 5000 + 11000 times the intensity and a gain of 0.85 + 0.45 times it", () => {
+            const { tone, level, out } = build(0.5);
 
-            expect(hiss.buffer).toBe(noise);
-            expect(hiss.loop).toBe(true);
-            expect(hiss.start).toHaveBeenCalledWith(2);
-            expect(hissHigh.type).toBe("highpass");
-            expect(hissHigh.frequency.value).toBe(500);
-            expect(hissLow.type).toBe("lowpass");
-            expect(hissLow.frequency.value).toBe(5000);
-            expect(hissLevel.gain.value).toBeCloseTo(0.285, 10);
-            expect(hiss.connected).toEqual([hissHigh]);
-            expect(hissHigh.connected).toEqual([hissLow]);
-            expect(hissLow.connected).toEqual([hissLevel]);
-            expect(hissLevel.connected).toEqual([out]);
+            expect(tone.type).toBe("lowpass");
+            expect(tone.frequency.value).toBe(10500);
+            expect(level.gain.value).toBeCloseTo(1.075, 10);
+            expect(tone.connected).toEqual([level]);
+            expect(level.connected).toEqual([out]);
         });
 
-        it("is a looping rumble of the noise's 1 to 3.7 s: lowpass 350 Hz, gain 0.15 + 0.35 times the intensity", () => {
-            const { rumble, rumbleLow, rumbleLevel, out } = build(0.5);
-
-            expect(rumble.buffer).toBe(noise);
-            expect(rumble.loop).toBe(true);
-            expect(rumble.loopStart).toBe(1);
-            expect(rumble.loopEnd).toBe(3.7);
-            expect(rumble.start).toHaveBeenCalledWith(2, 1);
-            expect(rumbleLow.type).toBe("lowpass");
-            expect(rumbleLow.frequency.value).toBe(350);
-            expect(rumbleLevel.gain.value).toBeCloseTo(0.325, 10);
-            expect(rumble.connected).toEqual([rumbleLow]);
-            expect(rumbleLow.connected).toEqual([rumbleLevel]);
-            expect(rumbleLevel.connected).toEqual([out]);
-        });
-
-        it("wobbles the hiss's gain at 0.13 Hz with a depth of 0.04", () => {
-            const { wobble, wobbleDepth, hissLevel } = build(0.5);
-
-            expect(wobble.frequency.value).toBe(0.13);
-            expect(wobble.start).toHaveBeenCalledWith(2);
-            expect(wobbleDepth.gain.value).toBe(0.04);
-            expect(wobble.connected).toEqual([wobbleDepth]);
-            expect(wobbleDepth.connected).toEqual([hissLevel.gain]);
-        });
-
-        it("is louder and brighter the harder it rains", () => {
+        it("is brighter and louder the harder it rains", () => {
             const shower = build(0.2);
-            const showerHiss = shower.hissLevel.gain.value;
-            const showerRumble = shower.rumbleLevel.gain.value;
-            const showerBrightness = shower.hissLow.frequency.value;
+            const showerTone = shower.tone.frequency.value;
+            const showerLevel = shower.level.gain.value;
             context = new FakeAudioContext();
             master = context.createGain();
             const downpour = build(1);
 
-            expect(downpour.hissLevel.gain.value).toBeGreaterThan(showerHiss);
-            expect(downpour.rumbleLevel.gain.value).toBeGreaterThan(showerRumble);
-            expect(downpour.hissLow.frequency.value).toBeGreaterThan(showerBrightness);
+            expect(downpour.tone.frequency.value).toBeGreaterThan(showerTone);
+            expect(downpour.level.gain.value).toBeGreaterThan(showerLevel);
         });
     });
 
-    describe("a drop", () => {
-        it("is a burst of the noise from its offset, through its band, with a quick attack and an exponential decay", () => {
-            const { chain, drops } = build(0.5);
+    describe("the chirps' bus", () => {
+        it("goes through a 900 Hz highpass into a bus at 0.45 and on to the output", () => {
+            const { chirps, highpass, bus, out } = build(0.5);
 
-            chain.play(drop);
-
-            const source = context.sources[2] as FakeBufferSource;
-            const band = context.filters[3] as FakeBiquadFilter;
-            const gain = context.gains[6] as FakeGain;
-            const panner = context.panners[0] as FakePanner;
-            expect(source.buffer).toBe(noise);
-            expect(source.start).toHaveBeenCalledWith(5, 1.25, expect.closeTo(0.05, 10));
-            expect(band.type).toBe("bandpass");
-            expect(band.frequency.value).toBe(3000);
-            expect(band.Q.value).toBe(3);
-            expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 5);
-            expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.4, expect.closeTo(5.001, 10));
-            expect(gain.gain.exponentialRampToValueAtTime).toHaveBeenCalledWith(0.0001, expect.closeTo(5.03, 10));
-            expect(panner.pan.value).toBe(-0.5);
-            expect(source.connected).toEqual([band]);
-            expect(band.connected).toEqual([gain]);
-            expect(gain.connected).toEqual([panner]);
-            expect(panner.connected).toEqual([drops]);
+            expect(highpass.type).toBe("highpass");
+            expect(highpass.frequency.value).toBe(900);
+            expect(bus.gain.value).toBe(0.45);
+            expect(chirps.connected).toEqual([highpass]);
+            expect(highpass.connected).toContain(bus);
+            expect(bus.connected).toEqual([out]);
         });
 
-        it("lets go of its panner when it ends", () => {
-            const { chain } = build(0.5);
-            chain.play(drop);
+        it("has an echo: a 0.11 s delay with 0.25 feedback through a 5 kHz lowpass, 0.3 of it back into the bus", () => {
+            const { highpass, delay, echoTone, feedback, wet, bus } = build(0.5);
 
-            (context.sources[2] as FakeBufferSource).onended?.();
+            expect(highpass.connected).toEqual(expect.arrayContaining([bus, delay]));
+            expect(delay.delayTime.value).toBe(0.11);
+            expect(delay.connected).toEqual([echoTone]);
+            expect(echoTone.type).toBe("lowpass");
+            expect(echoTone.frequency.value).toBe(5000);
+            expect(echoTone.connected).toEqual(expect.arrayContaining([feedback, wet]));
+            expect(feedback.gain.value).toBe(0.25);
+            expect(feedback.connected).toEqual([delay]);
+            expect(wet.gain.value).toBe(0.3);
+            expect(wet.connected).toEqual([bus]);
+        });
+    });
+
+    describe("playPacket", () => {
+        it("plays one oscillator for each chirp, sine or square, at its tone and time, ending a little after its decay", () => {
+            const { chain } = build(0.5);
+
+            chain.playPacket(packet);
+            chain.playPacket({ ...packet, square: true });
+
+            const [first, second, third, squareFirst] = context.oscillators;
+            expect(context.oscillators).toHaveLength(6);
+            expect(first.type).toBe("sine");
+            expect(squareFirst.type).toBe("square");
+            expect([first, second, third].map((oscillator) => oscillator.frequency.value)).toEqual([2000, 3000, 2000]);
+            expect(second.start).toHaveBeenCalledWith(5.03);
+            expect(second.stop).toHaveBeenCalledWith(expect.closeTo(5.052, 10));
+        });
+
+        it("gives each chirp a 1 ms attack to the packet's peak and an exponential decay to silence", () => {
+            const { chain } = build(0.5);
+
+            chain.playPacket(packet);
+
+            const gain = context.gains[context.gains.length - 3] as FakeGain;
+            expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 5);
+            expect(gain.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.06, expect.closeTo(5.001, 10));
+            expect(gain.gain.exponentialRampToValueAtTime).toHaveBeenCalledWith(0.0001, expect.closeTo(5.01, 10));
+        });
+
+        it("pans all of a packet together, into the chirps' bus", () => {
+            const { chain, chirps } = build(0.5);
+
+            chain.playPacket(packet);
+
+            const panner = context.panners[0] as FakePanner;
+            expect(context.panners).toHaveLength(1);
+            expect(panner.pan.value).toBe(-0.5);
+            expect(panner.connected).toEqual([chirps]);
+            context.oscillators.forEach((oscillator) => {
+                const gain = oscillator.connected[0] as FakeGain;
+
+                expect(gain.connected).toEqual([panner]);
+            });
+        });
+
+        it("lets go of each chirp's gain as it ends, and of the panner when the last one has", () => {
+            const { chain } = build(0.5);
+            chain.playPacket(packet);
+            const [first, second, third] = context.oscillators as FakeOscillator[];
+
+            first.onended?.();
+            expect(first.disconnect).toHaveBeenCalled();
+            expect((first.connected[0] as FakeGain).disconnect).toHaveBeenCalled();
+            second.onended?.();
+            expect(context.panners[0].disconnect).not.toHaveBeenCalled();
+            third.onended?.();
 
             expect(context.panners[0].disconnect).toHaveBeenCalled();
         });
     });
 
+    describe("playSlice", () => {
+        it("plays the room file from the slice's offset, at its rate, through the room's tone", () => {
+            const { chain, tone } = build(0.5);
+
+            chain.playSlice(room, slice);
+
+            const source = context.sources[0] as FakeBufferSource;
+            const gain = source.connected[0] as FakeGain;
+            expect(source.buffer).toBe(room);
+            expect(source.playbackRate.value).toBe(1.01);
+            expect(source.start).toHaveBeenCalledWith(8, 12.5);
+            expect(source.stop).toHaveBeenCalledWith(expect.closeTo(15.05, 10));
+            expect(gain.connected).toEqual([tone]);
+        });
+
+        it("fades each slice in and out over 1.5 seconds with equal-power curves", () => {
+            const { chain } = build(0.5);
+
+            chain.playSlice(room, slice);
+
+            const gain = (context.sources[0] as FakeBufferSource).connected[0] as FakeGain;
+            const [rising, falling] = gain.gain.setValueCurveAtTime.mock.calls;
+            expect(rising[1]).toBe(8);
+            expect(rising[2]).toBe(1.5);
+            expect(falling[1]).toBeCloseTo(13.5, 10);
+            expect(falling[2]).toBe(1.5);
+            const [up, down] = [rising[0] as Float32Array, falling[0] as Float32Array];
+            expect(up).toHaveLength(64);
+            expect(up[0]).toBe(0);
+            expect(down[0]).toBeCloseTo(1, 10);
+            up.forEach((value, index) => expect(value ** 2 + down[index] ** 2).toBeCloseTo(1, 5));
+        });
+
+        it("lets go of the slice's gain when it ends", () => {
+            const { chain } = build(0.5);
+            chain.playSlice(room, slice);
+            const source = context.sources[0] as FakeBufferSource;
+
+            source.onended?.();
+
+            expect(source.disconnect).toHaveBeenCalled();
+            expect((source.connected[0] as FakeGain).disconnect).toHaveBeenCalled();
+        });
+    });
+
+    describe("playBoom", () => {
+        it("plays the boom once at its time, straight into the output at unity gain", () => {
+            const { chain, out } = build(0.5);
+
+            chain.playBoom(boom, 4.05);
+
+            const source = context.sources[0] as FakeBufferSource;
+            expect(source.buffer).toBe(boom);
+            expect(source.loop).toBe(false);
+            expect(source.start).toHaveBeenCalledWith(4.05);
+            expect(source.connected).toEqual([out]);
+        });
+
+        it("lets go of the boom when it ends", () => {
+            const { chain } = build(0.5);
+            chain.playBoom(boom, 4);
+
+            (context.sources[0] as FakeBufferSource).onended?.();
+
+            expect(context.sources[0].disconnect).toHaveBeenCalled();
+        });
+    });
+
     describe("setIntensity", () => {
-        it("glides the hiss's brightness and gain and the rumble's gain to the new intensity, without a restart", () => {
-            const { chain, hissLow, hissLevel, rumbleLevel, hiss, rumble } = build(0.2);
+        it("glides the room's tone and level to the new intensity, without a restart", () => {
+            const { chain, tone, level } = build(0.2);
+            chain.playSlice(room, slice);
             context.currentTime = 10;
 
             chain.setIntensity(1);
 
-            expect(hissLow.frequency.setTargetAtTime).toHaveBeenCalledWith(7500, 10, expect.any(Number));
-            expect(hissLevel.gain.setTargetAtTime).toHaveBeenCalledWith(0.45, 10, expect.any(Number));
-            expect(rumbleLevel.gain.setTargetAtTime).toHaveBeenCalledWith(0.5, 10, expect.any(Number));
-            expect(hissLow.frequency.setTargetAtTime.mock.calls[0][2]).toBeGreaterThan(0);
-            expect(hiss.start).toHaveBeenCalledTimes(1);
-            expect(rumble.start).toHaveBeenCalledTimes(1);
-            expect(context.sources).toHaveLength(2);
+            expect(tone.frequency.setTargetAtTime).toHaveBeenCalledWith(16000, 10, 0.4);
+            expect(level.gain.setTargetAtTime).toHaveBeenCalledWith(1.3, 10, 0.4);
+            expect(context.sources).toHaveLength(1);
+            expect(context.sources[0].start).toHaveBeenCalledTimes(1);
         });
     });
 
     describe("stop", () => {
         it("fades the output out from where it is, then stops and disconnects every node afterwards", () => {
-            const { chain, out, hiss, rumble, wobble, ...rest } = build(0.5);
+            const built = build(0.5);
+            const { chain, out } = built;
             out.gain.value = 0.7;
+            chain.playPacket(packet);
+            chain.playSlice(room, slice);
+            chain.playBoom(boom, 4);
             context.currentTime = 4;
 
             chain.stop();
@@ -178,27 +268,40 @@ describe("createRainSoundChain", () => {
             expect(out.gain.cancelScheduledValues).toHaveBeenCalledWith(4);
             expect(out.gain.setValueAtTime).toHaveBeenLastCalledWith(0.7, 4);
             expect(out.gain.setTargetAtTime).toHaveBeenCalledWith(0, 4, 0.15);
-            const everything = [
-                out,
-                hiss,
-                rumble,
-                wobble,
-                ...Object.values(rest).filter((node) => "disconnect" in node),
-            ];
-            everything.forEach((node) => expect(node.disconnect).not.toHaveBeenCalled());
-            [hiss, rumble, wobble].forEach((node) => expect(node.stop).not.toHaveBeenCalled());
+            const everything = [...context.gains.slice(1), ...context.filters, ...context.delays, ...context.panners];
+            const sources = [...context.sources, ...context.oscillators];
+            [...everything, ...sources].forEach((node) => expect(node.disconnect).not.toHaveBeenCalled());
+            sources.forEach((node) => expect(node.stop.mock.calls.length).toBeLessThanOrEqual(1));
+            const stopsBefore = sources.map((node) => node.stop.mock.calls.length);
 
             vi.advanceTimersByTime(1199);
-            [hiss, rumble, wobble].forEach((node) => expect(node.stop).not.toHaveBeenCalled());
+            sources.forEach((node, index) => expect(node.stop).toHaveBeenCalledTimes(stopsBefore[index]));
 
             vi.advanceTimersByTime(1);
-            [hiss, rumble, wobble].forEach((node) => expect(node.stop).toHaveBeenCalledOnce());
-            everything.forEach((node) => expect(node.disconnect).toHaveBeenCalled());
+            context.sources.forEach((node) => expect(node.stop.mock.calls.length).toBeGreaterThanOrEqual(1));
+            context.oscillators.forEach((node) => expect(node.stop.mock.calls.length).toBeGreaterThanOrEqual(2));
+            [...everything, ...sources].forEach((node) => expect(node.disconnect).toHaveBeenCalled());
+        });
+
+        it("leaves nothing connected for a source that already ended", () => {
+            const { chain } = build(0.5);
+            chain.playSlice(room, slice);
+            const source = context.sources[0] as FakeBufferSource;
+            source.onended?.();
+            source.disconnect.mockClear();
+
+            chain.stop();
+            vi.advanceTimersByTime(1200);
+
+            expect(source.disconnect).not.toHaveBeenCalled();
+            expect(source.stop).toHaveBeenCalledTimes(1);
         });
 
         it("still disconnects everything when a node refuses to stop or the fade cannot be scheduled", () => {
-            const { chain, out, hiss, rumble, drops } = build(0.5);
-            hiss.stop.mockImplementation(() => {
+            const { chain, out, level } = build(0.5);
+            chain.playSlice(room, slice);
+            chain.playBoom(boom, 4);
+            context.sources[0].stop.mockImplementation(() => {
                 throw new Error("already stopped");
             });
             out.gain.cancelScheduledValues.mockImplementation(() => {
@@ -208,8 +311,8 @@ describe("createRainSoundChain", () => {
             expect(() => chain.stop()).not.toThrow();
             vi.advanceTimersByTime(1200);
 
-            expect(rumble.stop).toHaveBeenCalled();
-            expect(drops.disconnect).toHaveBeenCalled();
+            expect(context.sources[1].stop).toHaveBeenCalled();
+            expect(level.disconnect).toHaveBeenCalled();
         });
     });
 });

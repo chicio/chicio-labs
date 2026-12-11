@@ -166,7 +166,7 @@ describe("useRainSound", () => {
             expect(FakeAudioContext.instances[0].oscillators).toHaveLength(created);
         });
 
-        it("opens no audio context and builds no noise before the visitor's first gesture, then plays after it", () => {
+        it("opens no audio context and builds no chain before the visitor's first gesture, then plays after it", () => {
             const userActivation = stubUserActivation(false);
 
             try {
@@ -179,8 +179,8 @@ describe("useRainSound", () => {
                 vi.advanceTimersByTime(400);
 
                 expect(FakeAudioContext.instances).toHaveLength(1);
-                expect(FakeAudioContext.instances[0].buffers).toHaveLength(1);
-                expect(FakeAudioContext.instances[0].sources.length).toBeGreaterThan(0);
+                expect(FakeAudioContext.instances[0].filters).toHaveLength(3);
+                expect(FakeAudioContext.instances[0].oscillators.length).toBeGreaterThan(0);
             } finally {
                 userActivation.restore();
             }

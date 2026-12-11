@@ -1,120 +1,169 @@
 import type { AudioEngine } from "./audio-engine";
-import type { RainDrop } from "./rain-drops";
+import type { RainPacket } from "./rain-chirps";
+import { CROSSFADE_SECONDS, crossfadeCurves, roomLevel, roomTone } from "./rain-room";
+import type { RoomSlice } from "./rain-room";
 
 const SILENT = 0.0001;
-const FADE_IN_SECONDS = 1.5;
+const FADE_IN_SECONDS = 0.05;
 const FADE_OUT_TIME_CONSTANT = 0.15;
-const GLIDE_TIME_CONSTANT = 0.3;
+const GLIDE_TIME_CONSTANT = 0.4;
 const RELEASE_AFTER_MS = 1200;
-const DROP_ATTACK = 0.001;
-const DROP_TAIL = 0.02;
-const HISS_HIGHPASS = 500;
-const RUMBLE_LOWPASS = 350;
-const RUMBLE_LOOP_START = 1;
-const RUMBLE_LOOP_END = 3.7;
-const WOBBLE_FREQUENCY = 0.13;
-const WOBBLE_DEPTH = 0.04;
-
-const hissLowpass = (intensity: number) => 2500 + 5000 * intensity;
-const hissGain = (intensity: number) => 0.12 + 0.33 * intensity;
-const rumbleGain = (intensity: number) => 0.15 + 0.35 * intensity;
+const CHIRP_ATTACK = 0.001;
+const CHIRP_TAIL = 0.01;
+const SLICE_TAIL = 0.05;
+const CHIRPS_HIGHPASS = 900;
+const CHIRPS_LEVEL = 0.45;
+const ECHO_DELAY = 0.11;
+const ECHO_FEEDBACK = 0.25;
+const ECHO_TONE = 5000;
+const ECHO_WET = 0.3;
 
 export interface RainSoundChain {
-    /** Plays one drop: a burst of noise through a band, panned, into the bed's output. */
-    play: (drop: RainDrop) => void;
-    /** Glides the bed to how hard it rains now (0.2..1), without a click, a gap or a restart. */
+    /** Plays one packet of chirps, panned, into the chirps' bus. */
+    playPacket: (packet: RainPacket) => void;
+    /** Plays one slice of the room file, crossfaded in and out, through the room's tone and level. */
+    playSlice: (room: AudioBuffer, slice: RoomSlice) => void;
+    /** Plays the opening boom once at `time`, at unity gain, straight into the output. */
+    playBoom: (boom: AudioBuffer, time: number) => void;
+    /** Glides the room to how hard it rains now (0.2..1), without a click, a gap or a restart. */
     setIntensity: (intensity: number) => void;
     /** Fades everything out, then stops and disconnects every node so nothing keeps playing. */
     stop: () => void;
 }
 
 /**
- * What the Rain Sound is made of, on the shared engine: a bed (a looping hiss and a looping rumble, both pink noise,
- * with a slow wobble on the hiss) and the drops, which go through the bed's output gain, so one fade takes both away.
+ * What the Rain Sound is made of, on the shared engine: the room (slices of the film's room file through a lowpass and a
+ * level that follow how hard it rains), the opening boom, and the code's chirps (through a highpass and an echo). All of
+ * it goes through one output gain, so one fade takes it all away. Every node it makes is tracked and released.
  */
-export const createRainSoundChain = (engine: AudioEngine, noise: AudioBuffer, intensity: number): RainSoundChain => {
+export const createRainSoundChain = (engine: AudioEngine, intensity: number): RainSoundChain => {
     const { context } = engine;
     const now = context.currentTime;
     const out = context.createGain();
-    const drops = context.createGain();
-    const hiss = context.createBufferSource();
-    const hissHigh = context.createBiquadFilter();
-    const hissLow = context.createBiquadFilter();
-    const hissLevel = context.createGain();
-    const rumble = context.createBufferSource();
-    const rumbleLow = context.createBiquadFilter();
-    const rumbleLevel = context.createGain();
-    const wobble = context.createOscillator();
-    const wobbleDepth = context.createGain();
-    const nodes = [out, drops, hiss, hissHigh, hissLow, hissLevel, rumble, rumbleLow, rumbleLevel, wobble, wobbleDepth];
+    const tone = context.createBiquadFilter();
+    const level = context.createGain();
+    const chirps = context.createGain();
+    const highpass = context.createBiquadFilter();
+    const bus = context.createGain();
+    const delay = context.createDelay(1);
+    const feedback = context.createGain();
+    const echoTone = context.createBiquadFilter();
+    const wet = context.createGain();
+    const fixed = [out, tone, level, chirps, highpass, bus, delay, feedback, echoTone, wet];
+    const sources = new Set<AudioScheduledSourceNode>();
+    const nodes = new Set<AudioNode>();
+    const curves = crossfadeCurves();
 
     out.gain.setValueAtTime(SILENT, now);
     out.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
     out.connect(engine.output);
-    drops.connect(out);
 
-    hiss.buffer = noise;
-    hiss.loop = true;
-    hissHigh.type = "highpass";
-    hissHigh.frequency.value = HISS_HIGHPASS;
-    hissLow.type = "lowpass";
-    hissLow.frequency.value = hissLowpass(intensity);
-    hissLevel.gain.value = hissGain(intensity);
-    hiss.connect(hissHigh);
-    hissHigh.connect(hissLow);
-    hissLow.connect(hissLevel);
-    hissLevel.connect(out);
+    tone.type = "lowpass";
+    tone.frequency.value = roomTone(intensity);
+    level.gain.value = roomLevel(intensity);
+    tone.connect(level);
+    level.connect(out);
 
-    rumble.buffer = noise;
-    rumble.loop = true;
-    rumble.loopStart = RUMBLE_LOOP_START;
-    rumble.loopEnd = RUMBLE_LOOP_END;
-    rumbleLow.type = "lowpass";
-    rumbleLow.frequency.value = RUMBLE_LOWPASS;
-    rumbleLevel.gain.value = rumbleGain(intensity);
-    rumble.connect(rumbleLow);
-    rumbleLow.connect(rumbleLevel);
-    rumbleLevel.connect(out);
+    highpass.type = "highpass";
+    highpass.frequency.value = CHIRPS_HIGHPASS;
+    bus.gain.value = CHIRPS_LEVEL;
+    delay.delayTime.value = ECHO_DELAY;
+    feedback.gain.value = ECHO_FEEDBACK;
+    echoTone.type = "lowpass";
+    echoTone.frequency.value = ECHO_TONE;
+    wet.gain.value = ECHO_WET;
+    chirps.connect(highpass);
+    highpass.connect(bus);
+    highpass.connect(delay);
+    delay.connect(echoTone);
+    echoTone.connect(feedback);
+    feedback.connect(delay);
+    echoTone.connect(wet);
+    wet.connect(bus);
+    bus.connect(out);
 
-    wobble.frequency.value = WOBBLE_FREQUENCY;
-    wobbleDepth.gain.value = WOBBLE_DEPTH;
-    wobble.connect(wobbleDepth);
-    wobbleDepth.connect(hissLevel.gain);
+    const track = <T extends AudioNode>(node: T): T => {
+        nodes.add(node);
 
-    hiss.start(now);
-    rumble.start(now, RUMBLE_LOOP_START);
-    wobble.start(now);
+        return node;
+    };
 
-    const play = (drop: RainDrop) => {
+    const release = (source: AudioScheduledSourceNode, ...attached: AudioNode[]) => {
+        sources.delete(source);
+        [source, ...attached].forEach((node) => {
+            node.disconnect();
+            nodes.delete(node);
+        });
+    };
+
+    const playPacket = (packet: RainPacket) => {
+        const panner = track(context.createStereoPanner());
+        let remaining = packet.chirps.length;
+
+        panner.pan.value = packet.pan;
+        panner.connect(chirps);
+
+        packet.chirps.forEach((chirp) => {
+            const oscillator = context.createOscillator();
+            const gain = track(context.createGain());
+            const end = chirp.time + chirp.decay;
+
+            oscillator.type = packet.square ? "square" : "sine";
+            oscillator.frequency.value = chirp.frequency;
+            gain.gain.setValueAtTime(SILENT, chirp.time);
+            gain.gain.linearRampToValueAtTime(packet.peak, chirp.time + CHIRP_ATTACK);
+            gain.gain.exponentialRampToValueAtTime(SILENT, end);
+            oscillator.connect(gain);
+            gain.connect(panner);
+            sources.add(oscillator);
+            nodes.add(oscillator);
+            oscillator.onended = () => {
+                release(oscillator, gain);
+                remaining -= 1;
+
+                if (remaining === 0) {
+                    panner.disconnect();
+                    nodes.delete(panner);
+                }
+            };
+            oscillator.start(chirp.time);
+            oscillator.stop(end + CHIRP_TAIL);
+        });
+    };
+
+    const playSlice = (room: AudioBuffer, slice: RoomSlice) => {
         const source = context.createBufferSource();
-        const band = context.createBiquadFilter();
-        const gain = context.createGain();
-        const panner = context.createStereoPanner();
+        const gain = track(context.createGain());
 
-        source.buffer = noise;
-        band.type = "bandpass";
-        band.frequency.value = drop.frequency;
-        band.Q.value = drop.q;
-        panner.pan.value = drop.pan;
-        gain.gain.setValueAtTime(SILENT, drop.time);
-        gain.gain.linearRampToValueAtTime(drop.peak, drop.time + DROP_ATTACK);
-        gain.gain.exponentialRampToValueAtTime(SILENT, drop.time + drop.decay);
-        source.connect(band);
-        band.connect(gain);
-        gain.connect(panner);
-        panner.connect(drops);
-        source.onended = () => {
-            panner.disconnect();
-        };
-        source.start(drop.time, drop.offset, drop.decay + DROP_TAIL);
+        source.buffer = room;
+        source.playbackRate.value = slice.rate;
+        gain.gain.setValueCurveAtTime(curves.rising, slice.time, CROSSFADE_SECONDS);
+        gain.gain.setValueCurveAtTime(curves.falling, slice.time + slice.length - CROSSFADE_SECONDS, CROSSFADE_SECONDS);
+        source.connect(gain);
+        gain.connect(tone);
+        sources.add(source);
+        nodes.add(source);
+        source.onended = () => release(source, gain);
+        source.start(slice.time, slice.offset);
+        source.stop(slice.time + slice.length + SLICE_TAIL);
+    };
+
+    const playBoom = (boom: AudioBuffer, time: number) => {
+        const source = context.createBufferSource();
+
+        source.buffer = boom;
+        source.connect(out);
+        sources.add(source);
+        nodes.add(source);
+        source.onended = () => release(source);
+        source.start(time);
     };
 
     const setIntensity = (value: number) => {
         const at = context.currentTime;
 
-        hissLow.frequency.setTargetAtTime(hissLowpass(value), at, GLIDE_TIME_CONSTANT);
-        hissLevel.gain.setTargetAtTime(hissGain(value), at, GLIDE_TIME_CONSTANT);
-        rumbleLevel.gain.setTargetAtTime(rumbleGain(value), at, GLIDE_TIME_CONSTANT);
+        tone.frequency.setTargetAtTime(roomTone(value), at, GLIDE_TIME_CONSTANT);
+        level.gain.setTargetAtTime(roomLevel(value), at, GLIDE_TIME_CONSTANT);
     };
 
     const stop = () => {
@@ -129,16 +178,18 @@ export const createRainSoundChain = (engine: AudioEngine, noise: AudioBuffer, in
         }
 
         setTimeout(() => {
-            [hiss, rumble, wobble].forEach((source) => {
+            sources.forEach((source) => {
                 try {
                     source.stop();
                 } catch {
                     // already stopped
                 }
             });
-            nodes.forEach((node) => node.disconnect());
+            [...fixed, ...nodes].forEach((node) => node.disconnect());
+            sources.clear();
+            nodes.clear();
         }, RELEASE_AFTER_MS);
     };
 
-    return { play, setIntensity, stop };
+    return { playPacket, playSlice, playBoom, setIntensity, stop };
 };

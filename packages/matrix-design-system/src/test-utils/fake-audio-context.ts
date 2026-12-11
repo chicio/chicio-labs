@@ -8,6 +8,7 @@ export class FakeAudioParam {
     linearRampToValueAtTime = vi.fn();
     exponentialRampToValueAtTime = vi.fn();
     setTargetAtTime = vi.fn();
+    setValueCurveAtTime = vi.fn();
     cancelScheduledValues = vi.fn();
 }
 
@@ -39,6 +40,10 @@ export class FakeBiquadFilter extends FakeAudioNode {
     Q = new FakeAudioParam();
 }
 
+export class FakeDelay extends FakeAudioNode {
+    delayTime = new FakeAudioParam();
+}
+
 export class FakeAudioBuffer {
     private channels: Float32Array[];
 
@@ -48,6 +53,10 @@ export class FakeAudioBuffer {
         public sampleRate: number,
     ) {
         this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+    }
+
+    get duration() {
+        return this.length / this.sampleRate;
     }
 
     getChannelData(channel: number) {
@@ -60,6 +69,7 @@ export class FakeBufferSource extends FakeAudioNode {
     loop = false;
     loopStart = 0;
     loopEnd = 0;
+    playbackRate = new FakeAudioParam();
     onended: (() => void) | null = null;
     start = vi.fn();
     stop = vi.fn();
@@ -81,12 +91,15 @@ export class FakeAudioContext {
     static initialState: FakeState = "running";
     static resumeSucceeds = true;
     static throwOnCreate = false;
+    static decode: (data: ArrayBuffer) => Promise<FakeAudioBuffer> = () =>
+        Promise.resolve(new FakeAudioBuffer(1, 8000, 8000));
 
     static reset() {
         FakeAudioContext.instances = [];
         FakeAudioContext.initialState = "running";
         FakeAudioContext.resumeSucceeds = true;
         FakeAudioContext.throwOnCreate = false;
+        FakeAudioContext.decode = () => Promise.resolve(new FakeAudioBuffer(1, 8000, 8000));
     }
 
     state: FakeState = FakeAudioContext.initialState;
@@ -96,6 +109,7 @@ export class FakeAudioContext {
     gains: FakeGain[] = [];
     panners: FakePanner[] = [];
     filters: FakeBiquadFilter[] = [];
+    delays: FakeDelay[] = [];
     sources: FakeBufferSource[] = [];
     buffers: FakeAudioBuffer[] = [];
     sampleRate = 8000;
@@ -137,6 +151,15 @@ export class FakeAudioContext {
 
         return filter;
     }
+
+    createDelay() {
+        const delay = new FakeDelay();
+        this.delays.push(delay);
+
+        return delay;
+    }
+
+    decodeAudioData = vi.fn((data: ArrayBuffer) => FakeAudioContext.decode(data));
 
     createBuffer(numberOfChannels: number, length: number, sampleRate: number) {
         const buffer = new FakeAudioBuffer(numberOfChannels, length, sampleRate);

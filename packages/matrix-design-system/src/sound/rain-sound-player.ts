@@ -1,10 +1,13 @@
 import { isRainSoundSilenced, subscribeRainSoundSilence } from "../state/rain-sound/rain-sound-silence";
 import { isRainFalling, readFallingRain, subscribeRainFalling } from "../state/rain-sound/rain-sound-falling";
+import { readRainSoundFiles } from "../state/rain-sound/rain-sound-files";
 import { readSound, soundChangeEvent } from "../state/sound/sound";
 import { getAudioEngine } from "./audio-engine";
 import type { AudioEngine } from "./audio-engine";
-import { createRainDropGenerator, rainIntensity } from "./rain-drops";
-import { getRainNoise } from "./rain-noise";
+import { createRainChirpGenerator } from "./rain-chirps";
+import { rainIntensity } from "./rain-intensity";
+import { createRoomSlicer } from "./rain-room";
+import { claimRainSoundBoom, loadRainSoundClip } from "./rain-sound-clips";
 import { createRainSoundChain } from "./rain-sound-chain";
 import type { RainSoundChain } from "./rain-sound-chain";
 import { shouldPlayRainSound } from "./rain-sound-gate";
@@ -12,6 +15,9 @@ import { createSeededRandom } from "./seeded-random";
 
 const TICK_MS = 100;
 const LOOKAHEAD = 0.3;
+const BOOM_DEADLINE_MS = 3000;
+const BOOM_LEAD = 0.05;
+const ROOM_AFTER_BOOM = 3.2;
 
 const activationEvents = ["keydown", "click", "pointerup", "touchend"] as const;
 
@@ -24,14 +30,24 @@ const readGate = () => ({
     silenced: isRainSoundSilenced(),
 });
 
+interface Session {
+    chain: RainSoundChain;
+    timer: ReturnType<typeof setInterval>;
+    deadline: ReturnType<typeof setTimeout> | null;
+    alive: boolean;
+    room: AudioBuffer | null;
+    roomStart: number;
+    chirps: ReturnType<typeof createRainChirpGenerator>;
+    slicer: ReturnType<typeof createRoomSlicer>;
+}
+
 const runPlayer = (): (() => void) => {
-    const generator = createRainDropGenerator(createSeededRandom(randomSeed()));
-    let session: { chain: RainSoundChain; timer: ReturnType<typeof setInterval> } | null = null;
+    let session: Session | null = null;
     let waiting: { stop: () => void } | null = null;
     let buildTask: ReturnType<typeof setTimeout> | null = null;
     let intensity = 0;
 
-    const tick = (engine: AudioEngine, chain: RainSoundChain) => {
+    const tick = (engine: AudioEngine, current: Session) => {
         const { context } = engine;
 
         try {
@@ -45,19 +61,64 @@ const runPlayer = (): (() => void) => {
                 return;
             }
 
-            const current = rainIntensity(input);
+            const now = context.currentTime;
+            const next = rainIntensity(input);
 
-            if (current !== intensity) {
-                intensity = current;
-                chain.setIntensity(current);
+            if (next !== intensity) {
+                intensity = next;
+                current.chain.setIntensity(next);
             }
 
-            generator
-                .dropsBetween(input, context.currentTime, context.currentTime + LOOKAHEAD)
-                .forEach((drop) => chain.play(drop));
+            current.chirps
+                .packetsBetween(input, now, now + LOOKAHEAD)
+                .forEach((packet) => current.chain.playPacket(packet));
+
+            if (current.room !== null) {
+                const { room } = current;
+
+                current.slicer
+                    .slicesBetween(room.duration, Math.max(now, current.roomStart), now + LOOKAHEAD)
+                    .forEach((slice) => current.chain.playSlice(room, slice));
+            }
         } catch {
             // a context that cannot make sound stays silent
         }
+    };
+
+    const boomWithinDeadline = (current: Session, boom: Promise<AudioBuffer | null>) =>
+        new Promise<AudioBuffer | null>((resolve) => {
+            current.deadline = setTimeout(() => resolve(null), BOOM_DEADLINE_MS);
+            boom.then((clip) => {
+                if (current.deadline !== null) {
+                    clearTimeout(current.deadline);
+                    current.deadline = null;
+                }
+
+                resolve(clip);
+            });
+        });
+
+    const loadFiles = (engine: AudioEngine, current: Session) => {
+        const { context } = engine;
+        const files = readRainSoundFiles();
+        const room = loadRainSoundClip(context, files.room);
+        const boom = claimRainSoundBoom()
+            ? boomWithinDeadline(current, loadRainSoundClip(context, files.boom))
+            : Promise.resolve(null);
+        let boomAt: number | null = null;
+
+        boom.then((clip) => {
+            if (current.alive && clip !== null) {
+                boomAt = context.currentTime + BOOM_LEAD;
+                current.chain.playBoom(clip, boomAt);
+            }
+        });
+        Promise.all([boom, room]).then(([, clip]) => {
+            if (current.alive && clip !== null) {
+                current.roomStart = boomAt === null ? context.currentTime : boomAt + ROOM_AFTER_BOOM;
+                current.room = clip;
+            }
+        });
     };
 
     const build = (engine: AudioEngine) => {
@@ -66,10 +127,21 @@ const runPlayer = (): (() => void) => {
 
             intensity = rainIntensity(input ?? { stepRate: Number.NaN, density: Number.NaN, columns: Number.NaN });
 
-            const chain = createRainSoundChain(engine, getRainNoise(engine.context, randomSeed()), intensity);
+            const chain = createRainSoundChain(engine, intensity);
+            const current: Session = {
+                chain,
+                timer: setInterval(() => tick(engine, current), TICK_MS),
+                deadline: null,
+                alive: true,
+                room: null,
+                roomStart: 0,
+                chirps: createRainChirpGenerator(createSeededRandom(randomSeed())),
+                slicer: createRoomSlicer(createSeededRandom(randomSeed())),
+            };
 
-            session = { chain, timer: setInterval(() => tick(engine, chain), TICK_MS) };
-            tick(engine, chain);
+            session = current;
+            loadFiles(engine, current);
+            tick(engine, current);
         } catch {
             // a context that cannot make its chain stays silent
         }
@@ -140,10 +212,16 @@ const runPlayer = (): (() => void) => {
             return;
         }
 
-        const { chain, timer } = session;
+        const ended = session;
         session = null;
-        clearInterval(timer);
-        chain.stop();
+        ended.alive = false;
+        clearInterval(ended.timer);
+
+        if (ended.deadline !== null) {
+            clearTimeout(ended.deadline);
+        }
+
+        ended.chain.stop();
     };
 
     const update = () => {
