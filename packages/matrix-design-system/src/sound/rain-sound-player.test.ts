@@ -128,13 +128,12 @@ describe("acquireRainSoundPlayer", () => {
     });
 
     describe("when it plays", () => {
-        it("plays the bed and the drops of falling rain, with nothing chosen, on any page", () => {
+        it("plays the code's chirps while the rain falls, with nothing chosen, on any page", () => {
             hold();
             fall();
 
             advance(2);
 
-            expect(chirpSources().length).toBeGreaterThan(0);
             expect(chirpSources().length).toBeGreaterThan(0);
         });
 
@@ -142,7 +141,6 @@ describe("acquireRainSoundPlayer", () => {
             hold();
             fall();
 
-            expect(chirpSources().length).toBeGreaterThan(0);
             expect(chirpSources().length).toBeGreaterThan(0);
         });
 
@@ -390,7 +388,7 @@ describe("acquireRainSoundPlayer", () => {
             expect(FakeAudioContext.instances).toHaveLength(0);
         });
 
-        it("waits for the visitor's first gesture, then plays only fresh drops", () => {
+        it("waits for the visitor's first gesture, then plays only fresh chirps", () => {
             FakeAudioContext.initialState = "suspended";
             hold();
             fall();
@@ -417,17 +415,23 @@ describe("acquireRainSoundPlayer", () => {
             }).not.toThrow();
         });
 
-        it("keeps going after a drop that cannot be made", () => {
+        it("keeps going after a chirp that cannot be made", () => {
             hold();
             fall();
             advance(1);
-            const created = context().sources.length;
-            context().createBufferSource = () => {
+            const created = chirpSources().length;
+            const createOscillator = context().createOscillator;
+            context().createOscillator = () => {
                 throw new Error("boom");
             };
 
             expect(() => advance(2)).not.toThrow();
-            expect(context().sources).toHaveLength(created);
+            expect(chirpSources()).toHaveLength(created);
+
+            context().createOscillator = createOscillator;
+            advance(2);
+
+            expect(chirpSources().length).toBeGreaterThan(created);
         });
 
         it("does not throw when it cannot make its chain", () => {
@@ -462,7 +466,7 @@ describe("acquireRainSoundPlayer", () => {
             userActivation.restore();
         });
 
-        it("makes no audio context, no noise buffer and no timer for rain that falls at on", () => {
+        it("makes no audio context and no timer for rain that falls at on", () => {
             hold();
             fall();
 

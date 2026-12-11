@@ -34,7 +34,7 @@ const slicesOver = (seed: number, seconds: number, duration = FILE_SECONDS, from
 
 describe("rain room", () => {
     describe("roomTone and roomLevel", () => {
-        it("brighten and swell with the intensity, as the listening page's F3 does", () => {
+        it("brighten and swell with the intensity", () => {
             expect(roomTone(0)).toBe(5000);
             expect(roomTone(1)).toBe(16000);
             expect(roomLevel(0)).toBeCloseTo(0.85, 10);

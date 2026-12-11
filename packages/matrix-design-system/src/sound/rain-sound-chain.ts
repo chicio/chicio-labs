@@ -5,7 +5,7 @@ import type { RoomSlice } from "./rain-room";
 
 const SILENT = 0.0001;
 const FADE_IN_SECONDS = 0.05;
-/** The listening page's limiter (threshold -6 dB, knee 0, ratio 20) lifts all it carries by 3.42 dB of makeup gain. */
+/** The level the Rain Sound was approved at: 3.42 dB over unity, on top of the engine's master gain. */
 const OUTPUT_LEVEL = 10 ** (3.42 / 20);
 const FADE_OUT_TIME_CONSTANT = 0.15;
 const GLIDE_TIME_CONSTANT = 0.4;
