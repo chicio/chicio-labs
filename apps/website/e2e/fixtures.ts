@@ -38,12 +38,12 @@ import { test as base, expect } from "@playwright/test";
  * future spec off the network too. A page-level route still wins over a context route, so a spec
  * that needs to observe the tag (consent.spec.ts) routes it itself.
  *
- * It aborts `/media/audio/**` for the same reason as the images: the audio files are Fabrizio's (he commits the Rain
- * Sound's room and boom, the Simulation's tracks and what follows himself), and the suite must not depend on them
- * being there: a request for one that is missing would reach the server's not-found page and be abandoned with the
- * context. No spec is about what audio sounds like (autoplay is not assertable headless), so refusing it at the
- * network leaves nothing in flight whatever a test does; a spec that needs a file serves a silent one it builds in
- * memory. A page-level route still wins over this one, so a spec that wants to observe the request routes it itself.
+ * It aborts `/media/audio/**` for the same reason as the images: the audio files are Fabrizio's (the Rain Sound's
+ * room and boom, the Simulation's Prelude and what follows), and the suite must not depend on them being there: a
+ * request for one that is missing would reach the server's not-found page and be abandoned with the context. No spec
+ * is about what audio sounds like (autoplay is not assertable headless), so refusing it at the network leaves nothing
+ * in flight whatever a test does; a spec that needs a file serves a silent one it builds in memory. A page-level route
+ * still wins over this one, so a spec that wants to observe the request routes it itself.
  */
 const googleAnalyticsHosts = ["https://www.googletagmanager.com/**", "https://*.google-analytics.com/**"];
 

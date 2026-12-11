@@ -31,6 +31,8 @@ interface SimulationHostEffects {
 export const simulationName = "Final Fantasy VII";
 
 const preludeUrl = "/media/audio/final-fantasy-7-prelude.mp3";
+/** The Prelude is mastered loud: a fifth of full volume puts it at about the Rain Sound's level. */
+const preludeOptions = { volume: 0.2 };
 const collapseDuration = 240;
 
 const getServerSnapshot = () => false;
@@ -76,7 +78,7 @@ export const useSimulationHostStore = ({
         latest.current = { finish, animated, destination };
     });
 
-    useSoundtrack(preludeUrl, entered);
+    useSoundtrack(preludeUrl, entered, preludeOptions);
 
     useEffect(() => requestMatrixRainPause(), []);
 
