@@ -75,7 +75,7 @@ _Avoid_: mute, audio setting, music preference
 
 **Rain Sound**:
 The sound generated to play along with the falling rain, following its speed, Density and Columns. An experiment the
-visitor switches on, heard only with effects and music.
+visitor switches on, though a page may also play it on its own; it starts by itself only with effects and music.
 _Avoid_: rain music, soundscape, ambient sound
 
 **Showcase**:
