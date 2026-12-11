@@ -69,13 +69,13 @@ The visitor's own choice, made on the site, to turn animation on or off.
 _Avoid_: reduced motion, which is the operating-system setting
 
 **Sound Preference**:
-The visitor's own choice, made on the site, of how much sound it may play: none, effects only, or effects and music.
-Effects and music until they choose.
+The visitor's own choice, made on the site, of whether it may play sound at all: on or off, for every sound it has,
+the Simulations' included. On until they choose.
 _Avoid_: mute, audio setting, music preference
 
 **Rain Sound**:
-The sound generated to play along with the falling rain, following its speed, Density and Columns. An experiment the
-visitor switches on, though a page may also play it on its own; it starts by itself only with effects and music.
+The sound of rain, generated to play along with the falling rain: how hard it rains follows its speed and Density,
+and how wide it spreads follows its Columns. It plays wherever the rain falls, while the Sound Preference is on.
 _Avoid_: rain music, soundscape, ambient sound
 
 **Showcase**:
