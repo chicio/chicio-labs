@@ -21,19 +21,30 @@ test.describe("404 page", () => {
         await expect(page.getByRole("link", { name: "Wake up!" })).toBeVisible();
     });
 
-    test("downloads no audio file at all: the rain sound is generated", async ({ page }) => {
+    test("plays the rain sound and no film track: its two files, once each, only after the first gesture", async ({
+        page,
+    }) => {
         const audioRequests: string[] = [];
         page.on("request", (request) => {
             if (request.url().includes("/media/audio/")) {
-                audioRequests.push(request.url());
+                audioRequests.push(new URL(request.url()).pathname);
             }
         });
 
         await page.goto(missingPage);
-        await page.mouse.click(10, 10);
         await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+        await expect(page.locator("canvas").first()).toBeAttached();
 
-        expect(audioRequests).toHaveLength(0);
+        expect(audioRequests).toEqual([]);
+
+        await page.mouse.click(10, 10);
+
+        await expect.poll(() => audioRequests.length).toBeGreaterThan(0);
+        await page.waitForTimeout(500);
+        expect([...audioRequests].sort()).toEqual([
+            "/media/audio/rain-sound-boom.mp3",
+            "/media/audio/rain-sound-room.mp3",
+        ]);
     });
 
     test("has no sound control at all, whatever the Sound Preference", async ({ page }) => {
