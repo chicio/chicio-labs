@@ -21,7 +21,7 @@ export const MAX_NOTES_PER_SECOND = 6;
 export const NOTE_DURATION = 0.45;
 export const MAX_WINDOW = 10;
 export const BASE_GAIN = 0.05;
-export const DEPTH_DIM = 0.5;
+export const DEPTH_DIM = 0.3;
 
 const DEFAULT_STEP_RATE = 10;
 const DEFAULT_DENSITY = 0.95;
@@ -65,7 +65,9 @@ export const rainColumns = (width: number, glyphSize: number): number =>
 const columnPosition = (column: number, columns: number) =>
     columns > 1 ? (2 * clamp(finiteOr(column, 0), 0, columns - 1)) / (columns - 1) - 1 : 0;
 
-/** Stereo pan of a Column: the further a Column is from the middle the further it pans, and more Columns spread wider. */
+/**
+ * Stereo pan of a Column: the further a Column is from the middle the further it pans, and more Columns spread wider.
+ */
 export const columnPan = (column: number, columns: number): number =>
     clamp(columnPosition(column, columns) * clamp(columns / FULL_SPREAD_COLUMNS, MIN_SPREAD, 1), -1, 1);
 
@@ -76,19 +78,24 @@ export const columnFrequency = (column: number, columnCount: number): number => 
     return degreeFrequency(clamp(Math.floor((finiteOr(column, 0) * degrees) / columns), 0, degrees - 1));
 };
 
-/** Loudness of a note at a Depth (0 near, 1 far): a farther note is quieter. */
+/**
+ * Loudness of a note at a Depth (0 near, 1 far): a farther note is quieter, by the WebGPU renderer's default depthDim
+ * (0.3), the share of brightness its farthest Glyphs lose.
+ */
 export const depthGain = (depth: number): number => BASE_GAIN * (1 - DEPTH_DIM * clamp(finiteOr(depth, 1), 0, 1));
 
 /**
  * Turns the rain's speed, Density and Columns into a stream of notes, one Step at a time: each Step has a chance of
  * starting a note (a sparser rain starts fewer), at the rain's own tempo, never more than MAX_NOTES_PER_SECOND so the
  * fastest preset cannot flood the audio graph. The cap is counted in whole Steps between notes, never in float
- * seconds, so how long the clock has been running cannot tip it. The generator holds no audio objects: `random`
- * decides everything, so a seed fixes the whole sequence.
+ * seconds, so how long the clock has been running cannot tip it; when the rain's speed changes between two calls the
+ * Steps counted since the last note are converted to the new speed, so the silence keeps its length. The generator
+ * holds no audio objects: `random` decides everything, so a seed fixes the whole sequence.
  */
 export const createRainNoteGenerator = (random: () => number) => {
     let nextStep: number | null = null;
     let stepsSinceNote = Number.POSITIVE_INFINITY;
+    let lastStepRate: number | null = null;
 
     return {
         /** The notes starting in [from, to): the part of the rain not yet covered by an earlier call. */
@@ -103,6 +110,12 @@ export const createRainNoteGenerator = (random: () => number) => {
             const notes: RainNote[] = [];
             const minStepsBetweenNotes = Math.max(1, Math.ceil(stepRate / MAX_NOTES_PER_SECOND - CAP_TOLERANCE));
             let step = Math.max(nextStep ?? from, from);
+
+            if (lastStepRate !== null && lastStepRate !== stepRate) {
+                stepsSinceNote = Math.floor((stepsSinceNote * stepRate) / lastStepRate);
+            }
+
+            lastStepRate = stepRate;
 
             if (nextStep !== null) {
                 stepsSinceNote += Math.floor((step - nextStep) * stepRate);

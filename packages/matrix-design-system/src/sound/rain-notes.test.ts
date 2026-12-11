@@ -139,7 +139,9 @@ describe("rain notes", () => {
                 const notes = rainOver(input, 8, 20);
 
                 for (let second = 0; second < 19; second++) {
-                    const inSecond = notes.filter((note) => note.time >= second && note.time < second + 1 - 1e-6).length;
+                    const inSecond = notes.filter(
+                        (note) => note.time >= second && note.time < second + 1 - 1e-6,
+                    ).length;
                     expect(inSecond).toBeLessThanOrEqual(MAX_NOTES_PER_SECOND);
                 }
             });
@@ -161,21 +163,28 @@ describe("rain notes", () => {
             });
         });
 
-        it.each([6, 12, 18, 24, 30])("gives the same note count at %i Steps per second from any clock origin", (rate) => {
-            const counts = [0, 100.1, 3600.25, 86400.7].map((origin) => {
-                const generator = createRainNoteGenerator(createSeededRandom(9));
-                let count = 0;
+        it.each([6, 12, 18, 24, 30])(
+            "gives the same note count at %i Steps per second from any clock origin",
+            (rate) => {
+                const counts = [0, 100.1, 3600.25, 86400.7].map((origin) => {
+                    const generator = createRainNoteGenerator(createSeededRandom(9));
+                    let count = 0;
 
-                for (let tick = 0; tick < 300; tick++) {
-                    const now = origin + tick * 0.2;
-                    count += generator.notesBetween({ stepRate: rate, density: 0.8, columns: 60 }, now, now + 0.6).length;
-                }
+                    for (let tick = 0; tick < 300; tick++) {
+                        const now = origin + tick * 0.2;
+                        count += generator.notesBetween(
+                            { stepRate: rate, density: 0.8, columns: 60 },
+                            now,
+                            now + 0.6,
+                        ).length;
+                    }
 
-                return count;
-            });
+                    return count;
+                });
 
-            expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
-        });
+                expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+            },
+        );
 
         it("waits as many Steps as the cap needs between two notes, counting the silence too", () => {
             const generator = createRainNoteGenerator(createSeededRandom(1));
@@ -194,9 +203,45 @@ describe("rain notes", () => {
             const lateEnough = createRainNoteGenerator(createSeededRandom(1));
 
             expect(tooSoon.notesBetween(eager, 0, 0.05)).toHaveLength(1);
-            expect(tooSoon.notesBetween(eager, 0.1, 0.105)).toEqual([]);
+            expect(tooSoon.notesBetween(eager, 0.15, 0.155)).toEqual([]);
             expect(lateEnough.notesBetween(eager, 0, 0.05)).toHaveLength(1);
             expect(lateEnough.notesBetween(eager, 0.17, 0.175)).toHaveLength(1);
+        });
+
+        describe("when the speed changes between two calls", () => {
+            const noteAfterSwitch = (fromRate: number, toRate: number) => {
+                const generator = createRainNoteGenerator(createSeededRandom(1));
+                const switchAt = 1 / fromRate;
+
+                expect(generator.notesBetween({ stepRate: fromRate, density: 0, columns: 60 }, 0, 0.01)).toHaveLength(
+                    1,
+                );
+
+                const [first] = generator.notesBetween({ stepRate: toRate, density: 0, columns: 60 }, switchAt, 2);
+
+                return (first.time - switchAt) * toRate;
+            };
+
+            it("keeps the silence since the last note as long in seconds: 6 to 24 Steps per second", () => {
+                expect(noteAfterSwitch(6, 24)).toBeCloseTo(0, 6);
+            });
+
+            it("keeps it as long going slower: 24 to 12 Steps per second waits two Steps, not one", () => {
+                expect(noteAfterSwitch(24, 12)).toBeCloseTo(2, 6);
+            });
+
+            it("rounds the converted Steps down: 12 to 18 Steps per second waits two Steps, not one", () => {
+                expect(noteAfterSwitch(12, 18)).toBeCloseTo(2, 6);
+            });
+
+            it("does nothing to a rain that has not played a note yet", () => {
+                const generator = createRainNoteGenerator(createSeededRandom(1));
+
+                generator.notesBetween({ stepRate: 12, density: 1, columns: 60 }, 0, 1);
+                const [first] = generator.notesBetween({ stepRate: 30, density: 0, columns: 60 }, 1, 2);
+
+                expect(first.time).toBeCloseTo(1, 6);
+            });
         });
 
         it("starts notes at the rain's own tempo: only on Steps", () => {
@@ -302,6 +347,12 @@ describe("rain notes", () => {
                 expect(depthGain(depth)).toBeLessThanOrEqual(depthGain(depths[index]));
             });
             expect(depthGain(1)).toBeLessThan(depthGain(0));
+        });
+
+        it("dims the farthest notes by the WebGPU renderer's default depthDim of 0.3", () => {
+            expect(depthGain(0)).toBeCloseTo(BASE_GAIN, 10);
+            expect(depthGain(1)).toBeCloseTo(BASE_GAIN * 0.7, 10);
+            expect(depthGain(0.5)).toBeCloseTo(BASE_GAIN * 0.85, 10);
         });
 
         it("stays bounded and finite for any depth", () => {
