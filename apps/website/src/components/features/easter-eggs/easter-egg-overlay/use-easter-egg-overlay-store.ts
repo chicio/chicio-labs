@@ -53,7 +53,7 @@ export const useEasterEggOverlayStore = (): ComponentStore<EasterEggOverlayState
         }
     }
 
-    // While an Easter Egg is open the Rain Sound is silent: the overlay draws its own rain, and only the film clip is heard.
+    // The overlay draws its own rain and the film clip is the only sound: the Rain Sound is silent while it is open.
     useEffect(() => {
         if (!isOpen) {
             return;
