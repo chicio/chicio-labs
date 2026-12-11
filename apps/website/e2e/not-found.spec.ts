@@ -3,15 +3,6 @@ import { test, expect, type Page } from "./fixtures";
 const missingPage = "/this-page-does-not-exist";
 const trackPattern = /\/media\/audio\/the-matrix-404\.mp3/;
 
-const acceptConsent = async (page: Page) => {
-    const wakeUp = page.getByRole("button", { name: /wake up/i });
-
-    if (await wakeUp.isVisible().catch(() => false)) {
-        await wakeUp.click();
-        await expect(wakeUp).toBeHidden();
-    }
-};
-
 const chooseSound = async (page: Page, level: "off" | "effects" | "effects-and-music") => {
     await page.addInitScript((value) => {
         localStorage.setItem("fabrizioduroni_sound", value);
@@ -28,6 +19,14 @@ const trackRequests = (page: Page) => {
 };
 
 test.describe("404 page music control", () => {
+    test.beforeEach(async ({ page }) => {
+        // The consent banner covers the control on a 720px viewport, and it appears only after hydration, so a
+        // click on its button right after goto races it. A visitor who already answered never sees it.
+        await page.addInitScript(() => {
+            localStorage.setItem("fabrizioduroni_cookieConsent", "accepted");
+        });
+    });
+
     test("the 404 page answers 404 and keeps its pills", async ({ page }) => {
         const response = await page.goto(missingPage);
 
@@ -40,7 +39,6 @@ test.describe("404 page music control", () => {
         const requests = trackRequests(page);
 
         await page.goto(missingPage);
-        await acceptConsent(page);
 
         await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
         expect(requests.filter((url) => trackPattern.test(url))).toHaveLength(0);
@@ -51,7 +49,6 @@ test.describe("404 page music control", () => {
         const requests = trackRequests(page);
 
         await page.goto(missingPage);
-        await acceptConsent(page);
 
         await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
         expect(requests.filter((url) => trackPattern.test(url))).toHaveLength(0);
@@ -60,7 +57,6 @@ test.describe("404 page music control", () => {
     test("pressing play asks for the track and leaves the Sound Preference alone", async ({ page }) => {
         await chooseSound(page, "effects");
         await page.goto(missingPage);
-        await acceptConsent(page);
 
         const trackRequest = page.waitForRequest(trackPattern);
         await page.getByRole("button", { name: "Play music" }).click();
@@ -72,7 +68,6 @@ test.describe("404 page music control", () => {
     test("offline, there is no control, and it comes back online", async ({ page, context }) => {
         await chooseSound(page, "effects");
         await page.goto(missingPage);
-        await acceptConsent(page);
         const control = page.getByRole("button", { name: /(play|pause) music/i });
         await expect(control).toBeVisible();
 
@@ -86,7 +81,6 @@ test.describe("404 page music control", () => {
     test("a page that exists has no music control", async ({ page }) => {
         await chooseSound(page, "effects");
         await page.goto("/");
-        await acceptConsent(page);
 
         await expect(page.getByRole("button", { name: /(play|pause) music/i })).toHaveCount(0);
     });
