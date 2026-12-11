@@ -56,6 +56,7 @@ export default defineConfig({
                     include: ["src/lib/**/*.test.ts", "src/app/**/*.test.ts", "src/*.test.ts"],
                     exclude: [
                         "src/lib/matrix-rain/**",
+                        "src/lib/sound/online-status.test.ts",
                         "src/lib/terminal/terminal-events.test.ts",
                         "src/lib/consents/**",
                         "src/lib/local-storage/**",
@@ -81,6 +82,7 @@ export default defineConfig({
                         "src/components/**/*.test.tsx",
                         "src/components/**/*.test.ts",
                         "src/lib/matrix-rain/**/*.test.ts",
+                        "src/lib/sound/online-status.test.ts",
                         "src/lib/terminal/terminal-events.test.ts",
                         "src/lib/consents/**/*.test.ts",
                         "src/lib/local-storage/**/*.test.ts",

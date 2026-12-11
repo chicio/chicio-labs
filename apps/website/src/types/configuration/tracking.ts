@@ -62,6 +62,8 @@ export const tracking = {
         command_palette_open_easter_egg_hunt: "command_palette_open_easter_egg_hunt",
         command_palette_open_terminal: "command_palette_open_terminal",
         terminal_open: "terminal_open",
+        command_palette_toggle_rain_sound: "command_palette_toggle_rain_sound",
+        notfound_toggle_music: "notfound_toggle_music",
         easter_egg_hunt_reveal_hint: "easter_egg_hunt_reveal_hint",
         easter_egg_hunt_reveal_all: "easter_egg_hunt_reveal_all",
         easter_egg_hunt_reset: "easter_egg_hunt_reset",
