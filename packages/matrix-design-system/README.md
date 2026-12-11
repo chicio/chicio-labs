@@ -208,13 +208,21 @@ keypress; nothing here works around that.
 
 - `playTerminalSound("boot" | "key" | "enter")` plays one of the Terminal's synthesized sounds (no audio files).
   Silent at `"off"` and in a browser without Web Audio; it never throws.
-- The **Rain Sound** is the sound of rain, synthesized at run time from the rain's speed, Density and Columns (no audio
-  files), and is shared by every `MatrixRain` on the page. It plays wherever the rain falls, with no switch and nothing
-  to request: while the Sound Preference is on, the tab is visible and some rain is falling. A host that owns the
-  page's sound for a while (a video clip, say) calls `requestRainSoundSilence()` and calls the function it returns to
-  give it back. It is a bed of filtered noise (the hiss and the rumble of the rain) plus single drops, each with its own
-  band, loudness and side; how hard it rains follows the speed and Density, and a change of the rain settings changes
-  the rain live, without a restart.
+- The **Rain Sound** is the sound of the falling rain, shared by every `MatrixRain` on the page. It is a room and an
+  opening boom from the film, with the code's chirps on top. The room plays endlessly as overlapping random slices,
+  and the boom once per page load, when the Rain Sound first starts; the chirps are synthesized at run time, packets
+  of short two-tone beeps panned across the Columns. How busy it is follows the rain's speed and Density, and how
+  wide it spreads follows its Columns; a change of the rain settings changes it live, without a restart. It plays
+  wherever the rain falls, with no switch and nothing to request: while the Sound Preference is on, the tab is
+  visible and some rain is falling. A host that owns the page's sound for a while (a video clip, say) calls
+  `requestRainSoundSilence()` and calls the function it returns to give it back.
+- **The package ships no audio.** The room and the boom are files the host supplies, once, at the root of its
+  page: `configureRainSoundFiles({ room: "/media/audio/rain-sound-room.mp3", boom: "/media/audio/rain-sound-boom.mp3" })`
+  from a client component, which returns a function that takes the URLs back. Both are optional. They are fetched and
+  decoded at most once per page load, only after the visitor's first gesture. A file that is not given, is not found,
+  is aborted or cannot be decoded is left out without an error, and without a retry: the Rain Sound plays without it,
+  down to the chirps alone (what Storybook, and any host that gives nothing, hears). A boom that is not decoded
+  within 3 seconds of the first start is skipped for the page load.
 - `useSoundtrack(src, active)` plays one looping track while `active` is true and the Sound Preference is on, and
   never at `"off"`. It fades in, pauses in a hidden tab and releases the track when it ends. It has no Play or Pause of
   its own.
