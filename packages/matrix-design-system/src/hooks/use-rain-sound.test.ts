@@ -6,7 +6,13 @@ import { isRainFalling, readFallingRain, subscribeRainFalling } from "../state/r
 import { writeRainSound } from "../state/rain-sound/rain-sound";
 import { useRainSound } from "./use-rain-sound";
 
-const options = { falling: true, stepRate: 10, density: 0.95, fontSize: 20, element: null };
+const options: Parameters<typeof useRainSound>[0] = {
+    falling: true,
+    stepRate: 10,
+    density: 0.95,
+    fontSize: 20,
+    element: null,
+};
 
 describe("useRainSound", () => {
     beforeEach(() => {
