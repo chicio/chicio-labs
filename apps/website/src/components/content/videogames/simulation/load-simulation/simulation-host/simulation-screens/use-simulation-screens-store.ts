@@ -13,7 +13,7 @@ import { oppositeSound, useMotionStore, useSoundStore, writeSound } from "matrix
 import type { ComponentStore } from "matrix-component-store";
 import { collectionStatsOf, type CollectionStats } from "@/lib/content/videogames/collection-stats";
 import { consoleCardsOf } from "@/lib/simulation/console-cards";
-import { gameByPath } from "@/lib/simulation/items";
+import { gameByPath } from "@/lib/simulation/games";
 import { locationTitleOf } from "@/lib/simulation/location";
 import {
     consoleNameOf,
@@ -216,7 +216,7 @@ export const useSimulationScreensStore = ({
 
     const handleConsoleChoose = (value: string | null) => {
         if (value !== null) {
-            choose({ kind: "items", consoleName: value });
+            choose({ kind: "games", consoleName: value });
         }
     };
 

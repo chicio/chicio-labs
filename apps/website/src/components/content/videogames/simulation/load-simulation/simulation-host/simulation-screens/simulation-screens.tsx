@@ -5,7 +5,7 @@ import "./simulation-screens.css";
 import { FC } from "react";
 import { SoundProvider } from "@bruceblay/materia-ui";
 import { SimulationConfig } from "./simulation-config";
-import { SimulationItems } from "./simulation-items";
+import { SimulationGames } from "./simulation-games";
 import { SimulationLocation } from "./simulation-location";
 import { SimulationMainMenu } from "./simulation-main-menu";
 import { SimulationMateria } from "./simulation-materia";
@@ -77,8 +77,8 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                                         onConsoleChoose={handleConsoleChoose}
                                     />
                                 )}
-                                {screen.kind === "items" && (
-                                    <SimulationItems
+                                {screen.kind === "games" && (
+                                    <SimulationGames
                                         games={data.games}
                                         consoleName={screen.consoleName}
                                         onChoose={handleGameChoose}

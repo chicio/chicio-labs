@@ -7,9 +7,9 @@ describe("location", () => {
             expect(locationTitleOf({ kind: "main" })).toBe("Videogames");
         });
 
-        it("is Items on all the Items and on a Console's Items, never the Console's name", () => {
-            expect(locationTitleOf({ kind: "items" })).toBe("Items");
-            expect(locationTitleOf({ kind: "items", consoleName: "PlayStation 1" })).toBe("Items");
+        it("is Games on all the Games and on a Console's Games, never the Console's name", () => {
+            expect(locationTitleOf({ kind: "games" })).toBe("Games");
+            expect(locationTitleOf({ kind: "games", consoleName: "PlayStation 1" })).toBe("Games");
         });
 
         it("is Status on a Game's Status, never the Game's title", () => {

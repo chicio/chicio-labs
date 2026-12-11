@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { Command, CommandItem, StatTable, Window } from "@bruceblay/materia-ui";
-import { statusRowsOf } from "@/lib/simulation/items";
+import { statusRowsOf } from "@/lib/simulation/games";
 import type { SimulationGame } from "@/types/simulation/simulation";
 
 export interface SimulationStatusProps {

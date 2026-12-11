@@ -33,7 +33,7 @@ const clickEvent = (target: EventTarget) => ({ target }) as unknown as MouseEven
 const renderStore = () => {
     const onCommand = vi.fn();
     const onEnterContent = vi.fn();
-    const { result } = renderHook(() => useSimulationMenuStore({ section: "items", stats, onCommand, onEnterContent }));
+    const { result } = renderHook(() => useSimulationMenuStore({ section: "games", stats, onCommand, onEnterContent }));
 
     return { onCommand, onEnterContent, effects: result.current.effects, state: result.current.state };
 };
@@ -77,7 +77,7 @@ describe("useSimulationMenuStore", () => {
             effects.handleClick();
             effects.handleClick();
 
-            expect(onCommand).toHaveBeenCalledExactlyOnceWith("items");
+            expect(onCommand).toHaveBeenCalledExactlyOnceWith("games");
         });
 
         it("reports nothing for a click that began on another option, or in none", () => {
@@ -153,7 +153,7 @@ describe("useSimulationMenuStore", () => {
 
             effects.handleKeyDownCapture(keyEvent(key, option(true)));
 
-            expect(onCommand).toHaveBeenCalledExactlyOnceWith("items");
+            expect(onCommand).toHaveBeenCalledExactlyOnceWith("games");
             expect(onEnterContent).not.toHaveBeenCalled();
         });
 

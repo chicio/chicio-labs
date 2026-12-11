@@ -9,13 +9,13 @@ const releaseYearOf = (game: SimulationGame): number => {
 };
 
 /** The Games of one Console, or all of them, ordered by release year as the site orders them. */
-export const itemsOf = (games: SimulationGame[], consoleName?: string): SimulationGame[] =>
+export const gamesOf = (games: SimulationGame[], consoleName?: string): SimulationGame[] =>
     games
         .filter((game) => consoleName === undefined || game.console === consoleName)
         .sort((game, anotherGame) => releaseYearOf(game) - releaseYearOf(anotherGame));
 
 export const finalFantasyGamesOf = (games: SimulationGame[]): SimulationGame[] =>
-    itemsOf(games.filter((game) => game.title.startsWith(finalFantasyPrefix)));
+    gamesOf(games.filter((game) => game.title.startsWith(finalFantasyPrefix)));
 
 export const gameByPath = (games: SimulationGame[], path: string): SimulationGame | undefined =>
     games.find((game) => game.path === path);

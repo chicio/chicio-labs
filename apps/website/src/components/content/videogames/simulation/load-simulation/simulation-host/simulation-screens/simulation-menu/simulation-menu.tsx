@@ -28,7 +28,7 @@ export const SimulationMenu: FC<SimulationMenuProps> = ({ section, stats, onComm
                 <div onClickCapture={handleClickCapture} onClick={handleClick} onKeyDownCapture={handleKeyDownCapture}>
                     <Command aria-label="Main menu" value={section} onValueChange={handleValueChange}>
                         <CommandItem value="consoles">Consoles</CommandItem>
-                        <CommandItem value="items">Items</CommandItem>
+                        <CommandItem value="games">Games</CommandItem>
                         <CommandItem value="materia">Materia</CommandItem>
                         <CommandItem value="config">Config</CommandItem>
                         <CommandItem value="quit">Quit</CommandItem>

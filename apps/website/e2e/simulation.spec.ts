@@ -110,7 +110,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await page.route("**/media/audio/**", (route) => route.abort());
     });
 
-    test("is entered from the landing panel and walks a Console's Items to a Game's Status and its page", async ({
+    test("is entered from the landing panel and walks a Console's Games to a Game's Status and its page", async ({
         page,
     }) => {
         await page.goto("/videogames");
@@ -134,8 +134,8 @@ test.describe("Final Fantasy VII Simulation", () => {
             .getByRole("option", { name: /^PlayStation 1/ })
             .click();
 
-        await expect(page.getByRole("listbox", { name: "PlayStation 1 items" })).toBeVisible();
-        await expect(locationTitle(page)).toHaveText("Items");
+        await expect(page.getByRole("listbox", { name: "PlayStation 1 games" })).toBeVisible();
+        await expect(locationTitle(page)).toHaveText("Games");
         await expect(page.getByLabel("Game facts")).toHaveCount(0);
 
         await page.getByRole("option", { name: /^Final Fantasy VII\s?1997$/ }).click();
@@ -170,8 +170,8 @@ test.describe("Final Fantasy VII Simulation", () => {
         await page.getByRole("option", { name: "Consoles" }).press("Enter");
         await page.keyboard.press("Enter");
 
-        await expect(page.getByRole("listbox", { name: /items$/ })).toBeVisible();
-        await expect(locationTitle(page)).toHaveText("Items");
+        await expect(page.getByRole("listbox", { name: /games$/ })).toBeVisible();
+        await expect(locationTitle(page)).toHaveText("Games");
     });
 
     test("shows no Final Fantasy term on the Console cards, and says what each number is", async ({ page }) => {
@@ -248,10 +248,10 @@ test.describe("Final Fantasy VII Simulation", () => {
 
         await expect(current()).toHaveText(["Consoles"]);
 
-        await command(page, "Items").click();
-        await expect(locationTitle(page)).toHaveText("Items");
+        await command(page, "Games").click();
+        await expect(locationTitle(page)).toHaveText("Games");
         await expect(menu(page)).toBeVisible();
-        await expect(current()).toHaveText(["Items"]);
+        await expect(current()).toHaveText(["Games"]);
 
         await command(page, "Materia").click();
         await expect(locationTitle(page)).toHaveText("Materia");
@@ -276,7 +276,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(simulation(page)).toBeHidden();
     });
 
-    test("jumps from a Console's Games back to the Main menu on that Console's card, and Items from a Status to the list", async ({
+    test("jumps from a Console's Games back to the Main menu on that Console's card, and Games from a Status to the list", async ({
         page,
     }) => {
         await page.goto("/videogames");
@@ -286,7 +286,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await party(page)
             .getByRole("option", { name: /^PlayStation 1/ })
             .click();
-        await expect(page.getByRole("listbox", { name: "PlayStation 1 items" })).toBeVisible();
+        await expect(page.getByRole("listbox", { name: "PlayStation 1 games" })).toBeVisible();
         await expect(menu(page).locator('[role="option"][aria-selected="true"]')).toHaveText(["Consoles"]);
 
         await command(page, "Consoles").click();
@@ -294,14 +294,14 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(locationTitle(page)).toHaveText("Videogames");
         await expect(party(page).getByRole("option", { name: /^PlayStation 1/ })).toBeFocused();
 
-        await command(page, "Items").click();
+        await command(page, "Games").click();
         await page.getByRole("option", { name: /^Final Fantasy VII\s?1997$/ }).click();
         await expect(page.getByLabel("Final Fantasy VII status")).toBeVisible();
 
-        await command(page, "Items").click();
+        await command(page, "Games").click();
 
-        await expect(locationTitle(page)).toHaveText("Items");
-        await expect(page.getByRole("listbox", { name: "Items" })).toBeVisible();
+        await expect(locationTitle(page)).toHaveText("Games");
+        await expect(page.getByRole("listbox", { name: "Games" })).toBeVisible();
     });
 
     test("puts the menu and its Counter exactly where the Main menu has them, on every screen", async ({ page }) => {
@@ -315,7 +315,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         });
         const main = await places();
 
-        for (const name of ["Items", "Materia", "Config"]) {
+        for (const name of ["Games", "Materia", "Config"]) {
             await command(page, name).click();
             await expect(locationTitle(page)).toHaveText(name);
 
@@ -343,10 +343,10 @@ test.describe("Final Fantasy VII Simulation", () => {
 
         const firstGame = page.locator(".simulation-screen").getByRole("option").first();
 
-        await command(page, "Items").click();
+        await command(page, "Games").click();
         await expect(firstGame).toBeFocused();
 
-        await command(page, "Items").focus();
+        await command(page, "Games").focus();
         await page.keyboard.press("ArrowLeft");
         await expect(firstGame).toBeFocused();
 
@@ -371,8 +371,8 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(party(page).getByRole("option", { name: /^PlayStation 1/ })).toBeFocused();
         await expect.poll(() => visibleHands(page)).toBe(1);
 
-        await command(page, "Items").click();
-        await expect(page.getByRole("listbox", { name: "Items" })).toBeVisible();
+        await command(page, "Games").click();
+        await expect(page.getByRole("listbox", { name: "Games" })).toBeVisible();
 
         const hovered = page.getByRole("option", { name: /^Final Fantasy VII\s?1997$/ });
 
@@ -398,8 +398,8 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(page.getByRole("radio", { name: "Mako" })).toBeFocused();
         await expect.poll(() => visibleHands(page)).toBe(1);
 
-        await command(page, "Items").hover();
-        await expect(command(page, "Items")).toBeFocused();
+        await command(page, "Games").hover();
+        await expect(command(page, "Games")).toBeFocused();
         await expect.poll(() => visibleHands(page)).toBe(1);
 
         await page.getByRole("radio", { name: "Mako" }).focus();
@@ -415,7 +415,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await acceptConsent(page);
         await enter(page);
 
-        await command(page, "Items").click();
+        await command(page, "Games").click();
         await page.getByRole("option", { name: /^Final Fantasy VII\s?1997$/ }).hover();
         await expect.poll(() => visibleHands(page)).toBe(1);
 
@@ -443,7 +443,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await acceptConsent(page);
         await enter(page);
 
-        await command(page, "Items").click();
+        await command(page, "Games").click();
         const cover = page.locator(".simulation-game-cover-window img");
         const first = await cover.getAttribute("src");
 
@@ -452,7 +452,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(cover).not.toHaveAttribute("src", first!);
         await expect.poll(() => visibleHands(page)).toBe(1);
         await expect(
-            command(page, "Items").evaluate((item) => getComputedStyle(item, "::before").opacity),
+            command(page, "Games").evaluate((item) => getComputedStyle(item, "::before").opacity),
         ).resolves.toBe("0");
     });
 
@@ -461,14 +461,14 @@ test.describe("Final Fantasy VII Simulation", () => {
         await acceptConsent(page);
         await enter(page);
 
-        await command(page, "Items").click();
+        await command(page, "Games").click();
         const cover = page.locator(".simulation-game-cover-window img");
 
         await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
         const window = await boxOf(page.locator(".simulation-game-cover-window"));
         const image = await boxOf(cover);
-        const list = await boxOf(page.locator(".simulation-items .simulation-list-window"));
+        const list = await boxOf(page.locator(".simulation-games .simulation-list-window"));
 
         expect(window.height - image.height).toBeLessThanOrEqual(40);
         expect(Math.abs(window.y - list.y)).toBeLessThanOrEqual(1);
@@ -494,8 +494,8 @@ test.describe("Final Fantasy VII Simulation", () => {
         await acceptConsent(page);
         await enter(page);
 
-        await command(page, "Items").click();
-        await expect(locationTitle(page)).toHaveText("Items");
+        await command(page, "Games").click();
+        await expect(locationTitle(page)).toHaveText("Games");
         await page.getByRole("option", { name: /^Final Fantasy VII\s?1997$/ }).click();
         await expect(locationTitle(page)).toHaveText("Status");
         await expect(locationBar(page).getByRole("link")).toHaveCount(0);
@@ -505,7 +505,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await oneLine();
 
         await page.getByRole("button", { name: "Back" }).click();
-        await expect(locationTitle(page)).toHaveText("Items");
+        await expect(locationTitle(page)).toHaveText("Games");
 
         await page.getByRole("button", { name: "Back" }).click();
         await expect(locationTitle(page)).toHaveText("Videogames");
@@ -572,7 +572,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(soundQuestion(page)).toBeHidden();
     });
 
-    test("opens on the Status of Final Fantasy VII from its own page, with its path, and marks Items", async ({
+    test("opens on the Status of Final Fantasy VII from its own page, with its path, and marks Games", async ({
         page,
     }) => {
         await page.goto(finalFantasyVii);
@@ -584,7 +584,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(page.getByLabel("Final Fantasy VII status")).toBeVisible();
         await expect(page.getByRole("option", { name: "Open page" })).toBeFocused();
         await expect(locationTitle(page)).toHaveText("Status");
-        await expect(menu(page).locator('[role="option"][aria-selected="true"]')).toHaveText(["Items"]);
+        await expect(menu(page).locator('[role="option"][aria-selected="true"]')).toHaveText(["Games"]);
 
         await page.keyboard.press("Escape");
 
@@ -697,15 +697,15 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(menu(page)).toBeVisible();
     });
 
-    test("shows no Game facts window on Items, and a cover beside the list that follows the highlight", async ({
+    test("shows no Game facts window on Games, and a cover beside the list that follows the highlight", async ({
         page,
     }) => {
         await page.goto("/videogames");
         await acceptConsent(page);
         await enter(page);
 
-        await command(page, "Items").click();
-        await expect(locationTitle(page)).toHaveText("Items");
+        await command(page, "Games").click();
+        await expect(locationTitle(page)).toHaveText("Games");
         await expect(page.getByLabel("Game facts")).toHaveCount(0);
 
         const cover = page.locator(".simulation-game-cover-window img:visible").first();
@@ -765,7 +765,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         expect(box.height).toBe(844);
         await expect(page.getByRole("button", { name: "Cancel" })).toHaveCount(0);
 
-        for (const screenName of ["Consoles", "Items", "Config"]) {
+        for (const screenName of ["Consoles", "Games", "Config"]) {
             await command(page, screenName).click();
 
             const rows = await menu(page)

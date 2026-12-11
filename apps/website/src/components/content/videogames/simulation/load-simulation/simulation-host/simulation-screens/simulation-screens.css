@@ -237,11 +237,11 @@
     overflow-y: auto;
 }
 
-.simulation-items {
+.simulation-games {
     flex-direction: row;
 }
 
-.simulation-items .simulation-list-window {
+.simulation-games .simulation-list-window {
     flex: 3;
     min-width: 0;
 }

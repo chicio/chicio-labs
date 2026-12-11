@@ -19,7 +19,7 @@ export const SimulationMateria: FC<SimulationMateriaProps> = ({ games, onChoose 
     const { handleFocus } = effects;
 
     return (
-        <div className="simulation-screen simulation-items">
+        <div className="simulation-screen simulation-games">
             <Window className="simulation-list-window" onFocus={handleFocus}>
                 {items.length === 0 ? (
                     <span>No Final Fantasy games here yet.</span>
