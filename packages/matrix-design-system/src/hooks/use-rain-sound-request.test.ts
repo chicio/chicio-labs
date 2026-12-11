@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import { acquireRainSoundPlayer } from "../sound/rain-sound-player";
 import { resetAudioEngine } from "../sound/audio-engine";
@@ -276,6 +278,36 @@ describe("useRainSoundRequest", () => {
 
             expect(result.current.pressed).toBe(true);
             expect(isRainSoundPausedByRequest()).toBe(true);
+        });
+    });
+
+    describe("changing the level", () => {
+        it("keeps an explicit Play when the level moves to anything but off", () => {
+            writeSound("effects");
+            hold();
+            fall();
+            const { result } = renderHook(() => useRainSoundRequest());
+            act(() => result.current.toggle());
+            expect(result.current.pressed).toBe(true);
+
+            act(() => writeSound("effects-and-music"));
+
+            expect(result.current.pressed).toBe(true);
+            expect(isRainSoundRequestedAtAnyLevel()).toBe(true);
+        });
+    });
+
+    describe("on the server", () => {
+        it("says nothing is falling, blocked or playing, and that nothing was pressed", () => {
+            const Probe = () => {
+                const { playing, blocked, falling, pressed } = useRainSoundRequest();
+
+                return createElement("span", null, JSON.stringify({ playing, blocked, falling, pressed }));
+            };
+
+            expect(renderToString(createElement(Probe))).toContain(
+                "{&quot;playing&quot;:false,&quot;blocked&quot;:true,&quot;falling&quot;:false,&quot;pressed&quot;:false}",
+            );
         });
     });
 
