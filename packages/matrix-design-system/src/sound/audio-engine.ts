@@ -22,6 +22,22 @@ const audioContextConstructor = (): AudioContextConstructor | undefined => {
     return scoped.AudioContext ?? scoped.webkitAudioContext;
 };
 
+const userActivation = (): { hasBeenActive: boolean } | undefined => {
+    if (typeof navigator === "undefined") {
+        return undefined;
+    }
+
+    return (navigator as unknown as { userActivation?: { hasBeenActive: boolean } }).userActivation;
+};
+
+const resumeQuietly = (context: AudioContext) => {
+    try {
+        Promise.resolve(context.resume()).catch(() => {});
+    } catch {
+        // a context that cannot resume stays silent
+    }
+};
+
 const activationEvents = ["keydown", "click", "pointerup", "touchend"] as const;
 
 /**
@@ -45,11 +61,7 @@ const resumeOnActivation = (context: AudioContext) => {
             return;
         }
 
-        try {
-            Promise.resolve(context.resume()).catch(() => {});
-        } catch {
-            // a context that cannot resume stays silent
-        }
+        resumeQuietly(context);
     };
 
     activationEvents.forEach((type) => window.addEventListener(type, handleActivation, true));
@@ -57,8 +69,11 @@ const resumeOnActivation = (context: AudioContext) => {
 
 /**
  * The one audio engine of the page: a single lazily created audio context with a master gain. Nothing is created on the
- * server, before something asks for a sound, or in a browser without Web Audio; a closed context gives nothing either.
- * Never throws.
+ * server, before something asks for a sound, in a browser without Web Audio, or before the visitor's first gesture
+ * (`navigator.userActivation.hasBeenActive`, which stays true for the rest of the visit): until then it gives nothing,
+ * so the page logs no "AudioContext was not allowed to start" and pays for no sound nobody can hear. A context created
+ * after that gesture is resumed on the spot, which WebKit needs inside the gesture itself. A browser without
+ * `navigator.userActivation` gets its context on the first request. A closed context gives nothing either. Never throws.
  */
 export const getAudioEngine = (): AudioEngine | null => {
     if (engine !== null) {
@@ -71,12 +86,23 @@ export const getAudioEngine = (): AudioEngine | null => {
         return null;
     }
 
+    const activation = userActivation();
+
+    if (activation !== undefined && !activation.hasBeenActive) {
+        return null;
+    }
+
     try {
         const context = new AudioContextClass();
         const output = context.createGain();
         output.gain.value = MASTER_GAIN;
         output.connect(context.destination);
         resumeOnActivation(context);
+
+        if (activation !== undefined && context.state !== "running") {
+            resumeQuietly(context);
+        }
+
         engine = { context, output };
 
         return engine;
