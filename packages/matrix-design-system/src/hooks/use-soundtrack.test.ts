@@ -55,31 +55,31 @@ describe("useSoundtrack", () => {
     });
 
     describe("what plays", () => {
-        it.each(["off", "effects"] as const)("never plays at %s", async (level) => {
-            writeSound(level);
+        it("never plays at off", async () => {
+            writeSound("off");
             renderHook(() => useSoundtrack("/track.mp3", true));
             await flush();
 
             expect(FakeAudio.instances).toHaveLength(0);
         });
 
-        it("plays when nothing has been chosen, because the default is effects and music", async () => {
+        it("plays when nothing has been chosen, because the default is on", async () => {
             renderHook(() => useSoundtrack("/track.mp3", true));
             await flush();
 
             expect(FakeAudio.instances).toHaveLength(1);
         });
 
-        it("does not play at effects-and-music when the caller says it is inactive", async () => {
-            writeSound("effects-and-music");
+        it("does not play at on when the caller says it is inactive", async () => {
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", false));
             await flush();
 
             expect(FakeAudio.instances).toHaveLength(0);
         });
 
-        it("plays the track in a loop at effects-and-music when active", async () => {
-            writeSound("effects-and-music");
+        it("plays the track in a loop at on when active", async () => {
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true));
             await flush();
 
@@ -90,23 +90,39 @@ describe("useSoundtrack", () => {
             expect(audio.play).toHaveBeenCalledOnce();
         });
 
-        it("starts when the level rises to effects-and-music", async () => {
-            writeSound("effects");
+        it("starts when the Sound Preference is turned on", async () => {
+            writeSound("off");
             renderHook(() => useSoundtrack("/track.mp3", true));
             expect(FakeAudio.instances).toHaveLength(0);
 
             act(() => {
-                writeSound("effects-and-music");
+                writeSound("on");
             });
             await flush();
 
             expect(FakeAudio.instances).toHaveLength(1);
         });
+
+        it("starts the track again when the Sound Preference is turned back on", async () => {
+            writeSound("on");
+            renderHook(() => useSoundtrack("/track.mp3", true));
+            await flush();
+
+            act(() => {
+                writeSound("off");
+            });
+            act(() => {
+                writeSound("on");
+            });
+            await flush();
+
+            expect(FakeAudio.instances).toHaveLength(2);
+        });
     });
 
     describe("fade-in", () => {
         it("starts silent and reaches the target volume after the fade", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.4, fadeInMs: 1000 }));
             const [audio] = FakeAudio.instances;
             expect(audio.volume).toBe(0);
@@ -125,7 +141,7 @@ describe("useSoundtrack", () => {
         });
 
         it("never exceeds the target volume", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.3, fadeInMs: 200 }));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -138,7 +154,7 @@ describe("useSoundtrack", () => {
         });
 
         it("defaults to a half volume reached after a gentle fade", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -157,7 +173,7 @@ describe("useSoundtrack", () => {
 
     describe("fade timer", () => {
         it("releases its timer once the fade has finished", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.5, fadeInMs: 500 }));
             await flush();
             expect(vi.getTimerCount()).toBe(1);
@@ -170,7 +186,7 @@ describe("useSoundtrack", () => {
         });
 
         it("runs a single fade when played again while still fading", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.5, fadeInMs: 1000 }));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -194,7 +210,7 @@ describe("useSoundtrack", () => {
 
     describe("while the tab is hidden", () => {
         it("pauses when the tab is hidden and plays again when it is visible", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -212,7 +228,7 @@ describe("useSoundtrack", () => {
         });
 
         it("stops the fade while hidden", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.5, fadeInMs: 1000 }));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -230,7 +246,7 @@ describe("useSoundtrack", () => {
         });
 
         it("does not start while the tab is hidden, only once it becomes visible", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
             renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
@@ -248,7 +264,7 @@ describe("useSoundtrack", () => {
 
     describe("stopping", () => {
         it("stops and releases the track on unmount", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             const { unmount } = renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -262,7 +278,7 @@ describe("useSoundtrack", () => {
         });
 
         it("stops listening to visibility changes on unmount", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             const { unmount } = renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -278,7 +294,7 @@ describe("useSoundtrack", () => {
         });
 
         it("stops the fade on unmount", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             const { unmount } = renderHook(() => useSoundtrack("/track.mp3", true, { volume: 0.5, fadeInMs: 1000 }));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -292,14 +308,14 @@ describe("useSoundtrack", () => {
             expect(audio.volume).toBe(volume);
         });
 
-        it("stops and releases the track when the level drops below effects-and-music", async () => {
-            writeSound("effects-and-music");
+        it("stops and releases the track when the Sound Preference is turned off", async () => {
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
             await flush();
 
             act(() => {
-                writeSound("effects");
+                writeSound("off");
             });
 
             expect(audio.pause).toHaveBeenCalled();
@@ -307,7 +323,7 @@ describe("useSoundtrack", () => {
         });
 
         it("stops the track when the caller says it is no longer active", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             const { rerender } = renderHook(({ active }) => useSoundtrack("/track.mp3", active), {
                 initialProps: { active: true },
             });
@@ -323,7 +339,7 @@ describe("useSoundtrack", () => {
     describe("failures stay silent", () => {
         it("does not throw when play is rejected", async () => {
             FakeAudio.playResult = () => Promise.reject(new Error("blocked"));
-            writeSound("effects-and-music");
+            writeSound("on");
 
             expect(() => renderHook(() => useSoundtrack("/track.mp3", true))).not.toThrow();
             await flush();
@@ -337,7 +353,7 @@ describe("useSoundtrack", () => {
         });
 
         it("silences the track on a load error", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             renderHook(() => useSoundtrack("/track.mp3", true));
             const [audio] = FakeAudio.instances;
             await flush();
@@ -347,423 +363,6 @@ describe("useSoundtrack", () => {
             });
 
             expect(audio.pause).toHaveBeenCalled();
-        });
-    });
-
-    describe("the explicit control", () => {
-        const notAllowed = () => {
-            const error = new Error("blocked");
-            error.name = "NotAllowedError";
-
-            return Promise.reject(error);
-        };
-
-        it("reports playing once the track has started, and not before", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            expect(result.current.playing).toBe(false);
-            expect(result.current.blocked).toBe(false);
-
-            await flush();
-
-            expect(result.current.playing).toBe(true);
-            expect(result.current.blocked).toBe(false);
-        });
-
-        it("reports blocked, and not playing, when the browser refuses to autoplay", async () => {
-            FakeAudio.playResult = notAllowed;
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-
-            await flush();
-
-            expect(result.current.blocked).toBe(true);
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("does not call a failure that is not a refusal blocked", async () => {
-            FakeAudio.playResult = () => Promise.reject(new Error("no such file"));
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-
-            await flush();
-
-            expect(result.current.blocked).toBe(false);
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("plays on a click after the browser blocked autoplay", async () => {
-            FakeAudio.playResult = notAllowed;
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-            FakeAudio.playResult = () => Promise.resolve();
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances.at(-1)?.play).toHaveBeenCalled();
-            expect(result.current.playing).toBe(true);
-            expect(result.current.blocked).toBe(false);
-        });
-
-        it("plays again on every click while the browser keeps refusing", async () => {
-            FakeAudio.playResult = notAllowed;
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-            const afterAutoplay = FakeAudio.instances.length;
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(afterAutoplay + 2);
-            expect(result.current.blocked).toBe(true);
-        });
-
-        it.each(["off", "effects"] as const)(
-            "plays on a click at %s without changing the Sound Preference",
-            async (level) => {
-                writeSound(level);
-                const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-                await flush();
-                expect(FakeAudio.instances).toHaveLength(0);
-
-                act(() => {
-                    result.current.toggle();
-                });
-                await flush();
-
-                expect(FakeAudio.instances).toHaveLength(1);
-                expect(result.current.playing).toBe(true);
-                expect(localStorage.getItem("fabrizioduroni_sound")).toBe(level);
-            },
-        );
-
-        it("pauses a playing track on a click and keeps it paused", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            const [audio] = FakeAudio.instances;
-            await flush();
-
-            act(() => {
-                result.current.toggle();
-            });
-
-            expect(audio.pause).toHaveBeenCalled();
-            expect(result.current.playing).toBe(false);
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("effects-and-music");
-        });
-
-        it("plays again on the next click after a pause", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-
-            act(() => {
-                result.current.toggle();
-            });
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(2);
-            expect(result.current.playing).toBe(true);
-        });
-
-        it("does not let a later change of level override the visitor's pause", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-            act(() => {
-                result.current.toggle();
-            });
-
-            act(() => {
-                writeSound("effects");
-            });
-            act(() => {
-                writeSound("effects-and-music");
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("plays nothing on a click while the caller says it is inactive", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", false));
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(0);
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("stops reporting playing while the tab is hidden", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-
-            act(() => {
-                setHidden(true);
-            });
-
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("stops reporting playing on a load error", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            const [audio] = FakeAudio.instances;
-            await flush();
-
-            act(() => {
-                audio.listeners.get("error")?.();
-            });
-
-            expect(result.current.playing).toBe(false);
-        });
-    });
-
-    describe("choosing off", () => {
-        it("stops a track a click started, and clears the click's play", async () => {
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-            const [audio] = FakeAudio.instances;
-            expect(result.current.playing).toBe(true);
-
-            act(() => {
-                writeSound("off");
-            });
-
-            expect(audio.pause).toHaveBeenCalled();
-            expect(result.current.playing).toBe(false);
-
-            act(() => {
-                writeSound("effects");
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("still plays on a click at off afterwards", async () => {
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-            act(() => {
-                writeSound("off");
-            });
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(2);
-            expect(result.current.playing).toBe(true);
-        });
-
-        it("keeps a click's play while the level moves between the two others", async () => {
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            act(() => {
-                writeSound("effects-and-music");
-            });
-            act(() => {
-                writeSound("effects");
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(result.current.playing).toBe(true);
-        });
-    });
-
-    describe("a pause the visitor made", () => {
-        it("survives going through off and back to effects and music", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-            act(() => {
-                result.current.toggle();
-            });
-
-            act(() => {
-                writeSound("off");
-            });
-            act(() => {
-                writeSound("effects-and-music");
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(result.current.playing).toBe(false);
-        });
-    });
-
-    describe("a click after the track stopped on its own", () => {
-        it("plays again once a load error has stopped it", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            const [audio] = FakeAudio.instances;
-            await flush();
-            act(() => {
-                audio.listeners.get("error")?.();
-            });
-            expect(result.current.playing).toBe(false);
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(2);
-            expect(result.current.playing).toBe(true);
-        });
-    });
-
-    describe("a second click while play is still pending", () => {
-        let settle: () => void = () => {};
-
-        beforeEach(() => {
-            FakeAudio.playResult = () =>
-                new Promise<void>((resolve) => {
-                    settle = resolve;
-                });
-        });
-
-        it("pauses instead of starting the track again", async () => {
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            const [audio] = FakeAudio.instances;
-            expect(result.current.playing).toBe(false);
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(audio.pause).toHaveBeenCalled();
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("stays paused when the pending play settles afterwards", async () => {
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            act(() => {
-                result.current.toggle();
-            });
-
-            settle();
-            await flush();
-
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("pauses an autoplay that is still pending too", async () => {
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-
-            act(() => {
-                result.current.toggle();
-            });
-            settle();
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(1);
-            expect(result.current.playing).toBe(false);
-        });
-
-        it("ignores a refusal that arrives after the pause", async () => {
-            let refuse: (error: Error) => void = () => {};
-            FakeAudio.playResult = () =>
-                new Promise<void>((_, reject) => {
-                    refuse = reject;
-                });
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            act(() => {
-                result.current.toggle();
-            });
-
-            refuse(Object.assign(new Error("blocked"), { name: "NotAllowedError" }));
-            await flush();
-
-            expect(result.current.blocked).toBe(false);
-        });
-
-        it("plays again on the click after, once the pause has been made", async () => {
-            writeSound("effects");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            act(() => {
-                result.current.toggle();
-            });
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            act(() => {
-                result.current.toggle();
-            });
-
-            expect(FakeAudio.instances).toHaveLength(2);
-        });
-
-        it("starts a click again once a refused play has settled", async () => {
-            FakeAudio.playResult = () =>
-                Promise.reject(Object.assign(new Error("blocked"), { name: "NotAllowedError" }));
-            writeSound("effects-and-music");
-            const { result } = renderHook(() => useSoundtrack("/track.mp3", true));
-            await flush();
-            expect(result.current.blocked).toBe(true);
-
-            act(() => {
-                result.current.toggle();
-            });
-            await flush();
-
-            expect(FakeAudio.instances).toHaveLength(2);
-            expect(result.current.blocked).toBe(true);
         });
     });
 });

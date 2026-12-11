@@ -1,99 +1,144 @@
 import type { AudioEngine } from "./audio-engine";
-import { ECHO_FEEDBACK, ECHO_TONE_FREQUENCY, ECHO_WET_LEVEL, MAX_ECHO_DELAY } from "./rain-notes";
-import type { RainNote } from "./rain-notes";
+import type { RainDrop } from "./rain-drops";
 
-const ATTACK = 0.008;
-const DECAY_TIME_CONSTANT = 0.25;
-const SHIMMER_LEVEL = 0.35;
 const SILENT = 0.0001;
-const DELAY_GLIDE_TIME_CONSTANT = 0.08;
-const FADE_OUT_TIME_CONSTANT = 0.05;
-const RELEASE_AFTER_MS = 1000;
+const FADE_IN_SECONDS = 1.5;
+const FADE_OUT_TIME_CONSTANT = 0.15;
+const GLIDE_TIME_CONSTANT = 0.3;
+const RELEASE_AFTER_MS = 1200;
+const DROP_ATTACK = 0.001;
+const DROP_TAIL = 0.02;
+const HISS_HIGHPASS = 500;
+const RUMBLE_LOWPASS = 350;
+const RUMBLE_LOOP_START = 1;
+const RUMBLE_LOOP_END = 3.7;
+const WOBBLE_FREQUENCY = 0.13;
+const WOBBLE_DEPTH = 0.04;
+
+const hissLowpass = (intensity: number) => 2500 + 5000 * intensity;
+const hissGain = (intensity: number) => 0.12 + 0.33 * intensity;
+const rumbleGain = (intensity: number) => 0.15 + 0.35 * intensity;
 
 export interface RainSoundChain {
-    /** Plays one note: a soft bell, panned, into the chain. */
-    play: (note: RainNote) => void;
-    /** Glides the echo to a new delay, in seconds, without a click or a restart. */
-    setEchoDelay: (seconds: number) => void;
-    /** Fades the notes and their echo out together, then disconnects every node so the echo can never keep ringing. */
+    /** Plays one drop: a burst of noise through a band, panned, into the bed's output. */
+    play: (drop: RainDrop) => void;
+    /** Glides the bed to how hard it rains now (0.2..1), without a click, a gap or a restart. */
+    setIntensity: (intensity: number) => void;
+    /** Fades everything out, then stops and disconnects every node so nothing keeps playing. */
     stop: () => void;
 }
 
 /**
- * What the Rain Sound is made of, on the shared engine: notes go to the `voices` bus, which is heard dry and also
- * through an echo (a feedback delay with a lowpass in its loop). Both reach the page through one `out` gain, so a fade
- * on it takes the dry notes and the echo's tail away together.
+ * What the Rain Sound is made of, on the shared engine: a bed (a looping hiss and a looping rumble, both pink noise,
+ * with a slow wobble on the hiss) and the drops, which go through the bed's output gain, so one fade takes both away.
  */
-export const createRainSoundChain = (engine: AudioEngine, echoDelay: number): RainSoundChain => {
+export const createRainSoundChain = (engine: AudioEngine, noise: AudioBuffer, intensity: number): RainSoundChain => {
     const { context } = engine;
-    const voices = context.createGain();
+    const now = context.currentTime;
     const out = context.createGain();
-    const delay = context.createDelay(MAX_ECHO_DELAY);
-    const tone = context.createBiquadFilter();
-    const feedback = context.createGain();
-    const wet = context.createGain();
+    const drops = context.createGain();
+    const hiss = context.createBufferSource();
+    const hissHigh = context.createBiquadFilter();
+    const hissLow = context.createBiquadFilter();
+    const hissLevel = context.createGain();
+    const rumble = context.createBufferSource();
+    const rumbleLow = context.createBiquadFilter();
+    const rumbleLevel = context.createGain();
+    const wobble = context.createOscillator();
+    const wobbleDepth = context.createGain();
+    const nodes = [out, drops, hiss, hissHigh, hissLow, hissLevel, rumble, rumbleLow, rumbleLevel, wobble, wobbleDepth];
 
-    delay.delayTime.value = echoDelay;
-    tone.type = "lowpass";
-    tone.frequency.value = ECHO_TONE_FREQUENCY;
-    feedback.gain.value = ECHO_FEEDBACK;
-    wet.gain.value = ECHO_WET_LEVEL;
-    voices.connect(out);
-    voices.connect(delay);
-    delay.connect(tone);
-    tone.connect(feedback);
-    feedback.connect(delay);
-    tone.connect(wet);
-    wet.connect(out);
+    out.gain.setValueAtTime(SILENT, now);
+    out.gain.linearRampToValueAtTime(1, now + FADE_IN_SECONDS);
     out.connect(engine.output);
+    drops.connect(out);
 
-    const play = (note: RainNote) => {
-        const body = context.createOscillator();
-        const shimmer = context.createOscillator();
-        const shimmerGain = context.createGain();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    hissHigh.type = "highpass";
+    hissHigh.frequency.value = HISS_HIGHPASS;
+    hissLow.type = "lowpass";
+    hissLow.frequency.value = hissLowpass(intensity);
+    hissLevel.gain.value = hissGain(intensity);
+    hiss.connect(hissHigh);
+    hissHigh.connect(hissLow);
+    hissLow.connect(hissLevel);
+    hissLevel.connect(out);
+
+    rumble.buffer = noise;
+    rumble.loop = true;
+    rumble.loopStart = RUMBLE_LOOP_START;
+    rumble.loopEnd = RUMBLE_LOOP_END;
+    rumbleLow.type = "lowpass";
+    rumbleLow.frequency.value = RUMBLE_LOWPASS;
+    rumbleLevel.gain.value = rumbleGain(intensity);
+    rumble.connect(rumbleLow);
+    rumbleLow.connect(rumbleLevel);
+    rumbleLevel.connect(out);
+
+    wobble.frequency.value = WOBBLE_FREQUENCY;
+    wobbleDepth.gain.value = WOBBLE_DEPTH;
+    wobble.connect(wobbleDepth);
+    wobbleDepth.connect(hissLevel.gain);
+
+    hiss.start(now);
+    rumble.start(now, RUMBLE_LOOP_START);
+    wobble.start(now);
+
+    const play = (drop: RainDrop) => {
+        const source = context.createBufferSource();
+        const band = context.createBiquadFilter();
         const gain = context.createGain();
         const panner = context.createStereoPanner();
-        const end = note.time + note.duration;
 
-        body.type = "triangle";
-        body.frequency.setValueAtTime(note.frequency, note.time);
-        shimmer.type = "sine";
-        shimmer.frequency.setValueAtTime(note.frequency * 2, note.time);
-        shimmerGain.gain.value = SHIMMER_LEVEL;
-        panner.pan.value = note.pan;
-        gain.gain.setValueAtTime(SILENT, note.time);
-        gain.gain.linearRampToValueAtTime(note.gain, note.time + ATTACK);
-        gain.gain.setTargetAtTime(SILENT, note.time + ATTACK, DECAY_TIME_CONSTANT);
-        body.connect(gain);
-        shimmer.connect(shimmerGain);
-        shimmerGain.connect(gain);
+        source.buffer = noise;
+        band.type = "bandpass";
+        band.frequency.value = drop.frequency;
+        band.Q.value = drop.q;
+        panner.pan.value = drop.pan;
+        gain.gain.setValueAtTime(SILENT, drop.time);
+        gain.gain.linearRampToValueAtTime(drop.peak, drop.time + DROP_ATTACK);
+        gain.gain.exponentialRampToValueAtTime(SILENT, drop.time + drop.decay);
+        source.connect(band);
+        band.connect(gain);
         gain.connect(panner);
-        panner.connect(voices);
-        body.onended = () => {
+        panner.connect(drops);
+        source.onended = () => {
             panner.disconnect();
         };
-        body.start(note.time);
-        shimmer.start(note.time);
-        body.stop(end);
-        shimmer.stop(end);
+        source.start(drop.time, drop.offset, drop.decay + DROP_TAIL);
     };
 
-    const setEchoDelay = (seconds: number) => {
-        delay.delayTime.setTargetAtTime(seconds, context.currentTime, DELAY_GLIDE_TIME_CONSTANT);
+    const setIntensity = (value: number) => {
+        const at = context.currentTime;
+
+        hissLow.frequency.setTargetAtTime(hissLowpass(value), at, GLIDE_TIME_CONSTANT);
+        hissLevel.gain.setTargetAtTime(hissGain(value), at, GLIDE_TIME_CONSTANT);
+        rumbleLevel.gain.setTargetAtTime(rumbleGain(value), at, GLIDE_TIME_CONSTANT);
     };
 
     const stop = () => {
         try {
-            out.gain.setTargetAtTime(0, context.currentTime, FADE_OUT_TIME_CONSTANT);
-            feedback.gain.setTargetAtTime(0, context.currentTime, FADE_OUT_TIME_CONSTANT);
+            const at = context.currentTime;
+
+            out.gain.cancelScheduledValues(at);
+            out.gain.setValueAtTime(out.gain.value, at);
+            out.gain.setTargetAtTime(0, at, FADE_OUT_TIME_CONSTANT);
         } catch {
             // nothing to fade
         }
 
         setTimeout(() => {
-            [feedback, delay, tone, wet, voices, out].forEach((node) => node.disconnect());
+            [hiss, rumble, wobble].forEach((source) => {
+                try {
+                    source.stop();
+                } catch {
+                    // already stopped
+                }
+            });
+            nodes.forEach((node) => node.disconnect());
         }, RELEASE_AFTER_MS);
     };
 
-    return { play, setEchoDelay, stop };
+    return { play, setIntensity, stop };
 };

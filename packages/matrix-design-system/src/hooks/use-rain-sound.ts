@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { rainColumns } from "../sound/rain-notes";
+import { rainColumns } from "../sound/rain-drops";
 import { acquireRainSoundPlayer } from "../sound/rain-sound-player";
 import { reportRainFalling } from "../state/rain-sound/rain-sound-falling";
 

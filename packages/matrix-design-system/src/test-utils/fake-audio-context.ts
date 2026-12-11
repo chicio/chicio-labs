@@ -40,6 +40,33 @@ export class FakeDelay extends FakeAudioNode {
 export class FakeBiquadFilter extends FakeAudioNode {
     type = "lowpass";
     frequency = new FakeAudioParam();
+    Q = new FakeAudioParam();
+}
+
+export class FakeAudioBuffer {
+    private channels: Float32Array[];
+
+    constructor(
+        public numberOfChannels: number,
+        public length: number,
+        public sampleRate: number,
+    ) {
+        this.channels = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
+    }
+
+    getChannelData(channel: number) {
+        return this.channels[channel];
+    }
+}
+
+export class FakeBufferSource extends FakeAudioNode {
+    buffer: FakeAudioBuffer | null = null;
+    loop = false;
+    loopStart = 0;
+    loopEnd = 0;
+    onended: (() => void) | null = null;
+    start = vi.fn();
+    stop = vi.fn();
 }
 
 export class FakePanner extends FakeAudioNode {
@@ -74,6 +101,9 @@ export class FakeAudioContext {
     panners: FakePanner[] = [];
     delays: FakeDelay[] = [];
     filters: FakeBiquadFilter[] = [];
+    sources: FakeBufferSource[] = [];
+    buffers: FakeAudioBuffer[] = [];
+    sampleRate = 8000;
     private stateListeners: Array<() => void> = [];
     addEventListener = vi.fn((type: string, listener: () => void) => {
         if (type === "statechange") {
@@ -130,6 +160,20 @@ export class FakeAudioContext {
         this.filters.push(filter);
 
         return filter;
+    }
+
+    createBuffer(numberOfChannels: number, length: number, sampleRate: number) {
+        const buffer = new FakeAudioBuffer(numberOfChannels, length, sampleRate);
+        this.buffers.push(buffer);
+
+        return buffer;
+    }
+
+    createBufferSource() {
+        const source = new FakeBufferSource();
+        this.sources.push(source);
+
+        return source;
     }
 
     createStereoPanner() {

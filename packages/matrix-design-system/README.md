@@ -202,27 +202,22 @@ custom properties, and the two global preferences (motion, glassmorphism variant
 ## Sound
 
 The design system plays its own sound, and a host never opens an audio context of its own. Every sound goes through
-the **Sound Preference** (`useSoundStore`, `writeSound`): `"off"`, `"effects"` (short sounds) or
-`"effects-and-music"` (adds continuous sound), which is effects and music until the visitor chooses. Browsers still
-keep a page silent until the visitor's first click or keypress; nothing here works around that.
+the **Sound Preference** (`useSoundStore`, `writeSound`): a single `"on"` or `"off"`, which is on until the visitor
+chooses, and off means silence everywhere. Browsers still keep a page silent until the visitor's first click or
+keypress; nothing here works around that.
 
 - `playTerminalSound("boot" | "key" | "enter")` plays one of the Terminal's synthesized sounds (no audio files).
   Silent at `"off"` and in a browser without Web Audio; it never throws.
-- The **Rain Sound** is generated beside `MatrixRain` from the rain's speed, Density and Columns, and is shared by
-  every `MatrixRain` on the page. Unless a page requests it (below), it plays only while its own switch is on
-  (`useRainSoundStore`, `writeRainSound`; off until the visitor turns it on, stored apart from the Matrix Rain
-  settings), the Sound Preference is effects and music, the tab is visible and some rain is falling. A host that owns
-  the page's sound for a while (a video clip, say) calls `requestRainSoundSilence()` and calls the function it returns
-  to give it back. Its voice is a soft bell (a triangle with a sine an octave above it) through an echo three Steps
-  long, so the rain's speed sets the rhythm of the echoes.
-- A page whose mood is the Rain Sound (the 404) calls `useRainSoundRequest()` to play it for as long as it is mounted,
-  without the switch, and gets `{ playing, blocked, falling, pressed, toggle }` back. It starts on its own only at
-  effects and music; `toggle` is the visitor's explicit Play (any level, never writes the Sound Preference or the
-  switch) or Pause (silent for this page view, even with the switch on); `blocked` says the browser has not let audio
-  start yet; "off" ends an explicit Play.
-- `useSoundtrack(src, active)` plays one looping track at effects and music and returns `{ playing, blocked, toggle }`:
-  `blocked` says the browser refused to autoplay, and `toggle` is the visitor's explicit play or pause, which plays at
-  any level and never writes the Sound Preference.
+- The **Rain Sound** is the sound of rain, synthesized at run time from the rain's speed, Density and Columns (no audio
+  files), and is shared by every `MatrixRain` on the page. It plays wherever the rain falls, with no switch and nothing
+  to request: while the Sound Preference is on, the tab is visible and some rain is falling. A host that owns the
+  page's sound for a while (a video clip, say) calls `requestRainSoundSilence()` and calls the function it returns to
+  give it back. It is a bed of filtered noise (the hiss and the rumble of the rain) plus single drops, each with its own
+  band, loudness and side; how hard it rains follows the speed and Density, and a change of the rain settings changes
+  the rain live, without a restart.
+- `useSoundtrack(src, active)` plays one looping track while `active` is true and the Sound Preference is on, and
+  never at `"off"`. It fades in, pauses in a hidden tab and releases the track when it ends. It has no Play or Pause of
+  its own.
 
 ## License
 

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import type { FakeGain } from "../test-utils/fake-audio-context";
 import { writeSound } from "../state/sound/sound";
-import type { SoundLevel } from "../state/sound/sound";
 import { getAudioEngine, resetAudioEngine } from "./audio-engine";
 import { playTerminalSound } from "./terminal-sounds";
 import type { TerminalSound } from "./terminal-sounds";
@@ -33,8 +32,8 @@ describe("playTerminalSound", () => {
             expect(FakeAudioContext.instances).toHaveLength(0);
         });
 
-        it.each<SoundLevel>(["effects", "effects-and-music"])("plays at %s", (level) => {
-            writeSound(level);
+        it("plays at on", () => {
+            writeSound("on");
 
             playTerminalSound("key");
 

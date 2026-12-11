@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import { resetAudioEngine } from "../sound/audio-engine";
 import { isRainFalling, readFallingRain, subscribeRainFalling } from "../state/rain-sound/rain-sound-falling";
-import { writeRainSound } from "../state/rain-sound/rain-sound";
+import { writeSound } from "../state/sound/sound";
 import { useRainSound } from "./use-rain-sound";
 
 const options: Parameters<typeof useRainSound>[0] = {
@@ -87,7 +87,6 @@ describe("useRainSound", () => {
         });
 
         it("keeps the Rain Sound playing through a settings change, with the new speed", () => {
-            writeRainSound(true);
             const { rerender } = renderHook((props) => useRainSound(props), { initialProps: options });
             vi.advanceTimersByTime(400);
             const context = FakeAudioContext.instances[0];
@@ -154,7 +153,6 @@ describe("useRainSound", () => {
 
     describe("holding the player", () => {
         it("holds the Rain Sound player for as long as it is mounted", () => {
-            writeRainSound(true);
             const { unmount } = renderHook(() => useRainSound(options));
             vi.advanceTimersByTime(400);
             expect(FakeAudioContext.instances).toHaveLength(1);
@@ -167,7 +165,8 @@ describe("useRainSound", () => {
             expect(FakeAudioContext.instances[0].oscillators).toHaveLength(created);
         });
 
-        it("plays nothing, and opens no audio context, while the switch is off", () => {
+        it("plays nothing, and opens no audio context, while the Sound Preference is off", () => {
+            writeSound("off");
             renderHook(() => useRainSound(options));
             vi.advanceTimersByTime(2000);
 

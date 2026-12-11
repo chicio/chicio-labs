@@ -103,8 +103,6 @@ export * from "./hooks/use-lock-body-scroll";
 export * from "./hooks/use-matrix-settings-store";
 export * from "./hooks/use-motion-store";
 export * from "./hooks/use-os-modifier-key";
-export * from "./hooks/use-rain-sound-request";
-export * from "./hooks/use-rain-sound-store";
 export * from "./hooks/use-reading-progress";
 export * from "./hooks/use-reduced-motions";
 export * from "./hooks/use-scroll-direction";
@@ -122,7 +120,6 @@ export * from "./state/matrix-rain/matrix-settings";
 export * from "./state/matrix-rain-pause/matrix-rain-pause";
 export * from "./state/matrix-rain-pause/use-matrix-rain-pause-store";
 export * from "./state/motion/motion";
-export * from "./state/rain-sound/rain-sound";
 export * from "./state/rain-sound/rain-sound-silence";
 export * from "./state/sound/sound";
 
