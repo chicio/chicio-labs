@@ -22,6 +22,36 @@ const watchDrops = async (page: Page) => {
     });
 };
 
+const contextCount = (page: Page) =>
+    page.evaluate(() => (window as unknown as { audioContexts: number }).audioContexts);
+
+/** Counts every audio context the page tries to create, whether or not the browser lets it run. */
+const watchContexts = async (page: Page) => {
+    await page.addInitScript(() => {
+        const scoped = window as unknown as {
+            audioContexts: number;
+            AudioContext: typeof AudioContext;
+            webkitAudioContext?: typeof AudioContext;
+        };
+        const Original = scoped.AudioContext;
+
+        scoped.audioContexts = 0;
+
+        class Counted extends Original {
+            constructor(...args: ConstructorParameters<typeof AudioContext>) {
+                scoped.audioContexts += 1;
+                super(...args);
+            }
+        }
+
+        scoped.AudioContext = Counted;
+
+        if (scoped.webkitAudioContext !== undefined) {
+            scoped.webkitAudioContext = Counted;
+        }
+    });
+};
+
 const chooseSound = (page: Page, value: "on" | "off") =>
     page.addInitScript((choice) => {
         localStorage.setItem("fabrizioduroni_sound", choice);
@@ -33,6 +63,7 @@ test.describe("Rain Sound", () => {
             localStorage.setItem("fabrizioduroni_cookieConsent", "accepted");
         });
         await watchDrops(page);
+        await watchContexts(page);
     });
 
     test("rains drops on a page with falling rain once the visitor has clicked, with nothing chosen", async ({
@@ -41,6 +72,26 @@ test.describe("Rain Sound", () => {
         await page.goto("/blog");
         await page.mouse.click(10, 10);
 
+        await expect.poll(() => dropCount(page), { timeout: 10000 }).toBeGreaterThan(5);
+    });
+
+    test("makes no audio context, and logs no autoplay warning, before the visitor's first gesture", async ({
+        page,
+    }) => {
+        const messages: string[] = [];
+        page.on("console", (message) => messages.push(message.text()));
+
+        await page.goto("/blog");
+        await expect(page.locator("canvas").first()).toBeAttached();
+        await page.waitForTimeout(1500);
+
+        expect(await contextCount(page)).toBe(0);
+        expect(await dropCount(page)).toBe(0);
+        expect(messages.filter((text) => text.includes("AudioContext was not allowed to start"))).toEqual([]);
+
+        await page.mouse.click(10, 10);
+
+        await expect.poll(() => contextCount(page)).toBe(1);
         await expect.poll(() => dropCount(page), { timeout: 10000 }).toBeGreaterThan(5);
     });
 
