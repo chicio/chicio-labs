@@ -1,6 +1,6 @@
 ---
 name: feature-matrix-sound-ds
-description: Matrix sound in the design system after follow-up 2: synthesized rain Rain Sound, on/off Sound Preference; test/mutation gotchas
+description: Matrix sound in the design system through follow-up 4: Rain Sound = film room + boom + chirps (F3), host-supplied files; test/mutation/loudness gotchas
 metadata:
   type: project
 ---
@@ -25,3 +25,17 @@ inside the gesture and builds noise + chain in a `setTimeout(0)` task, cancelled
 `test-utils/user-activation.ts` (`stubUserActivation`). The audio engine no longer exports `isAudioRunning`/`subscribeAudioRunning`.
 Baseline in Playwright Chromium logged 3 "AudioContext was not allowed to start" warnings on /blog; now 0 and 0 contexts before a click.
 `npm run test:mutation -- <path>:<start>-<end>` uses a HYPHEN range; a colon range reports "skipped".
+
+**Follow-up 4 (2026-12-11): the Rain Sound is F3** (room slices + opening boom + code chirps; the synthesized rain, `rain-drops`,
+`rain-noise` and the bed are gone). Files: `rain-intensity.ts` (kept maths: sanitize/intensity/columns/spread), `rain-chirps.ts`
+(packet generator), `rain-room.ts` (slicer, equal-power curves, tone/level), `rain-sound-clips.ts` (fetch+decode once per URL, never
+rejects, `claimRainSoundBoom` = once per page load), `rain-sound-chain.ts` (out, room tone/level, chirp bus with echo),
+`state/rain-sound/rain-sound-files.ts` (`configureRainSoundFiles`, the one public export; the Website binds it in
+`design-system-next/rain-sound-files`, rendered in the root layout). The player makes generators per session (a shared slicer would
+make a restart wait for the old schedule); the room waits for the boom's outcome (up to the 3 s deadline) before choosing its start.
+**Loudness** (real chain, OfflineAudioContext, Chromium = WebKit, master 0.8, mono downmix): Classic -32.6 dBFS, Overload -30.2
+(page said -28.9/-27.0: the released room file is ~3.5 dB quieter than the page's bed x8), chirps alone -55.6/-49.4, boom peak -10.5.
+Fake context: `FakeAudioContext.decode` (static) + `decodeAudioData`, `createDelay`, `setValueCurveAtTime`, `playbackRate`, `duration`.
+Player tests: `serve({room, boom})` stubs fetch, `advanceAsync` flushes microtasks with fake timers. e2e counts chirps by wrapping
+`OscillatorNode.prototype.start`, serves silent in-memory WAVs at page level; `readWithoutGesture` is CDP = Chromium-only (WebKit
+project fails that one test); the suite's pageerror `...waiting` is Serwist with workers blocked, not the sound.

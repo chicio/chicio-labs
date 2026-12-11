@@ -15,3 +15,7 @@ e2e opens the panel by dispatching `matrix-rain-panel-open`. Audio files are abo
 still runs: `e2e/rain-sound.spec.ts` counts drops by wrapping `AudioBufferSourceNode.prototype.start` (3-arg calls) in an init
 script; it works in Chromium and WebKit after one click. Seed `fabrizioduroni_cookieConsent` with `addInitScript`. A throwaway
 Playwright config must sit inside `apps/website/` (delete it after); run it against `next start -p <free port>` with dummy env.
+
+**Follow-up 4:** the root layout renders `RainSoundFiles` (design-system-next binding, void store with an effect calling
+`configureRainSoundFiles` for `/media/audio/rain-sound-room.mp3` and `-boom.mp3`; Fabrizio commits the files). `rain-sound.spec.ts` now
+counts chirps (oscillator starts), serves silent WAVs for the two URLs at page level to see the boom once and the room slices.
