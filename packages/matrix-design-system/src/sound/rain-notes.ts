@@ -104,7 +104,7 @@ export const createRainNoteGenerator = (random: () => number) => {
             const minStepsBetweenNotes = Math.max(1, Math.ceil(stepRate / MAX_NOTES_PER_SECOND - CAP_TOLERANCE));
             let step = Math.max(nextStep ?? from, from);
 
-            if (nextStep !== null && step > nextStep) {
+            if (nextStep !== null) {
                 stepsSinceNote += Math.floor((step - nextStep) * stepRate);
             }
 

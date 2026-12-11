@@ -188,6 +188,17 @@ describe("rain notes", () => {
             expect(afterGap[0].time).toBeCloseTo(10, 6);
         });
 
+        it("counts the silence between two windows in Steps: less than a Step is not enough, a Step more is", () => {
+            const eager = { stepRate: 12, density: 0, columns: 60 };
+            const tooSoon = createRainNoteGenerator(createSeededRandom(1));
+            const lateEnough = createRainNoteGenerator(createSeededRandom(1));
+
+            expect(tooSoon.notesBetween(eager, 0, 0.05)).toHaveLength(1);
+            expect(tooSoon.notesBetween(eager, 0.1, 0.105)).toEqual([]);
+            expect(lateEnough.notesBetween(eager, 0, 0.05)).toHaveLength(1);
+            expect(lateEnough.notesBetween(eager, 0.17, 0.175)).toHaveLength(1);
+        });
+
         it("starts notes at the rain's own tempo: only on Steps", () => {
             const notes = rainSeconds({ ...classic, density: 0.5 }, 2, 10);
 
