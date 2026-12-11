@@ -12,9 +12,11 @@ import { ROOT_PATH, resolveRouteForPopstate } from "@/lib/terminal/terminal-path
 import { toScreenLines } from "@/lib/terminal/terminal-screen-lines";
 import type { TerminalScrollbackEntry } from "@/lib/terminal/terminal-screen-lines";
 import { triggerEasterEgg } from "@/lib/easter-eggs/trigger-easter-egg";
+import { terminalSoundForKey } from "@/lib/sound/terminal-key-sound";
 import { trackWith } from "@/lib/tracking/tracking";
 import { tracking } from "@/types/configuration/tracking";
 import type { ComponentStore } from "matrix-component-store";
+import { playTerminalSound } from "matrix-design-system";
 import type { TerminalContentBlockData, TerminalDirNode, TerminalRenderContentIntent } from "@/types/terminal/terminal";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, KeyboardEvent, useCallback, useEffect, useState } from "react";
@@ -106,6 +108,7 @@ export const useTerminalStore = (): ComponentStore<TerminalState, TerminalEffect
             setTriggerEl(document.activeElement instanceof HTMLElement ? document.activeElement : null);
             setOpen(true);
             setAnnouncement("terminal opened");
+            playTerminalSound("boot");
         };
 
         window.addEventListener(terminalOverlayOpenEvent, handleOpenEvent);
@@ -329,10 +332,18 @@ export const useTerminalStore = (): ComponentStore<TerminalState, TerminalEffect
 
     const handleKeyDown = useCallback(
         (e: KeyboardEvent<HTMLInputElement>) => {
+            const sound = terminalSoundForKey(e);
+
+            if (sound !== null) {
+                playTerminalSound(sound);
+            }
+
             if (e.key === "Tab") {
                 e.preventDefault();
 
                 if (completions.length === 1) {
+                    playTerminalSound("key");
+
                     const completed = applyCompletion(input, completions[0]);
                     setInput(completed);
                     setCompletions(root ? completeInput(completed, cwd, root) : []);

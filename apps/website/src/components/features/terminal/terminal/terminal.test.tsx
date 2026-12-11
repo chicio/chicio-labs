@@ -6,9 +6,10 @@ import { terminalOverlayOpenEvent } from "@/lib/terminal/terminal-events";
 import { registerAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
 import { Terminal } from "./terminal";
 
-const { mockRouterPush, mockRouterReplace } = vi.hoisted(() => ({
+const { mockRouterPush, mockRouterReplace, mockPlayTerminalSound } = vi.hoisted(() => ({
     mockRouterPush: vi.fn(),
     mockRouterReplace: vi.fn(),
+    mockPlayTerminalSound: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => makeNextNavigationMock({ push: mockRouterPush, replace: mockRouterReplace })());
@@ -17,6 +18,7 @@ vi.mock("next/image", () => nextImageMock());
 vi.mock("matrix-design-system", async (importOriginal) => ({
     ...(await importOriginal<typeof import("matrix-design-system")>()),
     ...motionDivMock(),
+    playTerminalSound: mockPlayTerminalSound,
 }));
 vi.mock("framer-motion", () => ({
     AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
@@ -90,6 +92,7 @@ describe("Terminal", () => {
         Element.prototype.scrollIntoView = vi.fn();
         mockRouterPush.mockClear();
         mockRouterReplace.mockClear();
+        mockPlayTerminalSound.mockClear();
         searchResultsMock.mockClear();
         searchGetDocMock.mockClear();
         registerAppRootElement(null);
@@ -301,6 +304,92 @@ describe("Terminal", () => {
             await user.type(screen.getByPlaceholderText("follow the white rabbit_"), "search react{Enter}");
 
             await waitFor(() => expect(screen.getByText("> Hello World")).toBeInTheDocument());
+        });
+    });
+
+    describe("sound", () => {
+        const input = () => screen.getByPlaceholderText("follow the white rabbit_");
+
+        it("plays the boot sound each time the overlay opens", async () => {
+            render(<Terminal />);
+
+            await openOverlay();
+            expect(mockPlayTerminalSound).toHaveBeenCalledTimes(1);
+            expect(mockPlayTerminalSound).toHaveBeenLastCalledWith("boot");
+
+            const user = userEvent.setup();
+            await user.keyboard("{Escape}");
+            mockPlayTerminalSound.mockClear();
+
+            await openOverlay();
+            expect(mockPlayTerminalSound).toHaveBeenCalledExactlyOnceWith("boot");
+        });
+
+        it("clicks for every printable character", async () => {
+            const user = userEvent.setup();
+            render(<Terminal />);
+            await openOverlay();
+            mockPlayTerminalSound.mockClear();
+
+            await user.type(input(), "ls -a");
+
+            expect(mockPlayTerminalSound).toHaveBeenCalledTimes(5);
+            expect(mockPlayTerminalSound.mock.calls.every(([sound]) => sound === "key")).toBe(true);
+        });
+
+        it("clicks for Backspace", async () => {
+            const user = userEvent.setup();
+            render(<Terminal />);
+            await openOverlay();
+            await user.type(input(), "x");
+            mockPlayTerminalSound.mockClear();
+
+            await user.keyboard("{Backspace}");
+
+            expect(mockPlayTerminalSound).toHaveBeenCalledExactlyOnceWith("key");
+        });
+
+        it("gives the Enter sound for Enter, even on an empty prompt", async () => {
+            const user = userEvent.setup();
+            render(<Terminal />);
+            await openOverlay();
+            mockPlayTerminalSound.mockClear();
+
+            await user.keyboard("{Enter}");
+
+            expect(mockPlayTerminalSound).toHaveBeenCalledExactlyOnceWith("enter");
+        });
+
+        it("stays silent for the arrow keys, modifier-only keys and Escape", async () => {
+            const user = userEvent.setup();
+            render(<Terminal />);
+            await openOverlay();
+            mockPlayTerminalSound.mockClear();
+
+            await user.keyboard("{ArrowUp}{ArrowDown}{ArrowLeft}{ArrowRight}{Shift}{Control}{Alt}{Meta}");
+            await user.keyboard("{Escape}");
+
+            expect(mockPlayTerminalSound).not.toHaveBeenCalled();
+        });
+
+        it("clicks once for a Tab that completes the input, and not for a Tab that completes nothing", async () => {
+            const user = userEvent.setup();
+            render(<Terminal />);
+            await openOverlay();
+            await flushMicrotasks();
+
+            await user.type(input(), "zzz");
+            mockPlayTerminalSound.mockClear();
+            await user.keyboard("{Tab}");
+            expect(mockPlayTerminalSound).not.toHaveBeenCalled();
+
+            await user.clear(input());
+            await user.type(input(), "hel");
+            mockPlayTerminalSound.mockClear();
+            await user.keyboard("{Tab}");
+
+            expect(input()).toHaveValue("help ");
+            expect(mockPlayTerminalSound).toHaveBeenCalledExactlyOnceWith("key");
         });
     });
 
