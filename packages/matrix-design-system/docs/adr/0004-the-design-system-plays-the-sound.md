@@ -17,5 +17,5 @@ Website's Terminal does.
 ## Consequences
 
 - A UI library now makes sound. Every sound goes through the Sound Preference, and the Rain Sound also waits for the
-  visitor to switch it on.
+  visitor to switch it on, unless a page asks for it while it is mounted (the Website's 404 does).
 - The engine and the Rain Sound are public exports: a minor release of `matrix-design-system`.
