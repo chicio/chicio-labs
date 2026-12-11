@@ -193,6 +193,12 @@ describe("rain room", () => {
             expect(createRoomSlicer(createSeededRandom(12)).slicesBetween(duration, 0, 5)).toEqual([]);
         });
 
+        it("ends at the end of the window, which is not part of it", () => {
+            const slices = createRoomSlicer(() => 0).slicesBetween(FILE_SECONDS, 0, 4.5);
+
+            expect(slices.map((slice) => slice.time)).toEqual([0]);
+        });
+
         it("slices a file just long enough", () => {
             expect(createRoomSlicer(createSeededRandom(13)).slicesBetween(MIN_ROOM_SECONDS, 0, 1)).toHaveLength(1);
         });

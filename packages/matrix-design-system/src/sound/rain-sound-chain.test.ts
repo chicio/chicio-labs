@@ -271,15 +271,19 @@ describe("createRainSoundChain", () => {
             const everything = [...context.gains.slice(1), ...context.filters, ...context.delays, ...context.panners];
             const sources = [...context.sources, ...context.oscillators];
             [...everything, ...sources].forEach((node) => expect(node.disconnect).not.toHaveBeenCalled());
-            sources.forEach((node) => expect(node.stop.mock.calls.length).toBeLessThanOrEqual(1));
-            const stopsBefore = sources.map((node) => node.stop.mock.calls.length);
+            const [slicePlayed, boomPlayed] = context.sources;
+            expect(slicePlayed.stop).toHaveBeenCalledTimes(1);
+            expect(boomPlayed.stop).not.toHaveBeenCalled();
+            context.oscillators.forEach((node) => expect(node.stop).toHaveBeenCalledTimes(1));
 
             vi.advanceTimersByTime(1199);
-            sources.forEach((node, index) => expect(node.stop).toHaveBeenCalledTimes(stopsBefore[index]));
+            expect(slicePlayed.stop).toHaveBeenCalledTimes(1);
+            expect(boomPlayed.stop).not.toHaveBeenCalled();
 
             vi.advanceTimersByTime(1);
-            context.sources.forEach((node) => expect(node.stop.mock.calls.length).toBeGreaterThanOrEqual(1));
-            context.oscillators.forEach((node) => expect(node.stop.mock.calls.length).toBeGreaterThanOrEqual(2));
+            expect(slicePlayed.stop).toHaveBeenCalledTimes(2);
+            expect(boomPlayed.stop).toHaveBeenCalledTimes(1);
+            context.oscillators.forEach((node) => expect(node.stop).toHaveBeenCalledTimes(2));
             [...everything, ...sources].forEach((node) => expect(node.disconnect).toHaveBeenCalled());
         });
 
@@ -295,6 +299,17 @@ describe("createRainSoundChain", () => {
 
             expect(source.disconnect).not.toHaveBeenCalled();
             expect(source.stop).toHaveBeenCalledTimes(1);
+        });
+
+        it("lets go of a panner only once: not again when it stops after the packet ended", () => {
+            const { chain } = build(0.5);
+            chain.playPacket(packet);
+            context.oscillators.forEach((oscillator) => oscillator.onended?.());
+
+            chain.stop();
+            vi.advanceTimersByTime(1200);
+
+            expect(context.panners[0].disconnect).toHaveBeenCalledTimes(1);
         });
 
         it("still disconnects everything when a node refuses to stop or the fade cannot be scheduled", () => {

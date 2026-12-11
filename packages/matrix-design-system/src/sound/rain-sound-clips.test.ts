@@ -123,6 +123,14 @@ describe("rain sound clips", () => {
             expect(claimRainSoundBoom()).toBe(false);
         });
 
+        it("is true for the first one in a page that has just loaded", async () => {
+            vi.resetModules();
+            const fresh = await import("./rain-sound-clips");
+
+            expect(fresh.claimRainSoundBoom()).toBe(true);
+            expect(fresh.claimRainSoundBoom()).toBe(false);
+        });
+
         it("is true again after the clips are reset", () => {
             claimRainSoundBoom();
 

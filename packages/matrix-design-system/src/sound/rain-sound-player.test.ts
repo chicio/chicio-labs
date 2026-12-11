@@ -789,6 +789,20 @@ describe("acquireRainSoundPlayer", () => {
             expect(startOf(sliceSources()[0])).toBeCloseTo(3.25, 10);
         });
 
+        it("leaves no timer behind once the boom has been decoded in time: only the tick is left", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            hold();
+            fall();
+            expect(vi.getTimerCount()).toBe(2);
+
+            await vi.advanceTimersByTimeAsync(0);
+            await vi.advanceTimersByTimeAsync(0);
+            await vi.advanceTimersByTimeAsync(0);
+
+            expect(boomSources()).toHaveLength(1);
+            expect(vi.getTimerCount()).toBe(1);
+        });
+
         it("plays the boom at unity gain, straight into the output", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
             hold();
