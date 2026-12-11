@@ -1106,7 +1106,7 @@ describe("SimulationScreens", () => {
                 within(location())
                     .getAllByRole("button")
                     .map((button) => button.textContent),
-            ).toEqual(["‹ Back", "Sound: music"]);
+            ).toEqual(["‹ Back", "Sound: on"]);
         });
 
         it("has a Back button on every screen but the Main menu, that goes back one screen", async () => {
@@ -1309,56 +1309,50 @@ describe("SimulationScreens", () => {
             ).toBe("#8a6410");
         });
 
-        it("writes the Sound Preference from the Sound and Music switches", async () => {
+        it("writes the Sound Preference from the one Sound switch, and has no Music switch", async () => {
             writeSound("off");
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Config" }));
             const sound = screen.getByRole("switch", { name: "Sound" });
-            const music = screen.getByRole("switch", { name: "Music" });
 
+            expect(screen.queryByRole("switch", { name: "Music" })).toBeNull();
             expect(sound).not.toBeChecked();
-            expect(music).not.toBeChecked();
 
             await user.click(sound);
-            expect(readSound()).toBe("effects");
+            expect(readSound()).toBe("on");
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("on");
             expect(sound).toBeChecked();
-
-            await user.click(music);
-            expect(readSound()).toBe("effects-and-music");
-            expect(music).toBeChecked();
-
-            await user.click(music);
-            expect(readSound()).toBe("effects");
 
             await user.click(sound);
             expect(readSound()).toBe("off");
             expect(localStorage.getItem("fabrizioduroni_sound")).toBe("off");
+            expect(sound).not.toBeChecked();
         });
     });
 
     describe("Speaker control", () => {
-        it("cycles the Sound Preference off, effects, music and back", async () => {
+        it("toggles the Sound Preference on and off", async () => {
             writeSound("off");
             const { user } = renderScreens();
             const speaker = () => screen.getByRole("button", { name: /^Sound: .* Change sound$/ });
 
             expect(speaker()).toHaveTextContent("Sound: off");
             await user.click(speaker());
-            expect(speaker()).toHaveTextContent("Sound: effects");
-            expect(readSound()).toBe("effects");
-            await user.click(speaker());
-            expect(speaker()).toHaveTextContent("Sound: music");
+            expect(speaker()).toHaveTextContent("Sound: on");
+            expect(readSound()).toBe("on");
             await user.click(speaker());
             expect(speaker()).toHaveTextContent("Sound: off");
+            expect(readSound()).toBe("off");
         });
 
         it("follows a Sound Preference changed elsewhere", () => {
+            writeSound("off");
             renderScreens();
 
-            act(() => writeSound("effects-and-music"));
+            act(() => writeSound("on"));
 
-            expect(screen.getByRole("button", { name: /Change sound/ })).toHaveTextContent("Sound: music");
+            expect(screen.getByRole("button", { name: /Change sound/ })).toHaveTextContent("Sound: on");
         });
     });
 
@@ -1376,17 +1370,18 @@ describe("SimulationScreens", () => {
             expect(lastEnabled()).toBe(false);
         });
 
-        it.each(["effects", "effects-and-music"] as const)("turns them on at %s", (level) => {
-            writeSound(level);
+        it("turns them on at on", () => {
+            writeSound("on");
             renderScreens();
 
             expect(lastEnabled()).toBe(true);
         });
 
         it("follows a Sound Preference changed while it is open", () => {
+            writeSound("off");
             renderScreens();
 
-            act(() => writeSound("effects"));
+            act(() => writeSound("on"));
             expect(lastEnabled()).toBe(true);
 
             act(() => writeSound("off"));

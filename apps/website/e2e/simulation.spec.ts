@@ -15,7 +15,7 @@ const simulation = (page: Page) => page.getByRole("dialog", { name: "Final Fanta
 
 const entryButton = (page: Page) => page.getByRole("button", { name: /load videogames simulation/ });
 
-const soundYes = (page: Page) => page.getByRole("button", { name: "Y, play sound and music" });
+const soundYes = (page: Page) => page.getByRole("button", { name: "Y, play sound" });
 
 const soundNo = (page: Page) => page.getByRole("button", { name: "n, stay silent" });
 
@@ -665,7 +665,7 @@ test.describe("Final Fantasy VII Simulation", () => {
         await page.keyboard.press("y");
 
         await expect(simulation(page)).toBeVisible();
-        await expect.poll(() => sound(page)).toBe("effects-and-music");
+        await expect.poll(() => sound(page)).toBe("on");
     });
 
     test("asks the sound question and opens the Main menu once it is answered", async ({ page }) => {

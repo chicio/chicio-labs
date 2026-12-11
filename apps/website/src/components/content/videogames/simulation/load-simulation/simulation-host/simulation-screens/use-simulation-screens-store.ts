@@ -9,7 +9,7 @@ import {
     type KeyboardEvent as ReactKeyboardEvent,
     type PointerEvent,
 } from "react";
-import { nextSoundLevel, useMotionStore, useSoundStore, writeSound, type SoundLevel } from "matrix-design-system";
+import { oppositeSound, useMotionStore, useSoundStore, writeSound } from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
 import { collectionStatsOf, type CollectionStats } from "@/lib/content/videogames/collection-stats";
 import { consoleCardsOf } from "@/lib/simulation/console-cards";
@@ -59,7 +59,6 @@ interface SimulationScreensState {
     game: SimulationGame | undefined;
     windowColor: WindowColorName;
     soundOn: boolean;
-    musicOn: boolean;
     soundLabel: string;
 }
 
@@ -76,15 +75,8 @@ interface SimulationScreensEffects {
     handleCancel: () => void;
     handleWindowColorChange: (value: string) => void;
     handleSoundChange: (checked: boolean) => void;
-    handleMusicChange: (checked: boolean) => void;
     handleSoundCycle: () => void;
 }
-
-const soundLabels: Record<SoundLevel, string> = {
-    off: "off",
-    effects: "effects",
-    "effects-and-music": "music",
-};
 
 const tabStops = '[role="option"][tabindex="0"], [role="radio"][tabindex="0"]';
 
@@ -111,7 +103,7 @@ export const useSimulationScreensStore = ({
     onLeave,
 }: SimulationScreensProps): ComponentStore<SimulationScreensState, SimulationScreensEffects> => {
     const motionEnabled = useMotionStore();
-    const soundLevel = useSoundStore();
+    const sound = useSoundStore();
     const windowColor = useSyncExternalStore(subscribeWindowColor, readWindowColor, getServerWindowColor);
     const [navigation, dispatch] = useReducer(navigationReducer, entry, initialNavigationState);
     const [destination, setDestination] = useState<string | undefined>(undefined);
@@ -249,11 +241,9 @@ export const useSimulationScreensStore = ({
         }
     };
 
-    const handleSoundChange = (checked: boolean) => writeSound(checked ? "effects" : "off");
+    const handleSoundChange = (checked: boolean) => writeSound(checked ? "on" : "off");
 
-    const handleMusicChange = (checked: boolean) => writeSound(checked ? "effects-and-music" : "effects");
-
-    const handleSoundCycle = () => writeSound(nextSoundLevel(soundLevel));
+    const handleSoundCycle = () => writeSound(oppositeSound(sound));
 
     return {
         state: {
@@ -269,9 +259,8 @@ export const useSimulationScreensStore = ({
             stats: collectionStatsOf(data.consoles, data.games, now),
             game: screen.kind === "status" ? gameByPath(data.games, screen.gamePath) : undefined,
             windowColor,
-            soundOn: soundLevel !== "off",
-            musicOn: soundLevel === "effects-and-music",
-            soundLabel: soundLabels[soundLevel],
+            soundOn: sound === "on",
+            soundLabel: sound,
         },
         effects: {
             setScreenEl,
@@ -286,7 +275,6 @@ export const useSimulationScreensStore = ({
             handleCancel,
             handleWindowColorChange,
             handleSoundChange,
-            handleMusicChange,
             handleSoundCycle,
         },
     };

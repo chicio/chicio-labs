@@ -6,19 +6,15 @@ import type { WindowColorName } from "@/types/simulation/simulation";
 export interface SimulationConfigProps {
     windowColor: WindowColorName;
     soundOn: boolean;
-    musicOn: boolean;
     onWindowColorChange: (value: string) => void;
     onSoundChange: (checked: boolean) => void;
-    onMusicChange: (checked: boolean) => void;
 }
 
 export const SimulationConfig: FC<SimulationConfigProps> = ({
     windowColor,
     soundOn,
-    musicOn,
     onWindowColorChange,
     onSoundChange,
-    onMusicChange,
 }) => (
     <div className="simulation-screen simulation-scroll">
         <Window badge compact>
@@ -41,14 +37,6 @@ export const SimulationConfig: FC<SimulationConfigProps> = ({
                     onLabel="On"
                     checked={soundOn}
                     onCheckedChange={onSoundChange}
-                />
-                <span className="mako-label">Music</span>
-                <Switch
-                    aria-label="Music"
-                    offLabel="Off"
-                    onLabel="On"
-                    checked={musicOn}
-                    onCheckedChange={onMusicChange}
                 />
             </div>
         </Window>

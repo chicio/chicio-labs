@@ -96,15 +96,6 @@ export const MatrixRainControlPanel: FC = () => {
                         />
 
                         <div className="mt-2 flex items-center justify-between">
-                            <h5 className="mb-0">Rain sound (experimental)</h5>
-                            <Switch
-                                checked={state.rainSound}
-                                onChange={effects.onRainSoundChange}
-                                label="Toggle rain sound"
-                            />
-                        </div>
-
-                        <div className="mt-2 flex items-center justify-between">
                             <h5 className="mb-0">Bloom</h5>
                             <Switch
                                 checked={state.settings.bloom.enabled}

@@ -21,7 +21,7 @@ const allStates = [idle, failed, askingSound, loading, open];
 const allEvents: EntryTerminalEvent[] = [
     { type: "start", soundChosen: true },
     { type: "start", soundChosen: false },
-    { type: "answer", answer: "effects-and-music" },
+    { type: "answer", answer: "on" },
     { type: "answer", answer: "off" },
     { type: "escape" },
     { type: "loaded" },
@@ -58,10 +58,10 @@ describe("entry terminal", () => {
         });
 
         describe("the sound question", () => {
-            it("writes effects-and-music on a yes answer and moves on to loading", () => {
-                const result = entryTerminalStep(askingSound, { type: "answer", answer: "effects-and-music" });
+            it("writes on on a yes answer and moves on to loading", () => {
+                const result = entryTerminalStep(askingSound, { type: "answer", answer: "on" });
 
-                expect(result.write).toBe("effects-and-music");
+                expect(result.write).toBe("on");
                 expect(result.state).toEqual({ stage: "loading", line: "loading…" });
             });
 
@@ -119,7 +119,7 @@ describe("entry terminal", () => {
                 ["escape", loading, { type: "escape" } as const],
                 ["failed", open, { type: "failed" } as const],
                 ["start", open, { type: "start", soundChosen: false } as const],
-                ["answer", open, { type: "answer", answer: "effects-and-music" } as const],
+                ["answer", open, { type: "answer", answer: "on" } as const],
                 ["escape", open, { type: "escape" } as const],
                 ["loaded", open, { type: "loaded" } as const],
             ])("%s leaves %o as it is", (_name, state, event) => {
@@ -187,7 +187,7 @@ describe("entry terminal", () => {
 
     describe("entryTerminalKeyEvent", () => {
         it.each(["y", "Y"])("reads %s as a yes answer", (key) => {
-            expect(entryTerminalKeyEvent(key)).toEqual({ type: "answer", answer: "effects-and-music" });
+            expect(entryTerminalKeyEvent(key)).toEqual({ type: "answer", answer: "on" });
         });
 
         it.each(["n", "N"])("reads %s as a no answer", (key) => {

@@ -4,9 +4,6 @@ import { act, fireEvent, waitFor } from "@testing-library/react";
 import { MatrixRainControlPanel } from "./matrix-rain-control-panel";
 import { RAIN_STEP_RATE_MAX } from "./use-matrix-rain-control-panel-store";
 import { closeEasterEgg, getEasterEggOverlaySlug } from "@/lib/easter-eggs/easter-egg-overlay-state";
-import { trackWith } from "@/lib/tracking/tracking";
-import { tracking } from "@/types/configuration/tracking";
-import { readMatrixSettings, readRainSound } from "matrix-design-system";
 
 vi.mock("framer-motion", () => ({
     AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
@@ -137,78 +134,13 @@ describe("MatrixRainControlPanel", () => {
     });
 
     describe("rain sound", () => {
-        beforeEach(() => {
-            vi.mocked(trackWith).mockClear();
-        });
-
-        it("offers a Rain sound (experimental) switch that is off by default", async () => {
+        it("has no Rain Sound switch: the rain sounds wherever it falls", async () => {
             render(<MatrixRainControlPanel />);
             openPanel();
 
-            expect(await screen.findByText("Rain sound (experimental)")).toBeInTheDocument();
-            expect(screen.getByRole("checkbox", { name: "Toggle rain sound" })).not.toBeChecked();
-        });
-
-        it("turns on and off, persisting each choice", async () => {
-            render(<MatrixRainControlPanel />);
-            openPanel();
-            const rainSound = await screen.findByRole("checkbox", { name: "Toggle rain sound" });
-
-            fireEvent.click(rainSound);
-            expect(rainSound).toBeChecked();
-            expect(readRainSound()).toBe(true);
-
-            fireEvent.click(rainSound);
-            expect(rainSound).not.toBeChecked();
-            expect(readRainSound()).toBe(false);
-        });
-
-        it("shows the switch on when it was already on", async () => {
-            localStorage.setItem("fabrizioduroni_rain-sound", "on");
-            render(<MatrixRainControlPanel />);
-            openPanel();
-
-            expect(await screen.findByRole("checkbox", { name: "Toggle rain sound" })).toBeChecked();
-        });
-
-        it("tracks each press of the switch", async () => {
-            render(<MatrixRainControlPanel />);
-            openPanel();
-
-            fireEvent.click(await screen.findByRole("checkbox", { name: "Toggle rain sound" }));
-
-            expect(trackWith).toHaveBeenCalledExactlyOnceWith({
-                category: tracking.category.command_palette,
-                label: tracking.label.body,
-                action: tracking.action.command_palette_toggle_rain_sound,
-            });
-            expect(tracking.action.command_palette_toggle_rain_sound).toBe("command_palette_toggle_rain_sound");
-        });
-
-        it("leaves the Matrix Rain settings, and so the preset highlight, untouched", async () => {
-            render(<MatrixRainControlPanel />);
-            openPanel();
-            fireEvent.click(await screen.findByRole("button", { name: "Classic" }));
-            const before = JSON.stringify(readMatrixSettings());
-
-            fireEvent.click(screen.getByRole("checkbox", { name: "Toggle rain sound" }));
-
-            expect(JSON.stringify(readMatrixSettings())).toBe(before);
-            expect(screen.getByRole("button", { name: "Classic" })).toHaveClass("border-accent");
-        });
-
-        it("stays off, without throwing, when storage refuses the write", async () => {
-            render(<MatrixRainControlPanel />);
-            openPanel();
-            const rainSound = await screen.findByRole("checkbox", { name: "Toggle rain sound" });
-            const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-                throw new Error("blocked");
-            });
-
-            expect(() => fireEvent.click(rainSound)).not.toThrow();
-            expect(rainSound).not.toBeChecked();
-
-            setItem.mockRestore();
+            expect(await screen.findByRole("checkbox", { name: "Toggle bloom" })).toBeInTheDocument();
+            expect(screen.queryByRole("checkbox", { name: /rain sound/i })).not.toBeInTheDocument();
+            expect(screen.queryByText(/rain sound/i)).not.toBeInTheDocument();
         });
     });
 });

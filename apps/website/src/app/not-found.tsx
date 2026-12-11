@@ -1,6 +1,5 @@
 import { MatrixRain, MatrixTerminal } from "matrix-design-system";
 import { BluePillLink, RedPillLink } from "@/components/features/design-system-next/pills-links";
-import { NotFoundRainSound } from "@/components/features/not-found-rain-sound/not-found-rain-sound";
 
 const terminalLines = [
     { text: "Scanning the Matrix...", delay: 600 },
@@ -20,7 +19,6 @@ export default function notFoundPage() {
                     <BluePillLink to="/">Stay asleep</BluePillLink>
                     <RedPillLink to="/blog">Wake up!</RedPillLink>
                 </div>
-                <NotFoundRainSound />
             </div>
         </div>
     );

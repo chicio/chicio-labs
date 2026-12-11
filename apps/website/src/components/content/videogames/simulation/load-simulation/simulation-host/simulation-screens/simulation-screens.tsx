@@ -32,7 +32,6 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         game,
         windowColor,
         soundOn,
-        musicOn,
         soundLabel,
     } = state;
     const {
@@ -48,7 +47,6 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         handleCancel,
         handleWindowColorChange,
         handleSoundChange,
-        handleMusicChange,
         handleSoundCycle,
     } = effects;
 
@@ -96,10 +94,8 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                                     <SimulationConfig
                                         windowColor={windowColor}
                                         soundOn={soundOn}
-                                        musicOn={musicOn}
                                         onWindowColorChange={handleWindowColorChange}
                                         onSoundChange={handleSoundChange}
-                                        onMusicChange={handleMusicChange}
                                     />
                                 )}
                             </div>

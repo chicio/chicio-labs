@@ -6,9 +6,7 @@ import {
     MATRIX_RAIN_DEFAULTS,
     MATRIX_RAIN_PRESETS,
     readMatrixSettings,
-    useRainSoundStore,
     writeMatrixSettings,
-    writeRainSound,
     type MatrixRainSettings,
 } from "matrix-design-system";
 import { isRainSpeedAtMax } from "@/lib/easter-eggs/rain-speed-max";
@@ -44,7 +42,6 @@ interface MatrixRainControlPanelState {
     presetNames: string[];
     fontSizeThumbIndex: number;
     fontSizeDisplayValue: string;
-    rainSound: boolean;
     isPresetActive: (name: string) => boolean;
 }
 
@@ -62,7 +59,6 @@ interface MatrixRainControlPanelEffects {
     onCrtEnabledChange: (v: boolean) => void;
     onCrtScanlineChange: (v: number) => void;
     onCrtAberrationChange: (v: number) => void;
-    onRainSoundChange: (v: boolean) => void;
 }
 
 export const useMatrixRainControlPanelStore = (): ComponentStore<
@@ -73,7 +69,6 @@ export const useMatrixRainControlPanelStore = (): ComponentStore<
     const [settings, setSettings] = useState<MatrixRainSettings>(MATRIX_RAIN_DEFAULTS);
     const [fontSizeDragIndex, setFontSizeDragIndex] = useState<number | null>(null);
     const hasFiredDodgeThis = useRef(false);
-    const rainSound = useRainSoundStore();
 
     const close = useCallback(() => setOpen(false), []);
 
@@ -184,20 +179,6 @@ export const useMatrixRainControlPanelStore = (): ComponentStore<
         [applySettings, settings],
     );
 
-    const onRainSoundChange = useCallback((v: boolean) => {
-        trackWith({
-            category: tracking.category.command_palette,
-            label: tracking.label.body,
-            action: tracking.action.command_palette_toggle_rain_sound,
-        });
-
-        try {
-            writeRainSound(v);
-        } catch {
-            // storage is blocked: the switch stays where it was
-        }
-    }, []);
-
     const stopPropagation = useCallback((e: MouseEvent) => {
         e.stopPropagation();
     }, []);
@@ -213,7 +194,6 @@ export const useMatrixRainControlPanelStore = (): ComponentStore<
             presetNames: Object.keys(MATRIX_RAIN_PRESETS),
             fontSizeThumbIndex,
             fontSizeDisplayValue,
-            rainSound,
             isPresetActive: (name: string) => JSON.stringify(settings) === JSON.stringify(MATRIX_RAIN_PRESETS[name]),
         },
         effects: {
@@ -230,7 +210,6 @@ export const useMatrixRainControlPanelStore = (): ComponentStore<
             onCrtEnabledChange,
             onCrtScanlineChange,
             onCrtAberrationChange,
-            onRainSoundChange,
         },
     };
 };
