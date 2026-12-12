@@ -1,5 +1,6 @@
 import { topics } from "@/lib/content/data-structures-and-algorithms/data-structures-and-algorithms";
 import { FC } from "react";
+import { InternalLink } from "@/components/features/design-system-next/internal-link";
 
 export const Topics: FC = () => {
     const allTopics = topics.list();
@@ -17,9 +18,9 @@ export const Topics: FC = () => {
                     {allTopics.map((topic) => (
                         <tr key={topic.slug.formatted}>
                             <td className="w-2/5">
-                                <a href={topic.slug.formatted}>
+                                <InternalLink to={topic.slug.formatted} prefetch="hover">
                                     <strong>{topic.frontmatter.title}</strong>
-                                </a>
+                                </InternalLink>
                             </td>
                             <td>{topic.frontmatter.description}</td>
                         </tr>
