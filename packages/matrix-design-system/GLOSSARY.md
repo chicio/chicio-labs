@@ -75,8 +75,9 @@ _Avoid_: mute, audio setting, music preference
 
 **Matrix Background Music**:
 The music behind every page while the Sound Preference is on: a room and an opening boom from the film, with the
-code's chirps on top, always at the same level. It carries on from one page to the next, its boom plays once in a
-browser tab, and it goes quiet while a film clip or a Simulation's own music plays.
+code's chirps on top, always at the same level. It starts at the visitor's first click or key press in a browser tab
+(and on later pages of that tab as soon as the browser allows), carries on from one page to the next, its boom is heard
+once in a tab, and it goes quiet while a film clip or a Simulation's own music plays.
 _Avoid_: Rain Sound (its name while it followed the rain), rain music, soundscape, ambient sound
 
 **Showcase**:
