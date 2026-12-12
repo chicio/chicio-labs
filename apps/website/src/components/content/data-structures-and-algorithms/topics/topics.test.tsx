@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, screen, nextLinkMock } from "@/test-utils";
 import { Topics } from "./topics";
 
@@ -19,7 +20,7 @@ vi.mock("@/lib/content/data-structures-and-algorithms/data-structures-and-algori
 }));
 
 describe("Topics", () => {
-    it("links every topic through next/link, held back until the visitor shows intent", () => {
+    it("links every topic through next/link, held back until the visitor shows intent", async () => {
         render(<Topics />);
         const links = screen.getAllByRole("link");
 
@@ -28,6 +29,10 @@ describe("Topics", () => {
             ["Heap", "/data-structures-and-algorithms/topic/heap"],
         ]);
         links.forEach((link) => expect(link).toHaveAttribute("data-prefetch", "false"));
+
+        await userEvent.hover(links[0]);
+
+        expect(links[0]).toHaveAttribute("data-prefetch", "null");
     });
 
     it("shows each topic description next to its link", () => {

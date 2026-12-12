@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, nextLinkMock } from "@/test-utils";
 import { LinkedAxisTick } from "./index";
 
@@ -23,7 +24,7 @@ describe("LinkedAxisTick", () => {
             expect(link).toHaveTextContent("swift");
         });
 
-        it("links through next/link, held back until the pointer or focus arrives, and keeps the pointer cursor", () => {
+        it("links through next/link, held back until the pointer or focus arrives, and keeps the pointer cursor", async () => {
             const { container } = renderInSvg(
                 <LinkedAxisTick
                     x={10}
@@ -36,6 +37,10 @@ describe("LinkedAxisTick", () => {
             const link = container.querySelector("a");
             expect(link).toHaveAttribute("data-prefetch", "false");
             expect(link).toHaveAttribute("style", "cursor: pointer;");
+
+            await userEvent.hover(link as Element);
+
+            expect(link).toHaveAttribute("data-prefetch", "null");
         });
 
         it("renders a plain label when the value has no href", () => {

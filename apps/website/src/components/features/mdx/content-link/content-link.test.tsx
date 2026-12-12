@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, screen, nextLinkMock } from "@/test-utils";
 import { ContentLink } from "./content-link";
 
@@ -6,12 +7,16 @@ vi.mock("next/link", () => nextLinkMock());
 
 describe("ContentLink", () => {
     describe("internal links", () => {
-        it("renders a path inside the site through next/link with the hover Prefetch Strategy", () => {
+        it("renders a path inside the site through next/link with the hover Prefetch Strategy", async () => {
             render(<ContentLink href="/blog/posts/2">Page 2</ContentLink>);
             const link = screen.getByRole("link", { name: "Page 2" });
 
             expect(link).toHaveAttribute("href", "/blog/posts/2");
             expect(link).toHaveAttribute("data-prefetch", "false");
+
+            await userEvent.hover(link);
+
+            expect(link).toHaveAttribute("data-prefetch", "null");
         });
 
         it("keeps the query and the hash of the path", () => {

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, screen, nextLinkMock } from "@/test-utils";
 import { ExerciseTable } from "./exercise-table";
 import type { Content } from "@/types/content/content";
@@ -20,7 +21,7 @@ const exercise = (slug: string, title: string, difficulty: ExerciseMetadata["dif
     }) as unknown as Content<ExerciseMetadata>;
 
 describe("ExerciseTable", () => {
-    it("links every exercise through next/link, held back until the visitor shows intent", () => {
+    it("links every exercise through next/link, held back until the visitor shows intent", async () => {
         render(
             <ExerciseTable
                 markdownId="graph"
@@ -37,6 +38,10 @@ describe("ExerciseTable", () => {
             ["Clone Graph", "/data-structures-and-algorithms/exercise/clone-graph"],
         ]);
         links.forEach((link) => expect(link).toHaveAttribute("data-prefetch", "false"));
+
+        await userEvent.hover(links[0]);
+
+        expect(links[0]).toHaveAttribute("data-prefetch", "null");
     });
 
     it("shows the difficulty and the description of each exercise", () => {
