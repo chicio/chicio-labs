@@ -33,7 +33,7 @@
     "@types/babel__traverse": "^7.28.0",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.9",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
