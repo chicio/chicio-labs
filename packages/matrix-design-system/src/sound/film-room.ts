@@ -1,4 +1,4 @@
-import { MAX_INTENSITY, MIN_INTENSITY } from "./rain-intensity";
+import { MUSIC_INTENSITY } from "./matrix-background-music-level";
 
 /** One piece of the room from the film, played for a while and crossfaded into the next. */
 export interface RoomSlice {
@@ -23,16 +23,11 @@ export const FADE_POINTS = 64;
 /** How long a room file has to be to be sliced at all: shorter, and a slice would not outlast its crossfades. */
 export const MIN_ROOM_SECONDS = MAX_SLICE_LENGTH + FILE_MARGIN + MAX_RATE_DRIFT * MAX_SLICE_LENGTH;
 
-/** The room's low-pass cutoff, in Hz: busier rain is brighter. */
-export const roomTone = (intensity: number): number => 5000 + 11000 * intensity;
+/** The room's low-pass cutoff, in Hz, at the music's one level. */
+export const ROOM_TONE = 5000 + 11000 * MUSIC_INTENSITY;
 
-/** The room's level: busier rain is louder. */
-export const roomLevel = (intensity: number): number => 0.85 + 0.45 * intensity;
-
-export const MIN_ROOM_TONE = roomTone(MIN_INTENSITY);
-export const MAX_ROOM_TONE = roomTone(MAX_INTENSITY);
-export const MIN_ROOM_LEVEL = roomLevel(MIN_INTENSITY);
-export const MAX_ROOM_LEVEL = roomLevel(MAX_INTENSITY);
+/** The room's level at the music's one level. */
+export const ROOM_LEVEL = 0.85 + 0.45 * MUSIC_INTENSITY;
 
 /**
  * The two halves of an equal-power crossfade, sampled along the fade: sine rising, the same sine falling. Their squares

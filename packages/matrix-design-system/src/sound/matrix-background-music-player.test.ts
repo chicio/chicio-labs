@@ -3,16 +3,12 @@ import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import { stubUserActivation } from "../test-utils/user-activation";
 import { FakeAudioBuffer } from "../test-utils/fake-audio-context";
 import type { FakeBufferSource, FakeGain, FakeOscillator } from "../test-utils/fake-audio-context";
-import { configureRainSoundFiles } from "../state/rain-sound/rain-sound-files";
-import { reportRainFalling } from "../state/rain-sound/rain-sound-falling";
-import { requestRainSoundSilence } from "../state/rain-sound/rain-sound-silence";
+import { requestMatrixBackgroundMusicSilence } from "../state/matrix-background-music/matrix-background-music-silence";
 import { writeSound } from "../state/sound/sound";
 import { resetAudioEngine } from "./audio-engine";
-import { resetRainSoundClips } from "./rain-sound-clips";
-import { acquireRainSoundPlayer } from "./rain-sound-player";
-
-const classic = { stepRate: 10, density: 0.95, columns: 60 };
-const overload = { stepRate: 28, density: 0.82, columns: 60 };
+import { resetMatrixBackgroundMusicClips } from "./matrix-background-music-clips";
+import { acquireMatrixBackgroundMusicPlayer } from "./matrix-background-music-player";
+import type { MatrixBackgroundMusicFiles } from "./matrix-background-music-player";
 
 const setHidden = (hidden: boolean) => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
@@ -55,8 +51,9 @@ const advanceAsync = async (seconds: number) => {
     }
 };
 
-const ROOM_URL = "/media/audio/rain-sound-room.mp3";
-const BOOM_URL = "/media/audio/rain-sound-boom.mp3";
+const ROOM_URL = "/media/audio/room.mp3";
+const BOOM_URL = "/media/audio/boom.mp3";
+const bothFiles: MatrixBackgroundMusicFiles = { room: ROOM_URL, boom: BOOM_URL };
 
 type Served = { seconds: number; after?: number } | "not found" | "aborted" | "undecodable";
 
@@ -93,44 +90,44 @@ const serve = (files: { room?: Served; boom?: Served }) => {
     return fetchMock;
 };
 
-describe("acquireRainSoundPlayer", () => {
+describe("acquireMatrixBackgroundMusicPlayer", () => {
     const cleanups: Array<() => void> = [];
 
-    const hold = () => {
-        const release = acquireRainSoundPlayer();
+    const hold = (files: MatrixBackgroundMusicFiles = {}) => {
+        const release = acquireMatrixBackgroundMusicPlayer(files);
         cleanups.push(release);
 
         return release;
     };
 
-    const fall = (rain: { stepRate: number; density: number; columns: number } = classic) => {
-        const release = reportRainFalling(() => rain);
-        cleanups.push(release);
-
-        return release;
+    const letGo = async (release: () => void) => {
+        release();
+        await Promise.resolve();
     };
 
     beforeEach(() => {
         localStorage.clear();
+        sessionStorage.clear();
         FakeAudioContext.reset();
         resetAudioEngine();
-        resetRainSoundClips();
+        resetMatrixBackgroundMusicClips();
         vi.stubGlobal("AudioContext", FakeAudioContext);
         vi.stubGlobal("fetch", vi.fn());
         vi.useFakeTimers();
         setHidden(false);
     });
 
-    afterEach(() => {
+    afterEach(async () => {
         cleanups.splice(0).forEach((cleanup) => cleanup());
+        await Promise.resolve();
         vi.useRealTimers();
+        vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
 
     describe("when it plays", () => {
-        it("plays the code's chirps while the rain falls, with nothing chosen, on any page", () => {
+        it("plays the code's chirps as soon as it is held, on any page, with no rain anywhere", () => {
             hold();
-            fall();
 
             advance(2);
 
@@ -139,25 +136,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("makes its first sounds straight away, without waiting for the next tick", () => {
             hold();
-            fall();
-
-            expect(chirpSources().length).toBeGreaterThan(0);
-        });
-
-        it("plays straight away when the rain is already falling as it is held", () => {
-            fall();
-            hold();
-
-            expect(chirpSources().length).toBeGreaterThan(0);
-        });
-
-        it("starts when the rain starts to fall after the player is held", () => {
-            hold();
-            advance(1);
-            expect(FakeAudioContext.instances).toHaveLength(0);
-
-            fall();
-            advance(1);
 
             expect(chirpSources().length).toBeGreaterThan(0);
         });
@@ -165,7 +143,6 @@ describe("acquireRainSoundPlayer", () => {
         it("starts when the Sound Preference is turned on", () => {
             writeSound("off");
             hold();
-            fall();
             advance(1);
             expect(FakeAudioContext.instances).toHaveLength(0);
 
@@ -176,10 +153,9 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("starts when silence is released", () => {
-            const release = requestRainSoundSilence();
+            const release = requestMatrixBackgroundMusicSilence();
             cleanups.push(release);
             hold();
-            fall();
             advance(1);
             expect(FakeAudioContext.instances).toHaveLength(0);
 
@@ -192,7 +168,6 @@ describe("acquireRainSoundPlayer", () => {
         it("starts when the tab becomes visible", () => {
             setHidden(true);
             hold();
-            fall();
             advance(1);
             expect(FakeAudioContext.instances).toHaveLength(0);
 
@@ -202,21 +177,50 @@ describe("acquireRainSoundPlayer", () => {
             expect(chirpSources().length).toBeGreaterThan(0);
         });
 
-        it.each([
-            ["Classic", classic, 0.85 + 0.45 * 0.28],
-            ["Overload", overload, 0.85 + 0.45],
-        ])("starts the room's level at the intensity of the rain that is falling: %s", (_, rain, level) => {
+        it("plays the room at the one fixed level: a lowpass at 8080 Hz and a gain of 0.976", () => {
             hold();
-            fall(rain);
 
             const [, , roomLevel] = context().gains;
-            expect(roomLevel.gain.value).toBeCloseTo(level, 10);
+            const [tone] = context().filters;
+            expect(roomLevel.gain.value).toBeCloseTo(0.976, 10);
+            expect(tone.frequency.value).toBeCloseTo(8080, 6);
+        });
+
+        it("keeps that level as it plays, never gliding it", () => {
+            hold();
+
+            advance(10);
+
+            const [, , roomLevel] = context().gains;
+            const [tone] = context().filters;
+            expect(roomLevel.gain.setTargetAtTime).not.toHaveBeenCalled();
+            expect(tone.frequency.setTargetAtTime).not.toHaveBeenCalled();
+        });
+
+        it("sends 4.02 packets of chirps a second, about", () => {
+            hold();
+
+            advance(120);
+
+            const perSecond = context().panners.length / 120;
+            expect(perSecond).toBeGreaterThan(4.02 * 0.8);
+            expect(perSecond).toBeLessThan(4.02 * 1.2);
+        });
+
+        it("spreads the chirps over the full stereo field, never past 0.9", () => {
+            hold();
+
+            advance(60);
+
+            const pans = context().panners.map((panner) => panner.pan.value);
+            expect(Math.max(...pans)).toBeGreaterThan(0.7);
+            expect(Math.min(...pans)).toBeLessThan(-0.7);
+            expect(Math.max(...pans.map(Math.abs))).toBeLessThanOrEqual(0.9);
         });
 
         it("schedules each chirp no earlier than the moment it is made, and none in the past", () => {
             hold();
             const seen: number[] = [];
-            fall();
 
             for (let tick = 0; tick < 30; tick += 1) {
                 const before = chirpSources().length;
@@ -232,112 +236,24 @@ describe("acquireRainSoundPlayer", () => {
             expect(Math.max(...seen)).toBeLessThan(0.3 + 15 * 0.048);
         });
 
-        it("plays more chirps in a downpour than in a shower", () => {
-            const dropsIn = (rain: typeof classic) => {
-                FakeAudioContext.reset();
-                resetAudioEngine();
-                const release = acquireRainSoundPlayer();
-                const releaseRain = reportRainFalling(() => rain);
-                advance(5);
-                const count = chirpSources().length;
-                releaseRain();
-                release();
-
-                return count;
-            };
-
-            expect(dropsIn(overload)).toBeGreaterThan(dropsIn(classic));
-        });
-
-        it("follows the rain's current Columns without being told again", () => {
-            let columns = 5;
-            hold();
-            cleanups.push(reportRainFalling(() => ({ stepRate: 20, density: 0, columns })));
-
-            advance(2);
-            const narrow = Math.max(...context().panners.map((panner) => Math.abs(panner.pan.value)));
-
-            columns = 500;
-            advance(4);
-            const wide = Math.max(...context().panners.map((panner) => Math.abs(panner.pan.value)));
-
-            expect(wide).toBeGreaterThan(narrow);
-            expect(wide).toBeLessThanOrEqual(0.9);
-        });
-
-        it("seeds its chirps from chance: a different draw gives a different stream", () => {
-            const play = (draw: number) => {
+        it("seeds its chirps from chance: a different draw gives a different stream", async () => {
+            const play = async (draw: number) => {
                 FakeAudioContext.reset();
                 resetAudioEngine();
                 vi.spyOn(Math, "random").mockReturnValue(draw);
-                const release = acquireRainSoundPlayer();
-                const releaseRain = reportRainFalling(() => ({ stepRate: 20, density: 0.5, columns: 60 }));
+                const release = acquireMatrixBackgroundMusicPlayer();
                 advance(3);
                 const drops = chirpSources().map((source) => [startOf(source), source.frequency.value]);
-                releaseRain();
-                release();
+                await letGo(release);
                 vi.restoreAllMocks();
 
                 return drops;
             };
 
-            expect(play(0.1).length).toBeGreaterThan(0);
-            expect(play(0.1)).toEqual(play(0.1));
-            expect(play(0.1)).not.toEqual(play(0.9));
-        });
-    });
-
-    describe("when it changes with the rain", () => {
-        it("glides the room to the new intensity without stopping, restarting or opening a second chain", () => {
-            let rain = classic;
-            hold();
-            cleanups.push(reportRainFalling(() => rain));
-            advance(1);
-            const [, , roomLevel] = context().gains;
-            const [tone] = context().filters;
-            const outputs = context().gains.filter((gain) => gain.connected.includes(context().gains[0]));
-            expect(roomLevel.gain.setTargetAtTime).not.toHaveBeenCalled();
-
-            rain = overload;
-            advance(1);
-
-            expect(roomLevel.gain.setTargetAtTime).toHaveBeenCalledTimes(1);
-            const [target, , timeConstant] = roomLevel.gain.setTargetAtTime.mock.calls[0];
-            expect(target).toBeCloseTo(1.3, 10);
-            expect(timeConstant).toBeGreaterThan(0);
-            expect(tone.frequency.setTargetAtTime).toHaveBeenCalledTimes(1);
-            expect(tone.frequency.setTargetAtTime.mock.calls[0][0]).toBeCloseTo(16000, 6);
-            expect(FakeAudioContext.instances).toHaveLength(1);
-            expect(context().gains.filter((gain) => gain.connected.includes(context().gains[0]))).toEqual(outputs);
-            expect(chirpSources().every((source) => source.stop.mock.calls.length === 1)).toBe(true);
-        });
-
-        it("sends more chirps, and spreads them wider, as the rain changes, with no restart", () => {
-            let rain = { stepRate: 1, density: 0.99, columns: 5 };
-            hold();
-            cleanups.push(reportRainFalling(() => rain));
-            advance(20);
-            const before = chirpSources().length;
-            const narrow = Math.max(...context().panners.map((panner) => Math.abs(panner.pan.value)));
-
-            rain = { stepRate: 60, density: 0, columns: 500 };
-            advance(20);
-
-            expect(chirpSources().length - before).toBeGreaterThan(before * 2);
-            expect(Math.max(...context().panners.map((panner) => Math.abs(panner.pan.value)))).toBeGreaterThan(
-                narrow * 2,
-            );
-            expect(FakeAudioContext.instances).toHaveLength(1);
-        });
-
-        it("keeps the room as it is while the rain does not change", () => {
-            hold();
-            fall();
-
-            advance(3);
-
-            const [, , roomLevel] = context().gains;
-            expect(roomLevel.gain.setTargetAtTime).not.toHaveBeenCalled();
+            const first = await play(0.1);
+            expect(first.length).toBeGreaterThan(0);
+            expect(await play(0.1)).toEqual(first);
+            expect(await play(0.9)).not.toEqual(first);
         });
     });
 
@@ -345,7 +261,6 @@ describe("acquireRainSoundPlayer", () => {
         it("never plays at off, and never even opens an audio context", () => {
             writeSound("off");
             hold();
-            fall();
 
             advance(3);
 
@@ -355,15 +270,6 @@ describe("acquireRainSoundPlayer", () => {
         it("never plays while the tab is hidden", () => {
             setHidden(true);
             hold();
-            fall();
-
-            advance(3);
-
-            expect(FakeAudioContext.instances).toHaveLength(0);
-        });
-
-        it("never plays with no rain falling", () => {
-            hold();
 
             advance(3);
 
@@ -371,9 +277,8 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("never plays while silence has been asked for", () => {
-            cleanups.push(requestRainSoundSilence());
+            cleanups.push(requestMatrixBackgroundMusicSilence());
             hold();
-            fall();
 
             advance(3);
 
@@ -381,8 +286,6 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("never plays before it is held at all", () => {
-            fall();
-
             advance(3);
 
             expect(FakeAudioContext.instances).toHaveLength(0);
@@ -391,7 +294,6 @@ describe("acquireRainSoundPlayer", () => {
         it("waits for the visitor's first gesture, then plays only fresh chirps", () => {
             FakeAudioContext.initialState = "suspended";
             hold();
-            fall();
 
             advance(3);
             expect(chirpSources()).toHaveLength(0);
@@ -407,17 +309,15 @@ describe("acquireRainSoundPlayer", () => {
 
         it("is silent in a browser without Web Audio, and never throws", () => {
             vi.stubGlobal("AudioContext", undefined);
-            hold();
 
             expect(() => {
-                fall();
+                hold();
                 vi.advanceTimersByTime(2000);
             }).not.toThrow();
         });
 
         it("keeps going after a chirp that cannot be made", () => {
             hold();
-            fall();
             advance(1);
             const created = chirpSources().length;
             const createOscillator = context().createOscillator;
@@ -435,14 +335,13 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("does not throw when it cannot make its chain", () => {
-            hold();
             const original = FakeAudioContext.prototype.createGain;
             FakeAudioContext.prototype.createGain = () => {
                 throw new Error("boom");
             };
 
             try {
-                expect(() => fall()).not.toThrow();
+                expect(() => hold()).not.toThrow();
                 expect(() => advance(1)).not.toThrow();
             } finally {
                 FakeAudioContext.prototype.createGain = original;
@@ -466,9 +365,8 @@ describe("acquireRainSoundPlayer", () => {
             userActivation.restore();
         });
 
-        it("makes no audio context and no timer for rain that falls at on", () => {
+        it("makes no audio context and no timer for music at on", () => {
             hold();
-            fall();
 
             advance(3);
 
@@ -480,7 +378,6 @@ describe("acquireRainSoundPlayer", () => {
             "starts on the first %s, with no second gesture",
             (type) => {
                 hold();
-                fall();
 
                 gesture(type);
                 vi.advanceTimersByTime(0);
@@ -494,7 +391,6 @@ describe("acquireRainSoundPlayer", () => {
         it("creates and resumes the context inside the gesture, and builds nothing until after it", () => {
             FakeAudioContext.initialState = "suspended";
             hold();
-            fall();
             const seen: Array<{ contexts: number; resumed: boolean; filters: number; sources: number }> = [];
             window.addEventListener("click", () => {
                 seen.push({
@@ -519,7 +415,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("builds nothing if the Sound Preference is turned off before the task after the gesture runs", () => {
             hold();
-            fall();
 
             gesture();
             writeSound("off");
@@ -532,7 +427,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("drops the task after the gesture as soon as the Sound Preference is turned off", () => {
             hold();
-            fall();
 
             gesture();
             writeSound("off");
@@ -540,12 +434,11 @@ describe("acquireRainSoundPlayer", () => {
             expect(vi.getTimerCount()).toBe(0);
         });
 
-        it("drops the task after the gesture when the player stops, and builds nothing afterwards", () => {
+        it("drops the task after the gesture when the player stops, and builds nothing afterwards", async () => {
             const release = hold();
-            fall();
 
             gesture();
-            release();
+            await letGo(release);
 
             expect(vi.getTimerCount()).toBe(0);
             advance(1);
@@ -555,7 +448,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("builds nothing if the Sound Preference is found off when the task runs, even with no event to say so", () => {
             hold();
-            fall();
 
             gesture();
             localStorage.setItem("fabrizioduroni_sound", "off");
@@ -564,26 +456,11 @@ describe("acquireRainSoundPlayer", () => {
             expect(context().sources).toHaveLength(0);
         });
 
-        it("builds nothing if the rain stops in between, and builds it when the rain falls again", () => {
+        it("builds the chain once when something else asks for it before the task runs", () => {
             hold();
-            const release = fall();
 
             gesture();
-            release();
-            advance(1);
-            expect(context().sources).toHaveLength(0);
-
-            fall();
-            advance(1);
-            expect(chirpSources().length).toBeGreaterThan(0);
-        });
-
-        it("builds the chain once when something else asks for the sound before the task runs", () => {
-            hold();
-            fall();
-
-            gesture();
-            fall();
+            writeSound("on");
             expect(context().sources).toHaveLength(0);
             advance(1);
 
@@ -594,18 +471,16 @@ describe("acquireRainSoundPlayer", () => {
         it("starts straight away when the engine already exists", () => {
             userActivation.activate();
             hold();
-            fall();
 
             expect(FakeAudioContext.instances).toHaveLength(1);
             expect(chirpSources().length).toBeGreaterThan(0);
         });
 
-        it("builds one chain only when the page is activated with no event and another rain then falls while it waits", () => {
+        it("builds one chain only when the page is activated with no event and something then asks while it waits", () => {
             hold();
-            fall();
 
             userActivation.activate();
-            fall();
+            writeSound("on");
             expect(chirpSources().length).toBeGreaterThan(0);
 
             window.dispatchEvent(new Event("click"));
@@ -623,7 +498,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("keeps waiting through a key that is not an activation, such as Escape", () => {
             hold();
-            fall();
 
             window.dispatchEvent(new Event("keydown"));
             advance(1);
@@ -637,7 +511,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("ignores events that are not activations", () => {
             hold();
-            fall();
             userActivation.activate();
 
             window.dispatchEvent(new Event("pointermove"));
@@ -664,7 +537,6 @@ describe("acquireRainSoundPlayer", () => {
             it("are all removed once it starts", () => {
                 const spies = waitingListeners();
                 hold();
-                fall();
                 const waiting = spies.added();
                 expect(waiting).toHaveLength(4);
 
@@ -675,14 +547,13 @@ describe("acquireRainSoundPlayer", () => {
                 expect(waiting.every(([, listener]) => removed.includes(listener))).toBe(true);
             });
 
-            it("are all removed when the player stops, and a gesture afterwards does nothing", () => {
+            it("are all removed when the player stops, and a gesture afterwards does nothing", async () => {
                 const spies = waitingListeners();
                 const release = hold();
-                fall();
                 const waiting = spies.added();
                 expect(waiting).toHaveLength(4);
 
-                release();
+                await letGo(release);
 
                 const removed = spies.removed();
                 expect(waiting.every(([, listener]) => removed.includes(listener))).toBe(true);
@@ -694,7 +565,6 @@ describe("acquireRainSoundPlayer", () => {
             it("are all removed when the Sound Preference is turned off", () => {
                 const spies = waitingListeners();
                 hold();
-                fall();
                 const waiting = spies.added();
                 expect(waiting).toHaveLength(4);
 
@@ -707,9 +577,9 @@ describe("acquireRainSoundPlayer", () => {
             it("are added once, however often the player is asked again", () => {
                 const spies = waitingListeners();
                 hold();
-                fall();
-                fall();
-                fall();
+                writeSound("on");
+                writeSound("on");
+                writeSound("on");
 
                 expect(spies.added()).toHaveLength(4);
             });
@@ -725,17 +595,12 @@ describe("acquireRainSoundPlayer", () => {
 
         const sliceLength = (source: FakeBufferSource) => sliceEnd(source) - startOf(source) - 0.05;
 
-        beforeEach(() => {
-            cleanups.push(configureRainSoundFiles({ room: ROOM_URL, boom: BOOM_URL }));
-        });
-
         it("asks for no file before the visitor's first gesture, and for each once after it, outside the gesture", () => {
             const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
             const userActivation = stubUserActivation(false);
 
             try {
-                hold();
-                fall();
+                hold(bothFiles);
                 advance(3);
                 expect(fetchMock).not.toHaveBeenCalled();
 
@@ -752,10 +617,8 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("asks for nothing when no file is given", async () => {
-            cleanups.push(configureRainSoundFiles({}));
             const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold({});
 
             await advanceAsync(5);
 
@@ -765,8 +628,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays the chirps at once, before either file is decoded", async () => {
             serve({ room: { seconds: 40, after: 1500 }, boom: { seconds: 5, after: 1500 } });
-            hold();
-            fall();
+            hold(bothFiles);
 
             expect(chirpSources().length).toBeGreaterThan(0);
             await advanceAsync(1);
@@ -777,8 +639,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays the boom as soon as it is decoded, and the room's first slice 3.2 seconds after it", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await settle();
             expect(boomSources()).toHaveLength(1);
@@ -795,8 +656,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("leaves no timer behind once the boom has been decoded in time: only the tick is left", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
             expect(vi.getTimerCount()).toBe(2);
 
             await vi.advanceTimersByTimeAsync(0);
@@ -809,8 +669,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays the boom at unity gain, straight into the output", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await settle();
 
@@ -822,8 +681,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays the room as endless slices, from the room file, through the room's tone, never past the file", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await advanceAsync(60);
 
@@ -847,8 +705,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays the boom when it is decoded within 3 seconds, and the room 3.2 seconds after that", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 2800 } });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await advanceAsync(3);
             expect(boomSources()).toHaveLength(1);
@@ -861,8 +718,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("skips a boom that is not decoded within 3 seconds, for good, and starts the room at once", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 3500 } });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await advanceAsync(2.9);
             expect(boomSources()).toHaveLength(0);
@@ -876,10 +732,8 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("starts the room as soon as it is ready when there is no boom", async () => {
-            cleanups.push(configureRainSoundFiles({ room: ROOM_URL }));
             serve({ room: { seconds: 40 } });
-            hold();
-            fall();
+            hold({ room: ROOM_URL });
 
             await settle();
             await advanceAsync(1);
@@ -890,10 +744,8 @@ describe("acquireRainSoundPlayer", () => {
         });
 
         it("plays the boom and the chirps alone when there is no room", async () => {
-            cleanups.push(configureRainSoundFiles({ boom: BOOM_URL }));
             serve({ boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold({ boom: BOOM_URL });
 
             await advanceAsync(8);
 
@@ -904,8 +756,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("starts the room in a moment when the boom is not found, as there is nothing to wait for", async () => {
             serve({ room: { seconds: 40 }, boom: "not found" });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await advanceAsync(1);
 
@@ -917,15 +768,15 @@ describe("acquireRainSoundPlayer", () => {
             const play = async (draw: number) => {
                 FakeAudioContext.reset();
                 resetAudioEngine();
-                resetRainSoundClips();
+                resetMatrixBackgroundMusicClips();
+                sessionStorage.clear();
                 serve({ room: { seconds: 40 }, boom: "not found" });
                 vi.spyOn(Math, "random").mockReturnValue(draw);
-                const release = acquireRainSoundPlayer();
-                const releaseRain = reportRainFalling(() => classic);
+                const release = acquireMatrixBackgroundMusicPlayer(bothFiles);
                 await advanceAsync(30);
                 const slices = sliceSources().map((source) => source.start.mock.calls[0]);
-                releaseRain();
                 release();
+                await Promise.resolve();
                 vi.restoreAllMocks();
 
                 return slices;
@@ -937,10 +788,9 @@ describe("acquireRainSoundPlayer", () => {
             expect(await play(0.9)).not.toEqual(first);
         });
 
-        it("plays the boom once per page load: never again when the sound is turned off and on", async () => {
+        it("plays the boom once per tab: never again when the sound is turned off and on", async () => {
             const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
             await advanceAsync(5);
             const slicesBefore = sliceSources().length;
             expect(boomSources()).toHaveLength(1);
@@ -957,8 +807,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("starts the room again at once on a restart, with no wait for a boom that will not come", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
             await advanceAsync(5);
             writeSound("off");
             await advanceAsync(2);
@@ -972,28 +821,9 @@ describe("acquireRainSoundPlayer", () => {
             expect(startOf(sliceSources()[slicesBefore]) - restartedAt).toBeLessThan(0.5);
         });
 
-        it("plays the boom once per page load: never again when the rain falls on another page", async () => {
-            const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            const first = hold();
-            const release = fall();
-            await advanceAsync(5);
-            release();
-            first();
-            await advanceAsync(2);
-
-            hold();
-            fall();
-            await advanceAsync(3);
-
-            expect(boomSources()).toHaveLength(1);
-            expect(sliceSources().length).toBeGreaterThan(1);
-            expect(fetchMock).toHaveBeenCalledTimes(2);
-        });
-
         it("keeps the decoded files across restarts: the same buffers play again", async () => {
             serve({ room: { seconds: 40 }, boom: "not found" });
-            hold();
-            fall();
+            hold(bothFiles);
             await advanceAsync(2);
             writeSound("off");
             await advanceAsync(2);
@@ -1011,9 +841,7 @@ describe("acquireRainSoundPlayer", () => {
             ["not decodable", "undecodable" as const],
         ])("plays on without a room that is %s: the chirps and the boom, no throw, no retry", async (_, failure) => {
             const fetchMock = serve({ room: failure, boom: { seconds: 5 } });
-            hold();
-
-            expect(() => fall()).not.toThrow();
+            expect(() => hold(bothFiles)).not.toThrow();
             await advanceAsync(6);
             writeSound("off");
             await advanceAsync(1);
@@ -1034,9 +862,7 @@ describe("acquireRainSoundPlayer", () => {
             "plays on without a boom that is %s: the chirps and the room at once, no throw, no retry",
             async (_, failure) => {
                 const fetchMock = serve({ room: { seconds: 40 }, boom: failure });
-                hold();
-
-                expect(() => fall()).not.toThrow();
+                expect(() => hold(bothFiles)).not.toThrow();
                 await advanceAsync(6);
                 writeSound("off");
                 await advanceAsync(1);
@@ -1053,8 +879,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays the chirps alone when neither file can be had", async () => {
             serve({ room: "aborted", boom: "not found" });
-            hold();
-            fall();
+            hold(bothFiles);
 
             await advanceAsync(10);
 
@@ -1065,8 +890,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays nothing of a file that arrives after it stopped, and keeps the file for the next start", async () => {
             const fetchMock = serve({ room: { seconds: 40, after: 2000 }, boom: { seconds: 5, after: 1000 } });
-            hold();
-            fall();
+            hold(bothFiles);
             await advanceAsync(0.5);
 
             writeSound("off");
@@ -1089,8 +913,7 @@ describe("acquireRainSoundPlayer", () => {
 
         it("fades the room and the boom out when it stops, then stops and disconnects every one of them", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
-            hold();
-            fall();
+            hold(bothFiles);
             await advanceAsync(6);
             const sources = [...sliceSources(), ...boomSources()];
             const out = context().gains[1] as FakeGain;
@@ -1111,37 +934,9 @@ describe("acquireRainSoundPlayer", () => {
             expect(context().sources.every((source) => source.disconnect.mock.calls.length > 0)).toBe(true);
         });
 
-        it("glides the room's tone and level with the rain while it plays, without a restart", async () => {
-            let rain = classic;
-            serve({ room: { seconds: 40 }, boom: "not found" });
-            hold();
-            cleanups.push(reportRainFalling(() => rain));
-            await advanceAsync(3);
-            const slices = sliceSources().length;
-            const [, , roomLevel] = context().gains;
-            const [tone] = context().filters;
-
-            rain = overload;
-            await advanceAsync(1);
-
-            expect(roomLevel.gain.setTargetAtTime).toHaveBeenCalledWith(
-                expect.closeTo(1.3, 10),
-                expect.any(Number),
-                0.4,
-            );
-            expect(tone.frequency.setTargetAtTime).toHaveBeenCalledWith(
-                expect.closeTo(16000, 6),
-                expect.any(Number),
-                0.4,
-            );
-            expect(sliceSources().length).toBe(slices);
-            expect(FakeAudioContext.instances).toHaveLength(1);
-        });
-
         it("keeps scheduling nothing while the context is not running, and never throws", async () => {
             serve({ room: { seconds: 40 }, boom: "not found" });
-            hold();
-            fall();
+            hold(bothFiles);
             await advanceAsync(1);
             context().state = "suspended";
             const made = context().sources.length + context().oscillators.length;
@@ -1150,12 +945,72 @@ describe("acquireRainSoundPlayer", () => {
 
             expect(context().sources.length + context().oscillators.length).toBe(made);
         });
+
+        it("plays the boom once per tab: a second page load in the same tab does not boom again", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            const first = hold(bothFiles);
+            await advanceAsync(5);
+            expect(boomSources()).toHaveLength(1);
+            await letGo(first);
+            await advanceAsync(2);
+
+            FakeAudioContext.reset();
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            vi.resetModules();
+            const reloaded = await import("./matrix-background-music-player");
+            cleanups.push(reloaded.acquireMatrixBackgroundMusicPlayer(bothFiles));
+            await advanceAsync(5);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(boomSources()).toHaveLength(0);
+            expect(sliceSources().length).toBeGreaterThan(0);
+            expect(startOf(sliceSources()[0])).toBeLessThan(0.5);
+        });
+
+        it("plays the boom again in a new tab, which has an empty sessionStorage", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            const first = hold(bothFiles);
+            await advanceAsync(5);
+            await letGo(first);
+            await advanceAsync(2);
+
+            sessionStorage.clear();
+            FakeAudioContext.reset();
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            vi.resetModules();
+            const another = await import("./matrix-background-music-player");
+            cleanups.push(another.acquireMatrixBackgroundMusicPlayer(bothFiles));
+            await advanceAsync(5);
+
+            expect(boomSources()).toHaveLength(1);
+        });
+
+        it("plays the boom once per page load when sessionStorage throws", async () => {
+            vi.stubGlobal("sessionStorage", {
+                getItem: () => {
+                    throw new DOMException("denied", "SecurityError");
+                },
+                setItem: () => {
+                    throw new DOMException("denied", "SecurityError");
+                },
+            });
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            hold(bothFiles);
+            await advanceAsync(5);
+            expect(boomSources()).toHaveLength(1);
+
+            writeSound("off");
+            await advanceAsync(2);
+            writeSound("on");
+            await advanceAsync(5);
+
+            expect(boomSources()).toHaveLength(1);
+        });
     });
 
     describe("when it stops", () => {
         const playingThen = (stop: () => void) => {
             hold();
-            fall();
             advance(1);
             expect(chirpSources().length).toBeGreaterThan(0);
 
@@ -1178,27 +1033,14 @@ describe("acquireRainSoundPlayer", () => {
             expect(after).toBe(before);
         });
 
-        it("stops when the rain stops falling", () => {
-            hold();
-            const release = fall();
-            advance(1);
-            release();
-            const before = context().sources.length;
-
-            advance(3);
-
-            expect(context().sources).toHaveLength(before);
-        });
-
         it("stops when silence is requested", () => {
-            const { before, after } = playingThen(() => cleanups.push(requestRainSoundSilence()));
+            const { before, after } = playingThen(() => cleanups.push(requestMatrixBackgroundMusicSilence()));
 
             expect(after).toBe(before);
         });
 
         it("fades the output out, then stops and disconnects every node", () => {
             hold();
-            fall();
             advance(1);
             const out = context().gains[1] as FakeGain;
             const nodes = [...context().gains.slice(1), ...context().filters, ...context().oscillators];
@@ -1226,7 +1068,6 @@ describe("acquireRainSoundPlayer", () => {
 
         it("plays again when the condition that stopped it ends", () => {
             hold();
-            fall();
             advance(1);
             writeSound("off");
             advance(2);
@@ -1237,14 +1078,58 @@ describe("acquireRainSoundPlayer", () => {
 
             expect(chirpSources().length).toBeGreaterThan(stopped);
         });
+
+        it("plays again without a boom when the last silence is released", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            hold(bothFiles);
+            await advanceAsync(5);
+            const release = requestMatrixBackgroundMusicSilence();
+            await advanceAsync(2);
+            const stopped = context().sources.length + chirpSources().length;
+            await advanceAsync(2);
+            expect(context().sources.length + chirpSources().length).toBe(stopped);
+
+            release();
+            await advanceAsync(3);
+
+            expect(context().sources.length + chirpSources().length).toBeGreaterThan(stopped);
+            expect(boomSources()).toHaveLength(1);
+        });
+
+        it("plays again only when every silence request is released, and releasing one twice is safe", () => {
+            hold();
+            advance(1);
+            const first = requestMatrixBackgroundMusicSilence();
+            const second = requestMatrixBackgroundMusicSilence();
+            cleanups.push(first, second);
+            advance(2);
+            const stopped = chirpSources().length;
+
+            first();
+            first();
+            advance(2);
+            expect(chirpSources()).toHaveLength(stopped);
+
+            second();
+            advance(2);
+            expect(chirpSources().length).toBeGreaterThan(stopped);
+        });
+
+        it("stops its timer for good when it stops, however long it is left", () => {
+            hold();
+            advance(1);
+
+            writeSound("off");
+
+            expect(vi.getTimerCount()).toBe(1);
+        });
     });
 
-    describe("one player for the whole page", () => {
+    describe("one player for the whole site", () => {
         it("makes a single chain however many instances hold it", () => {
             hold();
             hold();
             hold();
-            fall();
 
             advance(1);
 
@@ -1254,48 +1139,62 @@ describe("acquireRainSoundPlayer", () => {
             expect(chirpSources().length).toBeGreaterThan(0);
         });
 
-        it("keeps playing until the last holder lets go", () => {
+        it("keeps playing until the last holder lets go", async () => {
             const first = hold();
             const second = hold();
-            fall();
             advance(1);
 
-            first();
+            await letGo(first);
             advance(1);
             const whileHeld = chirpSources().length;
             advance(1);
             expect(chirpSources().length).toBeGreaterThan(whileHeld);
 
-            second();
+            await letGo(second);
             const stopped = context().sources.length;
             advance(3);
             expect(context().sources).toHaveLength(stopped);
         });
 
-        it("never takes another holder away when a release is called twice", () => {
+        it("never takes another holder away when a release is called twice", async () => {
             const first = hold();
             hold();
-            fall();
             advance(1);
 
-            first();
-            first();
+            await letGo(first);
+            await letGo(first);
             const before = chirpSources().length;
             advance(2);
 
             expect(chirpSources().length).toBeGreaterThan(before);
         });
 
-        it.each([
-            ["the Sound Preference", () => writeSound("on")],
-            ["the tab's visibility", () => setHidden(false)],
-            ["a silence request", () => requestRainSoundSilence()()],
-        ])("stops listening to %s once the last holder lets go", (_, change) => {
-            const release = hold();
-            release();
+        it("stops listening to the Sound Preference once the last holder lets go", async () => {
+            writeSound("off");
+            await letGo(hold());
 
-            fall();
-            change();
+            writeSound("on");
+            advance(3);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+        });
+
+        it("stops listening to the tab's visibility once the last holder lets go", async () => {
+            setHidden(true);
+            await letGo(hold());
+
+            setHidden(false);
+            advance(3);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+        });
+
+        it("stops listening to silence requests once the last holder lets go", async () => {
+            const release = requestMatrixBackgroundMusicSilence();
+            cleanups.push(release);
+            await letGo(hold());
+
+            release();
             advance(3);
 
             expect(FakeAudioContext.instances).toHaveLength(0);
@@ -1303,31 +1202,95 @@ describe("acquireRainSoundPlayer", () => {
 
         it("does not start a second chain when something changes while it is already playing", () => {
             hold();
-            fall();
             advance(1);
 
             writeSound("on");
             setHidden(false);
             advance(1);
 
-            expect(chirpSources().length).toBeGreaterThan(0);
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(context().filters).toHaveLength(3);
         });
 
-        it("stops its timer for good when it stops, however long it is left", () => {
-            hold();
-            fall();
+        it("keeps the same session when its holder unmounts and mounts again in the same commit", async () => {
+            const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            const first = hold(bothFiles);
+            await advanceAsync(6);
+            const slices = sliceSources().length;
+            const chirps = chirpSources().length;
+
+            first();
+            hold(bothFiles);
+            await Promise.resolve();
+            await advanceAsync(6);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(context().filters).toHaveLength(3);
+            expect(boomSources()).toHaveLength(1);
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+            expect(chirpSources().length).toBeGreaterThan(chirps);
+            expect(sliceSources().length).toBeGreaterThan(slices);
+            const out = context().gains[1] as FakeGain;
+            expect(out.gain.setTargetAtTime).not.toHaveBeenCalled();
+        });
+
+        it("keeps the same session through a client-side navigation: every holder lets go and a new one takes over", async () => {
+            const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            const page = hold(bothFiles);
+            await advanceAsync(6);
+            const starts = [...sliceSources(), ...boomSources()].map((source) => source.start.mock.calls.length);
+
+            page();
+            const next = hold(bothFiles);
+            await advanceAsync(10);
+
+            expect(next).toBeTypeOf("function");
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(context().gains.filter((gain) => gain.connected.includes(context().gains[0]))).toHaveLength(1);
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+            expect(boomSources()).toHaveLength(1);
+            expect(starts.every((count) => count === 1)).toBe(true);
+        });
+
+        it("stops for real once its last holder has let go and nobody took over", async () => {
+            const release = hold();
             advance(1);
+            const out = context().gains[1] as FakeGain;
+            expect(out.gain.setTargetAtTime).not.toHaveBeenCalled();
 
-            writeSound("off");
+            release();
+            expect(out.gain.setTargetAtTime).not.toHaveBeenCalled();
+            await Promise.resolve();
 
-            expect(vi.getTimerCount()).toBe(1);
+            expect(out.gain.setTargetAtTime).toHaveBeenCalledWith(0, expect.any(Number), expect.any(Number));
+            const stopped = context().sources.length;
+            advance(3);
+            expect(context().sources).toHaveLength(stopped);
+        });
+
+        it("takes the files of the holder that took over", async () => {
+            const fetchMock = serve({ room: { seconds: 40 } });
+            const userActivation = stubUserActivation(false);
+
+            try {
+                const first = hold({ room: "/old.mp3" });
+
+                first();
+                hold({ room: ROOM_URL });
+                userActivation.activate();
+                window.dispatchEvent(new Event("click"));
+                await advanceAsync(1);
+
+                expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([ROOM_URL]);
+            } finally {
+                userActivation.restore();
+            }
         });
     });
 
     describe("a packet's chain", () => {
         it("goes through a gain and a panner into the chirps' bus, and lets go of its panner when it ends", () => {
             hold();
-            fall();
             const [chirp] = chirpSources();
             const gain = chirp.connected[0] as unknown as FakeGain;
             const panner = gain.connected[0];

@@ -100,6 +100,7 @@ export * from "./hooks/use-in-view";
 export * from "./hooks/use-in-view-list";
 export * from "./hooks/use-is-ios";
 export * from "./hooks/use-lock-body-scroll";
+export * from "./hooks/use-matrix-background-music";
 export * from "./hooks/use-matrix-settings-store";
 export * from "./hooks/use-motion-store";
 export * from "./hooks/use-os-modifier-key";
@@ -119,11 +120,10 @@ export * from "./state/lightbox/lightbox-events";
 export * from "./state/matrix-rain/matrix-settings";
 export * from "./state/matrix-rain-pause/matrix-rain-pause";
 export * from "./state/matrix-rain-pause/use-matrix-rain-pause-store";
+export * from "./state/matrix-background-music/matrix-background-music-silence";
 export * from "./state/motion/motion";
-export { configureRainSoundFiles } from "./state/rain-sound/rain-sound-files";
-export type { RainSoundFiles } from "./state/rain-sound/rain-sound-files";
-export * from "./state/rain-sound/rain-sound-silence";
 export * from "./state/sound/sound";
 
 // sound
+export type { MatrixBackgroundMusicFiles } from "./sound/matrix-background-music-player";
 export * from "./sound/terminal-sounds";

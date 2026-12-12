@@ -7,10 +7,10 @@ const notify = () => {
 };
 
 /**
- * Asks the Rain Sound to stay silent for as long as something else owns the sound of the page (an Easter Egg's film
+ * Asks the Matrix Background Music to stay silent for as long as something else owns the sound of the page (an Easter Egg's film
  * clip, say). Returns the release function; releasing twice never takes another request's silence away.
  */
-export const requestRainSoundSilence = (): (() => void) => {
+export const requestMatrixBackgroundMusicSilence = (): (() => void) => {
     let released = false;
 
     silenceRequests += 1;
@@ -27,9 +27,9 @@ export const requestRainSoundSilence = (): (() => void) => {
     };
 };
 
-export const isRainSoundSilenced = (): boolean => silenceRequests > 0;
+export const isMatrixBackgroundMusicSilenced = (): boolean => silenceRequests > 0;
 
-export const subscribeRainSoundSilence = (listener: () => void): (() => void) => {
+export const subscribeMatrixBackgroundMusicSilence = (listener: () => void): (() => void) => {
     listeners.add(listener);
 
     return () => {

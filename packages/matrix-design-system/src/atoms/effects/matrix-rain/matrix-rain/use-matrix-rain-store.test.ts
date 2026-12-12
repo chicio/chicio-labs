@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import { isRainFalling, readFallingRain } from "../../../../state/rain-sound/rain-sound-falling";
+import { FakeAudioContext } from "../../../../test-utils/fake-audio-context";
 import { requestMatrixRainPause } from "../../../../state/matrix-rain-pause/matrix-rain-pause";
-import { MATRIX_RAIN_DEFAULTS, writeMatrixSettings } from "../../../../state/matrix-rain/matrix-settings";
+import { writeSound } from "../../../../state/sound/sound";
 import { useMatrixRainStore } from "./use-matrix-rain-store";
 
 const webGpu = vi.hoisted(() => ({ supported: true as boolean | null }));
@@ -56,60 +56,34 @@ describe("useMatrixRainStore", () => {
         });
     });
 
-    describe("the Rain Sound it takes part in", () => {
-        it("reports rain falling at the settings' step rate and Density when WebGPU draws it", () => {
-            writeMatrixSettings({
-                ...MATRIX_RAIN_DEFAULTS,
-                rain: { density: 0.9, stepRate: 14, fontSize: 20 },
-            });
-            renderHook(() => useMatrixRainStore());
-
-            expect(isRainFalling()).toBe(true);
-            expect(readFallingRain()).toMatchObject({ stepRate: 14, density: 0.9 });
+    describe("sound", () => {
+        beforeEach(() => {
+            FakeAudioContext.reset();
+            vi.stubGlobal("AudioContext", FakeAudioContext);
+            writeSound("on");
+            vi.useFakeTimers();
         });
 
-        it("reports the 2D renderer's own fixed 20 Steps per second, whatever the step rate setting", () => {
-            webGpu.supported = false;
-            writeMatrixSettings({
-                ...MATRIX_RAIN_DEFAULTS,
-                rain: { density: 0.9, stepRate: 14, fontSize: 20 },
-            });
-            renderHook(() => useMatrixRainStore());
-
-            expect(readFallingRain()).toMatchObject({ stepRate: 20, density: 0.9 });
+        afterEach(() => {
+            vi.useRealTimers();
         });
 
-        it("counts the Columns from the Glyph size over the viewport", () => {
-            vi.stubGlobal("innerWidth", 1000);
-            writeMatrixSettings({
-                ...MATRIX_RAIN_DEFAULTS,
-                rain: { density: 0.9, stepRate: 14, fontSize: 25 },
-            });
-            renderHook(() => useMatrixRainStore());
+        it("plays none, whatever the rain does: the Matrix Background Music does not follow it", () => {
+            const { unmount } = renderHook(() => useMatrixRainStore());
+            vi.advanceTimersByTime(2000);
 
-            expect(readFallingRain()?.columns).toBe(40);
-        });
-
-        it("reports nothing before any renderer shows", () => {
-            webGpu.supported = null;
-            renderHook(() => useMatrixRainStore());
-
-            expect(isRainFalling()).toBe(false);
-        });
-
-        it("reports nothing while the rain is paused, and again once it is not", () => {
             let release = () => {};
             act(() => {
                 release = requestMatrixRainPause();
             });
-            const { unmount } = renderHook(() => useMatrixRainStore());
-            expect(isRainFalling()).toBe(false);
-
+            vi.advanceTimersByTime(2000);
             act(() => release());
-            expect(isRainFalling()).toBe(true);
+            vi.advanceTimersByTime(2000);
 
             unmount();
-            expect(isRainFalling()).toBe(false);
+            vi.advanceTimersByTime(2000);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
         });
     });
 });

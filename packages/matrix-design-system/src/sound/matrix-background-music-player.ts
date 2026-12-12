@@ -1,17 +1,28 @@
-import { isRainSoundSilenced, subscribeRainSoundSilence } from "../state/rain-sound/rain-sound-silence";
-import { isRainFalling, readFallingRain, subscribeRainFalling } from "../state/rain-sound/rain-sound-falling";
-import { readRainSoundFiles } from "../state/rain-sound/rain-sound-files";
+import {
+    isMatrixBackgroundMusicSilenced,
+    subscribeMatrixBackgroundMusicSilence,
+} from "../state/matrix-background-music/matrix-background-music-silence";
 import { readSound, soundChangeEvent } from "../state/sound/sound";
 import { getAudioEngine } from "./audio-engine";
 import type { AudioEngine } from "./audio-engine";
-import { createRainChirpGenerator } from "./rain-chirps";
-import { rainIntensity } from "./rain-intensity";
-import { createRoomSlicer } from "./rain-room";
-import { claimRainSoundBoom, loadRainSoundClip } from "./rain-sound-clips";
-import { createRainSoundChain } from "./rain-sound-chain";
-import type { RainSoundChain } from "./rain-sound-chain";
-import { shouldPlayRainSound } from "./rain-sound-gate";
+import { createCodeChirpGenerator } from "./code-chirps";
+import { createRoomSlicer } from "./film-room";
+import { createMatrixBackgroundMusicChain } from "./matrix-background-music-chain";
+import type { MatrixBackgroundMusicChain } from "./matrix-background-music-chain";
+import { claimMatrixBackgroundMusicBoom, loadMatrixBackgroundMusicClip } from "./matrix-background-music-clips";
+import { shouldPlayMatrixBackgroundMusic } from "./matrix-background-music-gate";
 import { createSeededRandom } from "./seeded-random";
+
+/**
+ * The two audio files of the Matrix Background Music, which the package does not ship: the host gives their URLs.
+ * Both are optional.
+ */
+export interface MatrixBackgroundMusicFiles {
+    /** The room from the film, played endlessly as overlapping slices. */
+    room?: string;
+    /** The film's opening boom, played once per browser tab. */
+    boom?: string;
+}
 
 const TICK_MS = 100;
 const LOOKAHEAD = 0.3;
@@ -26,26 +37,24 @@ const randomSeed = () => Math.floor(Math.random() * 0x100000000);
 const readGate = () => ({
     sound: readSound(),
     hidden: document.hidden,
-    falling: isRainFalling(),
-    silenced: isRainSoundSilenced(),
+    silenced: isMatrixBackgroundMusicSilenced(),
 });
 
 interface Session {
-    chain: RainSoundChain;
+    chain: MatrixBackgroundMusicChain;
     timer: ReturnType<typeof setInterval>;
     deadline: ReturnType<typeof setTimeout> | null;
     alive: boolean;
     room: AudioBuffer | null;
     roomStart: number;
-    chirps: ReturnType<typeof createRainChirpGenerator>;
+    chirps: ReturnType<typeof createCodeChirpGenerator>;
     slicer: ReturnType<typeof createRoomSlicer>;
 }
 
-const runPlayer = (): (() => void) => {
+const runPlayer = (readFiles: () => MatrixBackgroundMusicFiles): (() => void) => {
     let session: Session | null = null;
     let waiting: { stop: () => void } | null = null;
     let buildTask: ReturnType<typeof setTimeout> | null = null;
-    let intensity = 0;
 
     const tick = (engine: AudioEngine, current: Session) => {
         const { context } = engine;
@@ -55,23 +64,9 @@ const runPlayer = (): (() => void) => {
                 return;
             }
 
-            const input = readFallingRain();
-
-            if (input === null) {
-                return;
-            }
-
             const now = context.currentTime;
-            const next = rainIntensity(input);
 
-            if (next !== intensity) {
-                intensity = next;
-                current.chain.setIntensity(next);
-            }
-
-            current.chirps
-                .packetsBetween(input, now, now + LOOKAHEAD)
-                .forEach((packet) => current.chain.playPacket(packet));
+            current.chirps.packetsBetween(now, now + LOOKAHEAD).forEach((packet) => current.chain.playPacket(packet));
 
             if (current.room !== null) {
                 const { room } = current;
@@ -100,10 +95,10 @@ const runPlayer = (): (() => void) => {
 
     const loadFiles = (engine: AudioEngine, current: Session) => {
         const { context } = engine;
-        const files = readRainSoundFiles();
-        const room = loadRainSoundClip(context, files.room);
-        const boom = claimRainSoundBoom()
-            ? boomWithinDeadline(current, loadRainSoundClip(context, files.boom))
+        const files = readFiles();
+        const room = loadMatrixBackgroundMusicClip(context, files.room);
+        const boom = claimMatrixBackgroundMusicBoom()
+            ? boomWithinDeadline(current, loadMatrixBackgroundMusicClip(context, files.boom))
             : Promise.resolve(null);
         let boomAt: number | null = null;
 
@@ -123,11 +118,7 @@ const runPlayer = (): (() => void) => {
 
     const build = (engine: AudioEngine) => {
         try {
-            const input = readFallingRain();
-
-            intensity = rainIntensity(input ?? { stepRate: Number.NaN, density: Number.NaN, columns: Number.NaN });
-
-            const chain = createRainSoundChain(engine, intensity);
+            const chain = createMatrixBackgroundMusicChain(engine);
             const current: Session = {
                 chain,
                 timer: setInterval(() => tick(engine, current), TICK_MS),
@@ -135,7 +126,7 @@ const runPlayer = (): (() => void) => {
                 alive: true,
                 room: null,
                 roomStart: 0,
-                chirps: createRainChirpGenerator(createSeededRandom(randomSeed())),
+                chirps: createCodeChirpGenerator(createSeededRandom(randomSeed())),
                 slicer: createRoomSlicer(createSeededRandom(randomSeed())),
             };
 
@@ -172,7 +163,7 @@ const runPlayer = (): (() => void) => {
         buildTask = setTimeout(() => {
             buildTask = null;
 
-            if (shouldPlayRainSound(readGate())) {
+            if (shouldPlayMatrixBackgroundMusic(readGate())) {
                 build(engine);
             }
         }, 0);
@@ -225,7 +216,7 @@ const runPlayer = (): (() => void) => {
     };
 
     const update = () => {
-        if (shouldPlayRainSound(readGate())) {
+        if (shouldPlayMatrixBackgroundMusic(readGate())) {
             if (session === null) {
                 begin();
             }
@@ -234,7 +225,7 @@ const runPlayer = (): (() => void) => {
         }
     };
 
-    const unsubscribers = [subscribeRainFalling(update), subscribeRainSoundSilence(update)];
+    const unsubscribers = [subscribeMatrixBackgroundMusicSilence(update)];
     window.addEventListener(soundChangeEvent, update);
     document.addEventListener("visibilitychange", update);
     update();
@@ -249,19 +240,25 @@ const runPlayer = (): (() => void) => {
 
 let holders = 0;
 let stopPlayer: (() => void) | null = null;
+let files: MatrixBackgroundMusicFiles = {};
 
 /**
- * Keeps the one Rain Sound of the page alive for as long as at least one holder (a mounted `MatrixRain`) has not
- * released it. However many hold it there is a single player: it plays only while the Sound Preference is on, the tab is
- * visible, some rain is falling and nothing has asked for silence, and it stops when any of these ends. Releasing twice is safe.
+ * Keeps the one Matrix Background Music of the page alive for as long as at least one holder (the host's root, once)
+ * has not released it, and tells it where its room and its opening boom are. However many hold it there is a single
+ * player: it plays only while the Sound Preference is on, the tab is visible and nothing has asked for silence, and it
+ * stops when any of these ends. The files are fetched only once the music first starts, after the visitor's first
+ * gesture, and a missing or undecodable one is simply left out. A release that leaves no holder stops the player only
+ * after the current commit, so a holder that unmounts and mounts again together (a remount) keeps the same session.
+ * Releasing twice is safe.
  */
-export const acquireRainSoundPlayer = (): (() => void) => {
+export const acquireMatrixBackgroundMusicPlayer = (next: MatrixBackgroundMusicFiles = {}): (() => void) => {
     let released = false;
 
+    files = { ...next };
     holders += 1;
 
-    if (holders === 1) {
-        stopPlayer = runPlayer();
+    if (stopPlayer === null) {
+        stopPlayer = runPlayer(() => files);
     }
 
     return () => {
@@ -273,8 +270,12 @@ export const acquireRainSoundPlayer = (): (() => void) => {
         holders -= 1;
 
         if (holders === 0) {
-            stopPlayer?.();
-            stopPlayer = null;
+            queueMicrotask(() => {
+                if (holders === 0) {
+                    stopPlayer?.();
+                    stopPlayer = null;
+                }
+            });
         }
     };
 };

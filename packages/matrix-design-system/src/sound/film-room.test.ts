@@ -3,20 +3,16 @@ import {
     CROSSFADE_SECONDS,
     FILE_MARGIN,
     MAX_RATE_DRIFT,
-    MAX_ROOM_LEVEL,
-    MAX_ROOM_TONE,
     MAX_SLICE_LENGTH,
     MAX_WINDOW,
-    MIN_ROOM_LEVEL,
+    ROOM_LEVEL,
+    ROOM_TONE,
     MIN_ROOM_SECONDS,
-    MIN_ROOM_TONE,
     MIN_SLICE_LENGTH,
     createRoomSlicer,
     crossfadeCurves,
-    roomLevel,
-    roomTone,
-} from "./rain-room";
-import type { RoomSlice } from "./rain-room";
+} from "./film-room";
+import type { RoomSlice } from "./film-room";
 import { createSeededRandom } from "./seeded-random";
 
 const FILE_SECONDS = 34.7;
@@ -32,17 +28,11 @@ const slicesOver = (seed: number, seconds: number, duration = FILE_SECONDS, from
     return slices;
 };
 
-describe("rain room", () => {
-    describe("roomTone and roomLevel", () => {
-        it("brighten and swell with the intensity", () => {
-            expect(roomTone(0)).toBe(5000);
-            expect(roomTone(1)).toBe(16000);
-            expect(roomLevel(0)).toBeCloseTo(0.85, 10);
-            expect(roomLevel(1)).toBeCloseTo(1.3, 10);
-            expect(MIN_ROOM_TONE).toBeCloseTo(7200, 10);
-            expect(MAX_ROOM_TONE).toBe(16000);
-            expect(MIN_ROOM_LEVEL).toBeCloseTo(0.94, 10);
-            expect(MAX_ROOM_LEVEL).toBeCloseTo(1.3, 10);
+describe("film room", () => {
+    describe("ROOM_TONE and ROOM_LEVEL", () => {
+        it("are the room's tone and level at the music's one level, 0.28", () => {
+            expect(ROOM_TONE).toBeCloseTo(8080, 6);
+            expect(ROOM_LEVEL).toBeCloseTo(0.976, 10);
         });
     });
 

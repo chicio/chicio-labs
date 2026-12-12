@@ -1,14 +1,13 @@
 import type { AudioEngine } from "./audio-engine";
-import type { RainPacket } from "./rain-chirps";
-import { CROSSFADE_SECONDS, crossfadeCurves, roomLevel, roomTone } from "./rain-room";
-import type { RoomSlice } from "./rain-room";
+import type { CodePacket } from "./code-chirps";
+import { CROSSFADE_SECONDS, ROOM_LEVEL, ROOM_TONE, crossfadeCurves } from "./film-room";
+import type { RoomSlice } from "./film-room";
 
 const SILENT = 0.0001;
 const FADE_IN_SECONDS = 0.05;
-/** The level the Rain Sound was approved at: 3.42 dB over unity, on top of the engine's master gain. */
+/** The level the music was approved at: 3.42 dB over unity, on top of the engine's master gain. */
 const OUTPUT_LEVEL = 10 ** (3.42 / 20);
 const FADE_OUT_TIME_CONSTANT = 0.15;
-const GLIDE_TIME_CONSTANT = 0.4;
 const RELEASE_AFTER_MS = 1200;
 const CHIRP_ATTACK = 0.001;
 const CHIRP_TAIL = 0.01;
@@ -20,25 +19,23 @@ const ECHO_FEEDBACK = 0.25;
 const ECHO_TONE = 5000;
 const ECHO_WET = 0.3;
 
-export interface RainSoundChain {
+export interface MatrixBackgroundMusicChain {
     /** Plays one packet of chirps, panned, into the chirps' bus. */
-    playPacket: (packet: RainPacket) => void;
+    playPacket: (packet: CodePacket) => void;
     /** Plays one slice of the room file, crossfaded in and out, through the room's tone and level. */
     playSlice: (room: AudioBuffer, slice: RoomSlice) => void;
     /** Plays the opening boom once at `time`, at unity gain, straight into the output gain. */
     playBoom: (boom: AudioBuffer, time: number) => void;
-    /** Glides the room to how hard it rains now (0.2..1), without a click, a gap or a restart. */
-    setIntensity: (intensity: number) => void;
     /** Fades everything out, then stops and disconnects every node so nothing keeps playing. */
     stop: () => void;
 }
 
 /**
- * What the Rain Sound is made of, on the shared engine: the room (slices of the film's room file through a lowpass and a
- * level that follow how hard it rains), the opening boom, and the code's chirps (through a highpass and an echo). All of
- * it goes through one output gain, so one fade takes it all away. Every node it makes is tracked and released.
+ * What the Matrix Background Music is made of, on the shared engine: the room (slices of the film's room file through a
+ * lowpass and a level), the opening boom, and the code's chirps (through a highpass and an echo). All of it goes through
+ * one output gain, so one fade takes it all away. Every node it makes is tracked and released.
  */
-export const createRainSoundChain = (engine: AudioEngine, intensity: number): RainSoundChain => {
+export const createMatrixBackgroundMusicChain = (engine: AudioEngine): MatrixBackgroundMusicChain => {
     const { context } = engine;
     const now = context.currentTime;
     const out = context.createGain();
@@ -61,8 +58,8 @@ export const createRainSoundChain = (engine: AudioEngine, intensity: number): Ra
     out.connect(engine.output);
 
     tone.type = "lowpass";
-    tone.frequency.value = roomTone(intensity);
-    level.gain.value = roomLevel(intensity);
+    tone.frequency.value = ROOM_TONE;
+    level.gain.value = ROOM_LEVEL;
     tone.connect(level);
     level.connect(out);
 
@@ -98,7 +95,7 @@ export const createRainSoundChain = (engine: AudioEngine, intensity: number): Ra
         });
     };
 
-    const playPacket = (packet: RainPacket) => {
+    const playPacket = (packet: CodePacket) => {
         const panner = track(context.createStereoPanner());
         let remaining = packet.chirps.length;
 
@@ -161,13 +158,6 @@ export const createRainSoundChain = (engine: AudioEngine, intensity: number): Ra
         source.start(time);
     };
 
-    const setIntensity = (value: number) => {
-        const at = context.currentTime;
-
-        tone.frequency.setTargetAtTime(roomTone(value), at, GLIDE_TIME_CONSTANT);
-        level.gain.setTargetAtTime(roomLevel(value), at, GLIDE_TIME_CONSTANT);
-    };
-
     const stop = () => {
         try {
             const at = context.currentTime;
@@ -193,5 +183,5 @@ export const createRainSoundChain = (engine: AudioEngine, intensity: number): Ra
         }, RELEASE_AFTER_MS);
     };
 
-    return { playPacket, playSlice, playBoom, setIntensity, stop };
+    return { playPacket, playSlice, playBoom, stop };
 };
