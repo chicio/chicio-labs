@@ -839,6 +839,18 @@ describe("SimulationScreens", () => {
             expect(parkedOver).toHaveFocus();
         });
 
+        it("reveals the first option the keyboard reaches, with no pointer involved at all", async () => {
+            const { user } = renderScreens();
+            const scrollTopOf = installListLayout();
+
+            await user.keyboard("{Enter}{ArrowDown}{ArrowDown}");
+
+            expect(
+                within(screen.getByRole("listbox", { name: "Consoles" })).getByRole("option", { name: /Switch/ }),
+            ).toHaveFocus();
+            expect(scrollTopOf(partyWindow)).toBe(optionHeight);
+        });
+
         it("reveals the option the cursor arrives on when it is not in view", async () => {
             const { user } = renderScreens();
             const scrollTopOf = installListLayout();
