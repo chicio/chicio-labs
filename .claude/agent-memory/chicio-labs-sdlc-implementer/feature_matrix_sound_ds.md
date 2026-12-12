@@ -1,6 +1,6 @@
 ---
 name: feature-matrix-sound-ds
-description: Matrix sound in the design system through follow-up 4: Rain Sound = film room + boom + chirps (F3), host-supplied files; test/mutation/loudness gotchas
+description: Matrix sound in the design system through follow-up 5: the Matrix Background Music (formerly Rain Sound) = film room + boom + chirps (F3), one host-mounted player; test/mutation/loudness gotchas
 metadata:
   type: project
 ---
@@ -39,3 +39,17 @@ Fake context: `FakeAudioContext.decode` (static) + `decodeAudioData`, `createDel
 Player tests: `serve({room, boom})` stubs fetch, `advanceAsync` flushes microtasks with fake timers. e2e counts chirps by wrapping
 `OscillatorNode.prototype.start`, serves silent in-memory WAVs at page level; `readWithoutGesture` is CDP = Chromium-only (WebKit
 project fails that one test); the suite's pageerror `...waiting` is Serwist with workers blocked, not the sound.
+
+**Follow-up 5 (2026-12-12): the Rain Sound is now the Matrix Background Music.** Nothing follows the rain any more (falling registry,
+`rain-intensity`, `setIntensity` glide, `configureRainSoundFiles` all deleted; `MatrixRain` plays nothing). Names: `sound/code-chirps.ts`
+(`createCodeChirpGenerator`, `packetsBetween(from, to)`), `film-room.ts` (`ROOM_TONE`/`ROOM_LEVEL` constants), `matrix-background-music-
+{level,gate,clips,chain,player}.ts`, `state/matrix-background-music/matrix-background-music-silence.ts`, hook
+`useMatrixBackgroundMusic(files?)` (mounted once in the root layout by the Website binding). Fixed level `MUSIC_INTENSITY = 0.28`,
+`MUSIC_SPREAD = 0.9`. The player's last release stops it in a `queueMicrotask` (a remount in the same commit, StrictMode included, keeps
+the session): tests must `await Promise.resolve()` after a release, and `acquire...Player(files)` takes the files (latest wins). Boom
+once per tab: `fabrizioduroni_matrixBackgroundMusicBoomPlayed` in sessionStorage + a per-load flag; throws -> once per page load.
+**Test gotchas:** `FakeAudioContext.reset()` also resets `decode` (re-call `serve()` after it in a fresh-module test); simulate a second
+page load with `vi.resetModules()` + dynamic import; stub a throwing sessionStorage with `vi.stubGlobal("sessionStorage", {getItem, setItem})`
+(never spy on Storage.prototype: `writeSound` uses localStorage too). The room-level / chain count in e2e: wrap
+`BaseAudioContext.prototype.createBiquadFilter` (3 per chain) to prove "no new chain" across client-side navigation. The audio files
+`rain-sound-room.mp3`/`-boom.mp3` ARE committed (Fabrizio's) under `apps/website/public/media/audio/`; keep their names.

@@ -19,3 +19,10 @@ Playwright config must sit inside `apps/website/` (delete it after); run it agai
 **Follow-up 4:** the root layout renders `RainSoundFiles` (design-system-next binding, void store with an effect calling
 `configureRainSoundFiles` for `/media/audio/rain-sound-room.mp3` and `-boom.mp3`; Fabrizio commits the files). `rain-sound.spec.ts` now
 counts chirps (oscillator starts), serves silent WAVs for the two URLs at page level to see the boom once and the room slices.
+
+**Follow-up 5 (2026-12-12):** the Binding is now `design-system-next/matrix-background-music` (`MatrixBackgroundMusic`, void store calling
+`useMatrixBackgroundMusic` with the two `/media/audio/rain-sound-*.mp3` URLs), rendered once in the root layout. The Easter Egg overlay and
+the Simulation host (for as long as it is mounted) call `requestMatrixBackgroundMusicSilence()`. `e2e/matrix-background-music.spec.ts` (renamed
+from `rain-sound.spec.ts`) also covers client-side navigation (filters count stays 3, files fetched once), boom once per tab (reload vs
+`context.newPage()`), the Konami egg silence, and motion off still playing. WebKit passes all but the CDP-only `readWithoutGesture` test.
+`e2e/matrix-rain-panel.spec.ts` still says "no rain sound switch" (unowned, still true).
