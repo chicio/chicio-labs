@@ -43,7 +43,8 @@ updates:
     # `others` group collapses the long tail, so an ordinary day raises one to three PRs and the
     # limit is never approached. It matters on the days it is — a PR that cannot merge holds its slot
     # until someone closes it, and at ten, two stuck PRs were enough to starve typegpu for a month.
-    # zod is exactly such a PR today (see the `others` group), so the headroom is not hypothetical.
+    # zod sat red from September to mid-October 2026 (#605 to #671, until zod 4.6.6 fixed the types
+    # @modelcontextprotocol/sdk relies on), so the headroom is not hypothetical.
     open-pull-requests-limit: 20
     groups:
       react:
@@ -173,16 +174,6 @@ updates:
         update-types:
           - "minor"
           - "patch"
-        exclude-patterns:
-          # zod 4.6 breaks @modelcontextprotocol/sdk's compatibility shim: it declares
-          # `AnySchema = z3.ZodTypeAny | z4.$ZodType`, and a 4.6 schema matches neither arm, so every
-          # registerTool call in src/lib/mcp/tools/ fails to typecheck. SDK 1.30.0 is already the
-          # latest and its peer range (^3.25 || ^4.0) still accepts the broken version, so there is
-          # nothing to bump to and nothing to fix on our side short of casting the mismatch away.
-          # Excluded rather than ignored, deliberately: zod keeps getting its own PR, which sits red
-          # until the SDK types against zod 4 properly and then merges on its own. Left inside the
-          # group it would make every other package in the group permanently unmergeable.
-          - "zod"
     ignore:
       # Workspace packages. npm resolves these to the local copy whatever the range says, so a bump
       # PR changes a number that nothing reads.
