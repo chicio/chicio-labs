@@ -1,11 +1,7 @@
 import { parse } from "@babel/parser";
-import traverseModule, { type NodePath } from "@babel/traverse";
+import traverse, { type NodePath } from "@babel/traverse";
 import { describe, expect, it } from "vitest";
 import { classNameIgnorer, CLASS_NAME_IGNORER_NAME, strykerPlugins } from "./class-name-ignorer";
-
-type Traverse = typeof traverseModule;
-
-const traverse: Traverse = (traverseModule as unknown as { default?: Traverse }).default ?? traverseModule;
 
 /**
  * Walks the code the way Stryker's instrumenter does (every node entered once) and reports, for each string literal,
