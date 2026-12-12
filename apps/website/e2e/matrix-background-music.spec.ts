@@ -330,7 +330,31 @@ test.describe("Matrix Background Music", () => {
         await expect.poll(() => clipCounts(another).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
     });
 
-    test("starts on arrival, with no new gesture, on a full page load after a click where the browser allows it", async ({
+    test("starts on arrival, with no new gesture, when the browser carries the activation into the new page", async ({
+        page,
+    }) => {
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+        await page.evaluate(() => {
+            const link = document.createElement("a");
+
+            link.href = "/about-me";
+            link.id = "full-load";
+            link.textContent = "full load";
+            link.style.cssText = "position:fixed;top:0;left:0;z-index:99999;padding:20px;background:#000;color:#fff";
+            document.body.append(link);
+        });
+
+        await page.locator("#full-load").click();
+        await expect(page).toHaveURL(/\/about-me$/);
+
+        await expect
+            .poll(() => readWithoutGesture<number>(page, "window.musicChirps"), { timeout: 10000 })
+            .toBeGreaterThan(10);
+    });
+
+    test("makes its context on arrival after a click, and waits for the first gesture where the browser keeps it suspended", async ({
         page,
     }) => {
         await page.goto("/blog");
@@ -338,11 +362,15 @@ test.describe("Matrix Background Music", () => {
         await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
 
         await page.goto("/about-me");
+        await expect.poll(() => readWithoutGesture<number>(page, "window.audioContexts")).toBe(1);
 
-        await expect
-            .poll(() => readWithoutGesture<number>(page, "window.musicChirps"), { timeout: 10000 })
-            .toBeGreaterThan(10);
         expect(await readWithoutGesture<boolean>(page, "navigator.userActivation.hasBeenActive")).toBe(false);
+        expect(await readWithoutGesture<number>(page, "window.musicChirps")).toBe(0);
+
+        await page.mouse.click(10, 10);
+
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+        expect(await contextCount(page)).toBe(1);
     });
 
     test("hears the boom on the page after the first one when the visitor left before it started", async ({ page }) => {
