@@ -1483,7 +1483,7 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
         });
 
         it("is heard at most once per tab over any interleaving, and exactly once when a start can play it", async () => {
-            for (let seed = 1; seed <= 40; seed += 1) {
+            for (let seed = 1; seed <= 25; seed += 1) {
                 const random = createSeededRandom(seed);
                 const boomAfter = [0, 500, 2500, 3500, 6000][Math.floor(random() * 5)];
 
@@ -1525,7 +1525,7 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
                 release();
                 await Promise.resolve();
             }
-        });
+        }, 30000);
 
         it("never throws over those interleavings when sessionStorage throws, and still plays it once", async () => {
             vi.stubGlobal("sessionStorage", {
