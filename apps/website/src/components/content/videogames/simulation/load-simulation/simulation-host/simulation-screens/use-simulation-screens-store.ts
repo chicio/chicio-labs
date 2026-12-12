@@ -6,6 +6,7 @@ import {
     useRef,
     useState,
     useSyncExternalStore,
+    type FocusEvent,
     type KeyboardEvent as ReactKeyboardEvent,
     type PointerEvent,
 } from "react";
@@ -26,6 +27,7 @@ import {
 } from "@/lib/simulation/navigation";
 import { defaultWindowColorName, isWindowColorName, windowColorVariables } from "@/lib/simulation/window-color";
 import { readWindowColor, windowColorChangeEvent, writeWindowColor } from "@/lib/simulation/window-color-preference";
+import { revealFocusedOption } from "./reveal-focused-option";
 import type {
     ConsoleCardFacts,
     SimulationData,
@@ -69,6 +71,7 @@ interface SimulationScreensEffects {
     handleEnterContent: () => void;
     handleScreenKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
     handlePointerMove: (event: PointerEvent<HTMLDivElement>) => void;
+    handleOptionFocus: (event: FocusEvent<HTMLDivElement>) => void;
     handleConsoleChoose: (value: string | null) => void;
     handleGameChoose: (value: string | null) => void;
     handleOpenPage: (value: string | null) => void;
@@ -112,6 +115,7 @@ export const useSimulationScreensStore = ({
     const [now] = useState(() => new Date());
     const latest = useRef({ onLeave, destination });
     const arrival = useRef<Arrival | null>(null);
+    const pointerFocus = useRef(false);
     const screen = currentScreenOf(navigation);
     const cards = consoleCardsOf(data);
 
@@ -210,7 +214,15 @@ export const useSimulationScreensStore = ({
             option.getAttribute("aria-disabled") !== "true" &&
             option.ownerDocument.activeElement !== option
         ) {
+            pointerFocus.current = true;
             option.focus({ preventScroll: true });
+            pointerFocus.current = false;
+        }
+    };
+
+    const handleOptionFocus = (event: FocusEvent<HTMLDivElement>) => {
+        if (!pointerFocus.current) {
+            revealFocusedOption(event.target);
         }
     };
 
@@ -269,6 +281,7 @@ export const useSimulationScreensStore = ({
             handleEnterContent,
             handleScreenKeyDown,
             handlePointerMove,
+            handleOptionFocus,
             handleConsoleChoose,
             handleGameChoose,
             handleOpenPage,

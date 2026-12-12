@@ -41,6 +41,7 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         handleEnterContent,
         handleScreenKeyDown,
         handlePointerMove,
+        handleOptionFocus,
         handleConsoleChoose,
         handleGameChoose,
         handleOpenPage,
@@ -62,7 +63,12 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                             onBack={handleCancel}
                             onSoundCycle={handleSoundCycle}
                         />
-                        <div className="simulation-body" data-screen={screen.kind} onPointerMove={handlePointerMove}>
+                        <div
+                            className="simulation-body"
+                            data-screen={screen.kind}
+                            onPointerMove={handlePointerMove}
+                            onFocus={handleOptionFocus}
+                        >
                             <div
                                 key={screenKey}
                                 ref={setScreenEl}
