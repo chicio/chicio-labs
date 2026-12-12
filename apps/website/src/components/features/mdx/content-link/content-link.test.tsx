@@ -80,7 +80,7 @@ describe("ContentLink", () => {
         });
 
         it("renders an anchor without an href", () => {
-            render(<ContentLink name="target">Target</ContentLink>);
+            render(<ContentLink id="target">Target</ContentLink>);
 
             expect(document.querySelector("a")).not.toHaveAttribute("href");
         });
