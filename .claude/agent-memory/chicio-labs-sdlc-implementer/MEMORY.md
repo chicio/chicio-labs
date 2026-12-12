@@ -93,3 +93,10 @@
 - [Labs Catalog](feature_labs_catalog.md) — packages/labs-catalog, Brand Kits, hub completeness forces a registry entry, Storybook favicon recipe (2026-10-04)
 - [Analytics Archive](feature_analytics_archive.md) — GA4 monthly archive job: module layout, injected RunReport, local backfill recipe (2026-12-05)
 - [Anonymous Page Views](feature_anonymous_page_views.md) — tracker state machine, /api/page-view checks, Playwright can't see unload beacons (2026-12-05)
+
+## Features (continued 14)
+- [Threshold](feature_threshold.md) — now a View Transition (runThreshold, data-threshold attr) behind the entry terminal panel; old canvas swirl removed (2026-12-10)
+- [FF7 Simulation (materia-ui)](feature_ff7_simulation_materia_ui.md) — lazy host/portal/history-entry wiring, materia-ui listbox + jsdom quirks, Dependabot held-dependency rule (2026-12-10)
+- [Readable Simulation (WU5)](feature_ff7_simulation_readable.md) — materia Command value={null} re-select, DOM-order focus, turbo build + throwaway e2e recipe (2026-12-10)
+- [Simulation menu + one cursor](feature_ff7_simulation_menu_cursor.md) — ui-sdk listbox focus vs onHighlight, selected-option re-choose, hover-hand override (2026-12-10)
+- [FF7 Simulation Y-path flake](feature_ff7_simulation_y_path_flake.md) — unreproduced e2e stall on "loading…"; watchdog + audio abort hardening, what to capture if it returns

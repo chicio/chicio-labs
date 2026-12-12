@@ -181,6 +181,13 @@ updates:
         update-types:
           - "minor"
           - "patch"
+        exclude-patterns:
+          # materia-ui is on the `held` list in dependabot-auto-merge.yml: the workflow never merges a
+          # PR that touches it, because a new version can change every menu of the Final Fantasy VII
+          # Simulation without a gate noticing. Left inside the group, one materia-ui release would
+          # hold the whole daily long-tail PR for a human, so every unrelated patch and minor in it
+          # would stop merging itself. Excluded, it arrives as its own PR and the rest keeps merging.
+          - "@bruceblay/materia-ui*"
     ignore:
       # Workspace packages. npm resolves these to the local copy whatever the range says, so a bump
       # PR changes a number that nothing reads.

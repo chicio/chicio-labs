@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
-    "astro": "^7.4.14",
+    "astro": "^7.5.1",
     "cookie": "2.0.2",
     "framer-motion": "^15.0.2",
     "labs-catalog": "^0.0.0",

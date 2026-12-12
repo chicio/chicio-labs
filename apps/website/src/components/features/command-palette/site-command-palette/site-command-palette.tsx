@@ -6,6 +6,7 @@ import {
     CommandPaletteGroup,
     CommandPaletteItem,
     ToggleMotionItem,
+    ToggleSoundItem,
 } from "matrix-design-system/command-palette";
 import { BiChat } from "react-icons/bi";
 import { FC } from "react";
@@ -81,6 +82,7 @@ export const SiteCommandPalette: FC<SiteCommandPaletteProps> = ({
                     <EasterEggHuntItem onSelect={handleOpenEasterEggHunt} />
                     <TerminalItem onSelect={handleOpenTerminal} />
                     <ToggleMotionItem onTrack={tracking?.onToggleMotion} />
+                    <ToggleSoundItem />
                     <CustomizeMatrixRainItem onTrack={tracking?.onCustomizeMatrixRain} />
                 </CommandPaletteGroup>
             )}

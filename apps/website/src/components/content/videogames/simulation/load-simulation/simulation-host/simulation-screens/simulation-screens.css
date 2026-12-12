@@ -1,0 +1,453 @@
+.simulation-root {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.simulation-frame {
+    --simulation-margin: 16px;
+
+    display: flex;
+    flex-direction: column;
+    width: min(calc(100vw - 2 * var(--simulation-margin)), calc((100dvh - 2 * var(--simulation-margin)) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    container-type: size;
+    overflow: hidden;
+}
+
+.simulation-stage {
+    --mako-font-size: clamp(14px, 2.5cqw, 52px);
+
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4em;
+    min-height: 0;
+    padding: 0.5em;
+    font-size: var(--mako-font-size);
+    transform-origin: center;
+    animation: simulation-grow 280ms steps(7, end) both;
+}
+
+.simulation-stage[data-closing="true"] {
+    animation: simulation-collapse 240ms steps(6, end) both;
+}
+
+.simulation-stage .mako-label {
+    font-size: 0.47em;
+}
+
+.simulation-stage .mako-num,
+.simulation-stage .mako-list-item-qty {
+    font-size: 0.42em;
+}
+
+.simulation-screen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4em;
+    min-height: 0;
+}
+
+.simulation-location {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.6em;
+}
+
+.simulation-location .simulation-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.simulation-location .mako-button {
+    flex: none;
+    left: 0;
+    padding: 0.1em 0.5em;
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+
+.simulation-body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) 11em;
+    gap: 0.4em;
+    min-height: 0;
+}
+
+.simulation-body > .simulation-screen {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.simulation-side {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    gap: 0.4em;
+    min-height: 0;
+}
+
+.simulation-party {
+    flex: 1;
+}
+
+.simulation-menu {
+    flex: 1;
+}
+
+.simulation-menu .mako-list-item[data-selected] {
+    color: var(--mako-ink-yellow);
+    background: #ffffff1f;
+}
+
+.simulation-list-window {
+    padding-left: 1.6em;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.simulation-root
+    .mako-list-item:hover:not([data-disabled]):not(:disabled):not(:focus-visible):not([data-highlighted]):before,
+.simulation-root .mako-list-item[data-selected]:not(:focus-visible):not([data-highlighted]):before {
+    opacity: 0;
+}
+
+.simulation-root .mako-button:hover:not(:disabled):not([data-disabled]):not(:focus):before {
+    opacity: 0;
+}
+
+.simulation-location .mako-button:focus:before {
+    opacity: 1;
+}
+
+.simulation-config .mako-radio-indicator {
+    opacity: 0;
+}
+
+.simulation-config [role="radiogroup"]:focus-within .mako-radio-indicator {
+    opacity: 1;
+}
+
+.simulation-config .mako-switch {
+    position: relative;
+}
+
+/* The same hand as materia's `.mako-list-item:before` (mako.css), for the switch it does not draw one on. */
+.simulation-config .mako-switch:before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -38px;
+    width: 44px;
+    height: 28px;
+    margin-top: -13px;
+    background-image: var(--mako-cursor-url);
+    background-repeat: no-repeat;
+    background-size: contain;
+    filter: drop-shadow(2px 3px 1px #000000d9);
+    image-rendering: pixelated;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.simulation-config .mako-switch:focus:before {
+    opacity: 1;
+}
+
+.simulation-config .mako-radio-label:has([data-checked]) {
+    color: var(--mako-ink-yellow);
+}
+
+.simulation-party .mako-list {
+    gap: 0.5em;
+}
+
+.simulation-party .mako-list-item {
+    padding-left: 0;
+    align-items: stretch;
+}
+
+.simulation-party .mako-list-item > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.simulation-console-card {
+    display: grid;
+    grid-template-columns: 3.2em minmax(0, 1fr);
+    gap: 0.4em;
+    align-items: start;
+    width: 100%;
+    --simulation-label-column: 2.6em;
+}
+
+.simulation-console-portrait {
+    position: relative;
+    width: 100%;
+    height: 3.6em;
+}
+
+.simulation-console-portrait img {
+    object-fit: contain;
+    image-rendering: auto;
+}
+
+.simulation-console-facts {
+    display: grid;
+    gap: 0.1em;
+    min-width: 0;
+}
+
+.simulation-console-name {
+    overflow-wrap: anywhere;
+}
+
+.simulation-console-fact {
+    display: grid;
+    grid-template-columns: var(--simulation-label-column) minmax(0, 1fr);
+    align-items: end;
+    gap: 0.1em;
+}
+
+.simulation-console-fact .mako-num {
+    justify-self: end;
+}
+
+.simulation-console-bar .mako-gauge-track--boxed {
+    height: max(12px, 0.5em);
+    border-width: 2px;
+}
+
+.simulation-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.simulation-items {
+    flex-direction: row;
+}
+
+.simulation-items .simulation-list-window {
+    flex: 3;
+    min-width: 0;
+}
+
+.simulation-game-cover-window {
+    display: flex;
+    flex: 2;
+    flex-direction: column;
+    align-self: flex-start;
+    min-width: 0;
+    max-height: 100%;
+}
+
+.simulation-game-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.simulation-status {
+    display: grid;
+    grid-template-columns: 12em minmax(0, 1fr);
+    gap: 0.8em;
+    height: 100%;
+}
+
+.simulation-status-window {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.simulation-cover {
+    width: 100%;
+    height: 100%;
+    min-height: 10em;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.simulation-options {
+    display: grid;
+    align-content: start;
+    gap: 0.6em;
+}
+
+.simulation-options .mako-stat-row {
+    padding: 0.15em 0;
+}
+
+.simulation-config {
+    flex: 1;
+}
+
+.simulation-motion-off,
+.simulation-motion-off *,
+.simulation-motion-off *::before,
+.simulation-motion-off *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (max-width: 767px) {
+    .simulation-root {
+        align-items: stretch;
+    }
+
+    .simulation-frame {
+        width: 100%;
+        aspect-ratio: auto;
+        container-type: normal;
+    }
+
+    .simulation-stage {
+        --mako-font-size: 22px;
+
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .simulation-stage .mako-label {
+        font-size: 15px;
+    }
+
+    .simulation-stage .mako-num,
+    .simulation-stage .mako-list-item-qty {
+        font-size: 13px;
+    }
+
+    .simulation-location {
+        gap: 8px;
+    }
+
+    .simulation-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .simulation-body > .simulation-screen {
+        overflow-y: auto;
+    }
+
+    .simulation-side {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .simulation-side .simulation-menu {
+        flex: none;
+        padding-left: 12px;
+    }
+
+    .simulation-menu .mako-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px 8px;
+    }
+
+    .simulation-menu .mako-list-item {
+        padding: 0 8px;
+        font-size: 18px;
+    }
+
+    .simulation-menu .mako-list-item:before {
+        display: none;
+    }
+
+    .simulation-menu .mako-list-item[data-highlighted] {
+        outline: 2px solid var(--mako-ink-yellow);
+        outline-offset: -2px;
+    }
+
+    .simulation-counter {
+        order: -1;
+    }
+
+    .simulation-counter > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px !important;
+    }
+
+    .simulation-body:not([data-screen="main"]) .simulation-counter {
+        display: none;
+    }
+
+    .simulation-game-cover-window {
+        display: none;
+    }
+
+    .simulation-console-card {
+        grid-template-columns: 70px minmax(0, 1fr);
+        gap: 10px;
+        --simulation-label-column: 68px;
+    }
+
+    .simulation-console-portrait {
+        height: 78px;
+    }
+
+    .simulation-list-window {
+        padding-left: 40px;
+    }
+
+    .simulation-status {
+        grid-template-columns: 90px minmax(0, 1fr);
+        height: auto;
+    }
+
+    .simulation-cover {
+        width: 90px;
+        height: 120px;
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .simulation-stage,
+    .simulation-stage[data-closing="true"] {
+        animation: none;
+    }
+}
+
+@keyframes simulation-grow {
+    from {
+        transform: scaleY(0.01);
+        opacity: 0.4;
+    }
+
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@keyframes simulation-collapse {
+    from {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: scaleY(0.01);
+        opacity: 0.4;
+    }
+}
