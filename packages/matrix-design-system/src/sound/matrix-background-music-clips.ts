@@ -1,7 +1,6 @@
-const BOOM_PLAYED_KEY = "fabrizioduroni_matrixBackgroundMusicBoomPlayed";
+import { resetMatrixBackgroundMusicTabMarks } from "./matrix-background-music-tab";
 
 const clips = new Map<string, Promise<AudioBuffer | null>>();
-let boomClaimed = false;
 
 const fetchAndDecode = async (context: AudioContext, url: string): Promise<AudioBuffer | null> => {
     try {
@@ -44,34 +43,10 @@ export const loadMatrixBackgroundMusicClip = (
 };
 
 /**
- * The opening boom is heard once per browser tab, at the music's first start: the first caller in a tab gets `true`,
- * every later one (a restart, a reload, a link that loads a whole page again) gets `false`. A tab remembers it in
- * sessionStorage; where that is unavailable or throws, it is once per page load instead.
- */
-export const claimMatrixBackgroundMusicBoom = (): boolean => {
-    if (boomClaimed) {
-        return false;
-    }
-
-    boomClaimed = true;
-
-    try {
-        if (sessionStorage.getItem(BOOM_PLAYED_KEY) !== null) {
-            return false;
-        }
-
-        sessionStorage.setItem(BOOM_PLAYED_KEY, "true");
-    } catch {
-        // without sessionStorage the boom is once per page load
-    }
-
-    return true;
-};
-
-/**
- * Forgets every file and the page's own claim of the boom, for tests: the real page keeps them for as long as it lives.
+ * Forgets every file and what the page itself knows of the boom, for tests: the real page keeps them for as long as it
+ * lives.
  */
 export const resetMatrixBackgroundMusicClips = () => {
     clips.clear();
-    boomClaimed = false;
+    resetMatrixBackgroundMusicTabMarks();
 };
