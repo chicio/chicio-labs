@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSound, writeMotion, writeSound } from "matrix-design-system";
 import { aCollection, aConsole, aGame } from "@/lib/simulation/simulation-fixtures";
 import { readWindowColor } from "@/lib/simulation/window-color-preference";
+import { GameFormat } from "@/types/content/videogames";
 import type { SimulationData, SimulationEntry } from "@/types/simulation/simulation";
 import { SimulationScreens, type SimulationScreensProps } from "./simulation-screens";
 
@@ -58,7 +59,7 @@ const collection = (): SimulationData => {
                 developer: "SquareSoft",
                 publisher: "Sony",
                 region: "PAL",
-                formats: ["Physical", "Digital"],
+                formats: [GameFormat.Physical, GameFormat.Digital],
             }),
             aGame({
                 title: "Mario Odyssey",

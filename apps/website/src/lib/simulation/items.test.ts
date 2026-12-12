@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { GameFormat } from "@/types/content/videogames";
 import { finalFantasyGamesOf, gameByPath, itemsOf, statusRowsOf } from "./items";
 import { aCollection, aGame } from "./simulation-fixtures";
 
@@ -67,7 +68,7 @@ describe("items", () => {
 
     describe("statusRowsOf", () => {
         it("lists the facts in the Status order", () => {
-            expect(statusRowsOf(aGame({ formats: ["Physical", "Digital"] }))).toEqual([
+            expect(statusRowsOf(aGame({ formats: [GameFormat.Physical, GameFormat.Digital] }))).toEqual([
                 { label: "Developer", value: "SquareSoft" },
                 { label: "Publisher", value: "SquareSoft" },
                 { label: "Genre", value: "RPG" },

@@ -1,27 +1,14 @@
-export type SimulationConsole = {
-    name: string;
+import { ConsoleSummary, GameSummary } from "@/types/content/videogames";
+
+/** The path of a Console's or a Game's page, and its image. */
+export type SimulationPage = {
     path: string;
     image: string;
-    generation: string;
-    bits: string;
-    releaseYear: string;
-    acquiredYear: string;
 };
 
-export type SimulationGame = {
-    title: string;
-    path: string;
-    image: string;
-    console: string;
-    releaseYear: string;
-    acquiredYear: string;
-    developer: string;
-    publisher: string;
-    genre: string;
-    pegiRating: string;
-    region: string;
-    formats: string[];
-};
+export type SimulationConsole = ConsoleSummary & SimulationPage;
+
+export type SimulationGame = GameSummary & SimulationPage;
 
 export type SimulationData = {
     consoles: SimulationConsole[];

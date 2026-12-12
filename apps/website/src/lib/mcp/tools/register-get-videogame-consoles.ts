@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { consoles } from "@/lib/content/videogames/videogames";
+import { consoleSummaryOf } from "@/lib/content/videogames/videogames-summary";
 import { MCP_SITE_URL } from "@/lib/mcp/config";
 
 export const registerGetVideogameConsoles = (server: McpServer): void => {
@@ -12,16 +13,9 @@ export const registerGetVideogameConsoles = (server: McpServer): void => {
                 "Use the console name field as the filter value in get_videogame_games.",
         },
         async () => {
-            const allConsoles = consoles.list();
-
-            const result = allConsoles.map((c) => ({
-                name: c.frontmatter.metadata!.name,
-                manufacturer: c.frontmatter.metadata!.manufacturer,
-                releaseYear: c.frontmatter.metadata!.releaseYear,
-                acquiredYear: c.frontmatter.metadata!.acquiredYear,
-                bits: c.frontmatter.metadata!.bits,
-                generation: c.frontmatter.metadata!.generation,
-                url: `${MCP_SITE_URL}${c.slug.formatted}`,
+            const result = consoles.list().map((console) => ({
+                ...consoleSummaryOf(console),
+                url: `${MCP_SITE_URL}${console.slug.formatted}`,
             }));
 
             return {

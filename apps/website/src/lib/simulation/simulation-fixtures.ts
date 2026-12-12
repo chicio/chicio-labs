@@ -1,7 +1,9 @@
+import { GameFormat } from "@/types/content/videogames";
 import { SimulationConsole, SimulationData, SimulationGame } from "@/types/simulation/simulation";
 
 export const aConsole = (overrides: Partial<SimulationConsole> = {}): SimulationConsole => ({
     name: "PlayStation 1",
+    manufacturer: "Sony",
     path: "/videogames/console/playstation1",
     image: "/media/ps1.jpeg",
     generation: "5th",
@@ -23,7 +25,7 @@ export const aGame = (overrides: Partial<SimulationGame> = {}): SimulationGame =
     genre: "RPG",
     pegiRating: "8",
     region: "PAL",
-    formats: ["Physical"],
+    formats: [GameFormat.Physical],
     ...overrides,
 });
 
