@@ -94,3 +94,6 @@ No per-PR facts — those go stale.
 - [gesture-wait-latch-second-start-path.md](gesture-wait-latch-second-start-path.md) — wait-for-gesture latch: every start path must drop the listeners; child-frame clicks activate with no event
 - [reference-page-limiter-makeup-gain.md](reference-page-limiter-makeup-gain.md) — a reference page's DynamicsCompressor limiter adds +3.42 dB makeup; a chain copying its numbers ships quieter
 - [pre-click-e2e-assertion-after-locator-check.md](pre-click-e2e-assertion-after-locator-check.md) — a "nothing before the click" e2e assert after any locator check is gesture-contaminated; CPU x2 flips it red
+- [sibling-wu-branch-answers-seam-questions.md](sibling-wu-branch-answers-seam-questions.md) — "owned by sibling WU" uncertainty or seam doubt: grep the sibling wu/<feature>/wuN branch diff read-only first
+- [chromium-activation-across-full-loads.md](chromium-activation-across-full-loads.md) — Chromium: any renderer-initiated same-origin load after a click keeps hasBeenActive true; goto/reload suspended; WebKit always suspended
+- [mdx-link-routing-crawl-targets.md](mdx-link-routing-crawl-targets.md) — MDX `a` → next/link: crawl real targets on the build; date-path 308 chains work, Link strips trailing slashes
