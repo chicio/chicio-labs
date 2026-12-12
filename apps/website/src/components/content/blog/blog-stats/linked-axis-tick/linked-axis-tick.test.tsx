@@ -35,7 +35,7 @@ describe("LinkedAxisTick", () => {
 
             const link = container.querySelector("a");
             expect(link).toHaveAttribute("data-prefetch", "false");
-            expect(link).toHaveStyle({ cursor: "pointer" });
+            expect(link).toHaveAttribute("style", "cursor: pointer;");
         });
 
         it("renders a plain label when the value has no href", () => {
