@@ -88,6 +88,12 @@ const cursorOf = (el: HTMLElement | null): HTMLElement | null | undefined => el?
 
 const currentCommand = '[role="option"][aria-selected="true"]';
 
+/**
+ * Where the pointer was, in the viewport. A browser repeats the last pointer move once the content under a parked
+ * pointer has scrolled, and that repeat must not take the cursor from the keyboard that scrolled it.
+ */
+type PointerSpot = { x: number; y: number };
+
 /** Where the cursor goes on the Main menu once a jump lands there: the party window, on a card when one is meant. */
 type Arrival = { partyIndex: number };
 
@@ -116,6 +122,8 @@ export const useSimulationScreensStore = ({
     const latest = useRef({ onLeave, destination });
     const arrival = useRef<Arrival | null>(null);
     const pointerFocus = useRef(false);
+    const pointer = useRef<PointerSpot | null>(null);
+    const pinnedPointer = useRef<PointerSpot | null>(null);
     const screen = currentScreenOf(navigation);
     const cards = consoleCardsOf(data);
 
@@ -206,6 +214,17 @@ export const useSimulationScreensStore = ({
     };
 
     const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+        const spot = { x: event.clientX, y: event.clientY };
+        const parked = pinnedPointer.current?.x === spot.x && pinnedPointer.current?.y === spot.y;
+
+        pointer.current = spot;
+
+        if (parked) {
+            return;
+        }
+
+        pinnedPointer.current = null;
+
         const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null;
 
         if (
@@ -221,8 +240,8 @@ export const useSimulationScreensStore = ({
     };
 
     const handleOptionFocus = (event: FocusEvent<HTMLDivElement>) => {
-        if (!pointerFocus.current) {
-            revealFocusedOption(event.target);
+        if (!pointerFocus.current && revealFocusedOption(event.target)) {
+            pinnedPointer.current = pointer.current;
         }
     };
 

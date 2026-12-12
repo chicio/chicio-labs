@@ -18,27 +18,29 @@ const scrollerOf = (option: Element): HTMLElement | null => {
 const pixelsOf = (value: string): number => (value.endsWith("px") ? Number.parseFloat(value) : 0);
 
 /**
- * Scrolls the nearest scroller of a focused option by the least amount that shows the whole option. The option's
- * listbox only reveals it in itself, and the Simulation's scroller is the window around that.
+ * Scrolls the nearest scroller of a focused option by the least amount that shows the whole option, and says whether
+ * it scrolled. The option's listbox only reveals it in itself, and the Simulation's scroller is the window around that.
  */
-export const revealFocusedOption = (target: EventTarget | null): void => {
+export const revealFocusedOption = (target: EventTarget | null): boolean => {
     const option = target instanceof Element ? target.closest('[role="option"]') : null;
     const scroller = option ? scrollerOf(option) : null;
 
     if (!option || !scroller || scroller.offsetHeight === 0) {
-        return;
+        return false;
     }
 
     const box = scroller.getBoundingClientRect();
     const scale = box.height / scroller.offsetHeight;
 
     if (scale === 0) {
-        return;
+        return false;
     }
 
     const item = option.getBoundingClientRect();
     const style = getComputedStyle(scroller);
     const boxTop = box.top / scale + scroller.clientTop;
+
+    const before = scroller.scrollTop;
 
     scroller.scrollTop = revealedScrollTop({
         itemTop: item.top / scale - boxTop,
@@ -49,4 +51,6 @@ export const revealFocusedOption = (target: EventTarget | null): void => {
         paddingTop: pixelsOf(style.getPropertyValue("scroll-padding-top")),
         paddingBottom: pixelsOf(style.getPropertyValue("scroll-padding-bottom")),
     });
+
+    return scroller.scrollTop !== before;
 };

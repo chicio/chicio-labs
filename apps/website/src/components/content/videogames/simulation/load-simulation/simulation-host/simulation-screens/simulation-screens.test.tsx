@@ -783,6 +783,28 @@ describe("SimulationScreens", () => {
             expect(listWindow.scrollTop).toBe(0);
         });
 
+        it("keeps the keyboard cursor when the pointer, parked over the list, is repeated after the window scrolled", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            const listWindow = layoutListWindow();
+            const parkedOver = screen.getByRole("option", { name: "Tetris1989" });
+            const pointerAt = (clientX: number) => fireEvent.pointerMove(parkedOver, { clientX, clientY: 5 });
+
+            pointerAt(10);
+            expect(parkedOver).toHaveFocus();
+
+            await user.keyboard("{ArrowDown}{ArrowDown}");
+            expect(listWindow.scrollTop).toBe(optionHeight);
+            expect(screen.getByRole("option", { name: "Final Fantasy IX2000" })).toHaveFocus();
+
+            pointerAt(10);
+            expect(screen.getByRole("option", { name: "Final Fantasy IX2000" })).toHaveFocus();
+
+            pointerAt(11);
+            expect(parkedOver).toHaveFocus();
+        });
+
         it("moves nothing when the pointer focuses an option", async () => {
             const { user } = renderScreens();
 

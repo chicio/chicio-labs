@@ -110,6 +110,14 @@ describe("revealFocusedOption", () => {
         expect(scroller.scrollTop).toBe(50);
     });
 
+    it("says it scrolled when it did, and that it did not when it had nothing to do", () => {
+        const { options } = build();
+
+        expect(revealFocusedOption(options[3])).toBe(true);
+        expect(revealFocusedOption(options[3])).toBe(false);
+        expect(revealFocusedOption(null)).toBe(false);
+    });
+
     it("scrolls the window up to an option above its visible box", () => {
         const { scroller, options } = build({ scrollTop: 200 });
 

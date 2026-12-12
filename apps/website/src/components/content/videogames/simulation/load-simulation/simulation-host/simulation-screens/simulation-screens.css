@@ -115,6 +115,7 @@
 
 .simulation-list-window {
     padding-left: 1.6em;
+    scroll-padding-block: 8px;
     min-height: 0;
     overflow-y: auto;
 }
