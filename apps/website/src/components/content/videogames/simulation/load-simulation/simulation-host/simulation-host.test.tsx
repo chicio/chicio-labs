@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isMatrixRainPaused, useSoundtrack, writeMotion } from "matrix-design-system";
+import { isMatrixBackgroundMusicSilenced, isMatrixRainPaused, useSoundtrack, writeMotion } from "matrix-design-system";
 import { aCollection } from "@/lib/simulation/simulation-fixtures";
 import { registerAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
 import type { ThresholdRun } from "@/components/features/simulation/threshold";
@@ -126,20 +126,26 @@ describe("SimulationHost", () => {
             expect(pushState).toHaveBeenCalledExactlyOnceWith(null, "", window.location.href);
         });
 
-        it("plays the Prelude once the Threshold's way in has finished", () => {
+        it("plays the Prelude at a fifth of full volume once the Threshold's way in has finished", () => {
             renderHost({ kind: "main" }, true);
 
-            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
+            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true, {
+                volume: 0.2,
+            });
         });
 
         it("holds the Prelude back while the Threshold's way in is still running, then starts it", () => {
             const { rerender } = renderHost({ kind: "main" }, false);
 
-            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", false);
+            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", false, {
+                volume: 0.2,
+            });
 
             rerender(<SimulationHost entry={{ kind: "main" }} data={aCollection()} entered onClosed={vi.fn()} />);
 
-            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true);
+            expect(useSoundtrack).toHaveBeenLastCalledWith("/media/audio/final-fantasy-7-prelude.mp3", true, {
+                volume: 0.2,
+            });
         });
 
         it("does not start leaving on its own: nothing runs while no screen has asked to leave", async () => {
@@ -163,6 +169,26 @@ describe("SimulationHost", () => {
             unmount();
 
             expect(isMatrixRainPaused()).toBe(false);
+        });
+
+        it("silences the Matrix Background Music for as long as it is open, so the Prelude plays alone", () => {
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+
+            const { unmount } = renderHost();
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(true);
+
+            unmount();
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+        });
+
+        it("silences the music even before the Threshold's way in has finished", () => {
+            const { unmount } = renderHost({ kind: "main" }, false);
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(true);
+
+            unmount();
         });
     });
 

@@ -53,7 +53,7 @@ export const useLoadSimulationStore = ({
 }: LoadSimulationProps): ComponentStore<LoadSimulationState, LoadSimulationEffects> => {
     const motionEnabled = useMotionStore();
     const osReducedMotion = useSyncExternalStore(subscribeOsReducedMotion, getOsReducedMotion, getServerSnapshot);
-    const soundLevel = useSoundStore();
+    const sound = useSoundStore();
     const commandId = useId();
     const hintId = useId();
     const [terminal, setTerminal] = useState(initialEntryTerminalState);
@@ -67,7 +67,7 @@ export const useLoadSimulationStore = ({
     const { stage, line } = terminal;
     const idle = stage === "idle";
     const animated = motionEnabled && !osReducedMotion;
-    const soundOn = soundLevel !== "off";
+    const soundOn = sound === "on";
 
     const focusPrompt = (name: "start" | "sound") =>
         containerEl?.querySelector<HTMLElement>(`[data-prompt="${name}"]${name === "sound" ? " button" : ""}`)?.focus();
@@ -203,7 +203,7 @@ export const useLoadSimulationStore = ({
     };
 
     const handleSoundYes = () => {
-        send({ type: "answer", answer: "effects-and-music" });
+        send({ type: "answer", answer: "on" });
     };
 
     const handleSoundNo = () => {

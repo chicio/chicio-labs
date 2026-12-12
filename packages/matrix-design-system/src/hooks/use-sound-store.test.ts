@@ -14,27 +14,33 @@ describe("useSoundStore", () => {
         vi.restoreAllMocks();
     });
 
-    it("reads off when nothing is stored", () => {
+    it("reads on when nothing is stored", () => {
+        const { result } = renderHook(() => useSoundStore());
+
+        expect(result.current).toBe("on");
+    });
+
+    it("reads the stored preference", () => {
+        writeSound("off");
         const { result } = renderHook(() => useSoundStore());
 
         expect(result.current).toBe("off");
     });
 
-    it("reads the stored level", () => {
-        writeSound("effects");
-        const { result } = renderHook(() => useSoundStore());
-
-        expect(result.current).toBe("effects");
-    });
-
-    it("re-renders when the level is written", () => {
+    it("re-renders when the preference is written", () => {
         const { result } = renderHook(() => useSoundStore());
 
         act(() => {
-            writeSound("effects-and-music");
+            writeSound("off");
         });
 
-        expect(result.current).toBe("effects-and-music");
+        expect(result.current).toBe("off");
+
+        act(() => {
+            writeSound("on");
+        });
+
+        expect(result.current).toBe("on");
     });
 
     it("removes its sound-change listener on unmount", () => {
@@ -46,8 +52,8 @@ describe("useSoundStore", () => {
         expect(removeListener).toHaveBeenCalledWith("sound-change", expect.any(Function));
     });
 
-    it("renders off on the server even when a level is stored", () => {
-        writeSound("effects-and-music");
+    it("renders off on the server even when on is stored", () => {
+        writeSound("on");
         const Probe = () => createElement("span", null, useSoundStore());
 
         expect(renderToString(createElement(Probe))).toContain("off");
@@ -63,7 +69,7 @@ describe("useHasChosenSound", () => {
         vi.restoreAllMocks();
     });
 
-    it("is false until a level is written, then true", () => {
+    it("is false until a preference is written, then true", () => {
         const { result } = renderHook(() => useHasChosenSound());
         expect(result.current).toBe(false);
 
@@ -74,8 +80,8 @@ describe("useHasChosenSound", () => {
         expect(result.current).toBe(true);
     });
 
-    it("renders false on the server even when a level is stored", () => {
-        writeSound("effects");
+    it("renders false on the server even when a preference is stored", () => {
+        writeSound("on");
         const Probe = () => createElement("span", null, String(useHasChosenSound()));
 
         expect(renderToString(createElement(Probe))).toContain("false");

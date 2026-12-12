@@ -69,9 +69,15 @@ The visitor's own choice, made on the site, to turn animation on or off.
 _Avoid_: reduced motion, which is the operating-system setting
 
 **Sound Preference**:
-The visitor's own choice, made on the site, of how much sound it may play: none, effects only, or effects and music.
-None until they choose.
+The visitor's own choice, made on the site, of whether it may play sound at all: on or off, for every sound it has,
+the Simulations' included. On until they choose.
 _Avoid_: mute, audio setting, music preference
+
+**Matrix Background Music**:
+The music behind every page while the Sound Preference is on: a room and an opening boom from the film, with the
+code's chirps on top, always at the same level. It carries on from one page to the next, its boom plays once in a
+browser tab, and it goes quiet while a film clip or a Simulation's own music plays.
+_Avoid_: Rain Sound (its name while it followed the rain), rain music, soundscape, ambient sound
 
 **Showcase**:
 The browsable catalogue of every component and its states, published alongside the package.

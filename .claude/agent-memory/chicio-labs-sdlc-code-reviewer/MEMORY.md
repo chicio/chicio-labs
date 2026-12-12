@@ -86,3 +86,11 @@ No per-PR facts — those go stale.
 - [global-overlay-vs-command-palette-shortcut.md](global-overlay-vs-command-palette-shortcut.md) — portal overlays leave Cmd+K live: invisible palette under them, Escape handled twice; pre-existing (Terminal), non-blocking
 - [focus-after-click-is-engine-specific.md](focus-after-click-is-engine-specific.md) — cursor CSS keyed on `:focus` after a click is Chromium-only; WebKit never focuses a clicked button
 - [watchdog-around-browser-callback.md](watchdog-around-browser-callback.md) — unpinned "callback never ran" red fixed by a timer watchdog: once-guard, grace < e2e wait; getTimerCount kills are equivalent
+- [float-accumulated-rate-cap-boundary.md](float-accumulated-rate-cap-boundary.md) — `step += 1/rate` + `gap >= 1/N` cap misfires at rates that are multiples of N, drifting with the clock origin; replay from non-zero origins
+- [registry-reregister-flaps-global-gate.md](registry-reregister-flaps-global-gate.md) — settings in a registering effect's deps empty the registry per change; an "any registered" singleton stops and restarts
+- [web-audio-loudness-like-for-like.md](web-audio-loudness-like-for-like.md) — match the reference's dBFS method: AnalyserNode downmix (-3 dB) + fade-in window (~-1.5 dB) before calling a gap
+- [ds-deletion-leaves-private-helpers.md](ds-deletion-leaves-private-helpers.md) — knip is Website-only; a deleted DS module's private helpers survive via their tests; grep what it imported
+- [ui-label-rename-review-checks.md](ui-label-rename-review-checks.md) — label rename: pin every base occurrence exactly, move shared CSS classes, Playwright role names match substrings
+- [gesture-wait-latch-second-start-path.md](gesture-wait-latch-second-start-path.md) — wait-for-gesture latch: every start path must drop the listeners; child-frame clicks activate with no event
+- [reference-page-limiter-makeup-gain.md](reference-page-limiter-makeup-gain.md) — a reference page's DynamicsCompressor limiter adds +3.42 dB makeup; a chain copying its numbers ships quieter
+- [pre-click-e2e-assertion-after-locator-check.md](pre-click-e2e-assertion-after-locator-check.md) — a "nothing before the click" e2e assert after any locator check is gesture-contaminated; CPU x2 flips it red

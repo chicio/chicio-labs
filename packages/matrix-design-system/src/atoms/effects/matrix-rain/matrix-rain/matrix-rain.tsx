@@ -9,11 +9,8 @@ const backgroundColor = `#00110010`;
 
 const MatrixRainRenderer: React.FC = () => {
     const { state, effects } = useMatrixRainStore();
-    const { paused, webGpuSupported, webGpuFailed, settings, rain, bloom, crt } = state;
+    const { paused, showWebGpu, showFallback, settings, rain, bloom, crt } = state;
     const { setContainerEl, onWebGpuError } = effects;
-
-    const showWebGpu = webGpuSupported === true && !webGpuFailed;
-    const showFallback = webGpuSupported === false || webGpuFailed;
 
     return (
         <div

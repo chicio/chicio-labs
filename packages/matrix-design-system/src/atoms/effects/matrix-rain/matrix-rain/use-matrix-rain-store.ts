@@ -9,8 +9,8 @@ import type { ComponentStore } from "matrix-component-store";
 
 type MatrixRainState = {
     paused: boolean;
-    webGpuSupported: boolean | null;
-    webGpuFailed: boolean;
+    showWebGpu: boolean;
+    showFallback: boolean;
     settings: ReturnType<typeof useMatrixSettingsStore>;
     rain: ReturnType<typeof settingsToProps>["rain"];
     bloom: ReturnType<typeof settingsToProps>["bloom"];
@@ -31,13 +31,16 @@ export const useMatrixRainStore = (): ComponentStore<MatrixRainState, MatrixRain
 
     const paused = useMatrixRainActivity(containerEl);
 
+    const showWebGpu = webGpuSupported === true && !webGpuFailed;
+    const showFallback = webGpuSupported === false || webGpuFailed;
+
     const onWebGpuError = () => setWebGpuFailed(true);
 
     return {
         state: {
             paused,
-            webGpuSupported,
-            webGpuFailed,
+            showWebGpu,
+            showFallback,
             settings,
             rain,
             bloom,

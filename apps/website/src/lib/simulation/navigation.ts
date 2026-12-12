@@ -19,9 +19,9 @@ export const initialNavigationState = (entry: SimulationEntry): NavigationState 
 export const currentScreenOf = (state: NavigationState): SimulationScreen => state.stack[state.stack.length - 1];
 
 /**
- * The menu command a stack belongs to: the Main menu and a Console's Games are Consoles, every Game list of all
- * Items is Items, Materia and Config are themselves, and a Status belongs to the section it was opened from. A Status
- * straight under the Main menu is the one opened from a Game's own page, which counts as Items.
+ * The menu command a stack belongs to: the Main menu and a Console's Games are Consoles, the list of all the
+ * Games is Games, Materia and Config are themselves, and a Status belongs to the section it was opened from. A Status
+ * straight under the Main menu is the one opened from a Game's own page, which counts as Games.
  */
 export const sectionOf = (stack: SimulationScreen[]): SimulationSection => {
     const opened = stack[1];
@@ -30,14 +30,14 @@ export const sectionOf = (stack: SimulationScreen[]): SimulationSection => {
         case undefined:
         case "main":
             return "consoles";
-        case "items":
-            return opened.consoleName === undefined ? "items" : "consoles";
+        case "games":
+            return opened.consoleName === undefined ? "games" : "consoles";
         case "materia":
             return "materia";
         case "config":
             return "config";
         case "status":
-            return "items";
+            return "games";
     }
 };
 
@@ -46,8 +46,8 @@ export const rootScreenOf = (section: SimulationSection): SimulationRootScreen =
     switch (section) {
         case "consoles":
             return mainMenu;
-        case "items":
-            return { kind: "items" };
+        case "games":
+            return { kind: "games" };
         case "materia":
             return { kind: "materia" };
         case "config":
@@ -55,7 +55,7 @@ export const rootScreenOf = (section: SimulationSection): SimulationRootScreen =
     }
 };
 
-const commands: readonly SimulationCommand[] = ["consoles", "items", "materia", "config", "quit"];
+const commands: readonly SimulationCommand[] = ["consoles", "games", "materia", "config", "quit"];
 
 /** The menu command a listbox value names, or none for any other value. */
 export const commandOf = (value: string | null): SimulationCommand | undefined =>
@@ -64,8 +64,8 @@ export const commandOf = (value: string | null): SimulationCommand | undefined =
 /** What tells one screen from another: its kind and the Console or Game it is about. */
 export const screenKeyOf = (screen: SimulationScreen): string => {
     switch (screen.kind) {
-        case "items":
-            return `items:${screen.consoleName ?? ""}`;
+        case "games":
+            return `games:${screen.consoleName ?? ""}`;
         case "status":
             return `status:${screen.gamePath}`;
         default:
@@ -77,7 +77,7 @@ export const screenKeyOf = (screen: SimulationScreen): string => {
 export const consoleNameOf = (stack: SimulationScreen[]): string | undefined => {
     const opened = stack[1];
 
-    return opened?.kind === "items" ? opened.consoleName : undefined;
+    return opened?.kind === "games" ? opened.consoleName : undefined;
 };
 
 const sameStack = (stack: SimulationScreen[], another: SimulationScreen[]): boolean =>

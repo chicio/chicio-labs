@@ -115,6 +115,7 @@
 
 .simulation-list-window {
     padding-left: 1.6em;
+    scroll-padding-block: 8px;
     min-height: 0;
     overflow-y: auto;
 }
@@ -237,11 +238,11 @@
     overflow-y: auto;
 }
 
-.simulation-items {
+.simulation-games {
     flex-direction: row;
 }
 
-.simulation-items .simulation-list-window {
+.simulation-games .simulation-list-window {
     flex: 3;
     min-width: 0;
 }
@@ -365,7 +366,7 @@
     }
 
     .simulation-menu .mako-list-item {
-        padding: 0 8px;
+        padding: 0 6px;
         font-size: 18px;
     }
 

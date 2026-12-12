@@ -1,4 +1,4 @@
-export type EntrySoundAnswer = "effects-and-music" | "off";
+export type EntrySoundAnswer = "on" | "off";
 
 export type EntryTerminalStage = "idle" | "sound" | "loading" | "open";
 
@@ -63,7 +63,7 @@ export const entryTerminalKeyEvent = (
     key: string,
 ): Extract<EntryTerminalEvent, { type: "answer" | "escape" }> | null => {
     if (key === "y" || key === "Y") {
-        return { type: "answer", answer: "effects-and-music" };
+        return { type: "answer", answer: "on" };
     }
 
     if (key === "n" || key === "N") {

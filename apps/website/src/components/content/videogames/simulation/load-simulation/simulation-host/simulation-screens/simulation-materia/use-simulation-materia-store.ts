@@ -2,7 +2,7 @@
 
 import { useState, type FocusEvent } from "react";
 import type { ComponentStore } from "matrix-component-store";
-import { finalFantasyGamesOf } from "@/lib/simulation/items";
+import { finalFantasyGamesOf } from "@/lib/simulation/games";
 import type { SimulationGame } from "@/types/simulation/simulation";
 import { focusedOptionIndexOf } from "../focused-option-index";
 

@@ -164,7 +164,7 @@ describe("SimulationScreens", () => {
             renderScreens();
 
             expect(screen.getByRole("dialog", { name: "Final Fantasy VII" })).toBeInTheDocument();
-            expect(optionNames("Main menu")).toEqual(["Consoles", "Items", "Materia", "Config", "Quit"]);
+            expect(optionNames("Main menu")).toEqual(["Consoles", "Games", "Materia", "Config", "Quit"]);
             expect(screen.getByRole("option", { name: "Consoles" })).toHaveFocus();
         });
 
@@ -371,21 +371,21 @@ describe("SimulationScreens", () => {
             expect(props.onLeave).toHaveBeenCalledExactlyOnceWith(undefined);
         });
 
-        it("opens the Console's Items on Enter, from the keyboard", async () => {
+        it("opens the Console's Games on Enter, from the keyboard", async () => {
             const { user } = renderScreens();
 
             await user.keyboard("{Enter}");
             await user.keyboard("{ArrowDown}{Enter}");
 
-            expect(screen.getByRole("listbox", { name: "PlayStation 1 items" })).toBeInTheDocument();
+            expect(screen.getByRole("listbox", { name: "PlayStation 1 games" })).toBeInTheDocument();
         });
 
-        it("opens the Console's Items on a click or tap on its card", async () => {
+        it("opens the Console's Games on a click or tap on its card", async () => {
             const { user } = renderScreens();
 
             await user.click(consoleOption(/Switch/));
 
-            expect(optionNames("Switch items")).toEqual(["Mario Odyssey2017"]);
+            expect(optionNames("Switch games")).toEqual(["Mario Odyssey2017"]);
         });
 
         it("has no separate Consoles screen", async () => {
@@ -414,21 +414,21 @@ describe("SimulationScreens", () => {
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText(name));
         };
 
-        it("keeps the five commands and the Counter beside Items, Materia, Config and a Status", async () => {
+        it("keeps the five commands and the Counter beside Games, Materia, Config and a Status", async () => {
             const { user } = renderScreens();
 
-            for (const command of ["Items", "Materia", "Config"]) {
+            for (const command of ["Games", "Materia", "Config"]) {
                 await user.click(within(menu()).getByRole("option", { name: command }));
 
-                expect(optionNames("Main menu")).toEqual(["Consoles", "Items", "Materia", "Config", "Quit"]);
+                expect(optionNames("Main menu")).toEqual(["Consoles", "Games", "Materia", "Config", "Quit"]);
                 expect(screen.getByLabelText("Collection")).toBeInTheDocument();
             }
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
 
             expect(screen.getByLabelText("Final Fantasy VII status")).toBeInTheDocument();
-            expect(optionNames("Main menu")).toEqual(["Consoles", "Items", "Materia", "Config", "Quit"]);
+            expect(optionNames("Main menu")).toEqual(["Consoles", "Games", "Materia", "Config", "Quit"]);
             expect(screen.getByLabelText("Collection")).toBeInTheDocument();
         });
 
@@ -455,11 +455,11 @@ describe("SimulationScreens", () => {
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
             expect(currentSection()).toEqual(["Consoles"]);
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
-            expect(currentSection()).toEqual(["Items"]);
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
+            expect(currentSection()).toEqual(["Games"]);
 
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-            expect(currentSection()).toEqual(["Items"]);
+            expect(currentSection()).toEqual(["Games"]);
 
             await user.click(within(menu()).getByRole("option", { name: "Materia" }));
             expect(currentSection()).toEqual(["Materia"]);
@@ -471,10 +471,10 @@ describe("SimulationScreens", () => {
             expect(currentSection()).toEqual(["Config"]);
         });
 
-        it("marks Items for the Status of a Game opened from its own page", () => {
+        it("marks Games for the Status of a Game opened from its own page", () => {
             renderScreens({ entry: { kind: "game", gamePath: "/g/ff7" } });
 
-            expect(currentSection()).toEqual(["Items"]);
+            expect(currentSection()).toEqual(["Games"]);
         });
 
         it("never marks Quit", () => {
@@ -483,10 +483,10 @@ describe("SimulationScreens", () => {
             expect(currentSection()).not.toContain("Quit");
         });
 
-        it("jumps from Items to Materia, and from a Status to Config, in one choice", async () => {
+        it("jumps from Games to Materia, and from a Status to Config, in one choice", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.click(within(menu()).getByRole("option", { name: "Materia" }));
 
             expect(locationText()).toBe("Materia");
@@ -499,43 +499,43 @@ describe("SimulationScreens", () => {
             expect(screen.getByRole("radiogroup", { name: "Window Color" })).toBeInTheDocument();
         });
 
-        it("replaces a Console's Games with all the Items when Items is chosen", async () => {
+        it("replaces a Console's Games with every Game when Games is chosen", async () => {
             const { user } = renderScreens();
 
             await openConsoleGames(user, "PlayStation 1");
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
 
-            expect(locationText()).toBe("Items");
-            expect(optionNames("Items")).toHaveLength(4);
+            expect(locationText()).toBe("Games");
+            expect(optionNames("Games")).toHaveLength(4);
         });
 
         it("returns to the root of the current section when its own command is chosen", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
 
-            expect(locationText()).toBe("Items");
-            expect(screen.getByRole("listbox", { name: "Items" })).toBeInTheDocument();
+            expect(locationText()).toBe("Games");
+            expect(screen.getByRole("listbox", { name: "Games" })).toBeInTheDocument();
             expect(screen.queryByLabelText("Final Fantasy VII status")).toBeNull();
         });
 
         it("does the same from the keyboard, with Enter and with Space", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-            within(menu()).getByRole("option", { name: "Items" }).focus();
+            within(menu()).getByRole("option", { name: "Games" }).focus();
             await user.keyboard("{Enter}");
 
-            expect(locationText()).toBe("Items");
+            expect(locationText()).toBe("Games");
 
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
-            within(menu()).getByRole("option", { name: "Items" }).focus();
+            within(menu()).getByRole("option", { name: "Games" }).focus();
             await user.keyboard(" ");
 
-            expect(locationText()).toBe("Items");
+            expect(locationText()).toBe("Games");
         });
 
         it("does not jump twice when a command other than the current one is chosen", async () => {
@@ -543,10 +543,10 @@ describe("SimulationScreens", () => {
 
             await user.click(within(menu()).getByRole("option", { name: "Materia" }));
             await user.click(screen.getByRole("option", { name: "Final Fantasy VII" }));
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
 
-            expect(locationText()).toBe("Items");
-            expect(currentSection()).toEqual(["Items"]);
+            expect(locationText()).toBe("Games");
+            expect(currentSection()).toEqual(["Games"]);
         });
 
         it("jumps to the Main menu from Config with the cursor in the party window, on its first card", async () => {
@@ -579,10 +579,10 @@ describe("SimulationScreens", () => {
             expect(partyOption(/Switch/)).toHaveFocus();
         });
 
-        it("puts the cursor on the first card from all the Items", async () => {
+        it("puts the cursor on the first card from all the Games", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.click(within(menu()).getByRole("option", { name: "Consoles" }));
 
             expect(partyOption(/Game Boy/)).toHaveFocus();
@@ -608,7 +608,7 @@ describe("SimulationScreens", () => {
         it("moves the cursor to the first thing of the screen it jumps to", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             expect(screen.getByRole("option", { name: "Tetris1989" })).toHaveFocus();
 
             await user.click(within(menu()).getByRole("option", { name: "Config" }));
@@ -618,9 +618,9 @@ describe("SimulationScreens", () => {
         it("moves the cursor into the content when the current section's command is chosen again", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             screen.getByRole("option", { name: "Final Fantasy IX2000" }).focus();
-            within(menu()).getByRole("option", { name: "Items" }).focus();
+            within(menu()).getByRole("option", { name: "Games" }).focus();
             await user.keyboard("{Enter}");
 
             expect(screen.getByRole("option", { name: "Final Fantasy IX2000" })).toHaveFocus();
@@ -632,8 +632,8 @@ describe("SimulationScreens", () => {
             await user.keyboard("{ArrowLeft}");
             expect(partyOption(/Game Boy/)).toHaveFocus();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
-            within(menu()).getByRole("option", { name: "Items" }).focus();
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
+            within(menu()).getByRole("option", { name: "Games" }).focus();
             await user.keyboard("{ArrowLeft}");
             expect(screen.getByRole("option", { name: "Tetris1989" })).toHaveFocus();
 
@@ -646,7 +646,7 @@ describe("SimulationScreens", () => {
         it("never moves the cursor from the content into the menu with the arrows", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}{ArrowLeft}");
 
             expect(menu()).not.toContainElement(document.activeElement as HTMLElement);
@@ -656,8 +656,8 @@ describe("SimulationScreens", () => {
         it("leaves the left arrow with a modifier alone", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
-            within(menu()).getByRole("option", { name: "Items" }).focus();
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
+            within(menu()).getByRole("option", { name: "Games" }).focus();
             await user.keyboard("{Shift>}{ArrowLeft}{/Shift}");
 
             expect(menu()).toContainElement(document.activeElement as HTMLElement);
@@ -666,7 +666,7 @@ describe("SimulationScreens", () => {
         it("is one tab stop, and the content another, so Tab moves between them", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             screen.getByRole("option", { name: "Final Fantasy VII1997" }).focus();
             await user.tab();
 
@@ -690,7 +690,7 @@ describe("SimulationScreens", () => {
         it("does not take Escape from the content of any other screen", async () => {
             const { user } = renderScreens();
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.keyboard("{Escape}");
 
             expect(locationText()).toBe("Videogames");
@@ -699,9 +699,9 @@ describe("SimulationScreens", () => {
         it("answers a command with no cursor to move to, on an empty list, without throwing", async () => {
             const { user } = renderScreens({ data: { consoles: [], games: [] } });
 
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
             await user.keyboard("{ArrowLeft}");
-            await user.click(within(menu()).getByRole("option", { name: "Items" }));
+            await user.click(within(menu()).getByRole("option", { name: "Games" }));
 
             expect(screen.getByText("No games here yet.")).toBeInTheDocument();
         });
@@ -711,11 +711,169 @@ describe("SimulationScreens", () => {
         it("jumps back to the Main menu with no card to move the cursor to, without throwing", async () => {
             const { user } = renderScreens({ data: { consoles: [], games: [] } });
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
             await user.click(screen.getByRole("option", { name: "Consoles" }));
 
             expect(locationText()).toBe("Videogames");
             expect(screen.queryAllByRole("option", { name: /Gen/ })).toHaveLength(0);
+        });
+    });
+
+    describe("Keeping the option in view", () => {
+        const optionHeight = 30;
+
+        const windowHeight = 2 * optionHeight;
+        const gamesWindow = ".simulation-games .simulation-list-window";
+        const partyWindow = ".simulation-party";
+
+        const installListLayout = () => {
+            const scrollTops = new WeakMap<Element, number>();
+            const isListWindow = (el: Element) => el.classList.contains("simulation-list-window");
+            const heightIfWindow = (el: Element) => (isListWindow(el) ? windowHeight : 0);
+            const computedStyle = window.getComputedStyle.bind(window);
+
+            vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+                return isListWindow(this) ? this.querySelectorAll('[role="option"]').length * optionHeight : 0;
+            });
+            vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) {
+                return heightIfWindow(this);
+            });
+            vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+                return heightIfWindow(this);
+            });
+            vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(function (this: Element) {
+                return scrollTops.get(this) ?? 0;
+            });
+            vi.spyOn(Element.prototype, "scrollTop", "set").mockImplementation(function (this: Element, value: number) {
+                scrollTops.set(this, value);
+            });
+            vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element, pseudo?: string | null) =>
+                isListWindow(el)
+                    ? ({ overflowY: "auto", getPropertyValue: () => "" } as unknown as CSSStyleDeclaration)
+                    : computedStyle(el, pseudo),
+            );
+            vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+                const listWindow = this.closest(".simulation-list-window");
+                const options = Array.from(listWindow?.querySelectorAll('[role="option"]') ?? []);
+                const top = isListWindow(this)
+                    ? 100
+                    : 100 + options.indexOf(this) * optionHeight - (listWindow ? (scrollTops.get(listWindow) ?? 0) : 0);
+                const height = isListWindow(this) ? windowHeight : optionHeight;
+
+                return { top, bottom: top + height, height } as DOMRect;
+            });
+
+            return (selector: string) => document.querySelector(selector)?.scrollTop;
+        };
+
+        it("scrolls the window of a list down as the arrow keys reach an option below it", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            const scrollTopOf = installListLayout();
+
+            await user.keyboard("{ArrowDown}");
+            expect(scrollTopOf(gamesWindow)).toBe(0);
+
+            await user.keyboard("{ArrowDown}");
+            expect(scrollTopOf(gamesWindow)).toBe(optionHeight);
+
+            await user.keyboard("{ArrowDown}");
+            expect(screen.getByRole("option", { name: "Mario Odyssey2017" })).toHaveFocus();
+            expect(scrollTopOf(gamesWindow)).toBe(2 * optionHeight);
+        });
+
+        it("scrolls the window back up as the arrow keys return to an option above it", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            const scrollTopOf = installListLayout();
+
+            await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowUp}{ArrowUp}");
+
+            expect(screen.getByRole("option", { name: "Final Fantasy VII1997" })).toHaveFocus();
+            expect(scrollTopOf(gamesWindow)).toBe(optionHeight);
+
+            await user.keyboard("{ArrowUp}");
+
+            expect(scrollTopOf(gamesWindow)).toBe(0);
+        });
+
+        it("keeps the keyboard cursor when the pointer, parked over the list, is repeated after the window scrolled", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            const scrollTopOf = installListLayout();
+            const parkedOver = screen.getByRole("option", { name: "Tetris1989" });
+            const pointerAt = (clientX: number, clientY = 5) => fireEvent.pointerMove(parkedOver, { clientX, clientY });
+
+            pointerAt(10);
+            expect(parkedOver).toHaveFocus();
+
+            await user.keyboard("{ArrowDown}{ArrowDown}");
+            expect(scrollTopOf(gamesWindow)).toBe(optionHeight);
+            expect(screen.getByRole("option", { name: "Final Fantasy IX2000" })).toHaveFocus();
+
+            pointerAt(10);
+            expect(screen.getByRole("option", { name: "Final Fantasy IX2000" })).toHaveFocus();
+
+            pointerAt(11);
+            expect(parkedOver).toHaveFocus();
+        });
+
+        it("takes the pointer back as soon as it moves in either direction, not only sideways", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            installListLayout();
+            const parkedOver = screen.getByRole("option", { name: "Tetris1989" });
+            const pointerAt = (clientX: number, clientY: number) =>
+                fireEvent.pointerMove(parkedOver, { clientX, clientY });
+
+            pointerAt(10, 5);
+            await user.keyboard("{ArrowDown}{ArrowDown}");
+            pointerAt(10, 5);
+            expect(parkedOver).not.toHaveFocus();
+
+            pointerAt(10, 6);
+            expect(parkedOver).toHaveFocus();
+        });
+
+        it("reveals the first option the keyboard reaches, with no pointer involved at all", async () => {
+            const { user } = renderScreens();
+            const scrollTopOf = installListLayout();
+
+            await user.keyboard("{Enter}{ArrowDown}{ArrowDown}");
+
+            expect(
+                within(screen.getByRole("listbox", { name: "Consoles" })).getByRole("option", { name: /Switch/ }),
+            ).toHaveFocus();
+            expect(scrollTopOf(partyWindow)).toBe(optionHeight);
+        });
+
+        it("reveals the option the cursor arrives on when it is not in view", async () => {
+            const { user } = renderScreens();
+            const scrollTopOf = installListLayout();
+
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("Switch"));
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(
+                within(screen.getByRole("listbox", { name: "Consoles" })).getByRole("option", { name: /Switch/ }),
+            ).toHaveFocus();
+            expect(scrollTopOf(partyWindow)).toBe(optionHeight);
+        });
+
+        it("moves nothing when the pointer focuses an option", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            const scrollTopOf = installListLayout();
+
+            await user.hover(screen.getByRole("option", { name: "Mario Odyssey2017" }));
+
+            expect(screen.getByRole("option", { name: "Mario Odyssey2017" })).toHaveFocus();
+            expect(scrollTopOf(gamesWindow)).toBe(0);
         });
     });
 
@@ -751,7 +909,7 @@ describe("SimulationScreens", () => {
         it("makes the arrow keys continue from the option the pointer is over, with one highlight", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
             await user.hover(screen.getByRole("option", { name: "Final Fantasy VII1997" }));
             await user.keyboard("{ArrowDown}");
 
@@ -762,7 +920,7 @@ describe("SimulationScreens", () => {
         it("makes the cover follow the pointer", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
             expect(coverSource()).toBe("/media/tetris.jpg");
 
             await user.hover(screen.getByRole("option", { name: "Final Fantasy IX2000" }));
@@ -777,15 +935,15 @@ describe("SimulationScreens", () => {
         it("keeps the cover when focus lands on the list window itself rather than on an option", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
-            const listWindow = document.querySelector(".simulation-items .simulation-list-window") as HTMLElement;
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            const listWindow = document.querySelector(".simulation-games .simulation-list-window") as HTMLElement;
 
             fireEvent.focus(listWindow);
 
             expect(coverSource()).toBe("/media/tetris.jpg");
 
             await user.click(screen.getByRole("option", { name: "Materia" }));
-            fireEvent.focus(document.querySelector(".simulation-items .simulation-list-window") as HTMLElement);
+            fireEvent.focus(document.querySelector(".simulation-games .simulation-list-window") as HTMLElement);
 
             expect(coverSource()).toBe("/media/ff7.jpg");
         });
@@ -831,7 +989,7 @@ describe("SimulationScreens", () => {
 
         it("does not move the cursor onto a disabled option", () => {
             renderScreens();
-            const option = screen.getByRole("option", { name: "Items" });
+            const option = screen.getByRole("option", { name: "Games" });
 
             option.setAttribute("aria-disabled", "true");
             fireEvent.pointerMove(option, { pointerType: "mouse" });
@@ -860,7 +1018,7 @@ describe("SimulationScreens", () => {
         it("has exactly one highlighted option after any mix of pointer moves and arrow keys", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
 
             for (const step of [
                 "hover:Final Fantasy IX2000",
@@ -891,13 +1049,13 @@ describe("SimulationScreens", () => {
         });
     });
 
-    describe("Items and Status", () => {
+    describe("Games and Status", () => {
         it("lists the Games of the chosen Console by release year, with the cover of the highlighted one", async () => {
             const { user } = renderScreens();
 
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("PlayStation 1"));
 
-            expect(optionNames("PlayStation 1 items")).toEqual(["Final Fantasy VII1997", "Final Fantasy IX2000"]);
+            expect(optionNames("PlayStation 1 games")).toEqual(["Final Fantasy VII1997", "Final Fantasy IX2000"]);
             expect(coverSource()).toBe("/media/ff7.jpg");
 
             await user.keyboard("{ArrowDown}");
@@ -908,7 +1066,7 @@ describe("SimulationScreens", () => {
         it("has no facts window, no matter which Game is highlighted", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
 
             expect(screen.queryByLabelText("Game facts")).toBeNull();
             expect(screen.queryByText(/Elorg|Puzzle/)).toBeNull();
@@ -917,7 +1075,7 @@ describe("SimulationScreens", () => {
         it("sizes the cover to its window, at the picture's own aspect ratio", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
             const cover = coverWindow()?.querySelector("img");
 
             expect(cover).toHaveClass("simulation-game-cover");
@@ -928,7 +1086,7 @@ describe("SimulationScreens", () => {
         it("shows the cover as a decorative picture, since the list already names the Game", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
 
             expect(coverWindow()?.querySelector("img")).toHaveAttribute("alt", "");
         });
@@ -951,10 +1109,10 @@ describe("SimulationScreens", () => {
             expect(coverSource()).not.toBe("/media/mario.jpg");
         });
 
-        it("follows the highlight through every Game of the Items command", async () => {
+        it("follows the highlight through every Game of the full list", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
 
             expect(coverSource()).toBe("/media/tetris.jpg");
 
@@ -976,17 +1134,17 @@ describe("SimulationScreens", () => {
             };
             const { user } = renderScreens({ data: withDescription });
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
 
             expect(screen.queryByText("SEO text")).toBeNull();
         });
 
-        it("lists every Game by release year from the Items command", async () => {
+        it("lists every Game by release year from the Games command", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
 
-            expect(optionNames("Items")).toEqual([
+            expect(optionNames("Games")).toEqual([
                 "Tetris1989",
                 "Final Fantasy VII1997",
                 "Final Fantasy IX2000",
@@ -1004,13 +1162,13 @@ describe("SimulationScreens", () => {
             expect(document.querySelector(".simulation-list-window")).toHaveTextContent("No games here yet.");
             expect(screen.getByText("No games here yet.").tagName).not.toBe("P");
             expect(coverWindow()).toBeNull();
-            expect(screen.queryByRole("listbox", { name: "Switch items" })).toBeNull();
+            expect(screen.queryByRole("listbox", { name: "Switch games" })).toBeNull();
         });
 
         it("shows the Status of the chosen Game and opens its page through the Threshold", async () => {
             const { props, user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
+            await user.click(screen.getByRole("option", { name: "Games" }));
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
             const status = screen.getByLabelText("Final Fantasy VII status");
 
@@ -1048,7 +1206,7 @@ describe("SimulationScreens", () => {
     });
 
     describe("Location bar", () => {
-        const chooseConsoleItems = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+        const chooseConsoleGames = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
             await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText(name));
         };
 
@@ -1059,22 +1217,22 @@ describe("SimulationScreens", () => {
             expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
         });
 
-        it("reads Items on all the Items and on a Console's Items, never the Console's name", async () => {
+        it("reads Games on the full list and on a Console's list, never the Console's name", async () => {
             const { user } = renderScreens();
 
-            await user.click(screen.getByRole("option", { name: "Items" }));
-            expect(locationText()).toBe("Items");
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            expect(locationText()).toBe("Games");
 
             await user.keyboard("{Escape}");
-            await chooseConsoleItems(user, "PlayStation 1");
-            expect(locationText()).toBe("Items");
+            await chooseConsoleGames(user, "PlayStation 1");
+            expect(locationText()).toBe("Games");
             expect(location()).not.toHaveTextContent("PlayStation 1");
         });
 
         it("reads Status on a Game's Status, never the Game's title, wherever it was opened from", async () => {
             const { user, unmount } = renderScreens();
 
-            await chooseConsoleItems(user, "PlayStation 1");
+            await chooseConsoleGames(user, "PlayStation 1");
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
             expect(locationText()).toBe("Status");
             expect(location()).not.toHaveTextContent("Final Fantasy VII");
@@ -1098,7 +1256,7 @@ describe("SimulationScreens", () => {
         it("holds only Back, the title and Sound: no path to follow", async () => {
             const { user } = renderScreens();
 
-            await chooseConsoleItems(user, "PlayStation 1");
+            await chooseConsoleGames(user, "PlayStation 1");
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
 
             expect(within(location()).queryAllByRole("link")).toHaveLength(0);
@@ -1106,17 +1264,17 @@ describe("SimulationScreens", () => {
                 within(location())
                     .getAllByRole("button")
                     .map((button) => button.textContent),
-            ).toEqual(["‹ Back", "Sound: off"]);
+            ).toEqual(["‹ Back", "Sound: on"]);
         });
 
         it("has a Back button on every screen but the Main menu, that goes back one screen", async () => {
             const { user } = renderScreens();
 
-            await chooseConsoleItems(user, "PlayStation 1");
+            await chooseConsoleGames(user, "PlayStation 1");
             await user.click(screen.getByRole("option", { name: /Final Fantasy VII1997/ }));
 
             await user.click(screen.getByRole("button", { name: "Back" }));
-            expect(screen.getByRole("listbox", { name: "PlayStation 1 items" })).toBeInTheDocument();
+            expect(screen.getByRole("listbox", { name: "PlayStation 1 games" })).toBeInTheDocument();
 
             await user.click(screen.getByRole("button", { name: "Back" }));
             expect(screen.getByRole("listbox", { name: "Main menu" })).toBeInTheDocument();
@@ -1309,54 +1467,50 @@ describe("SimulationScreens", () => {
             ).toBe("#8a6410");
         });
 
-        it("writes the Sound Preference from the Sound and Music switches", async () => {
+        it("writes the Sound Preference from the one Sound switch, and has no Music switch", async () => {
+            writeSound("off");
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Config" }));
             const sound = screen.getByRole("switch", { name: "Sound" });
-            const music = screen.getByRole("switch", { name: "Music" });
 
+            expect(screen.queryByRole("switch", { name: "Music" })).toBeNull();
             expect(sound).not.toBeChecked();
-            expect(music).not.toBeChecked();
 
             await user.click(sound);
-            expect(readSound()).toBe("effects");
+            expect(readSound()).toBe("on");
+            expect(localStorage.getItem("fabrizioduroni_sound")).toBe("on");
             expect(sound).toBeChecked();
-
-            await user.click(music);
-            expect(readSound()).toBe("effects-and-music");
-            expect(music).toBeChecked();
-
-            await user.click(music);
-            expect(readSound()).toBe("effects");
 
             await user.click(sound);
             expect(readSound()).toBe("off");
             expect(localStorage.getItem("fabrizioduroni_sound")).toBe("off");
+            expect(sound).not.toBeChecked();
         });
     });
 
     describe("Speaker control", () => {
-        it("cycles the Sound Preference off, effects, music and back", async () => {
+        it("toggles the Sound Preference on and off", async () => {
+            writeSound("off");
             const { user } = renderScreens();
             const speaker = () => screen.getByRole("button", { name: /^Sound: .* Change sound$/ });
 
             expect(speaker()).toHaveTextContent("Sound: off");
             await user.click(speaker());
-            expect(speaker()).toHaveTextContent("Sound: effects");
-            expect(readSound()).toBe("effects");
-            await user.click(speaker());
-            expect(speaker()).toHaveTextContent("Sound: music");
+            expect(speaker()).toHaveTextContent("Sound: on");
+            expect(readSound()).toBe("on");
             await user.click(speaker());
             expect(speaker()).toHaveTextContent("Sound: off");
+            expect(readSound()).toBe("off");
         });
 
         it("follows a Sound Preference changed elsewhere", () => {
+            writeSound("off");
             renderScreens();
 
-            act(() => writeSound("effects-and-music"));
+            act(() => writeSound("on"));
 
-            expect(screen.getByRole("button", { name: /Change sound/ })).toHaveTextContent("Sound: music");
+            expect(screen.getByRole("button", { name: /Change sound/ })).toHaveTextContent("Sound: on");
         });
     });
 
@@ -1368,22 +1522,24 @@ describe("SimulationScreens", () => {
         });
 
         it("keeps the library's own sounds off at the Sound Preference off", () => {
+            writeSound("off");
             renderScreens();
 
             expect(lastEnabled()).toBe(false);
         });
 
-        it.each(["effects", "effects-and-music"] as const)("turns them on at %s", (level) => {
-            writeSound(level);
+        it("turns them on at on", () => {
+            writeSound("on");
             renderScreens();
 
             expect(lastEnabled()).toBe(true);
         });
 
         it("follows a Sound Preference changed while it is open", () => {
+            writeSound("off");
             renderScreens();
 
-            act(() => writeSound("effects"));
+            act(() => writeSound("on"));
             expect(lastEnabled()).toBe(true);
 
             act(() => writeSound("off"));

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { EasterEggOverlay } from "./easter-egg-overlay";
+import { isMatrixBackgroundMusicSilenced } from "matrix-design-system";
 import { closeEasterEgg, openEasterEgg } from "@/lib/easter-eggs/easter-egg-overlay-state";
 
 const { mockUseReducedMotions } = vi.hoisted(() => ({
@@ -319,6 +320,67 @@ describe("EasterEggOverlay", () => {
             });
             fireEvent.click(screen.getByText("the-one"));
             expect(screen.getByText(/playback ready/)).toBeInTheDocument();
+        });
+    });
+
+    describe("the Matrix Background Music", () => {
+        it("is not silenced while no egg is open", () => {
+            render(<EasterEggOverlay />);
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+        });
+
+        it("is silenced while an egg is open and released when it closes", () => {
+            render(<EasterEggOverlay />);
+
+            act(() => {
+                openEasterEgg("the-one");
+            });
+            expect(isMatrixBackgroundMusicSilenced()).toBe(true);
+
+            act(() => {
+                closeEasterEgg();
+            });
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+        });
+
+        it("is silenced only once when an egg replaces another without closing", () => {
+            render(<EasterEggOverlay />);
+
+            act(() => {
+                openEasterEgg("the-one");
+            });
+            act(() => {
+                openEasterEgg("dodge-this");
+            });
+            act(() => {
+                closeEasterEgg();
+            });
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+        });
+
+        it("is released when the overlay unmounts with an egg still open", () => {
+            const { unmount } = render(<EasterEggOverlay />);
+            act(() => {
+                openEasterEgg("the-one");
+            });
+            expect(isMatrixBackgroundMusicSilenced()).toBe(true);
+
+            unmount();
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+        });
+
+        it("is released when the egg is dismissed with Escape", () => {
+            render(<EasterEggOverlay />);
+            act(() => {
+                openEasterEgg("the-one");
+            });
+
+            fireEvent.keyDown(window, { key: "Escape" });
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
         });
     });
 });

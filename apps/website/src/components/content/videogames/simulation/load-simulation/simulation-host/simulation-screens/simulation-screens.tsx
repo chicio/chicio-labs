@@ -5,7 +5,7 @@ import "./simulation-screens.css";
 import { FC } from "react";
 import { SoundProvider } from "@bruceblay/materia-ui";
 import { SimulationConfig } from "./simulation-config";
-import { SimulationItems } from "./simulation-items";
+import { SimulationGames } from "./simulation-games";
 import { SimulationLocation } from "./simulation-location";
 import { SimulationMainMenu } from "./simulation-main-menu";
 import { SimulationMateria } from "./simulation-materia";
@@ -32,7 +32,6 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         game,
         windowColor,
         soundOn,
-        musicOn,
         soundLabel,
     } = state;
     const {
@@ -42,13 +41,13 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
         handleEnterContent,
         handleScreenKeyDown,
         handlePointerMove,
+        handleOptionFocus,
         handleConsoleChoose,
         handleGameChoose,
         handleOpenPage,
         handleCancel,
         handleWindowColorChange,
         handleSoundChange,
-        handleMusicChange,
         handleSoundCycle,
     } = effects;
 
@@ -64,7 +63,12 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                             onBack={handleCancel}
                             onSoundCycle={handleSoundCycle}
                         />
-                        <div className="simulation-body" data-screen={screen.kind} onPointerMove={handlePointerMove}>
+                        <div
+                            className="simulation-body"
+                            data-screen={screen.kind}
+                            onPointerMove={handlePointerMove}
+                            onFocus={handleOptionFocus}
+                        >
                             <div
                                 key={screenKey}
                                 ref={setScreenEl}
@@ -79,8 +83,8 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                                         onConsoleChoose={handleConsoleChoose}
                                     />
                                 )}
-                                {screen.kind === "items" && (
-                                    <SimulationItems
+                                {screen.kind === "games" && (
+                                    <SimulationGames
                                         games={data.games}
                                         consoleName={screen.consoleName}
                                         onChoose={handleGameChoose}
@@ -96,10 +100,8 @@ export const SimulationScreens: FC<SimulationScreensProps> = (props) => {
                                     <SimulationConfig
                                         windowColor={windowColor}
                                         soundOn={soundOn}
-                                        musicOn={musicOn}
                                         onWindowColorChange={handleWindowColorChange}
                                         onSoundChange={handleSoundChange}
-                                        onMusicChange={handleMusicChange}
                                     />
                                 )}
                             </div>

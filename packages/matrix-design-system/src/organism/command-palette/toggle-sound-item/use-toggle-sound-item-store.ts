@@ -1,13 +1,13 @@
 "use client";
 
 import { useSoundStore } from "../../../hooks/use-sound-store";
-import { nextSoundLevel, writeSound } from "../../../state/sound/sound";
-import type { SoundLevel } from "../../../state/sound/sound";
+import { oppositeSound, writeSound } from "../../../state/sound/sound";
+import type { SoundPreference } from "../../../state/sound/sound";
 import type { ComponentStore } from "matrix-component-store";
 import { useCallback } from "react";
 
 interface ToggleSoundItemState {
-    level: SoundLevel;
+    sound: SoundPreference;
 }
 
 interface ToggleSoundItemEffects {
@@ -17,15 +17,15 @@ interface ToggleSoundItemEffects {
 export const useToggleSoundItemStore = (
     onTrack?: () => void,
 ): ComponentStore<ToggleSoundItemState, ToggleSoundItemEffects> => {
-    const level = useSoundStore();
+    const sound = useSoundStore();
 
     const handleToggleSound = useCallback(() => {
         onTrack?.();
-        writeSound(nextSoundLevel(level));
-    }, [onTrack, level]);
+        writeSound(oppositeSound(sound));
+    }, [onTrack, sound]);
 
     return {
-        state: { level },
+        state: { sound },
         effects: { handleToggleSound },
     };
 };

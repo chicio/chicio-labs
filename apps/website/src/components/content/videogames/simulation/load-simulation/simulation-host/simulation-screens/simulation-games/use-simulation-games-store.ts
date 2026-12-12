@@ -2,30 +2,30 @@
 
 import { useState, type FocusEvent } from "react";
 import type { ComponentStore } from "matrix-component-store";
-import { itemsOf } from "@/lib/simulation/items";
+import { gamesOf } from "@/lib/simulation/games";
 import type { SimulationGame } from "@/types/simulation/simulation";
 import { focusedOptionIndexOf } from "../focused-option-index";
 
-interface SimulationItemsState {
-    items: SimulationGame[];
+interface SimulationGamesState {
+    listedGames: SimulationGame[];
     highlighted: SimulationGame | undefined;
 }
 
-interface SimulationItemsEffects {
+interface SimulationGamesEffects {
     handleFocus: (event: FocusEvent<HTMLDivElement>) => void;
 }
 
-export const useSimulationItemsStore = (
+export const useSimulationGamesStore = (
     games: SimulationGame[],
     consoleName: string | undefined,
-): ComponentStore<SimulationItemsState, SimulationItemsEffects> => {
+): ComponentStore<SimulationGamesState, SimulationGamesEffects> => {
     const [highlightedPath, setHighlightedPath] = useState<string | null>(null);
-    const items = itemsOf(games, consoleName);
-    const highlighted = items.find((game) => game.path === highlightedPath) ?? items[0];
+    const listedGames = gamesOf(games, consoleName);
+    const highlighted = listedGames.find((game) => game.path === highlightedPath) ?? listedGames[0];
 
     /** The cover follows the focus, however it moved: an arrow, the pointer, a Tab or the menu's left arrow. */
     const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
-        const focused = items[focusedOptionIndexOf(event.target)];
+        const focused = listedGames[focusedOptionIndexOf(event.target)];
 
         if (focused) {
             setHighlightedPath(focused.path);
@@ -33,7 +33,7 @@ export const useSimulationItemsStore = (
     };
 
     return {
-        state: { items, highlighted },
+        state: { listedGames, highlighted },
         effects: { handleFocus },
     };
 };

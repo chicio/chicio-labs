@@ -11,15 +11,15 @@ interface UseSoundtrackOptions {
 }
 
 /**
- * Plays one looping track, and only while both the caller says it is active and the Sound Preference is
- * "effects-and-music". The track fades in, pauses while the tab is hidden, and is stopped and released as soon as
- * either condition ends or the component unmounts. A track that fails to load, or a browser that refuses to start
- * it, stays silent: nothing is thrown.
+ * Plays one looping track on its own while the caller says it is active and the Sound Preference is on, and never at
+ * off. The track fades in, pauses while the tab is hidden, and is stopped and released as soon as that ends or the
+ * component unmounts. A track that fails to load, or a browser that refuses to start it, stays silent: nothing is
+ * thrown.
  */
-export const useSoundtrack = (src: string, active: boolean, options: UseSoundtrackOptions = {}) => {
+export const useSoundtrack = (src: string, active: boolean, options: UseSoundtrackOptions = {}): void => {
     const { volume = 0.5, fadeInMs = 1500 } = options;
-    const level = useSoundStore();
-    const shouldPlay = active && level === "effects-and-music";
+    const sound = useSoundStore();
+    const shouldPlay = active && sound === "on";
 
     useEffect(() => {
         if (!shouldPlay) {
@@ -27,6 +27,7 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         }
 
         const audio = new Audio(src);
+        let cancelled = false;
         audio.loop = true;
         audio.volume = 0;
 
@@ -59,7 +60,18 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         };
 
         const start = () => {
-            audio.play().then(fadeIn).catch(silence);
+            audio
+                .play()
+                .then(() => {
+                    if (!cancelled) {
+                        fadeIn();
+                    }
+                })
+                .catch(() => {
+                    if (!cancelled) {
+                        silence();
+                    }
+                });
         };
 
         const handleVisibilityChange = () => {
@@ -78,6 +90,7 @@ export const useSoundtrack = (src: string, active: boolean, options: UseSoundtra
         }
 
         return () => {
+            cancelled = true;
             stopFade();
             audio.removeEventListener("error", silence);
             document.removeEventListener("visibilitychange", handleVisibilityChange);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { useReducedMotions } from "matrix-design-system";
+import { requestMatrixBackgroundMusicSilence, useReducedMotions } from "matrix-design-system";
 import { EASTER_EGG_CATALOG, type EasterEggCatalogEntry } from "@/lib/easter-eggs/easter-egg-catalog";
 import {
     closeEasterEgg,
@@ -43,6 +43,7 @@ export const useEasterEggOverlayStore = (): ComponentStore<EasterEggOverlayState
     }, []);
 
     const entry = slug ? EASTER_EGG_CATALOG[slug] : null;
+    const isOpen = entry !== null;
 
     if (previousEntry !== entry) {
         setPreviousEntry(entry);
@@ -51,6 +52,15 @@ export const useEasterEggOverlayStore = (): ComponentStore<EasterEggOverlayState
             setBootComplete(false);
         }
     }
+
+    // The film clip is the only sound while an Easter Egg is open: the Matrix Background Music goes quiet.
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+
+        return requestMatrixBackgroundMusicSilence();
+    }, [isOpen]);
 
     useEffect(() => {
         if (entry) {

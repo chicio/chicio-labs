@@ -52,7 +52,7 @@ export type WindowColor = {
 
 export type SimulationScreen =
     | { kind: "main" }
-    | { kind: "items"; consoleName?: string }
+    | { kind: "games"; consoleName?: string }
     | { kind: "status"; gamePath: string }
     | { kind: "materia" }
     | { kind: "config" };
@@ -68,7 +68,7 @@ export type NavigationState = {
 export type SimulationRootScreen = Exclude<SimulationScreen, { kind: "status" }>;
 
 /** The sections the menu marks: the Main menu and a Console's Games are Consoles. */
-export type SimulationSection = "consoles" | "items" | "materia" | "config";
+export type SimulationSection = "consoles" | "games" | "materia" | "config";
 
 export type SimulationCommand = SimulationSection | "quit";
 

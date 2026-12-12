@@ -4,27 +4,27 @@ import { FC } from "react";
 import { Command, CommandItem, Window } from "@bruceblay/materia-ui";
 import type { SimulationGame } from "@/types/simulation/simulation";
 import { SimulationGameCover } from "../simulation-game-cover";
-import { useSimulationItemsStore } from "./use-simulation-items-store";
+import { useSimulationGamesStore } from "./use-simulation-games-store";
 
-export interface SimulationItemsProps {
+export interface SimulationGamesProps {
     games: SimulationGame[];
     consoleName?: string;
     onChoose: (value: string | null) => void;
 }
 
-export const SimulationItems: FC<SimulationItemsProps> = ({ games, consoleName, onChoose }) => {
-    const { state, effects } = useSimulationItemsStore(games, consoleName);
-    const { items, highlighted } = state;
+export const SimulationGames: FC<SimulationGamesProps> = ({ games, consoleName, onChoose }) => {
+    const { state, effects } = useSimulationGamesStore(games, consoleName);
+    const { listedGames, highlighted } = state;
     const { handleFocus } = effects;
 
     return (
-        <div className="simulation-screen simulation-items">
+        <div className="simulation-screen simulation-games">
             <Window className="simulation-list-window" onFocus={handleFocus}>
-                {items.length === 0 ? (
+                {listedGames.length === 0 ? (
                     <span>No games here yet.</span>
                 ) : (
-                    <Command aria-label={consoleName ? `${consoleName} items` : "Items"} onValueChange={onChoose}>
-                        {items.map((game) => (
+                    <Command aria-label={consoleName ? `${consoleName} games` : "Games"} onValueChange={onChoose}>
+                        {listedGames.map((game) => (
                             <CommandItem key={game.path} value={game.path} quantity={game.releaseYear}>
                                 {game.title}
                             </CommandItem>

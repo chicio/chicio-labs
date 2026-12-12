@@ -70,7 +70,7 @@ const loadsTheSimulation = () => {
 
 const entry = () => screen.getByRole("button", { name: /load videogames simulation/ });
 const panel = () => screen.getByRole("group", { name: "load videogames simulation" });
-const soundYes = () => screen.getByRole("button", { name: "Y, play sound and music" });
+const soundYes = () => screen.getByRole("button", { name: "Y, play sound" });
 const soundNo = () => screen.getByRole("button", { name: "n, stay silent" });
 const pressEnterOnThePage = () => fireEvent.keyDown(document.body, { key: "Enter" });
 
@@ -179,7 +179,7 @@ describe("LoadSimulation", () => {
             expect(panel()).toHaveTextContent("> load videogames simulation");
             expect(panel()).toHaveTextContent("sound? [Y/n]");
             expect(soundYes()).toHaveFocus();
-            expect(readSound()).toBe("off");
+            expect(readSound()).toBe("on");
             expect(localStorage.length).toBe(0);
             expect(loadSimulationAssets).not.toHaveBeenCalled();
         });
@@ -234,14 +234,14 @@ describe("LoadSimulation", () => {
             expect(screen.getByText("sound? [Y/n]").closest("[aria-live]")).toHaveAttribute("aria-live", "polite");
         });
 
-        it("writes effects-and-music on Y and loads", async () => {
+        it("writes on on Y and loads", async () => {
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
             await user.click(entry());
             await user.click(soundYes());
 
-            expect(readSound()).toBe("effects-and-music");
+            expect(readSound()).toBe("on");
             expect(await screen.findByTestId("host")).toBeInTheDocument();
         });
 
@@ -265,7 +265,7 @@ describe("LoadSimulation", () => {
             await user.keyboard("{Escape}");
 
             expect(localStorage.length).toBe(0);
-            expect(screen.queryByRole("button", { name: "Y, play sound and music" })).toBeNull();
+            expect(screen.queryByRole("button", { name: "Y, play sound" })).toBeNull();
             expect(screen.queryByText("sound? [Y/n]")).toBeNull();
             expect(entry()).toHaveFocus();
             expect(loadSimulationAssets).not.toHaveBeenCalled();
@@ -278,7 +278,7 @@ describe("LoadSimulation", () => {
             await user.click(entry());
             await user.keyboard("y");
 
-            expect(readSound()).toBe("effects-and-music");
+            expect(readSound()).toBe("on");
 
             unmount();
             localStorage.clear();
@@ -293,7 +293,7 @@ describe("LoadSimulation", () => {
 
     describe("continuing with the Sound Preference already chosen", () => {
         beforeEach(() => {
-            writeSound("effects");
+            writeSound("on");
         });
 
         it("does not ask about sound, leaves the preference as it is and loads", async () => {
@@ -302,8 +302,8 @@ describe("LoadSimulation", () => {
 
             await user.click(entry());
 
-            expect(screen.queryByRole("button", { name: "Y, play sound and music" })).toBeNull();
-            expect(readSound()).toBe("effects");
+            expect(screen.queryByRole("button", { name: "Y, play sound" })).toBeNull();
+            expect(readSound()).toBe("on");
             expect(await screen.findByTestId("host")).toBeInTheDocument();
         });
 
@@ -346,7 +346,7 @@ describe("LoadSimulation", () => {
 
             expect(fireEvent.keyDown(entry(), { key: "y" })).toBe(true);
             expect(fireEvent.keyDown(entry(), { key: "n" })).toBe(true);
-            expect(readSound()).toBe("off");
+            expect(readSound()).toBe("on");
             expect(localStorage.length).toBe(0);
         });
 
@@ -387,7 +387,7 @@ describe("LoadSimulation", () => {
 
     describe("Enter", () => {
         beforeEach(() => {
-            writeSound("effects");
+            writeSound("on");
         });
 
         it("starts from the focused button with a single start, and a click does too", async () => {
@@ -541,7 +541,7 @@ describe("LoadSimulation", () => {
         });
 
         it.each([
-            ["Y", soundYes, "effects-and-music"],
+            ["Y", soundYes, "on"],
             ["n", soundNo, "off"],
         ])(
             "leaves the Enter of the focused %s button to the button while the sound is asked",
@@ -608,7 +608,7 @@ describe("LoadSimulation", () => {
 
     describe("opening through the Threshold", () => {
         beforeEach(() => {
-            writeSound("effects");
+            writeSound("on");
         });
 
         it("loads first, then runs the Threshold's way in, and mounts the Simulation in its update", async () => {
@@ -721,7 +721,7 @@ describe("LoadSimulation", () => {
         });
 
         it("tells the Threshold to animate, with the swirl sound, when motion and sound are on", async () => {
-            writeSound("effects-and-music");
+            writeSound("on");
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
@@ -808,7 +808,7 @@ describe("LoadSimulation", () => {
 
     describe("when the Simulation cannot be loaded", () => {
         beforeEach(() => {
-            writeSound("effects");
+            writeSound("on");
             loadSimulationAssets.mockRejectedValue(new Error("offline"));
         });
 
@@ -882,7 +882,7 @@ describe("LoadSimulation", () => {
         });
 
         it("can be started again", async () => {
-            writeSound("effects");
+            writeSound("on");
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
@@ -897,7 +897,7 @@ describe("LoadSimulation", () => {
 
     describe("keys from the Simulation", () => {
         it("do not answer the panel's questions when they bubble out of the open Simulation", async () => {
-            writeSound("effects");
+            writeSound("on");
             const user = userEvent.setup();
             render(<LoadSimulation />);
 
@@ -906,7 +906,7 @@ describe("LoadSimulation", () => {
             fireEvent.keyDown(screen.getByTestId("host"), { key: "Escape" });
 
             expect(screen.getByTestId("host")).toBeInTheDocument();
-            expect(readSound()).toBe("effects");
+            expect(readSound()).toBe("on");
         });
     });
 });

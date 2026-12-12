@@ -199,6 +199,35 @@ There is no theme or context provider to wrap anything in. Components read their
 custom properties, and the two global preferences (motion, glassmorphism variant) come from
 `localStorage` with sensible defaults.
 
+## Sound
+
+The design system plays its own sound, and a host never opens an audio context of its own. Every sound goes through
+the **Sound Preference** (`useSoundStore`, `writeSound`): a single `"on"` or `"off"`, which is on until the visitor
+chooses, and off means silence everywhere. Browsers still keep a page silent until the visitor's first click or
+keypress; nothing here works around that.
+
+- `playTerminalSound("boot" | "key" | "enter")` plays one of the Terminal's synthesized sounds (no audio files).
+  Silent at `"off"` and in a browser without Web Audio; it never throws.
+- The **Matrix Background Music** is the music behind every page of the host. It is a room and an opening boom from
+  the film, with the code's chirps on top, always at the same level. The room plays endlessly as overlapping random
+  slices, and the boom once per browser tab (remembered in `sessionStorage`; without it, once per page load) when the
+  music first starts; the chirps are synthesized at run time, packets of short two-tone beeps panned across the whole
+  stereo field. It depends on nothing on screen: no `MatrixRain` is needed, and the rain does not change it. The host
+  mounts it **once, at the root of its page**, so a client-side navigation carries the same music on, with no restart,
+  no new fetch and no second boom: call `useMatrixBackgroundMusic(files)`, with `files` as `{ room, boom }`, from a
+  client component rendered in its root layout. It plays while the Sound Preference is on, the tab is visible and
+  nothing has asked for silence, with no switch of its own. A host that owns the page's sound for a while (a video
+  clip, say) calls `requestMatrixBackgroundMusicSilence()` and calls the function it returns to give it back; when the
+  last request is released the music plays again, without the boom.
+- **The package ships no audio.** The room and the boom are files the host supplies as the URLs it gives
+  `useMatrixBackgroundMusic`. Both are optional. They are fetched and decoded at most once per page load, only after the
+  visitor's first gesture. A file that is not given, is not found, is aborted or cannot be decoded is left out without
+  an error, and without a retry: the music plays without it, down to the chirps alone (what a host that gives nothing
+  hears). A boom that is not decoded within 3 seconds of the first start is skipped.
+- `useSoundtrack(src, active)` plays one looping track while `active` is true and the Sound Preference is on, and
+  never at `"off"`. It fades in, pauses in a hidden tab and releases the track when it ends. It has no Play or Pause of
+  its own.
+
 ## License
 
 MIT © Fabrizio Duroni

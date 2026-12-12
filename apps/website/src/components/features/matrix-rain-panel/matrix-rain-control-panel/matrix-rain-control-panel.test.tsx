@@ -132,4 +132,15 @@ describe("MatrixRainControlPanel", () => {
             expect(getEasterEggOverlaySlug()).toBeNull();
         });
     });
+
+    describe("sound and music", () => {
+        it("has no sound or music control: the Sound Preference is the only one", async () => {
+            render(<MatrixRainControlPanel />);
+            openPanel();
+
+            expect(await screen.findByRole("checkbox", { name: "Toggle bloom" })).toBeInTheDocument();
+            expect(screen.queryByRole("checkbox", { name: /sound|music/i })).not.toBeInTheDocument();
+            expect(screen.queryByText(/sound|music/i)).not.toBeInTheDocument();
+        });
+    });
 });

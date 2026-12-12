@@ -18,8 +18,8 @@ import {
 } from "@/types/simulation/simulation";
 
 const screens: SimulationScreen[] = [
-    { kind: "items" },
-    { kind: "items", consoleName: "PlayStation 1" },
+    { kind: "games" },
+    { kind: "games", consoleName: "PlayStation 1" },
     { kind: "status", gamePath: "/g/ff7" },
     { kind: "materia" },
     { kind: "config" },
@@ -28,7 +28,7 @@ const screens: SimulationScreen[] = [
 const choose = (state: NavigationState, screen: SimulationScreen) =>
     navigationReducer(state, { type: "choose", screen });
 
-const roots: SimulationRootScreen[] = [{ kind: "main" }, { kind: "items" }, { kind: "materia" }, { kind: "config" }];
+const roots: SimulationRootScreen[] = [{ kind: "main" }, { kind: "games" }, { kind: "materia" }, { kind: "config" }];
 
 const jump = (state: NavigationState, screen: SimulationRootScreen) =>
     navigationReducer(state, { type: "jump", screen });
@@ -94,10 +94,10 @@ describe("navigation", () => {
 
         it("unwinds a whole path back to the Main menu, then leaves", () => {
             let state = initialNavigationState({ kind: "main" });
-            state = choose(state, { kind: "items", consoleName: "Switch" });
+            state = choose(state, { kind: "games", consoleName: "Switch" });
             state = choose(state, { kind: "status", gamePath: "/g/mario" });
 
-            for (const expected of ["items", "main"]) {
+            for (const expected of ["games", "main"]) {
                 state = navigationReducer(state, { type: "cancel" });
 
                 expect(currentScreenOf(state).kind).toBe(expected);
@@ -151,7 +151,7 @@ describe("navigation", () => {
     describe("jump", () => {
         it("lands on the Main menu alone, from any screen", () => {
             const deep = choose(
-                choose(initialNavigationState({ kind: "main" }), { kind: "items", consoleName: "Switch" }),
+                choose(initialNavigationState({ kind: "main" }), { kind: "games", consoleName: "Switch" }),
                 { kind: "status", gamePath: "/g/mario" },
             );
 
@@ -160,7 +160,7 @@ describe("navigation", () => {
 
         it("lands on the root of a section with only the Main menu below it, whatever the stack was", () => {
             const deep = choose(
-                choose(initialNavigationState({ kind: "main" }), { kind: "items", consoleName: "Switch" }),
+                choose(initialNavigationState({ kind: "main" }), { kind: "games", consoleName: "Switch" }),
                 { kind: "status", gamePath: "/g/mario" },
             );
 
@@ -169,17 +169,17 @@ describe("navigation", () => {
             }
         });
 
-        it("replaces a Console's Games with all the Items", () => {
-            const games = choose(initialNavigationState({ kind: "main" }), { kind: "items", consoleName: "Switch" });
+        it("replaces a Console's Games with all the Games", () => {
+            const games = choose(initialNavigationState({ kind: "main" }), { kind: "games", consoleName: "Switch" });
 
-            expect(jump(games, { kind: "items" }).stack).toEqual([{ kind: "main" }, { kind: "items" }]);
+            expect(jump(games, { kind: "games" }).stack).toEqual([{ kind: "main" }, { kind: "games" }]);
         });
 
         it("changes nothing when the stack already is that root", () => {
-            const items = choose(initialNavigationState({ kind: "main" }), { kind: "items" });
+            const games = choose(initialNavigationState({ kind: "main" }), { kind: "games" });
             const main = initialNavigationState({ kind: "main" });
 
-            expect(jump(items, { kind: "items" })).toBe(items);
+            expect(jump(games, { kind: "games" })).toBe(games);
             expect(jump(main, { kind: "main" })).toBe(main);
         });
 
@@ -194,7 +194,7 @@ describe("navigation", () => {
 
         it("keeps Cancel working from where it landed", () => {
             const landed = jump(
-                choose(initialNavigationState({ kind: "main" }), { kind: "items", consoleName: "Switch" }),
+                choose(initialNavigationState({ kind: "main" }), { kind: "games", consoleName: "Switch" }),
                 { kind: "materia" },
             );
 
@@ -220,19 +220,19 @@ describe("navigation", () => {
 
         it.each<[string, SimulationScreen[], SimulationSection]>([
             ["the Main menu", stackOf(), "consoles"],
-            ["a Console's Games", stackOf({ kind: "items", consoleName: "Switch" }), "consoles"],
+            ["a Console's Games", stackOf({ kind: "games", consoleName: "Switch" }), "consoles"],
             [
                 "a Status opened from a Console's Games",
-                stackOf({ kind: "items", consoleName: "Switch" }, { kind: "status", gamePath: "/g/mario" }),
+                stackOf({ kind: "games", consoleName: "Switch" }, { kind: "status", gamePath: "/g/mario" }),
                 "consoles",
             ],
-            ["all the Items", stackOf({ kind: "items" }), "items"],
+            ["all the Games", stackOf({ kind: "games" }), "games"],
             [
-                "a Status opened from all the Items",
-                stackOf({ kind: "items" }, { kind: "status", gamePath: "/g/a" }),
-                "items",
+                "a Status opened from all the Games",
+                stackOf({ kind: "games" }, { kind: "status", gamePath: "/g/a" }),
+                "games",
             ],
-            ["the Status opened from a Game's own page", stackOf({ kind: "status", gamePath: "/g/ff7" }), "items"],
+            ["the Status opened from a Game's own page", stackOf({ kind: "status", gamePath: "/g/ff7" }), "games"],
             ["Materia", stackOf({ kind: "materia" }), "materia"],
             [
                 "a Status opened from Materia",
@@ -251,8 +251,8 @@ describe("navigation", () => {
                     const opened = state.stack[1];
                     const expected = {
                         undefined: "consoles",
-                        items: opened?.kind === "items" && opened.consoleName ? "consoles" : "items",
-                        status: "items",
+                        games: opened?.kind === "games" && opened.consoleName ? "consoles" : "games",
+                        status: "games",
                         materia: "materia",
                         config: "config",
                         main: "consoles",
@@ -266,7 +266,7 @@ describe("navigation", () => {
 
     describe("rootScreenOf", () => {
         it("is the screen a section's command jumps to, and the section of that screen is the section", () => {
-            for (const section of ["consoles", "items", "materia", "config"] as const) {
+            for (const section of ["consoles", "games", "materia", "config"] as const) {
                 const root = rootScreenOf(section);
 
                 expect(sectionOf(jump(initialNavigationState({ kind: "main" }), root).stack)).toBe(section);
@@ -275,7 +275,7 @@ describe("navigation", () => {
 
         it("is the Main menu for Consoles and the screen of the same name for the others", () => {
             expect(rootScreenOf("consoles")).toEqual({ kind: "main" });
-            expect(rootScreenOf("items")).toEqual({ kind: "items" });
+            expect(rootScreenOf("games")).toEqual({ kind: "games" });
             expect(rootScreenOf("materia")).toEqual({ kind: "materia" });
             expect(rootScreenOf("config")).toEqual({ kind: "config" });
         });
@@ -283,7 +283,7 @@ describe("navigation", () => {
 
     describe("commandOf", () => {
         it("reads each of the five commands", () => {
-            for (const command of ["consoles", "items", "materia", "config", "quit"] as const) {
+            for (const command of ["consoles", "games", "materia", "config", "quit"] as const) {
                 expect(commandOf(command)).toBe(command);
             }
         });
@@ -291,18 +291,18 @@ describe("navigation", () => {
         it("reads nothing else", () => {
             expect(commandOf(null)).toBeUndefined();
             expect(commandOf("")).toBeUndefined();
-            expect(commandOf("Items")).toBeUndefined();
+            expect(commandOf("Games")).toBeUndefined();
             expect(commandOf("/g/ff7")).toBeUndefined();
         });
     });
 
     describe("screenKeyOf", () => {
-        it("tells a Console's Games from all the Items, and one Game from another", () => {
+        it("tells a Console's Games from all the Games, and one Game from another", () => {
             const keys = [
                 { kind: "main" },
-                { kind: "items" },
-                { kind: "items", consoleName: "Switch" },
-                { kind: "items", consoleName: "Game Boy" },
+                { kind: "games" },
+                { kind: "games", consoleName: "Switch" },
+                { kind: "games", consoleName: "Game Boy" },
                 { kind: "status", gamePath: "/g/a" },
                 { kind: "status", gamePath: "/g/b" },
                 { kind: "materia" },
@@ -315,12 +315,12 @@ describe("navigation", () => {
 
     describe("consoleNameOf", () => {
         it("names the Console of its Games and of a Game opened from them, and no Console otherwise", () => {
-            const games: SimulationScreen[] = [{ kind: "main" }, { kind: "items", consoleName: "Switch" }];
+            const games: SimulationScreen[] = [{ kind: "main" }, { kind: "games", consoleName: "Switch" }];
 
             expect(consoleNameOf(games)).toBe("Switch");
             expect(consoleNameOf([...games, { kind: "status", gamePath: "/g/mario" }])).toBe("Switch");
             expect(consoleNameOf([{ kind: "main" }])).toBeUndefined();
-            expect(consoleNameOf([{ kind: "main" }, { kind: "items" }])).toBeUndefined();
+            expect(consoleNameOf([{ kind: "main" }, { kind: "games" }])).toBeUndefined();
             expect(consoleNameOf([{ kind: "main" }, { kind: "status", gamePath: "/g/ff7" }])).toBeUndefined();
             expect(consoleNameOf([{ kind: "main" }, { kind: "materia" }])).toBeUndefined();
         });

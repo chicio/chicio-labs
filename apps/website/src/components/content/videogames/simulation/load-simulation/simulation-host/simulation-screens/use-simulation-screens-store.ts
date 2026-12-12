@@ -6,14 +6,15 @@ import {
     useRef,
     useState,
     useSyncExternalStore,
+    type FocusEvent,
     type KeyboardEvent as ReactKeyboardEvent,
     type PointerEvent,
 } from "react";
-import { nextSoundLevel, useMotionStore, useSoundStore, writeSound, type SoundLevel } from "matrix-design-system";
+import { oppositeSound, useMotionStore, useSoundStore, writeSound } from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
 import { collectionStatsOf, type CollectionStats } from "@/lib/content/videogames/collection-stats";
 import { consoleCardsOf } from "@/lib/simulation/console-cards";
-import { gameByPath } from "@/lib/simulation/items";
+import { gameByPath } from "@/lib/simulation/games";
 import { locationTitleOf } from "@/lib/simulation/location";
 import {
     consoleNameOf,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/simulation/navigation";
 import { defaultWindowColorName, isWindowColorName, windowColorVariables } from "@/lib/simulation/window-color";
 import { readWindowColor, windowColorChangeEvent, writeWindowColor } from "@/lib/simulation/window-color-preference";
+import { revealFocusedOption } from "./reveal-focused-option";
 import type {
     ConsoleCardFacts,
     SimulationData,
@@ -59,7 +61,6 @@ interface SimulationScreensState {
     game: SimulationGame | undefined;
     windowColor: WindowColorName;
     soundOn: boolean;
-    musicOn: boolean;
     soundLabel: string;
 }
 
@@ -70,21 +71,15 @@ interface SimulationScreensEffects {
     handleEnterContent: () => void;
     handleScreenKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
     handlePointerMove: (event: PointerEvent<HTMLDivElement>) => void;
+    handleOptionFocus: (event: FocusEvent<HTMLDivElement>) => void;
     handleConsoleChoose: (value: string | null) => void;
     handleGameChoose: (value: string | null) => void;
     handleOpenPage: (value: string | null) => void;
     handleCancel: () => void;
     handleWindowColorChange: (value: string) => void;
     handleSoundChange: (checked: boolean) => void;
-    handleMusicChange: (checked: boolean) => void;
     handleSoundCycle: () => void;
 }
-
-const soundLabels: Record<SoundLevel, string> = {
-    off: "off",
-    effects: "effects",
-    "effects-and-music": "music",
-};
 
 const tabStops = '[role="option"][tabindex="0"], [role="radio"][tabindex="0"]';
 
@@ -92,6 +87,12 @@ const tabStops = '[role="option"][tabindex="0"], [role="radio"][tabindex="0"]';
 const cursorOf = (el: HTMLElement | null): HTMLElement | null | undefined => el?.querySelector<HTMLElement>(tabStops);
 
 const currentCommand = '[role="option"][aria-selected="true"]';
+
+/**
+ * Where the pointer was, in the viewport. A browser repeats the last pointer move once the content under a parked
+ * pointer has scrolled, and that repeat must not take the cursor from the keyboard that scrolled it.
+ */
+type PointerSpot = { x: number; y: number };
 
 /** Where the cursor goes on the Main menu once a jump lands there: the party window, on a card when one is meant. */
 type Arrival = { partyIndex: number };
@@ -111,7 +112,7 @@ export const useSimulationScreensStore = ({
     onLeave,
 }: SimulationScreensProps): ComponentStore<SimulationScreensState, SimulationScreensEffects> => {
     const motionEnabled = useMotionStore();
-    const soundLevel = useSoundStore();
+    const sound = useSoundStore();
     const windowColor = useSyncExternalStore(subscribeWindowColor, readWindowColor, getServerWindowColor);
     const [navigation, dispatch] = useReducer(navigationReducer, entry, initialNavigationState);
     const [destination, setDestination] = useState<string | undefined>(undefined);
@@ -120,6 +121,9 @@ export const useSimulationScreensStore = ({
     const [now] = useState(() => new Date());
     const latest = useRef({ onLeave, destination });
     const arrival = useRef<Arrival | null>(null);
+    const pointerFocus = useRef(false);
+    const pointer = useRef<PointerSpot | null>(null);
+    const pinnedPointer = useRef<PointerSpot | null>(null);
     const screen = currentScreenOf(navigation);
     const cards = consoleCardsOf(data);
 
@@ -210,6 +214,17 @@ export const useSimulationScreensStore = ({
     };
 
     const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+        const spot = { x: event.clientX, y: event.clientY };
+        const parked = pinnedPointer.current?.x === spot.x && pinnedPointer.current?.y === spot.y;
+
+        pointer.current = spot;
+
+        if (parked) {
+            return;
+        }
+
+        pinnedPointer.current = null;
+
         const option = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="option"]') : null;
 
         if (
@@ -218,13 +233,21 @@ export const useSimulationScreensStore = ({
             option.getAttribute("aria-disabled") !== "true" &&
             option.ownerDocument.activeElement !== option
         ) {
+            pointerFocus.current = true;
             option.focus({ preventScroll: true });
+            pointerFocus.current = false;
+        }
+    };
+
+    const handleOptionFocus = (event: FocusEvent<HTMLDivElement>) => {
+        if (!pointerFocus.current && revealFocusedOption(event.target)) {
+            pinnedPointer.current = pointer.current;
         }
     };
 
     const handleConsoleChoose = (value: string | null) => {
         if (value !== null) {
-            choose({ kind: "items", consoleName: value });
+            choose({ kind: "games", consoleName: value });
         }
     };
 
@@ -249,11 +272,9 @@ export const useSimulationScreensStore = ({
         }
     };
 
-    const handleSoundChange = (checked: boolean) => writeSound(checked ? "effects" : "off");
+    const handleSoundChange = (checked: boolean) => writeSound(checked ? "on" : "off");
 
-    const handleMusicChange = (checked: boolean) => writeSound(checked ? "effects-and-music" : "effects");
-
-    const handleSoundCycle = () => writeSound(nextSoundLevel(soundLevel));
+    const handleSoundCycle = () => writeSound(oppositeSound(sound));
 
     return {
         state: {
@@ -269,9 +290,8 @@ export const useSimulationScreensStore = ({
             stats: collectionStatsOf(data.consoles, data.games, now),
             game: screen.kind === "status" ? gameByPath(data.games, screen.gamePath) : undefined,
             windowColor,
-            soundOn: soundLevel !== "off",
-            musicOn: soundLevel === "effects-and-music",
-            soundLabel: soundLabels[soundLevel],
+            soundOn: sound === "on",
+            soundLabel: sound,
         },
         effects: {
             setScreenEl,
@@ -280,13 +300,13 @@ export const useSimulationScreensStore = ({
             handleEnterContent,
             handleScreenKeyDown,
             handlePointerMove,
+            handleOptionFocus,
             handleConsoleChoose,
             handleGameChoose,
             handleOpenPage,
             handleCancel,
             handleWindowColorChange,
             handleSoundChange,
-            handleMusicChange,
             handleSoundCycle,
         },
     };

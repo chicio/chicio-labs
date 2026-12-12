@@ -4,6 +4,7 @@ import Head from "next/head";
 import { Viewport } from "next";
 import { ReactNode } from "react";
 import { Open_Sans, Courier_Prime } from "next/font/google";
+import { MatrixBackgroundMusic } from "@/components/features/design-system-next/matrix-background-music";
 import { SerwistProvider } from "@/components/features/pwa/serwist-provider";
 import { LayoutAdditionalContent } from "@/components/features/layout-additional-content";
 import { AppRootBoundary } from "@/components/features/terminal/app-root-boundary";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <link rel="author" href="/humans.txt" type="text/plain" />
             </Head>
             <body>
+                <MatrixBackgroundMusic />
                 <SerwistProvider>
                     <AppRootBoundary>{children}</AppRootBoundary>
                     <LayoutAdditionalContent />
