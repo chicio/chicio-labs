@@ -10,7 +10,9 @@ vi.mock("@/components/features/content/content-page", () => ({
 }));
 vi.mock("@/components/content/blog/post-card", () => ({ PostCard: () => null }));
 vi.mock("@/components/content/blog/posts-row", () => ({ PostsRow: () => null }));
-vi.mock("matrix-design-system", () => ({ PaginationNavigation: () => null }));
+vi.mock("@/components/features/design-system-next/pagination-navigation", () => ({
+    PaginationNavigation: () => null,
+}));
 
 const launchPost = {
     frontmatter: {

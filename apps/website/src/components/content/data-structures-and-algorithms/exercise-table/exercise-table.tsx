@@ -1,6 +1,7 @@
 import { Content } from "@/types/content/content";
 import { ExerciseMetadata } from "@/types/content/data-structures-and-algorithms";
 import { FC } from "react";
+import { InternalLink } from "@/components/features/design-system-next/internal-link";
 import { Markdown } from "matrix-design-system/markdown";
 import { difficultyColor } from "./difficulty-color";
 
@@ -23,9 +24,9 @@ export const ExerciseTable: FC<ExerciseTableProps> = ({ exercises, markdownId })
                 {exercises.map((exercise) => (
                     <tr key={exercise.slug.formatted}>
                         <td className="w-2/5">
-                            <a href={exercise.slug.formatted}>
+                            <InternalLink to={exercise.slug.formatted} prefetch="hover">
                                 <strong>{exercise.frontmatter.title}</strong>
-                            </a>
+                            </InternalLink>
                         </td>
                         <td>
                             <span
