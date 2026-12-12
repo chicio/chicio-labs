@@ -46,7 +46,7 @@ export const EntryTerminal: FC<EntryTerminalProps> = ({
                 aria-labelledby={commandId}
                 aria-describedby={hintId}
                 onClick={handleStart}
-                className="focus-visible:outline-accent flex w-full cursor-pointer flex-col gap-1 p-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
+                className="focus-visible:outline-accent flex w-full cursor-pointer flex-col gap-1 rounded-xl p-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
                 <span id={commandId} className={lineClassName}>
                     {commandLine}
