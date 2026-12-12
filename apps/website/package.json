@@ -24,8 +24,8 @@
     "analytics-archive": "tsx src/lib/analytics-archive/analytics-archive.ts"
   },
   "dependencies": {
-    "@ai-sdk/groq": "^4.0.88",
-    "@ai-sdk/react": "^4.0.196",
+    "@ai-sdk/groq": "^4.0.93",
+    "@ai-sdk/react": "^4.0.198",
     "@giscus/react": "^3.1.0",
     "@google-analytics/data": "^7.4.0",
     "@mdx-js/loader": "^3.1.1",
