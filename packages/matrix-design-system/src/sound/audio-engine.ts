@@ -123,12 +123,12 @@ export const getAudioEngine = (): AudioEngine | null => {
 
 /**
  * The same one engine, asked for before the visitor's first gesture on this page. Only the Matrix Background Music
- * asks, and only in a tab where it has already started: a browser may then let this page's context run at once (Chromium
- * does after an interaction on the same site), and where it does not the context stays suspended, a gesture resumes it,
- * and the music waits for that. It creates the context, resumes it and gives it back whatever its state, so the caller
- * checks `context.state`. Nothing but the music should call it: a first landing must create nothing before a gesture,
- * so the page logs no "AudioContext was not allowed to start". Null on the server, without Web Audio or once the
- * context is closed. Never throws.
+ * asks, and only in a tab where it has already started: a browser may then let this page's context run at once
+ * (Chromium does after an interaction on the same site), and where it does not the context stays suspended, a gesture
+ * resumes it, and the music waits for that. It creates the context, resumes it and gives it back whatever its state,
+ * so the caller checks `context.state`. Nothing but the music should call it: a first landing must create nothing
+ * before a gesture, so the page logs no "AudioContext was not allowed to start". Null on the server, without Web
+ * Audio or once the context is closed. Never throws.
  */
 export const getEarlyAudioEngine = (): AudioEngine | null => {
     if (engine !== null) {

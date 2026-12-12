@@ -35,10 +35,11 @@ export const markMatrixBackgroundMusicStartedInTab = () => {
 export const hasMatrixBackgroundMusicBoomPlayed = (): boolean => boomPlayedInThisPage || isMarked(BOOM_PLAYED_KEY);
 
 /**
- * The one check-and-set that decides who plays the opening boom: `true` for the first caller in a tab, `false` for every
- * later one, so a tab hears the boom exactly once. The caller takes it only at the moment the boom starts to play, on a
- * running context, never when it is merely fetched or decoding: a start that never plays it leaves it for the next one,
- * on this page or on a later page of the tab. Where sessionStorage is unavailable or throws it is once per page load.
+ * The one check-and-set that decides who plays the opening boom: `true` for the first caller in a tab, `false` for
+ * every later one, so a tab hears the boom exactly once. The caller takes it only at the moment the boom starts to
+ * play, on a running context, never when it is merely fetched or decoding: a start that never plays it leaves it for
+ * the next one, on this page or on a later page of the tab. Where sessionStorage is unavailable or throws it is once
+ * per page load.
  */
 export const takeMatrixBackgroundMusicBoom = (): boolean => {
     if (hasMatrixBackgroundMusicBoomPlayed()) {

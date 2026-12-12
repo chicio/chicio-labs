@@ -330,6 +330,54 @@ test.describe("Matrix Background Music", () => {
         await expect.poll(() => clipCounts(another).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
     });
 
+    test("starts on arrival, with no new gesture, on a full page load after a click where the browser allows it", async ({
+        page,
+    }) => {
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+
+        await page.goto("/about-me");
+
+        await expect
+            .poll(() => readWithoutGesture<number>(page, "window.musicChirps"), { timeout: 10000 })
+            .toBeGreaterThan(10);
+        expect(await readWithoutGesture<boolean>(page, "navigator.userActivation.hasBeenActive")).toBe(false);
+    });
+
+    test("hears the boom on the page after the first one when the visitor left before it started", async ({ page }) => {
+        await page.route("**/media/audio/rain-sound-boom.mp3", async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 2500));
+
+            return route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(5) });
+        });
+        await page.route("**/media/audio/rain-sound-room.mp3", (route) =>
+            route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(20) }),
+        );
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(0);
+        expect((await clipCounts(page)).boom).toBe(0);
+
+        await page.goto("/about-me");
+        await page.mouse.click(10, 10);
+
+        await expect.poll(() => clipCounts(page).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+    });
+
+    test("does not boom again on a page load after the boom was heard, started on arrival or not", async ({ page }) => {
+        await serveMusicFiles(page);
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+
+        await page.goto("/about-me");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ slices }) => slices), { timeout: 15000 }).toBeGreaterThan(0);
+
+        expect((await clipCounts(page)).boom).toBe(0);
+    });
+
     test("goes quiet while an Easter Egg's film clip plays, and plays again when it is closed", async ({ page }) => {
         await page.goto("/");
         await page.mouse.click(10, 10);
