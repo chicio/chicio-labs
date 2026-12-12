@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isMatrixRainPaused, useSoundtrack, writeMotion } from "matrix-design-system";
+import { isMatrixBackgroundMusicSilenced, isMatrixRainPaused, useSoundtrack, writeMotion } from "matrix-design-system";
 import { aCollection } from "@/lib/simulation/simulation-fixtures";
 import { registerAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
 import type { ThresholdRun } from "@/components/features/simulation/threshold";
@@ -169,6 +169,26 @@ describe("SimulationHost", () => {
             unmount();
 
             expect(isMatrixRainPaused()).toBe(false);
+        });
+
+        it("silences the Matrix Background Music for as long as it is open, so the Prelude plays alone", () => {
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+
+            const { unmount } = renderHost();
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(true);
+
+            unmount();
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(false);
+        });
+
+        it("silences the music even before the Threshold's way in has finished", () => {
+            const { unmount } = renderHost({ kind: "main" }, false);
+
+            expect(isMatrixBackgroundMusicSilenced()).toBe(true);
+
+            unmount();
         });
     });
 

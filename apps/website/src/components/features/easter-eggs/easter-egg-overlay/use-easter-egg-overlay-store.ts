@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { requestRainSoundSilence, useReducedMotions } from "matrix-design-system";
+import { requestMatrixBackgroundMusicSilence, useReducedMotions } from "matrix-design-system";
 import { EASTER_EGG_CATALOG, type EasterEggCatalogEntry } from "@/lib/easter-eggs/easter-egg-catalog";
 import {
     closeEasterEgg,
@@ -53,13 +53,13 @@ export const useEasterEggOverlayStore = (): ComponentStore<EasterEggOverlayState
         }
     }
 
-    // The overlay draws its own rain and the film clip is the only sound: the Rain Sound is silent while it is open.
+    // The film clip is the only sound while an Easter Egg is open: the Matrix Background Music goes quiet.
     useEffect(() => {
         if (!isOpen) {
             return;
         }
 
-        return requestRainSoundSilence();
+        return requestMatrixBackgroundMusicSilence();
     }, [isOpen]);
 
     useEffect(() => {

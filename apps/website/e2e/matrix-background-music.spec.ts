@@ -1,27 +1,40 @@
 import { test, expect, type Page } from "./fixtures";
 import { readWithoutGesture } from "./read-without-gesture";
 
-const chirpCount = (page: Page) => page.evaluate(() => (window as unknown as { rainChirps: number }).rainChirps);
+const chirpCount = (page: Page) => page.evaluate(() => (window as unknown as { musicChirps: number }).musicChirps);
+
+const filterCount = (page: Page) => page.evaluate(() => (window as unknown as { musicFilters: number }).musicFilters);
 
 const clipCounts = (page: Page) =>
-    page.evaluate(() => (window as unknown as { rainClips: { boom: number; slices: number } }).rainClips);
+    page.evaluate(() => (window as unknown as { musicClips: { boom: number; slices: number } }).musicClips);
 
 /**
- * Counts the Rain Sound's chirps: each is an oscillator started with a time, which nothing else on these pages does
- * (the Terminal's sounds are the only other oscillators, and it is not open). Also counts what plays of the two audio
+ * Counts the Matrix Background Music's chirps: each is an oscillator started with a time, which nothing else on these
+ * pages does (the Terminal's sounds are the only other oscillators, and it is not open). Also counts what plays of the two audio
  * files: the boom is a buffer source started with a time only, a room slice one started with a time and an offset.
  * The files the specs serve differ in length (a 5 second boom, a 20 second room), which tells them apart.
  */
 const watchSound = async (page: Page) => {
     await page.addInitScript(() => {
-        const scoped = window as unknown as { rainChirps: number; rainClips: { boom: number; slices: number } };
+        const scoped = window as unknown as {
+            musicChirps: number;
+            musicClips: { boom: number; slices: number };
+            musicFilters: number;
+        };
+        const createFilter = BaseAudioContext.prototype.createBiquadFilter;
         const startOscillator = OscillatorNode.prototype.start;
         const startSource = AudioBufferSourceNode.prototype.start;
 
-        scoped.rainChirps = 0;
-        scoped.rainClips = { boom: 0, slices: 0 };
+        scoped.musicChirps = 0;
+        scoped.musicClips = { boom: 0, slices: 0 };
+        scoped.musicFilters = 0;
+        BaseAudioContext.prototype.createBiquadFilter = function (...args: Parameters<typeof createFilter>) {
+            scoped.musicFilters += 1;
+
+            return createFilter.apply(this, args);
+        };
         OscillatorNode.prototype.start = function (...args: Parameters<typeof startOscillator>) {
-            scoped.rainChirps += 1;
+            scoped.musicChirps += 1;
 
             return startOscillator.apply(this, args);
         };
@@ -29,9 +42,9 @@ const watchSound = async (page: Page) => {
             const duration = this.buffer?.duration ?? 0;
 
             if (args.length === 1 && duration < 8) {
-                scoped.rainClips.boom += 1;
+                scoped.musicClips.boom += 1;
             } else if (args.length === 2 && duration > 15) {
-                scoped.rainClips.slices += 1;
+                scoped.musicClips.slices += 1;
             }
 
             return startSource.apply(this, args);
@@ -61,14 +74,22 @@ const silentWav = (seconds: number) => {
     return wav;
 };
 
-/** Serves the Rain Sound's two files as silence. A page-level route wins over the fixture's abort of every audio request. */
-const serveRainSoundFiles = async (page: Page) => {
-    await page.route("**/media/audio/rain-sound-room.mp3", (route) =>
-        route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(20) }),
-    );
-    await page.route("**/media/audio/rain-sound-boom.mp3", (route) =>
-        route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(5) }),
-    );
+/** Serves the Matrix Background Music's two files as silence, counting each request. A page-level route wins over the fixture's abort of every audio request. */
+const serveMusicFiles = async (page: Page) => {
+    const requests = { room: 0, boom: 0 };
+
+    await page.route("**/media/audio/rain-sound-room.mp3", (route) => {
+        requests.room += 1;
+
+        return route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(20) });
+    });
+    await page.route("**/media/audio/rain-sound-boom.mp3", (route) => {
+        requests.boom += 1;
+
+        return route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(5) });
+    });
+
+    return requests;
 };
 
 const contextCount = (page: Page) =>
@@ -106,18 +127,38 @@ const chooseSound = (page: Page, value: "on" | "off") =>
         localStorage.setItem("fabrizioduroni_sound", choice);
     }, value);
 
-test.describe("Rain Sound", () => {
+const setSoundPreference = async (page: Page, value: "on" | "off") => {
+    await page.evaluate((choice) => localStorage.setItem("fabrizioduroni_sound", choice), value);
+    await page.evaluate(() => window.dispatchEvent(new Event("sound-change")));
+};
+
+const KONAMI_KEYS = [
+    "ArrowUp",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowLeft",
+    "ArrowRight",
+    "b",
+    "a",
+];
+
+const prepare = async (page: Page) => {
+    await page.addInitScript(() => {
+        localStorage.setItem("fabrizioduroni_cookieConsent", "accepted");
+    });
+    await watchSound(page);
+    await watchContexts(page);
+};
+
+test.describe("Matrix Background Music", () => {
     test.beforeEach(async ({ page }) => {
-        await page.addInitScript(() => {
-            localStorage.setItem("fabrizioduroni_cookieConsent", "accepted");
-        });
-        await watchSound(page);
-        await watchContexts(page);
+        await prepare(page);
     });
 
-    test("plays chirps on a page with falling rain once the visitor has clicked, with nothing chosen", async ({
-        page,
-    }) => {
+    test("plays chirps once the visitor has clicked, with nothing chosen", async ({ page }) => {
         await page.goto("/blog");
         await page.mouse.click(10, 10);
 
@@ -139,7 +180,7 @@ test.describe("Rain Sound", () => {
         expect(
             await readWithoutGesture(
                 page,
-                "({ active: navigator.userActivation.hasBeenActive, contexts: window.audioContexts, chirps: window.rainChirps })",
+                "({ active: navigator.userActivation.hasBeenActive, contexts: window.audioContexts, chirps: window.musicChirps })",
             ),
         ).toEqual({ active: false, contexts: 0, chirps: 0 });
         expect(messages.filter((text) => text.includes("AudioContext was not allowed to start"))).toEqual([]);
@@ -150,7 +191,7 @@ test.describe("Rain Sound", () => {
         await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
     });
 
-    test("plays chirps on the 404 too", async ({ page }) => {
+    test("plays on the 404 too", async ({ page }) => {
         await page.goto("/this-page-does-not-exist");
         await page.mouse.click(10, 10);
 
@@ -167,15 +208,14 @@ test.describe("Rain Sound", () => {
         expect(await chirpCount(page)).toBe(0);
     });
 
-    test("makes no sound when the rain is not falling (motion off)", async ({ page }) => {
+    test("plays with the rain stopped (motion off): it does not depend on the rain", async ({ page }) => {
         await page.addInitScript(() => {
             localStorage.setItem("fabrizioduroni_motion", "off");
         });
         await page.goto("/blog");
         await page.mouse.click(10, 10);
-        await page.waitForTimeout(1500);
 
-        expect(await chirpCount(page)).toBe(0);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
     });
 
     test("stops when the Sound Preference is turned off, and plays again when turned back on", async ({ page }) => {
@@ -183,15 +223,13 @@ test.describe("Rain Sound", () => {
         await page.mouse.click(10, 10);
         await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
 
-        await page.evaluate(() => localStorage.setItem("fabrizioduroni_sound", "off"));
-        await page.evaluate(() => window.dispatchEvent(new Event("sound-change")));
+        await setSoundPreference(page, "off");
         await page.waitForTimeout(500);
         const stopped = await chirpCount(page);
         await page.waitForTimeout(1000);
         expect(await chirpCount(page)).toBe(stopped);
 
-        await page.evaluate(() => localStorage.setItem("fabrizioduroni_sound", "on"));
-        await page.evaluate(() => window.dispatchEvent(new Event("sound-change")));
+        await setSoundPreference(page, "on");
 
         await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(stopped + 10);
     });
@@ -199,7 +237,7 @@ test.describe("Rain Sound", () => {
     test("plays the room and the boom from the two files once the visitor has clicked: the boom once, the room as endless slices", async ({
         page,
     }) => {
-        await serveRainSoundFiles(page);
+        await serveMusicFiles(page);
         await page.goto("/blog");
         await page.mouse.click(10, 10);
 
@@ -207,12 +245,10 @@ test.describe("Rain Sound", () => {
         await expect.poll(() => clipCounts(page).then(({ slices }) => slices), { timeout: 15000 }).toBeGreaterThan(0);
         await expect.poll(() => chirpCount(page)).toBeGreaterThan(10);
 
-        await page.evaluate(() => localStorage.setItem("fabrizioduroni_sound", "off"));
-        await page.evaluate(() => window.dispatchEvent(new Event("sound-change")));
+        await setSoundPreference(page, "off");
         await page.waitForTimeout(500);
         const { slices } = await clipCounts(page);
-        await page.evaluate(() => localStorage.setItem("fabrizioduroni_sound", "on"));
-        await page.evaluate(() => window.dispatchEvent(new Event("sound-change")));
+        await setSoundPreference(page, "on");
 
         await expect
             .poll(() => clipCounts(page).then((counts) => counts.slices), { timeout: 10000 })
@@ -237,5 +273,82 @@ test.describe("Rain Sound", () => {
 
         expect(await clipCounts(page)).toEqual({ boom: 0, slices: 0 });
         expect(errors).toEqual([]);
+    });
+
+    test("carries on through a client-side navigation: the same session, no restart, no new fetch, no second boom", async ({
+        page,
+    }) => {
+        const requests = await serveMusicFiles(page);
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+        await expect.poll(() => clipCounts(page).then(({ slices }) => slices), { timeout: 15000 }).toBeGreaterThan(0);
+        expect(await filterCount(page)).toBe(3);
+        const before = await chirpCount(page);
+        const slicesBefore = (await clipCounts(page)).slices;
+
+        await page.getByRole("heading", { name: "App.js Conf 2026", level: 3 }).first().click();
+        await expect(page).toHaveURL(/\/blog\/post\/2026\/06\/01\/app-js-conf-2026/);
+        await expect(page.getByRole("heading", { name: "App.js Conf 2026", level: 1 })).toBeVisible();
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(before + 10);
+
+        await page.getByRole("link", { name: "Blog" }).first().click();
+        await expect(page).toHaveURL(/\/blog$/);
+        await expect
+            .poll(() => clipCounts(page).then(({ slices }) => slices), { timeout: 15000 })
+            .toBeGreaterThan(slicesBefore);
+
+        expect(await filterCount(page)).toBe(3);
+        expect(await contextCount(page)).toBe(1);
+        expect((await clipCounts(page)).boom).toBe(1);
+        expect(requests).toEqual({ room: 1, boom: 1 });
+    });
+
+    test("plays the boom once per tab: a reload of the page does not boom again, a new tab does", async ({
+        page,
+        context,
+    }) => {
+        await serveMusicFiles(page);
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+
+        await page.reload();
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ slices }) => slices), { timeout: 15000 }).toBeGreaterThan(0);
+        expect((await clipCounts(page)).boom).toBe(0);
+
+        const another = await context.newPage();
+        await prepare(another);
+        await serveMusicFiles(another);
+        await another.goto("/blog");
+        await another.mouse.click(10, 10);
+
+        await expect.poll(() => clipCounts(another).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+    });
+
+    test("goes quiet while an Easter Egg's film clip plays, and plays again when it is closed", async ({ page }) => {
+        await page.goto("/");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+
+        const dialog = page.getByRole("dialog", { name: "I Know Kung Fu" });
+
+        await expect(async () => {
+            for (const key of KONAMI_KEYS) {
+                await page.keyboard.press(key);
+            }
+            await expect(dialog).toBeVisible({ timeout: 2000 });
+        }).toPass({ timeout: 20000 });
+
+        await page.waitForTimeout(700);
+        const quiet = await chirpCount(page);
+        await page.waitForTimeout(1500);
+        expect(await chirpCount(page)).toBe(quiet);
+
+        await page.getByRole("button", { name: "Close" }).click();
+        await expect(dialog).toBeHidden();
+
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(quiet + 10);
     });
 });

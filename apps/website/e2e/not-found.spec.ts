@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import { readWithoutGesture } from "./read-without-gesture";
 
 const missingPage = "/this-page-does-not-exist";
-const anyControl = /rain sound|play|pause|music/i;
+const anyControl = /sound|play|pause|music/i;
 
 test.describe("404 page", () => {
     test.beforeEach(async ({ page }) => {
@@ -22,7 +22,7 @@ test.describe("404 page", () => {
         await expect(page.getByRole("link", { name: "Wake up!" })).toBeVisible();
     });
 
-    test("plays the rain sound and no film track: its two files, once each, only after the first gesture", async ({
+    test("plays the Matrix Background Music and no film track: its two files, once each, only after the first gesture", async ({
         page,
     }) => {
         const audioRequests: string[] = [];

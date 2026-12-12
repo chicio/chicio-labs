@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { requestMatrixRainPause, useMotionStore, useSoundtrack } from "matrix-design-system";
+import {
+    requestMatrixBackgroundMusicSilence,
+    requestMatrixRainPause,
+    useMotionStore,
+    useSoundtrack,
+} from "matrix-design-system";
 import type { ComponentStore } from "matrix-component-store";
 import { runThreshold } from "@/components/features/simulation/threshold";
 import { getAppRootElement } from "@/lib/terminal/terminal-overlay-dom";
@@ -31,7 +36,7 @@ interface SimulationHostEffects {
 export const simulationName = "Final Fantasy VII";
 
 const preludeUrl = "/media/audio/final-fantasy-7-prelude.mp3";
-/** The Prelude is mastered loud: a fifth of full volume puts it at about the Rain Sound's level. */
+/** The Prelude is mastered loud: a fifth of full volume puts it at about the Matrix Background Music's level. */
 const preludeOptions = { volume: 0.2 };
 const collapseDuration = 240;
 
@@ -39,8 +44,9 @@ const getServerSnapshot = () => false;
 
 /**
  * The Simulation, already open: the entry panel loads its code and data and mounts this inside the Threshold's way
- * in, then tells it when the way in has finished. It owns the history entry, the inert page behind it, the soundtrack and the rain pause, and runs the
- * Threshold's way out once a screen has asked to leave and the windows have collapsed.
+ * in, then tells it when the way in has finished. It owns the history entry, the inert page behind it, the soundtrack,
+ * the Matrix Background Music's silence and the rain pause, and runs the Threshold's way out once a screen has asked
+ * to leave and the windows have collapsed.
  */
 export const useSimulationHostStore = ({
     entry,
@@ -81,6 +87,8 @@ export const useSimulationHostStore = ({
     useSoundtrack(preludeUrl, entered, preludeOptions);
 
     useEffect(() => requestMatrixRainPause(), []);
+
+    useEffect(() => requestMatrixBackgroundMusicSilence(), []);
 
     useEffect(() => {
         const appRoot = getAppRootElement();
