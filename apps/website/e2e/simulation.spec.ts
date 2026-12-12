@@ -98,6 +98,43 @@ const counterRow = (page: Page, label: string) =>
         .locator("xpath=following-sibling::span")
         .textContent();
 
+/** Walks a list taller than its window with the arrow keys, down then back up, and checks every option is in view. */
+const walkInView = async (page: Page, options: Locator, listWindow: Locator) => {
+    await expect(options.first()).toBeFocused();
+    const count = await options.count();
+
+    expect(await listWindow.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
+
+    const inside = async (option: Locator) => {
+        const [optionBox, windowBox] = [await boxOf(option), await boxOf(listWindow)];
+
+        return (
+            optionBox.y >= windowBox.y - 0.5 && optionBox.y + optionBox.height <= windowBox.y + windowBox.height + 0.5
+        );
+    };
+    const documentScroll = () => page.evaluate(() => window.scrollY);
+    const documentScrollBefore = await documentScroll();
+
+    expect(await inside(options.first())).toBe(true);
+
+    for (let step = 1; step < count; step += 1) {
+        await page.keyboard.press("ArrowDown");
+        await expect(options.nth(step)).toBeFocused();
+        expect(await inside(options.nth(step))).toBe(true);
+    }
+
+    expect(await listWindow.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+    for (let step = count - 2; step >= 0; step -= 1) {
+        await page.keyboard.press("ArrowUp");
+        await expect(options.nth(step)).toBeFocused();
+        expect(await inside(options.nth(step))).toBe(true);
+    }
+
+    expect(await listWindow.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(await documentScroll()).toBe(documentScrollBefore);
+};
+
 test.describe("Final Fantasy VII Simulation", () => {
     test.beforeEach(async ({ page }) => {
         await page.addInitScript(() => {
@@ -456,6 +493,70 @@ test.describe("Final Fantasy VII Simulation", () => {
         ).resolves.toBe("0");
     });
 
+    test("keeps the focused option in view as the arrow keys move through a Console's Games", async ({ page }) => {
+        await page.setViewportSize({ width: 1100, height: 520 });
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await enter(page);
+
+        await party(page)
+            .getByRole("option", { name: /^Game Boy/ })
+            .click();
+
+        await walkInView(
+            page,
+            page.getByRole("listbox", { name: "Game Boy games" }).getByRole("option"),
+            page.locator(".simulation-games .simulation-list-window"),
+        );
+    });
+
+    test("keeps the focused option in view as the arrow keys move through the Consoles of the Main menu", async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1100, height: 520 });
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await enter(page);
+
+        await command(page, "Consoles").click();
+
+        await walkInView(page, party(page).getByRole("option"), page.locator(".simulation-party"));
+    });
+
+    test("does not scroll a list when the pointer focuses a partly hidden option", async ({ page }) => {
+        await page.setViewportSize({ width: 1100, height: 520 });
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await enter(page);
+
+        await party(page)
+            .getByRole("option", { name: /^Game Boy/ })
+            .click();
+        const listWindow = page.locator(".simulation-games .simulation-list-window");
+        const options = page.getByRole("listbox", { name: "Game Boy games" }).getByRole("option");
+        const windowBox = await boxOf(listWindow);
+        const windowBottom = windowBox.y + windowBox.height;
+        const clipped = await options.evaluateAll(
+            (items, bottom) =>
+                items.findIndex((item) => {
+                    const rect = item.getBoundingClientRect();
+
+                    return rect.top < bottom - 4 && rect.bottom > bottom + 2;
+                }),
+            windowBottom,
+        );
+
+        expect(clipped).toBeGreaterThan(0);
+
+        const clippedBox = await boxOf(options.nth(clipped));
+
+        await page.mouse.move(clippedBox.x + clippedBox.width / 2, clippedBox.y + 1);
+        await page.mouse.move(clippedBox.x + clippedBox.width / 2, clippedBox.y + 3);
+
+        await expect(options.nth(clipped)).toBeFocused();
+        expect(await listWindow.evaluate((el) => el.scrollTop)).toBe(0);
+    });
+
     test("wraps the cover in a window that hugs it, at the top of its column", async ({ page }) => {
         await page.goto("/videogames");
         await acceptConsent(page);
@@ -624,6 +725,42 @@ test.describe("Final Fantasy VII Simulation", () => {
         await expect(entryButton(page)).not.toContainText("[Y/n]");
         await expect(page.getByText(/as a Final Fantasy VII menu/)).toHaveCount(0);
         await expect(page.getByText(/in a Final Fantasy VII menu/)).toHaveCount(0);
+    });
+
+    test("gives the entry button the rounding of its panel, so its keyboard focus outline follows the corners", async ({
+        page,
+    }) => {
+        await page.goto("/videogames");
+        await acceptConsent(page);
+        await entryButton(page).scrollIntoViewIfNeeded();
+
+        await expect(async () => {
+            await page.keyboard.press("Shift");
+            await entryButton(page).focus();
+            await expect(entryButton(page)).toBeFocused({ timeout: 500 });
+        }).toPass({ timeout: 20000 });
+
+        const radii = await entryButton(page).evaluate((button) => {
+            const panelRadius = getComputedStyle(button.parentElement as HTMLElement).borderTopLeftRadius;
+            const style = getComputedStyle(button);
+
+            return {
+                panel: panelRadius,
+                corners: [
+                    style.borderTopLeftRadius,
+                    style.borderTopRightRadius,
+                    style.borderBottomRightRadius,
+                    style.borderBottomLeftRadius,
+                ],
+                outline: style.outlineStyle,
+                focusVisible: button.matches(":focus-visible"),
+            };
+        });
+
+        expect(parseFloat(radii.panel)).toBeGreaterThan(0);
+        expect(radii.corners).toEqual([radii.panel, radii.panel, radii.panel, radii.panel]);
+        expect(radii.focusVisible).toBe(true);
+        expect(radii.outline).not.toBe("none");
     });
 
     test("starts on Enter with nothing focused, and asks the sound question when the preference is unchosen", async ({
