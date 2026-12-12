@@ -374,8 +374,14 @@ test.describe("Matrix Background Music", () => {
     });
 
     test("hears the boom on the page after the first one when the visitor left before it started", async ({ page }) => {
+        let boomRequests = 0;
+
         await page.route("**/media/audio/rain-sound-boom.mp3", async (route) => {
-            await new Promise((resolve) => setTimeout(resolve, 2500));
+            boomRequests += 1;
+
+            if (boomRequests === 1) {
+                await new Promise((resolve) => setTimeout(resolve, 2500));
+            }
 
             return route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(5) });
         });
