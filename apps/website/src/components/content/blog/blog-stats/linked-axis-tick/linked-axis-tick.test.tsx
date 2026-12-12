@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, nextLinkMock } from "@/test-utils";
 import { LinkedAxisTick } from "./index";
+
+vi.mock("next/link", () => nextLinkMock());
 
 const renderInSvg = (ui: React.ReactNode) => render(<svg>{ui}</svg>);
 
@@ -19,6 +21,21 @@ describe("LinkedAxisTick", () => {
             const link = container.querySelector("a");
             expect(link).toHaveAttribute("href", "/blog/tag/swift");
             expect(link).toHaveTextContent("swift");
+        });
+
+        it("links through next/link, held back until the pointer or focus arrives, and keeps the pointer cursor", () => {
+            const { container } = renderInSvg(
+                <LinkedAxisTick
+                    x={10}
+                    y={20}
+                    payload={{ value: "swift" }}
+                    hrefByValue={new Map([["swift", "/blog/tag/swift"]])}
+                />,
+            );
+
+            const link = container.querySelector("a");
+            expect(link).toHaveAttribute("data-prefetch", "false");
+            expect(link).toHaveStyle({ cursor: "pointer" });
         });
 
         it("renders a plain label when the value has no href", () => {
