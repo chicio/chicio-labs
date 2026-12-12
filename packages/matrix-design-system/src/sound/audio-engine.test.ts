@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import { stubUserActivation } from "../test-utils/user-activation";
-import { getAudioEngine, resetAudioEngine } from "./audio-engine";
+import { getAudioEngine, getEarlyAudioEngine, resetAudioEngine } from "./audio-engine";
 
 describe("getAudioEngine", () => {
     beforeEach(() => {
@@ -135,6 +135,89 @@ describe("getAudioEngine", () => {
             );
 
             expect(getAudioEngine()).not.toBeNull();
+        });
+    });
+
+    describe("getEarlyAudioEngine", () => {
+        let userActivation: ReturnType<typeof stubUserActivation>;
+
+        beforeEach(() => {
+            userActivation = stubUserActivation(false);
+        });
+
+        afterEach(() => {
+            userActivation.restore();
+        });
+
+        it("creates the one context before the visitor's first gesture, and keeps it", () => {
+            const first = getEarlyAudioEngine();
+            const second = getEarlyAudioEngine();
+
+            expect(first).not.toBeNull();
+            expect(second).toBe(first);
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(first?.output.gain.value).toBe(0.8);
+        });
+
+        it.each(["suspended", "interrupted"] as const)(
+            "resumes a context created %s, and gives it whatever it is",
+            (state) => {
+                FakeAudioContext.initialState = state;
+                FakeAudioContext.resumeSucceeds = false;
+
+                const context = getEarlyAudioEngine()?.context as unknown as FakeAudioContext;
+
+                expect(context.resume).toHaveBeenCalledTimes(1);
+                expect(context.state).toBe(state);
+            },
+        );
+
+        it("leaves a context that already runs alone", () => {
+            const context = getEarlyAudioEngine()?.context as unknown as FakeAudioContext;
+
+            expect(context.resume).not.toHaveBeenCalled();
+            expect(context.state).toBe("running");
+        });
+
+        it("is resumed by the visitor's first gesture, like any engine", async () => {
+            FakeAudioContext.initialState = "suspended";
+            FakeAudioContext.resumeSucceeds = false;
+            const context = getEarlyAudioEngine()?.context as unknown as FakeAudioContext;
+            FakeAudioContext.resumeSucceeds = true;
+
+            userActivation.activate();
+            window.dispatchEvent(new Event("click"));
+            await Promise.resolve();
+
+            expect(context.state).toBe("running");
+        });
+
+        it("is the same engine getAudioEngine gives once the page has had its gesture, and not before", () => {
+            const early = getEarlyAudioEngine();
+
+            expect(getAudioEngine()).toBeNull();
+            expect(FakeAudioContext.instances).toHaveLength(1);
+
+            userActivation.activate();
+
+            expect(getAudioEngine()).toBe(early);
+            expect(FakeAudioContext.instances).toHaveLength(1);
+        });
+
+        it("is null on the server, without Web Audio, when the context cannot be made and once it is closed", () => {
+            const engine = getEarlyAudioEngine();
+            (engine?.context as unknown as FakeAudioContext).state = "closed";
+            expect(getEarlyAudioEngine()).toBeNull();
+
+            resetAudioEngine();
+            FakeAudioContext.throwOnCreate = true;
+            expect(getEarlyAudioEngine()).toBeNull();
+
+            vi.stubGlobal("AudioContext", undefined);
+            expect(getEarlyAudioEngine()).toBeNull();
+
+            vi.stubGlobal("window", undefined);
+            expect(getEarlyAudioEngine()).toBeNull();
         });
     });
 

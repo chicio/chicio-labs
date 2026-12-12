@@ -7,6 +7,12 @@ import { requestMatrixBackgroundMusicSilence } from "../state/matrix-background-
 import { writeSound } from "../state/sound/sound";
 import { resetAudioEngine } from "./audio-engine";
 import { resetMatrixBackgroundMusicClips } from "./matrix-background-music-clips";
+import {
+    hasMatrixBackgroundMusicBoomPlayed,
+    hasMatrixBackgroundMusicStartedInTab,
+    markMatrixBackgroundMusicStartedInTab,
+} from "./matrix-background-music-tab";
+import { createSeededRandom } from "./seeded-random";
 import { acquireMatrixBackgroundMusicPlayer } from "./matrix-background-music-player";
 import type { MatrixBackgroundMusicFiles } from "./matrix-background-music-player";
 
@@ -718,7 +724,7 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             expect(startOf(sliceSources()[0])).toBeCloseTo(boomAt + 3.2, 6);
         });
 
-        it("skips a boom that is not decoded within 3 seconds, for good, and starts the room at once", async () => {
+        it("skips a boom that is not decoded within 3 seconds in that start, and starts the room at once", async () => {
             serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 3500 } });
             hold(bothFiles);
 
@@ -890,7 +896,7 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             expect(chirpSources().length).toBeGreaterThan(20);
         });
 
-        it("plays nothing of a file that arrives after it stopped, and keeps the file for the next start", async () => {
+        it("plays nothing of a file that arrives after it stopped, and keeps the file for the boom of the next start", async () => {
             const fetchMock = serve({ room: { seconds: 40, after: 2000 }, boom: { seconds: 5, after: 1000 } });
             hold(bothFiles);
             await advanceAsync(0.5);
@@ -905,10 +911,13 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             await advanceAsync(2);
             expect(context().sources).toHaveLength(stopped);
 
-            writeSound("on");
-            await advanceAsync(2);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(false);
 
-            expect(boomSources()).toHaveLength(0);
+            writeSound("on");
+            await advanceAsync(6);
+
+            expect(boomSources()).toHaveLength(1);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(true);
             expect(sliceSources().length).toBeGreaterThan(0);
             expect(fetchMock).toHaveBeenCalledTimes(2);
         });
@@ -1323,6 +1332,429 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             packetChirps.forEach((other) => other.onended?.());
 
             expect(panner.disconnect).toHaveBeenCalled();
+        });
+    });
+
+    describe("the opening boom is marked as played only when it starts", () => {
+        const settle = async () => {
+            for (let round = 0; round < 6; round += 1) {
+                await vi.advanceTimersByTimeAsync(0);
+            }
+        };
+
+        it("is not marked while the boom is only being fetched, and is marked once it starts", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 1000 } });
+            hold(bothFiles);
+
+            await advanceAsync(0.5);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(false);
+            expect(boomSources()).toHaveLength(0);
+
+            await advanceAsync(1);
+            expect(boomSources()).toHaveLength(1);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(true);
+        });
+
+        it("plays it on a first start that was silenced before it, once the silence is released", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 1000 } });
+            hold(bothFiles);
+            await advanceAsync(0.3);
+
+            const release = requestMatrixBackgroundMusicSilence();
+            await advanceAsync(2);
+            expect(boomSources()).toHaveLength(0);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(false);
+
+            release();
+            await advanceAsync(2);
+
+            expect(boomSources()).toHaveLength(1);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(true);
+        });
+
+        it("plays it on a restart after the first start gave up waiting for it, from the cache, and the room follows", async () => {
+            const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 3500 } });
+            hold(bothFiles);
+            await advanceAsync(4);
+            expect(boomSources()).toHaveLength(0);
+            writeSound("off");
+            await advanceAsync(1);
+            writeSound("on");
+            const restartedAt = context().currentTime;
+            await advanceAsync(5);
+
+            expect(boomSources()).toHaveLength(1);
+            expect(startOf(boomSources()[0]) - restartedAt).toBeLessThan(0.5);
+            const slices = sliceSources().filter((source) => startOf(source) > restartedAt);
+            expect(startOf(slices[0])).toBeCloseTo(startOf(boomSources()[0]) + 3.2, 6);
+            expect(fetchMock.mock.calls.filter(([url]) => url === BOOM_URL)).toHaveLength(1);
+        });
+
+        it("starts the room at once on a start that does not play the boom", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 3500 } });
+            hold(bothFiles);
+            await advanceAsync(4);
+            writeSound("off");
+            await advanceAsync(1);
+            writeSound("on");
+            await advanceAsync(3);
+            writeSound("off");
+            await advanceAsync(1);
+            const slicesBefore = sliceSources().length;
+            const restartedAt = context().currentTime;
+
+            writeSound("on");
+            await advanceAsync(1);
+
+            expect(boomSources()).toHaveLength(1);
+            expect(startOf(sliceSources()[slicesBefore]) - restartedAt).toBeLessThan(0.5);
+        });
+
+        it("is never played twice by two sessions of one tab racing for it", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 1000 } });
+            hold(bothFiles);
+            await advanceAsync(0.3);
+
+            vi.resetModules();
+            const other = await import("./matrix-background-music-player");
+            cleanups.push(other.acquireMatrixBackgroundMusicPlayer(bothFiles));
+            await advanceAsync(3);
+
+            const booms = FakeAudioContext.instances.flatMap((instance) =>
+                instance.sources.filter((source) => source.start.mock.calls[0]?.length === 1),
+            );
+            expect(booms).toHaveLength(1);
+        });
+
+        it("is never played by an ended session whose boom arrives late, and the boom is not marked", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 2000 } });
+            hold(bothFiles);
+            await advanceAsync(0.5);
+
+            writeSound("off");
+            await advanceAsync(4);
+
+            expect(boomSources()).toHaveLength(0);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(false);
+        });
+
+        it("is neither played nor marked while the context is not running, and plays on the next start that is", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 1000 } });
+            hold(bothFiles);
+            context().state = "suspended";
+            await advanceAsync(3);
+
+            expect(boomSources()).toHaveLength(0);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(false);
+
+            context().state = "running";
+            writeSound("off");
+            await advanceAsync(1);
+            writeSound("on");
+            await advanceAsync(2);
+
+            expect(boomSources()).toHaveLength(1);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(true);
+        });
+
+        it("is never marked for a boom that is not found, not decodable or not given, and is not asked for twice", async () => {
+            const fetchMock = serve({ room: { seconds: 40 }, boom: "not found" });
+            hold(bothFiles);
+            await advanceAsync(2);
+            writeSound("off");
+            await advanceAsync(1);
+            writeSound("on");
+            await advanceAsync(2);
+
+            expect(boomSources()).toHaveLength(0);
+            expect(hasMatrixBackgroundMusicBoomPlayed()).toBe(false);
+            expect(fetchMock.mock.calls.filter(([url]) => url === BOOM_URL)).toHaveLength(1);
+        });
+
+        it("is not fetched at all in a tab that has already heard it", async () => {
+            sessionStorage.setItem("fabrizioduroni_matrixBackgroundMusicBoomPlayed", "true");
+            const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            hold(bothFiles);
+
+            await settle();
+
+            expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([ROOM_URL]);
+            expect(boomSources()).toHaveLength(0);
+        });
+
+        it("is heard at most once per tab over any interleaving, and exactly once when a start can play it", async () => {
+            for (let seed = 1; seed <= 40; seed += 1) {
+                const random = createSeededRandom(seed);
+                const boomAfter = [0, 500, 2500, 3500, 6000][Math.floor(random() * 5)];
+
+                FakeAudioContext.reset();
+                resetAudioEngine();
+                resetMatrixBackgroundMusicClips();
+                sessionStorage.clear();
+                serve({ room: { seconds: 40 }, boom: { seconds: 5, after: boomAfter } });
+                const silences: Array<() => void> = [];
+                const release = acquireMatrixBackgroundMusicPlayer(bothFiles);
+                const booms = () => context().sources.filter((source) => source.start.mock.calls[0]?.length === 1);
+
+                for (let step = 0; step < 14; step += 1) {
+                    const draw = random();
+
+                    if (draw < 0.2) {
+                        writeSound("off");
+                    } else if (draw < 0.4) {
+                        writeSound("on");
+                    } else if (draw < 0.55) {
+                        silences.push(requestMatrixBackgroundMusicSilence());
+                    } else if (draw < 0.7) {
+                        silences.pop()?.();
+                    } else {
+                        await advanceAsync(random() * 2);
+                    }
+
+                    expect(booms().length).toBeLessThanOrEqual(1);
+                }
+
+                silences.splice(0).forEach((undo) => undo());
+                writeSound("off");
+                await advanceAsync(7);
+                expect(booms().length).toBeLessThanOrEqual(1);
+                writeSound("on");
+                await advanceAsync(6);
+
+                expect(booms()).toHaveLength(1);
+                release();
+                await Promise.resolve();
+            }
+        });
+
+        it("never throws over those interleavings when sessionStorage throws, and still plays it once", async () => {
+            vi.stubGlobal("sessionStorage", {
+                getItem: () => {
+                    throw new DOMException("denied", "SecurityError");
+                },
+                setItem: () => {
+                    throw new DOMException("denied", "SecurityError");
+                },
+            });
+            serve({ room: { seconds: 40 }, boom: { seconds: 5, after: 500 } });
+            hold(bothFiles);
+
+            for (let step = 0; step < 6; step += 1) {
+                writeSound(step % 2 === 0 ? "off" : "on");
+                await advanceAsync(1);
+            }
+
+            writeSound("on");
+            await advanceAsync(4);
+
+            expect(boomSources()).toHaveLength(1);
+        });
+    });
+
+    describe("on arrival in a tab where the music has already started", () => {
+        let userActivation: ReturnType<typeof stubUserActivation>;
+
+        const gesture = (type = "click") => {
+            userActivation.activate();
+            window.dispatchEvent(new Event(type));
+        };
+
+        beforeEach(() => {
+            userActivation = stubUserActivation(false);
+        });
+
+        afterEach(() => {
+            userActivation.restore();
+        });
+
+        it("writes the mark when a session first builds on a running context, and not before", () => {
+            expect(hasMatrixBackgroundMusicStartedInTab()).toBe(false);
+            hold();
+            expect(hasMatrixBackgroundMusicStartedInTab()).toBe(false);
+
+            gesture();
+            vi.advanceTimersByTime(0);
+
+            expect(hasMatrixBackgroundMusicStartedInTab()).toBe(true);
+        });
+
+        it("writes the mark only once the context runs, when it was still suspended at the first build", () => {
+            FakeAudioContext.initialState = "suspended";
+            FakeAudioContext.resumeSucceeds = false;
+            hold();
+            gesture();
+            vi.advanceTimersByTime(0);
+            advance(1);
+
+            expect(hasMatrixBackgroundMusicStartedInTab()).toBe(false);
+
+            context().state = "running";
+            advance(1);
+
+            expect(hasMatrixBackgroundMusicStartedInTab()).toBe(true);
+        });
+
+        it("starts with no gesture when the browser lets the context run", () => {
+            markMatrixBackgroundMusicStartedInTab();
+
+            hold();
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(chirpSources().length).toBeGreaterThan(0);
+        });
+
+        it("fetches its files on arrival, with no gesture", async () => {
+            markMatrixBackgroundMusicStartedInTab();
+            const fetchMock = serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+
+            hold(bothFiles);
+            await advanceAsync(1);
+
+            expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([BOOM_URL, ROOM_URL]);
+            expect(boomSources()).toHaveLength(1);
+        });
+
+        it("builds once and keeps the one context when the first gesture comes after it started", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            hold();
+            advance(1);
+            const filters = context().filters.length;
+            const timers = vi.getTimerCount();
+
+            gesture();
+            vi.advanceTimersByTime(0);
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(context().filters).toHaveLength(filters);
+            expect(vi.getTimerCount()).toBe(timers);
+        });
+
+        it("waits for the first gesture, which resumes the context and builds once, when the browser refuses", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            FakeAudioContext.initialState = "suspended";
+            FakeAudioContext.resumeSucceeds = false;
+            hold();
+            advance(2);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(context().filters).toHaveLength(0);
+            expect(chirpSources()).toHaveLength(0);
+            expect(vi.getTimerCount()).toBe(0);
+
+            FakeAudioContext.resumeSucceeds = true;
+            gesture();
+            vi.advanceTimersByTime(0);
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(context().state).toBe("running");
+            expect(context().filters).toHaveLength(3);
+            expect(chirpSources().length).toBeGreaterThan(0);
+        });
+
+        it("makes nothing on arrival at the Sound Preference off, and starts on its turning on", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            writeSound("off");
+            hold();
+            advance(2);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+            expect(vi.getTimerCount()).toBe(0);
+
+            writeSound("on");
+            advance(1);
+
+            expect(chirpSources().length).toBeGreaterThan(0);
+        });
+
+        it("makes nothing on arrival in a hidden tab, and starts when it is shown", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            setHidden(true);
+            hold();
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+
+            setHidden(false);
+            advance(1);
+
+            expect(chirpSources().length).toBeGreaterThan(0);
+        });
+
+        it("makes nothing on arrival while silence is requested, and starts when it is released", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            const release = requestMatrixBackgroundMusicSilence();
+            hold();
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+
+            release();
+            advance(1);
+
+            expect(chirpSources().length).toBeGreaterThan(0);
+        });
+
+        it("restarts on a running context after it was stopped, still before any gesture", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            hold();
+            advance(1);
+            writeSound("off");
+            const before = chirpSources().length;
+
+            writeSound("on");
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(chirpSources().length).toBeGreaterThan(before);
+        });
+
+        it("does nothing on arrival without the mark, with a context the browser would let run", () => {
+            hold();
+            advance(2);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
+        it("does nothing on arrival where sessionStorage throws, so every load waits for a gesture", () => {
+            vi.stubGlobal("sessionStorage", {
+                getItem: () => {
+                    throw new DOMException("denied", "SecurityError");
+                },
+                setItem: () => {
+                    throw new DOMException("denied", "SecurityError");
+                },
+            });
+
+            hold();
+            advance(2);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+        });
+
+        it("does not play the boom again on a page load of a tab that heard it, started on arrival or not", async () => {
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            const first = hold(bothFiles);
+            gesture();
+            await advanceAsync(5);
+            expect(boomSources()).toHaveLength(1);
+            await letGo(first);
+            await advanceAsync(1);
+
+            FakeAudioContext.reset();
+            resetAudioEngine();
+            serve({ room: { seconds: 40 }, boom: { seconds: 5 } });
+            vi.resetModules();
+            const reloaded = await import("./matrix-background-music-player");
+            cleanups.push(reloaded.acquireMatrixBackgroundMusicPlayer(bothFiles));
+            await advanceAsync(5);
+
+            expect(FakeAudioContext.instances).toHaveLength(1);
+            expect(boomSources()).toHaveLength(0);
+            expect(sliceSources().length).toBeGreaterThan(0);
         });
     });
 });

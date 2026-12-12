@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioContext } from "../test-utils/fake-audio-context";
 import type { FakeGain } from "../test-utils/fake-audio-context";
 import { writeSound } from "../state/sound/sound";
-import { getAudioEngine, resetAudioEngine } from "./audio-engine";
+import { stubUserActivation } from "../test-utils/user-activation";
+import { getAudioEngine, getEarlyAudioEngine, resetAudioEngine } from "./audio-engine";
 import { playTerminalSound } from "./terminal-sounds";
 import type { TerminalSound } from "./terminal-sounds";
 
@@ -163,6 +164,37 @@ describe("playTerminalSound", () => {
             oscillator.onended?.();
 
             expect(oscillator.connected[0].disconnect).toHaveBeenCalled();
+        });
+    });
+
+    describe("before the page's first gesture", () => {
+        let userActivation: ReturnType<typeof stubUserActivation>;
+
+        beforeEach(() => {
+            userActivation = stubUserActivation(false);
+        });
+
+        afterEach(() => {
+            userActivation.restore();
+        });
+
+        it.each(sounds)("is silent for %s even when the music already made a running engine early", (sound) => {
+            expect(getEarlyAudioEngine()).not.toBeNull();
+
+            playTerminalSound(sound);
+
+            expect(context().oscillators).toHaveLength(0);
+            expect(FakeAudioContext.instances).toHaveLength(1);
+        });
+
+        it("plays from the same engine once the page has had its gesture, with no second context", () => {
+            getEarlyAudioEngine();
+            userActivation.activate();
+
+            playTerminalSound("key");
+
+            expect(context().oscillators).toHaveLength(1);
+            expect(FakeAudioContext.instances).toHaveLength(1);
         });
     });
 
