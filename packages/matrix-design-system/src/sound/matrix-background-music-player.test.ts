@@ -1654,6 +1654,28 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             expect(chirpSources().length).toBeGreaterThan(0);
         });
 
+        it("writes the mark once, however many ticks the session lives", () => {
+            const setItem = vi.spyOn(Storage.prototype, "setItem");
+            markMatrixBackgroundMusicStartedInTab();
+            setItem.mockClear();
+
+            hold();
+            advance(3);
+
+            expect(setItem.mock.calls.filter(([key]) => key.endsWith("Started"))).toHaveLength(1);
+        });
+
+        it("waits for the first gesture, and never throws, when the browser has no audio to make on arrival", () => {
+            markMatrixBackgroundMusicStartedInTab();
+            vi.stubGlobal("AudioContext", undefined);
+
+            expect(() => hold()).not.toThrow();
+            advance(1);
+
+            expect(FakeAudioContext.instances).toHaveLength(0);
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
         it("makes nothing on arrival at the Sound Preference off, and starts on its turning on", () => {
             markMatrixBackgroundMusicStartedInTab();
             writeSound("off");

@@ -179,6 +179,16 @@ describe("getAudioEngine", () => {
             expect(context.state).toBe("running");
         });
 
+        it("resumes a suspended context even in a browser without navigator.userActivation", () => {
+            userActivation.restore();
+            FakeAudioContext.initialState = "suspended";
+
+            const context = getEarlyAudioEngine()?.context as unknown as FakeAudioContext;
+
+            expect(context.resume).toHaveBeenCalledTimes(1);
+            expect(context.state).toBe("running");
+        });
+
         it("is resumed by the visitor's first gesture, like any engine", async () => {
             FakeAudioContext.initialState = "suspended";
             FakeAudioContext.resumeSucceeds = false;
