@@ -1,6 +1,7 @@
 "use client";
 
 import { FC } from "react";
+import { NextLink } from "@/components/features/design-system-next/next-link";
 
 interface AxisTickPayload {
     value: string;
@@ -25,9 +26,9 @@ export const LinkedAxisTick: FC<LinkedAxisTickProps> = ({ x = 0, y = 0, payload,
     return (
         <g transform={`translate(${x},${y})`}>
             {href ? (
-                <a href={href} style={{ cursor: "pointer" }}>
+                <NextLink href={href} prefetch="hover" style={{ cursor: "pointer" }}>
                     {label}
-                </a>
+                </NextLink>
             ) : (
                 label
             )}

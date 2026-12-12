@@ -330,6 +330,88 @@ test.describe("Matrix Background Music", () => {
         await expect.poll(() => clipCounts(another).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
     });
 
+    test("starts on arrival, with no new gesture, when the browser carries the activation into the new page", async ({
+        page,
+    }) => {
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+        await page.evaluate(() => {
+            const link = document.createElement("a");
+
+            link.href = "/about-me";
+            link.id = "full-load";
+            link.textContent = "full load";
+            link.style.cssText = "position:fixed;top:0;left:0;z-index:99999;padding:20px;background:#000;color:#fff";
+            document.body.append(link);
+        });
+
+        await page.locator("#full-load").click();
+        await expect(page).toHaveURL(/\/about-me$/);
+
+        await expect
+            .poll(() => readWithoutGesture<number>(page, "window.musicChirps"), { timeout: 10000 })
+            .toBeGreaterThan(10);
+    });
+
+    test("makes its context on arrival after a click, and waits for the first gesture where the browser keeps it suspended", async ({
+        page,
+    }) => {
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+
+        await page.goto("/about-me");
+        await expect.poll(() => readWithoutGesture<number>(page, "window.audioContexts")).toBe(1);
+
+        expect(await readWithoutGesture<boolean>(page, "navigator.userActivation.hasBeenActive")).toBe(false);
+        expect(await readWithoutGesture<number>(page, "window.musicChirps")).toBe(0);
+
+        await page.mouse.click(10, 10);
+
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(10);
+        expect(await contextCount(page)).toBe(1);
+    });
+
+    test("hears the boom on the page after the first one when the visitor left before it started", async ({ page }) => {
+        let boomRequests = 0;
+
+        await page.route("**/media/audio/rain-sound-boom.mp3", async (route) => {
+            boomRequests += 1;
+
+            if (boomRequests === 1) {
+                await new Promise((resolve) => setTimeout(resolve, 2500));
+            }
+
+            return route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(5) });
+        });
+        await page.route("**/media/audio/rain-sound-room.mp3", (route) =>
+            route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav(20) }),
+        );
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => chirpCount(page), { timeout: 10000 }).toBeGreaterThan(0);
+        expect((await clipCounts(page)).boom).toBe(0);
+
+        await page.goto("/about-me");
+        await page.mouse.click(10, 10);
+
+        await expect.poll(() => clipCounts(page).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+    });
+
+    test("does not boom again on a page load after the boom was heard, started on arrival or not", async ({ page }) => {
+        await serveMusicFiles(page);
+        await page.goto("/blog");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ boom }) => boom), { timeout: 15000 }).toBe(1);
+
+        await page.goto("/about-me");
+        await page.mouse.click(10, 10);
+        await expect.poll(() => clipCounts(page).then(({ slices }) => slices), { timeout: 15000 }).toBeGreaterThan(0);
+
+        expect((await clipCounts(page)).boom).toBe(0);
+    });
+
     test("goes quiet while an Easter Egg's film clip plays, and plays again when it is closed", async ({ page }) => {
         await page.goto("/");
         await page.mouse.click(10, 10);

@@ -1,4 +1,4 @@
-import { PaginationNavigation } from "matrix-design-system";
+import { PaginationNavigation } from "@/components/features/design-system-next/pagination-navigation";
 import { ContentPage } from "@/components/features/content/content-page";
 import { JsonLd } from "@/components/features/seo/jsond-ld";
 import { siteMetadata } from "@/types/configuration/site-metadata";

@@ -1,10 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { FakeAudioBuffer, FakeAudioContext } from "../test-utils/fake-audio-context";
-import {
-    claimMatrixBackgroundMusicBoom,
-    loadMatrixBackgroundMusicClip,
-    resetMatrixBackgroundMusicClips,
-} from "./matrix-background-music-clips";
+import { loadMatrixBackgroundMusicClip, resetMatrixBackgroundMusicClips } from "./matrix-background-music-clips";
 
 describe("Matrix Background Music clips", () => {
     let context: AudioContext;
@@ -119,84 +115,6 @@ describe("Matrix Background Music clips", () => {
             await loadMatrixBackgroundMusicClip(context, "/room.mp3");
 
             expect(fetchMock).toHaveBeenCalledTimes(2);
-        });
-    });
-
-    describe("claimMatrixBackgroundMusicBoom", () => {
-        it("is true once per page load and false from then on", () => {
-            expect(claimMatrixBackgroundMusicBoom()).toBe(true);
-            expect(claimMatrixBackgroundMusicBoom()).toBe(false);
-            expect(claimMatrixBackgroundMusicBoom()).toBe(false);
-        });
-
-        it("is true for the first one in a tab that has just opened", async () => {
-            vi.resetModules();
-            const fresh = await import("./matrix-background-music-clips");
-
-            expect(fresh.claimMatrixBackgroundMusicBoom()).toBe(true);
-            expect(fresh.claimMatrixBackgroundMusicBoom()).toBe(false);
-        });
-
-        it("is false in a second page load of the same tab, which shares its sessionStorage", async () => {
-            expect(claimMatrixBackgroundMusicBoom()).toBe(true);
-
-            vi.resetModules();
-            const reloaded = await import("./matrix-background-music-clips");
-
-            expect(reloaded.claimMatrixBackgroundMusicBoom()).toBe(false);
-        });
-
-        it("is true again in a new tab, which starts with an empty sessionStorage", async () => {
-            expect(claimMatrixBackgroundMusicBoom()).toBe(true);
-
-            sessionStorage.clear();
-            vi.resetModules();
-            const another = await import("./matrix-background-music-clips");
-
-            expect(another.claimMatrixBackgroundMusicBoom()).toBe(true);
-        });
-
-        it("remembers the tab's boom under a fabrizioduroni_ key", () => {
-            claimMatrixBackgroundMusicBoom();
-
-            const keys = Array.from({ length: sessionStorage.length }, (_, index) => sessionStorage.key(index));
-            expect(keys).toHaveLength(1);
-            expect(keys[0]).toMatch(/^fabrizioduroni_/);
-        });
-
-        it("is once per page load when sessionStorage throws, and never throws", async () => {
-            vi.stubGlobal("sessionStorage", {
-                getItem: () => {
-                    throw new DOMException("denied", "SecurityError");
-                },
-                setItem: () => {
-                    throw new DOMException("denied", "SecurityError");
-                },
-            });
-
-            expect(claimMatrixBackgroundMusicBoom()).toBe(true);
-            expect(claimMatrixBackgroundMusicBoom()).toBe(false);
-
-            vi.resetModules();
-            const reloaded = await import("./matrix-background-music-clips");
-
-            expect(reloaded.claimMatrixBackgroundMusicBoom()).toBe(true);
-        });
-
-        it("is once per page load when sessionStorage is not there at all", () => {
-            vi.stubGlobal("sessionStorage", undefined);
-
-            expect(claimMatrixBackgroundMusicBoom()).toBe(true);
-            expect(claimMatrixBackgroundMusicBoom()).toBe(false);
-        });
-
-        it("is true again after the clips are reset, in the same tab, as the page's own claim is forgotten", () => {
-            claimMatrixBackgroundMusicBoom();
-            sessionStorage.clear();
-
-            resetMatrixBackgroundMusicClips();
-
-            expect(claimMatrixBackgroundMusicBoom()).toBe(true);
         });
     });
 });

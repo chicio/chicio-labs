@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { LinkComponent } from "../../../atoms/links/anchor-link";
 import { PaginationNavigation } from ".";
 
 // Typed as plain Meta/StoryObj rather than Meta<typeof Component>. These stories render
@@ -31,6 +32,17 @@ const LastPageStory = () => (
     <PaginationNavigation previousPageUrl="/blog/posts/11" nextPageUrl={undefined} onPreviousClick={() => {}} />
 );
 
+const RouterLink: LinkComponent = ({ href, children, className, onClick }) => (
+    <a href={href} className={className} onClick={onClick} data-router="custom">
+        {children}
+    </a>
+);
+
+const CustomLinkComponentStory = () => (
+    <PaginationNavigation previousPageUrl="/blog/posts/2" nextPageUrl="/blog/posts/4" linkComponent={RouterLink} />
+);
+
 export const Default: Story = { render: () => <DefaultStory /> };
 export const FirstPage: Story = { render: () => <FirstPageStory /> };
 export const LastPage: Story = { render: () => <LastPageStory /> };
+export const CustomLinkComponent: Story = { render: () => <CustomLinkComponentStory /> };
