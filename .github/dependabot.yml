@@ -138,6 +138,13 @@ updates:
         # the same one. A bump landing one without the others leaves a peer range nothing satisfies.
         patterns:
           - "@stryker-mutator/*"
+      babel:
+        # The className ignorer's test hands @babel/parser's AST to @babel/traverse, so the two must
+        # agree on @babel/types: bumped one at a time, each major fails the typecheck (#916 and #917
+        # were 7 -> 8 split in two). Babel releases every package at one version, so the design
+        # system's @babel/core moves with them.
+        patterns:
+          - "@babel/*"
       oxc:
         # Not a peer contract — oxlint and oxfmt are on independent version lines. Grouped because
         # they are one toolchain in one workspace, so a week that moves both is one review, not two.
