@@ -103,3 +103,4 @@
 - [Matrix sound (DS)](feature_matrix_sound_ds.md) — engine, Rain Sound = film room+boom+chirps (F3), host-supplied files, loudness numbers; test gotchas (2026-12-11)
 - [Run format:check with the Unit Checks](feedback_run_format_check_in_unit_checks.md) — Prettier is not in the Unit Checks; CI format job and pre-push catch it
 - [Matrix sound, Website side](feature_matrix_sound_website.md) — where each sound is wired; jsdom DOMException/NotAllowedError, e2e panel-open and audio-abort gotchas
+- [Prettier from root only](feedback_prettier_run_from_root.md) — prettier from apps/website bypasses root .prettierignore (602 files reformatted); also worktree e2e recipe

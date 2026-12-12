@@ -30,6 +30,10 @@ because the package-local copy holds only `jest-dom`. Copy `src`, `vitest.config
 sandbox accepts simple `for` loops of `ln -s`. It refuses a `sed` whose file argument is a shell
 variable, so spell the path out.
 
+`apps/website` now has its own `node_modules` too (`@testing-library`, `commander`, `katex`), so even in the pipeline
+worktree use the mirrored layout below (`<SH>/apps/website/` + two `node_modules` symlinks) and run `npx vitest run
+--project jsdom <substrings>` from `<SH>/apps/website`; a flat shadow with only the root `node_modules` linked misses them.
+
 Nested Work Unit worktrees (`.claude/worktrees/<feature>/.claude/worktrees/<feature>-wuN`) need extra care. The
 sandbox there also refuses `rsync`, `git -C`, runtime shell variables and many heredocs, so write each step as one plain
 `cp`, `ln -sfn` or `sed` with spelled-out absolute paths. A `cat > <scratchpad file> <<'EOF'` is accepted only when
