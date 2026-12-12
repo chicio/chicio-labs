@@ -5,7 +5,8 @@ const marker = "__internalLinksMarker";
 
 const markDocument = (page: Page) => page.evaluate((name) => Object.assign(window, { [name]: true }), marker);
 
-const documentSurvived = (page: Page) => page.evaluate((name) => (window as never as Record<string, unknown>)[name], marker);
+const documentSurvived = (page: Page) =>
+    page.evaluate((name) => (window as never as Record<string, unknown>)[name], marker);
 
 test.describe("Internal links never reload the page", () => {
     test("the blog's Next and Previous pills navigate client-side", async ({ page }) => {

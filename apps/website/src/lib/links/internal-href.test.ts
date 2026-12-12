@@ -41,7 +41,7 @@ describe("isInternalHref", () => {
             for (let seed = 0; seed < 2000; seed++) {
                 let value = "";
                 let state = seed + 1;
-                for (let index = 0; index < (seed % 6); index++) {
+                for (let index = 0; index < seed % 6; index++) {
                     state = (state * 1103515245 + 12345) % 2147483648;
                     value += alphabet[state % alphabet.length];
                 }
