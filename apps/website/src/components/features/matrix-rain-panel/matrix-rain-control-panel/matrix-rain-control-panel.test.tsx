@@ -133,14 +133,14 @@ describe("MatrixRainControlPanel", () => {
         });
     });
 
-    describe("rain sound", () => {
-        it("has no Rain Sound switch: the rain sounds wherever it falls", async () => {
+    describe("sound and music", () => {
+        it("has no sound or music control: the Sound Preference is the only one", async () => {
             render(<MatrixRainControlPanel />);
             openPanel();
 
             expect(await screen.findByRole("checkbox", { name: "Toggle bloom" })).toBeInTheDocument();
-            expect(screen.queryByRole("checkbox", { name: /rain sound/i })).not.toBeInTheDocument();
-            expect(screen.queryByText(/rain sound/i)).not.toBeInTheDocument();
+            expect(screen.queryByRole("checkbox", { name: /sound|music/i })).not.toBeInTheDocument();
+            expect(screen.queryByText(/sound|music/i)).not.toBeInTheDocument();
         });
     });
 });

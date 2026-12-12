@@ -22,12 +22,12 @@ const openPanel = async (page: Page) => {
 };
 
 test.describe("Matrix Rain control panel", () => {
-    test("has no rain sound switch: the rain sounds wherever it falls", async ({ page }) => {
+    test("has no sound or music control: the Sound Preference is the only one", async ({ page }) => {
         await page.goto("/");
         await acceptConsent(page);
         await openPanel(page);
 
-        await expect(page.getByRole("switch", { name: /rain sound/i })).toHaveCount(0);
-        await expect(page.getByText(/rain sound/i)).toHaveCount(0);
+        await expect(page.getByRole("switch", { name: /sound|music/i })).toHaveCount(0);
+        await expect(page.getByText(/sound|music/i)).toHaveCount(0);
     });
 });
