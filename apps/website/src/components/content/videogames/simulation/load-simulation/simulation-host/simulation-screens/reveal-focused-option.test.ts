@@ -23,13 +23,18 @@ const define = (el: Element, properties: Record<string, number>) =>
         Object.defineProperty(el, name, { value, configurable: true }),
     );
 
+const writes = new WeakMap<Element, number[]>();
+
 const defineScrollTop = (el: Element, initial: number) => {
     let scrollTop = initial;
+    const written: number[] = [];
 
+    writes.set(el, written);
     Object.defineProperty(el, "scrollTop", {
         configurable: true,
         get: () => scrollTop,
         set: (value: number) => {
+            written.push(value);
             scrollTop = value;
         },
     });
@@ -170,20 +175,25 @@ describe("revealFocusedOption", () => {
         expect(scroller.scrollTop).toBe(50);
     });
 
-    it("does nothing while the scroller has no height at all", () => {
+    it("writes nothing while the scroller has no height at all", () => {
         const { scroller, options } = build({ offsetHeight: 0, clientHeight: 0 });
 
-        revealFocusedOption(options[3]);
-
-        expect(scroller.scrollTop).toBe(0);
+        expect(revealFocusedOption(options[3])).toBe(false);
+        expect(writes.get(scroller)).toEqual([]);
     });
 
-    it("does nothing while the scroller is scaled down to nothing", () => {
+    it("writes nothing while the scroller is scaled down to nothing", () => {
         const { scroller, options } = build({ scale: 0 });
 
-        revealFocusedOption(options[3]);
+        expect(revealFocusedOption(options[3])).toBe(false);
+        expect(writes.get(scroller)).toEqual([]);
+    });
 
-        expect(scroller.scrollTop).toBe(0);
+    it("writes nothing for an element that is in no option", () => {
+        const { scroller } = build();
+
+        expect(revealFocusedOption(scroller)).toBe(false);
+        expect(writes.get(scroller)).toEqual([]);
     });
 
     it("honours the scroll padding of the scroller", () => {

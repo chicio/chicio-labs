@@ -25,21 +25,20 @@ export const revealFocusedOption = (target: EventTarget | null): boolean => {
     const option = target instanceof Element ? target.closest('[role="option"]') : null;
     const scroller = option ? scrollerOf(option) : null;
 
-    if (!option || !scroller || scroller.offsetHeight === 0) {
+    if (!option || !scroller) {
         return false;
     }
 
     const box = scroller.getBoundingClientRect();
     const scale = box.height / scroller.offsetHeight;
 
-    if (scale === 0) {
+    if (!Number.isFinite(scale) || scale <= 0) {
         return false;
     }
 
     const item = option.getBoundingClientRect();
     const style = getComputedStyle(scroller);
     const boxTop = box.top / scale + scroller.clientTop;
-
     const before = scroller.scrollTop;
 
     scroller.scrollTop = revealedScrollTop({

@@ -95,6 +95,12 @@ describe("revealedScrollTop", () => {
             expect(revealedScrollTop(geometry({ itemTop: 0, itemBottom: 200 }))).toBe(50);
         });
 
+        it("shows the top of an item taller than the padded box, though shorter than its two paddings added up", () => {
+            expect(
+                revealedScrollTop(geometry({ itemTop: 30, itemBottom: 120, paddingTop: 20, paddingBottom: 10 })),
+            ).toBe(60);
+        });
+
         it("treats an item exactly as tall as the padded box as too tall, and aligns its top", () => {
             expect(
                 revealedScrollTop(geometry({ itemTop: 30, itemBottom: 100, paddingTop: 20, paddingBottom: 10 })),

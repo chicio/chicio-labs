@@ -722,80 +722,96 @@ describe("SimulationScreens", () => {
     describe("Keeping the option in view", () => {
         const optionHeight = 30;
 
-        const layoutListWindow = () => {
-            const listWindow = document.querySelector(".simulation-list-window") as HTMLElement;
-            let scrollTop = 0;
+        const windowHeight = 2 * optionHeight;
+        const gamesWindow = ".simulation-games .simulation-list-window";
+        const partyWindow = ".simulation-party";
 
-            listWindow.style.overflowY = "auto";
-            Object.defineProperties(listWindow, {
-                scrollHeight: { value: 4 * optionHeight, configurable: true },
-                clientHeight: { value: 2 * optionHeight, configurable: true },
-                offsetHeight: { value: 2 * optionHeight, configurable: true },
-                scrollTop: {
-                    configurable: true,
-                    get: () => scrollTop,
-                    set: (value: number) => {
-                        scrollTop = value;
-                    },
-                },
+        const installListLayout = () => {
+            const scrollTops = new WeakMap<Element, number>();
+            const isListWindow = (el: Element) => el.classList.contains("simulation-list-window");
+            const heightIfWindow = (el: Element) => (isListWindow(el) ? windowHeight : 0);
+            const computedStyle = window.getComputedStyle.bind(window);
+
+            vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+                return isListWindow(this) ? this.querySelectorAll('[role="option"]').length * optionHeight : 0;
             });
+            vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) {
+                return heightIfWindow(this);
+            });
+            vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+                return heightIfWindow(this);
+            });
+            vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(function (this: Element) {
+                return scrollTops.get(this) ?? 0;
+            });
+            vi.spyOn(Element.prototype, "scrollTop", "set").mockImplementation(function (this: Element, value: number) {
+                scrollTops.set(this, value);
+            });
+            vi.spyOn(window, "getComputedStyle").mockImplementation((el: Element, pseudo?: string | null) =>
+                isListWindow(el)
+                    ? ({ overflowY: "auto", getPropertyValue: () => "" } as unknown as CSSStyleDeclaration)
+                    : computedStyle(el, pseudo),
+            );
             vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-                const options = Array.from(listWindow.querySelectorAll('[role="option"]'));
-                const top = this === listWindow ? 100 : 100 + options.indexOf(this) * optionHeight - scrollTop;
-                const height = this === listWindow ? 2 * optionHeight : optionHeight;
+                const listWindow = this.closest(".simulation-list-window");
+                const options = Array.from(listWindow?.querySelectorAll('[role="option"]') ?? []);
+                const top = isListWindow(this)
+                    ? 100
+                    : 100 + options.indexOf(this) * optionHeight - (listWindow ? (scrollTops.get(listWindow) ?? 0) : 0);
+                const height = isListWindow(this) ? windowHeight : optionHeight;
 
                 return { top, bottom: top + height, height } as DOMRect;
             });
 
-            return listWindow;
+            return (selector: string) => document.querySelector(selector)?.scrollTop;
         };
 
         it("scrolls the window of a list down as the arrow keys reach an option below it", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Games" }));
-            const listWindow = layoutListWindow();
+            const scrollTopOf = installListLayout();
 
             await user.keyboard("{ArrowDown}");
-            expect(listWindow.scrollTop).toBe(0);
+            expect(scrollTopOf(gamesWindow)).toBe(0);
 
             await user.keyboard("{ArrowDown}");
-            expect(listWindow.scrollTop).toBe(optionHeight);
+            expect(scrollTopOf(gamesWindow)).toBe(optionHeight);
 
             await user.keyboard("{ArrowDown}");
             expect(screen.getByRole("option", { name: "Mario Odyssey2017" })).toHaveFocus();
-            expect(listWindow.scrollTop).toBe(2 * optionHeight);
+            expect(scrollTopOf(gamesWindow)).toBe(2 * optionHeight);
         });
 
         it("scrolls the window back up as the arrow keys return to an option above it", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Games" }));
-            const listWindow = layoutListWindow();
+            const scrollTopOf = installListLayout();
 
             await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowUp}{ArrowUp}");
 
             expect(screen.getByRole("option", { name: "Final Fantasy VII1997" })).toHaveFocus();
-            expect(listWindow.scrollTop).toBe(optionHeight);
+            expect(scrollTopOf(gamesWindow)).toBe(optionHeight);
 
             await user.keyboard("{ArrowUp}");
 
-            expect(listWindow.scrollTop).toBe(0);
+            expect(scrollTopOf(gamesWindow)).toBe(0);
         });
 
         it("keeps the keyboard cursor when the pointer, parked over the list, is repeated after the window scrolled", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Games" }));
-            const listWindow = layoutListWindow();
+            const scrollTopOf = installListLayout();
             const parkedOver = screen.getByRole("option", { name: "Tetris1989" });
-            const pointerAt = (clientX: number) => fireEvent.pointerMove(parkedOver, { clientX, clientY: 5 });
+            const pointerAt = (clientX: number, clientY = 5) => fireEvent.pointerMove(parkedOver, { clientX, clientY });
 
             pointerAt(10);
             expect(parkedOver).toHaveFocus();
 
             await user.keyboard("{ArrowDown}{ArrowDown}");
-            expect(listWindow.scrollTop).toBe(optionHeight);
+            expect(scrollTopOf(gamesWindow)).toBe(optionHeight);
             expect(screen.getByRole("option", { name: "Final Fantasy IX2000" })).toHaveFocus();
 
             pointerAt(10);
@@ -805,16 +821,47 @@ describe("SimulationScreens", () => {
             expect(parkedOver).toHaveFocus();
         });
 
+        it("takes the pointer back as soon as it moves in either direction, not only sideways", async () => {
+            const { user } = renderScreens();
+
+            await user.click(screen.getByRole("option", { name: "Games" }));
+            installListLayout();
+            const parkedOver = screen.getByRole("option", { name: "Tetris1989" });
+            const pointerAt = (clientX: number, clientY: number) =>
+                fireEvent.pointerMove(parkedOver, { clientX, clientY });
+
+            pointerAt(10, 5);
+            await user.keyboard("{ArrowDown}{ArrowDown}");
+            pointerAt(10, 5);
+            expect(parkedOver).not.toHaveFocus();
+
+            pointerAt(10, 6);
+            expect(parkedOver).toHaveFocus();
+        });
+
+        it("reveals the option the cursor arrives on when it is not in view", async () => {
+            const { user } = renderScreens();
+            const scrollTopOf = installListLayout();
+
+            await user.click(within(screen.getByRole("listbox", { name: "Consoles" })).getByText("Switch"));
+            await user.click(screen.getByRole("option", { name: "Consoles" }));
+
+            expect(
+                within(screen.getByRole("listbox", { name: "Consoles" })).getByRole("option", { name: /Switch/ }),
+            ).toHaveFocus();
+            expect(scrollTopOf(partyWindow)).toBe(optionHeight);
+        });
+
         it("moves nothing when the pointer focuses an option", async () => {
             const { user } = renderScreens();
 
             await user.click(screen.getByRole("option", { name: "Games" }));
-            const listWindow = layoutListWindow();
+            const scrollTopOf = installListLayout();
 
             await user.hover(screen.getByRole("option", { name: "Mario Odyssey2017" }));
 
             expect(screen.getByRole("option", { name: "Mario Odyssey2017" })).toHaveFocus();
-            expect(listWindow.scrollTop).toBe(0);
+            expect(scrollTopOf(gamesWindow)).toBe(0);
         });
     });
 
