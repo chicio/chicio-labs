@@ -269,13 +269,11 @@ export const acquireMatrixBackgroundMusicPlayer = (next: MatrixBackgroundMusicFi
         released = true;
         holders -= 1;
 
-        if (holders === 0) {
-            queueMicrotask(() => {
-                if (holders === 0) {
-                    stopPlayer?.();
-                    stopPlayer = null;
-                }
-            });
-        }
+        queueMicrotask(() => {
+            if (holders === 0) {
+                stopPlayer?.();
+                stopPlayer = null;
+            }
+        });
     };
 };

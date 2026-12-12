@@ -453,6 +453,8 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             localStorage.setItem("fabrizioduroni_sound", "off");
             advance(1);
 
+            expect(context().filters).toHaveLength(0);
+            expect(chirpSources()).toHaveLength(0);
             expect(context().sources).toHaveLength(0);
         });
 
@@ -1250,6 +1252,23 @@ describe("acquireMatrixBackgroundMusicPlayer", () => {
             expect(fetchMock).toHaveBeenCalledTimes(2);
             expect(boomSources()).toHaveLength(1);
             expect(starts.every((count) => count === 1)).toBe(true);
+        });
+
+        it("stops once, and never throws, when the last holder lets go, another takes over and lets go before the commit ends", async () => {
+            const first = hold();
+            advance(1);
+            const out = context().gains[1] as FakeGain;
+
+            first();
+            const second = hold();
+            second();
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(out.gain.setTargetAtTime).toHaveBeenCalledTimes(1);
+            const stopped = context().sources.length + chirpSources().length;
+            advance(3);
+            expect(context().sources.length + chirpSources().length).toBe(stopped);
         });
 
         it("stops for real once its last holder has let go and nobody took over", async () => {
