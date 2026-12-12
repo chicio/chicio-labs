@@ -68,7 +68,9 @@ export const claimMatrixBackgroundMusicBoom = (): boolean => {
     return true;
 };
 
-/** Forgets every file and the page's own claim of the boom, for tests: the real page keeps them for as long as it lives. */
+/**
+ * Forgets every file and the page's own claim of the boom, for tests: the real page keeps them for as long as it lives.
+ */
 export const resetMatrixBackgroundMusicClips = () => {
     clips.clear();
     boomClaimed = false;

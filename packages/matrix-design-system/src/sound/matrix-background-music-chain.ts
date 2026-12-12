@@ -32,8 +32,8 @@ export interface MatrixBackgroundMusicChain {
 
 /**
  * What the Matrix Background Music is made of, on the shared engine: the room (slices of the film's room file through a
- * lowpass and a level), the opening boom, and the code's chirps (through a highpass and an echo). All of it goes through
- * one output gain, so one fade takes it all away. Every node it makes is tracked and released.
+ * lowpass and a level), the opening boom, and the code's chirps (through a highpass and an echo). All of it goes
+ * through one output gain, so one fade takes it all away. Every node it makes is tracked and released.
  */
 export const createMatrixBackgroundMusicChain = (engine: AudioEngine): MatrixBackgroundMusicChain => {
     const { context } = engine;

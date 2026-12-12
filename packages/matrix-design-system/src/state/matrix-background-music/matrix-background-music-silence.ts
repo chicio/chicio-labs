@@ -7,8 +7,8 @@ const notify = () => {
 };
 
 /**
- * Asks the Matrix Background Music to stay silent for as long as something else owns the sound of the page (an Easter Egg's film
- * clip, say). Returns the release function; releasing twice never takes another request's silence away.
+ * Asks the Matrix Background Music to stay silent for as long as something else owns the sound of the page (an Easter
+ * Egg's film clip, say). Returns the release function; releasing twice never takes another request's silence away.
  */
 export const requestMatrixBackgroundMusicSilence = (): (() => void) => {
     let released = false;

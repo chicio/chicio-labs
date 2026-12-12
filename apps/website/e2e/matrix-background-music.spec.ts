@@ -10,9 +10,9 @@ const clipCounts = (page: Page) =>
 
 /**
  * Counts the Matrix Background Music's chirps: each is an oscillator started with a time, which nothing else on these
- * pages does (the Terminal's sounds are the only other oscillators, and it is not open). Also counts what plays of the two audio
- * files: the boom is a buffer source started with a time only, a room slice one started with a time and an offset.
- * The files the specs serve differ in length (a 5 second boom, a 20 second room), which tells them apart.
+ * pages does (the Terminal's sounds are the only other oscillators, and it is not open). Also counts what plays of the
+ * two audio files: the boom is a buffer source started with a time only, a room slice one started with a time and an
+ * offset. The files the specs serve differ in length (a 5 second boom, a 20 second room), which tells them apart.
  */
 const watchSound = async (page: Page) => {
     await page.addInitScript(() => {
@@ -74,7 +74,10 @@ const silentWav = (seconds: number) => {
     return wav;
 };
 
-/** Serves the Matrix Background Music's two files as silence, counting each request. A page-level route wins over the fixture's abort of every audio request. */
+/**
+ * Serves the Matrix Background Music's two files as silence, counting each request. A page-level route wins over the
+ * fixture's abort of every audio request.
+ */
 const serveMusicFiles = async (page: Page) => {
     const requests = { room: 0, boom: 0 };
 
