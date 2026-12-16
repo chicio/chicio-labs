@@ -7,7 +7,8 @@
   "enabledPlugins": {
     "glossary-browser@chicio-labs": true,
     "chicio-labs-sdlc@chicio-labs": true,
-    "website-content@chicio-labs": true
+    "website-content@chicio-labs": true,
+    "vercel@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "chicio-labs": {
