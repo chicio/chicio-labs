@@ -285,3 +285,31 @@ upstream; drop the prelude once the converter exports `c`.
   are now in the shipped CSS; the `xl` 1600 and `2xl` 2000 breakpoints are not emitted (no utility uses
   them; only 576/768/992/1200 appear); the `html body` claim is still inaccurate; and it says nothing
   about Host Identity. Propose the edits to Fabrizio rather than rewriting the file.
+
+## The move into Claude, and the preview it left out (2026-12-19)
+
+Claude Design is folding its projects into Claude: this project (`projectId` in `config.json`) becomes an artifact made
+from the **Design System** type. The move dialog leaves out one file, `_preview/Markdown.js` ("with characters that
+can't be read"), and the old project's chats and comments.
+
+- **Why that file.** It is the only file in `ds-bundle/` holding a raw U+FFFF (a Unicode noncharacter), alongside 17
+  private-use characters and two U+FFFD. All come from KaTeX, which the Markdown preview bundles: its lexer regex
+  spells `\uFFFF` as an escape, and `.ds-sync/lib/previews.mjs` builds previews with esbuild `charset: 'utf8'`, which
+  writes escapes out as raw characters. `_ds_bundle.js` carries the same KaTeX escaped and moves fine. Three other
+  previews hold one U+0085 each and move fine too, so U+0085 is not the trigger.
+- **What it costs.** Only the Markdown card's live preview. Designs load `_ds_bundle.js`, so the component still works.
+- **The next sync will hit it again.** The converter regenerates the file with the same character. Report it upstream
+  (the fix is `charset: 'ascii'` for previews), or escape non-ASCII in `_preview/*.js` from `.design-sync/` before the
+  upload. `previews.mjs` is not on the never-fork list, but it is the skill's code: prefer the upstream report.
+- **Never press "Finish setting up".** It rewrites the files into the type's hand-edited layout. This system is synced
+  from code: the type expects a `/design-sync` system to carry `"editing": "code"` in its index, which keeps the page
+  read-only, and every run replaces the files.
+- **Check the target before the first sync after the move.** `config.json` still holds the old Claude Design
+  `projectId`, which most likely has to point at the new artifact. Not verified: the `/design-sync` skill was not
+  loaded when this was written.
+- **Expect the first sync after the move to be a full rewrite.** The type keeps a different layout
+  (`project/design-system.json` as its index, `project/tokens.json`, `project/components/bundle.js`,
+  `components/<Comp>/preview.html`) from what this converter uploaded (`_ds_bundle.js`, `_preview/*.js`,
+  `_ds_sync.json`), and the `.ds-sync/` scripts staged on 2026-10-04 know only the old one. Let the skill restage
+  them, then check that `.design-sync/` is still honoured: the compiler-runtime prelude first in `extraEntries`, the
+  `source-kit.mjs` fork, `titleMap`, the overrides and the conventions header.
