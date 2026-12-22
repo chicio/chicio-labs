@@ -25,7 +25,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@stryker-mutator/api": "10.1.1"
+    "@stryker-mutator/api": "10.2.0"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.8",
