@@ -120,7 +120,7 @@
     "react-icons": "^5.7.0"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.8",
+    "@babel/core": "^8.1.9",
     "@eslint/js": "^10",
     "@rolldown/plugin-babel": "^0.3.2",
     "@storybook/react-vite": "^11.0.7",
