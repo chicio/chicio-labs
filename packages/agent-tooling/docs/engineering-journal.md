@@ -52,6 +52,24 @@ share a discovery path while needing different rule rendering. We split these ca
 client and kept skill installation in a separate PR. The universal renderer emits a rule index and Claude
 keeps its native selectors.
 
+## PR 3 — One installation, two discovery paths
+
+The first implementation linked Codex back to Claude and rewrote three instructions mentioning the Skill tool.
+Review exposed an unwanted dependency. Removing Claude would also remove Codex's sources. An isolated Codex
+profile discovered all six original Matt Pocock skills, so we removed the text substitutions and adopted a
+single universal installation. A skill that needs a client-specific content patch is a poor shared dependency.
+
+A local fixture showed that bare npx resolved the npm workspace instead of the nested directory. With
+`--prefix .`, skills 1.12.2 installed the fixture and wrote its lock inside `skills/external/`. Each client gets
+one relative link per skill. All 275 tracked upstream files moved unchanged. The v1 lock failed verification
+for six Vercel skills. We used the CLI to install the tracked snapshot locally and generate v2 hashes, preserving
+the original GitHub sources and skill paths. This verifies the checked-in snapshot, not a fresh download of HEAD.
+An ignored Archive.zip also changed one local result, which is why the clean checkout matters.
+
+The nine rule sources live in the package. Claude still sees the original path selectors, while the Codex entry
+point lists paths. With a temporary CODEX_HOME, Codex app-server skills/list found all 14 unmodified skills enabled.
+Discovery and filesystem checks do not prove how each client follows instructions. Record a real invocation later.
+
 ## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
