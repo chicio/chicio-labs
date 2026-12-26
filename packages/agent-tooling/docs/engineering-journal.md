@@ -45,7 +45,14 @@ These checks establish file behavior. Record actual client discovery in fresh se
 The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
 Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
 
-## Workbench review at the end of PR 6
+## PR 2 — Separate capabilities
+
+An early generator loop named two client folders inside the application. Review showed that two clients may
+share a discovery path while needing different rule rendering. We split these capabilities, tested a third
+client and kept skill installation in a separate PR. The universal renderer emits a rule index and Claude
+keeps its native selectors.
+
+## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
 and Website Content as Claude Code skills. PR 1 adds Agent Tooling as a generator. Revisit all three descriptions
@@ -62,14 +69,14 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 ## Evidence to collect before drafting
 
-| Planned PR           | Question to answer with an example                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 · Rules and skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
-| 3 · Agents           | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
-| 4 · Website Content  | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
-| 5 · Knowledge        | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
-| 6 · SDLC             | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
-| 7 · Post             | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
+| Planned PR          | Question to answer with an example                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 · External skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
+| 4 · Agents          | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
+| 5 · Website Content | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
+| 6 · Knowledge       | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
+| 7 · SDLC            | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
+| 8 · Post            | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.

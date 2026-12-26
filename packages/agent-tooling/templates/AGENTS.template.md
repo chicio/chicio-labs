@@ -21,7 +21,7 @@ context's own `docs/adr/`. Read the relevant one before changing what it decided
 
 ## Repository Layout
 
-An npm-workspaces monorepo orchestrated by Turborepo. **Every path in this file and in `.claude/rules/`
+An npm-workspaces monorepo orchestrated by Turborepo. **Every path in this file and in `packages/agent-tooling/rules/`
 is written from the repository root**, so the website's sources are under `apps/website/`.
 
 ```
@@ -145,17 +145,17 @@ npm run release          # Release with conventional changelog
 
 ### Key Patterns
 
-- **Folder-Per-Component + Store Model**: every component lives in its own kebab-case folder with a `<name>.tsx`, a `use-<name>-store.ts` hook, and an `index.ts` barrel. Components call exactly one hook (`use<Name>Store()`). `useGlassmorphism` is permanently exempt. See `.claude/rules/component-architecture.md` for the full specification.
-- **Atomic Design System**: atoms → molecules → organisms, published as `packages/matrix-design-system`. Layering enforced at error by its own dependency-cruiser config. Page-level templates live in `apps/website/src/components/features/content/`, not in the design system. The design system is framework-agnostic (it imports nothing from `next`); the site's Next bindings live in `apps/website/src/components/features/design-system-next/`. The package applies the React Compiler itself, in its tsdown build, to `"use client"` modules only: Next never compiles `node_modules`, and compiling a server component crashes the render ([ADR-0002](packages/matrix-design-system/docs/adr/0002-react-compiler-in-the-package-build.md)). Most components come from the root barrel, but the three groups needing optional peer dependencies have their own entry points — `matrix-design-system/chart`, `/markdown` and `/command-palette` — and a dependency-cruiser rule fails the build if the root barrel ever reaches one of those libraries again. See `.claude/rules/design-system.md`
-- **Page-Content Isolation**: Each route's components live in `apps/website/src/components/content/<page>/` (no separate `components/` or `hooks/` subdirs — folder-per-component directly). Cross-cutting UI lives in `apps/website/src/components/features/<feature>/`. See `.claude/rules/content.md`
+- **Folder-Per-Component + Store Model**: every component lives in its own kebab-case folder with a `<name>.tsx`, a `use-<name>-store.ts` hook, and an `index.ts` barrel. Components call exactly one hook (`use<Name>Store()`). `useGlassmorphism` is permanently exempt. See `packages/agent-tooling/rules/component-architecture.md` for the full specification.
+- **Atomic Design System**: atoms → molecules → organisms, published as `packages/matrix-design-system`. Layering enforced at error by its own dependency-cruiser config. Page-level templates live in `apps/website/src/components/features/content/`, not in the design system. The design system is framework-agnostic (it imports nothing from `next`); the site's Next bindings live in `apps/website/src/components/features/design-system-next/`. The package applies the React Compiler itself, in its tsdown build, to `"use client"` modules only: Next never compiles `node_modules`, and compiling a server component crashes the render ([ADR-0002](packages/matrix-design-system/docs/adr/0002-react-compiler-in-the-package-build.md)). Most components come from the root barrel, but the three groups needing optional peer dependencies have their own entry points — `matrix-design-system/chart`, `/markdown` and `/command-palette` — and a dependency-cruiser rule fails the build if the root barrel ever reaches one of those libraries again. See `packages/agent-tooling/rules/design-system.md`
+- **Page-Content Isolation**: Each route's components live in `apps/website/src/components/content/<page>/` (no separate `components/` or `hooks/` subdirs — folder-per-component directly). Cross-cutting UI lives in `apps/website/src/components/features/<feature>/`. See `packages/agent-tooling/rules/content.md`
 - **Business Logic in lib/**: Components are thin. Non-hook pure logic lives in `apps/website/src/lib/`, never in `design-system/utils/` (eliminated).
 - **Type Safety**: Shared types in `apps/website/src/types/`, TypeScript strict mode
 - **Store Return Types**: `StateStore<S>`, `EffectsStore<E>`, `ComponentStore<S,E>` from `@/types/component-store`. Never pad with `Record<string,never>` or `{}`.
 - **No Functions in JSX**: `react/jsx-no-bind` enforced at error. Curry handlers in the store.
-- **Content as MDX**: Filesystem-as-database. See `.claude/rules/mdx-content.md`
+- **Content as MDX**: Filesystem-as-database. See `packages/agent-tooling/rules/mdx-content.md`
 - **Co-located Images**: Blog post images live in `<post-dir>/media/`, other content images in `apps/website/src/content/<section>/media/` (the folder MUST be named `media` — the copy script keys off that path segment). A build-time script (`apps/website/src/lib/images/copy-content-media.ts`) mirrors them to `public/media/content/`. The `public/media/content/` directory is gitignored and regenerated on every build.
-- **API Routes**: Chat (Groq + Upstash Vector RAG), Contact (Resend) and Page View (Anonymous Page Views to GA4 Measurement Protocol). See `.claude/rules/api-routes.md`
-- **Testing**: Automated suite — Vitest (node project for `lib/**`, jsdom + RTL for `components/**`), Playwright e2e, plus lint + typecheck + build; CI gates on coverage thresholds. agent-browser for local live-QA; StrykerJS mutation testing of changed lines (`npm run test:mutation`) as review input, with no threshold and not in CI. See `.claude/rules/testing.md`
+- **API Routes**: Chat (Groq + Upstash Vector RAG), Contact (Resend) and Page View (Anonymous Page Views to GA4 Measurement Protocol). See `packages/agent-tooling/rules/api-routes.md`
+- **Testing**: Automated suite — Vitest (node project for `lib/**`, jsdom + RTL for `components/**`), Playwright e2e, plus lint + typecheck + build; CI gates on coverage thresholds. agent-browser for local live-QA; StrykerJS mutation testing of changed lines (`npm run test:mutation`) as review input, with no threshold and not in CI. See `packages/agent-tooling/rules/testing.md`
 
 ## Agent tooling
 
@@ -168,12 +168,14 @@ evidence and remaining questions for the eventual blog post. Keep private conver
 
 ## Project rules
 
-Read the relevant Markdown files in `.claude/rules/` before editing. Match their `paths` against repository-relative
-paths and apply the unconditional rules throughout the project. These files are shared guidance for all clients.
+Read the applicable files in `packages/agent-tooling/rules/` before editing, unless already loaded by the client.
+Match repository-relative paths against all patterns below. Claude Code loads generated copies from `.claude/rules/`.
+
+<!-- rule-index -->
 
 ## Code Style
 
-See `.claude/rules/code-style.md`. Key points: 4 spaces, 120 char lines, always braces on `if`, `@/` import alias, conventional commits with Gitmoji, one-hook-per-component, no functions in JSX.
+See `packages/agent-tooling/rules/code-style.md`. Key points: 4 spaces, 120 char lines, always braces on `if`, `@/` import alias, conventional commits with Gitmoji, one-hook-per-component, no functions in JSX.
 
 ## Environment Setup
 

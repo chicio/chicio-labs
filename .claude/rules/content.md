@@ -33,3 +33,5 @@ All navigation and UI interactions tracked via Google Analytics (gated by cookie
 - Use async Server Components with `generateStaticParams()` for dynamic routes
 - Include `generateMetadata()` for SEO
 - Import syntax highlighting CSS (`highlight.js/styles/tokyo-night-dark.css`) and KaTeX CSS in pages that render MDX
+
+<!-- Generated from packages/agent-tooling/rules/content.md -->

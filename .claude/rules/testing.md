@@ -309,3 +309,5 @@ npx agent-browser close
 ```
 
 For each step: verify the a11y tree contains the expected landmark roles (`navigation`, `main`, `form` on contact). Flag any missing landmarks or broken aria attributes before claiming the page passes visual QA.
+
+<!-- Generated from packages/agent-tooling/rules/testing.md -->

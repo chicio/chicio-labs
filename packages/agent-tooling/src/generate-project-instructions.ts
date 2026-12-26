@@ -1,17 +1,22 @@
 import { resolve } from "node:path";
-import { checkProjectInstructions, generateProjectInstructions } from "./application/project-instructions.ts";
-import { instructionFiles } from "./infrastructure/instruction-files.ts";
+import { sharedArtifacts } from "./application/shared-guidance.ts";
+import { readRules, templates, syncArtifacts } from "./infrastructure/shared-guidance-files.ts";
+import { claudeRules } from "./providers/claude-code.ts";
+import { universalRules } from "./providers/universal.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
-const files = instructionFiles(root, root);
-if (process.argv[2] === "--check") {
-    const changed = checkProjectInstructions(files);
-    if (changed.length) {
-        console.error(`Run npm run agents:generate to update ${changed.join(", ")}`);
-        process.exitCode = 1;
-    }
-} else if (process.argv.length === 2) {
-    generateProjectInstructions(files);
-} else {
+const read = templates(root);
+const outputs = sharedArtifacts(
+    [{ renderRules: universalRules(read) }, { renderRules: claudeRules(read) }],
+    readRules(root),
+    [],
+);
+const check = process.argv[2] === "--check";
+if (!check && process.argv.length !== 2) {
     throw new Error("Expected no arguments or --check");
+}
+const changed = syncArtifacts(root, outputs, check);
+if (check && changed.length) {
+    console.error(`Run npm run agents:generate to update ${changed.join(", ")}`);
+    process.exitCode = 1;
 }

@@ -53,3 +53,5 @@ per UTC day, no session, nothing that identifies the visitor).
 - `GOOGLE_ANALYTICS_API_SECRET` (Measurement Protocol: Agent Fetches and Anonymous Page Views)
 - `RESEND_API_KEY` (email)
 - `CONTACT_EMAIL` (contact-form notification recipient; must be set in Vercel Production/Preview or the form send fails at runtime)
+
+<!-- Generated from packages/agent-tooling/rules/api-routes.md -->
