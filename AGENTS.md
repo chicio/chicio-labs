@@ -162,6 +162,9 @@ npm run release          # Release with conventional changelog
 ## Agent tooling
 
 Edit the templates in `packages/agent-tooling/templates/` and regenerate both root files with `npm run agents:generate`.
+For each agent tooling PR, compare both templates with the shipped commands, paths and memory behavior.
+Keep existing Claude Code workflow invocations and plugin namespaces stable. Update affected instructions in the
+same PR and run `npm run agents:check`. This checks generated files against templates, not the accuracy of the prose.
 For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
 evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 

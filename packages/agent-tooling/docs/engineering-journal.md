@@ -45,6 +45,21 @@ These checks establish file behavior. Record actual client discovery in fresh se
 The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
 Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
 
+## Workbench review at the end of PR 6
+
+The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
+and Website Content as Claude Code skills. PR 1 adds Agent Tooling as a generator. Revisit all three descriptions
+after the SDLC and knowledge work lands, before drafting the Post.
+
+- Update names, types, descriptions and links in `packages/labs-catalog/src/catalog.ts`. Check the Workbench
+  introduction in `apps/labs-hub/src/lib/catalog.ts` against the final scope.
+- Follow the Docs and source links through `apps/labs-hub/src/lib/registry.ts`. Update the linked READMEs and
+  Agentic Delivery glossary to explain shared policies, provider adapters, knowledge retrieval, native memory
+  and how to invoke each supported workflow. Describe only behavior verified on each client.
+- Keep Glossary Browser and Image Peek Claude-specific. Repair links only if their targets move.
+- Build Labs Hub and check the rendered cards, Docs pages and outgoing links. Repeat on the deployed site
+  after merge and record any differences here for the writer.
+
 ## Evidence to collect before drafting
 
 | Planned PR           | Question to answer with an example                                                                                                                                               |
