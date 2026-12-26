@@ -1,0 +1,57 @@
+# Building agent tooling for Chicio Labs
+
+Working notes for the Website Post. Add evidence with each PR. Write the Post with the writer after the shared
+knowledge base and both SDLC implementations have been exercised. Keep private prompts, credentials and raw
+memory contents out of the article.
+
+## Starting question
+
+Could I switch coding clients halfway through a feature and still benefit from what the previous reviewer learned?
+A second question came from a colleague considering a similar setup. Which pieces could travel to another repository?
+
+[ADR-0006](../../../docs/adr/0006-claude-code-is-the-first-class-agent.md) explains why one client used to be enough.
+Before commit `7e32767b`, the root Claude file already imported `@AGENTS.md`. Adding a second active client changed
+the cost of maintaining shared instructions. [ADR-0010](../../../docs/adr/0010-provider-agnostic-agent-tooling.md)
+records the new decision.
+
+### What the brainstorming changed
+
+- A one-time import would leave two editable copies. Generating tracked entry points adds diff noise but lets
+  both clients start on a fresh checkout. CI can detect drift.
+- Synchronizing memory directories would require understanding two native storage lifecycles. Filtering by
+  provider would hide a Claude reviewer's lesson from a Claude implementer. The intended migration indexes legacy
+  notes in place before moving portable lessons into one shared store. Runtime behavior stays local to the client.
+- A common JavaScript runner looked plausible because the [workflow tests](../../../claude-plugins/chicio-labs-sdlc/tests/workflow.test.mjs)
+  inject agent responses. Those six deterministic tests exercise decisions about review findings. They do not
+  measure reviewer quality or reproduce Claude's replay behavior. Preserve native execution and test shared decisions.
+- Image Peek and Glossary Browser stay native. Packaging another client is only useful where a real task needs it.
+
+## PR 1 — Generating the two entry points
+
+The initial generator in `8ec63a23` called its shared input `project/instructions.md`. A reader had to open it
+to discover which file it produced. The templates now name their targets directly. The shared body lands in
+`AGENTS.md`. The Claude file begins with one import followed by its own plugin dispatch instructions.
+Changing a shared sentence therefore changes just one generated file.
+
+The [CLI](../src/generate-project-instructions.ts) wires the filesystem adapter into the application.
+The [renderer](../src/domain/project-instructions.ts) accepts strings. The check operation only receives a reader.
+The generation operation also receives a writer. Both calculate changes before any write.
+Dependency Cruiser restricts imports in the domain and application layers.
+
+Reproduce with `npm run agents:generate`, `npm run agents:check` and `npm run agents:test`. The in-memory test
+counts writes across identical runs and a shared edit. Temporary checkouts cover missing and manually edited outputs.
+These checks establish file behavior. Record actual client discovery in fresh sessions separately.
+
+## Evidence to collect before drafting
+
+| Planned PR           | Question to answer with an example                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 · Rules and skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                |
+| 3 · Agents           | Show one role rendered for each client. Which permissions can each enforce?                                                                                                   |
+| 4 · Website Content  | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                        |
+| 5 · Knowledge        | Baseline at `8ec63a23` was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
+| 6 · SDLC             | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                           |
+| 7 · Post             | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                |
+
+For each entry include the change or commit, the alternative considered, one concrete example, how it was
+checked and anything still unknown. Record failed experiments as well as successful runs.

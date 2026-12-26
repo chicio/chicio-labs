@@ -1,6 +1,6 @@
 @AGENTS.md
 
-<!-- Generated from packages/agent-tooling/project/providers/claude-code/instructions.md. Run npm run agents:generate after editing the source. -->
+<!-- Generated from packages/agent-tooling/templates/CLAUDE.template.md. Run npm run agents:generate after editing the source. -->
 
 ## Claude Code Plugins
 

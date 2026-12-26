@@ -4,9 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "node src/instructions.js",
-    "check": "node src/instructions.js --check",
-    "test": "node --test src/instructions.test.js",
-    "test:run": "npm test"
+    "generate": "node src/generate-project-instructions.ts",
+    "check": "node src/generate-project-instructions.ts --check",
+    "test": "node --test tests/*.test.ts",
+    "test:run": "npm test",
+    "typecheck": "tsc --noEmit",
+    "validate-architecture": "depcruise src --config .dependency-cruiser.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "dependency-cruiser": "^18.9.1"
   }
 }

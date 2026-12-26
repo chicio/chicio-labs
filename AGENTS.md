@@ -1,4 +1,4 @@
-<!-- Generated from packages/agent-tooling/project/instructions.md. Run npm run agents:generate after editing the source. -->
+<!-- Generated from packages/agent-tooling/templates/AGENTS.template.md. Run npm run agents:generate after editing the source. -->
 
 # Chicio Labs
 
@@ -78,7 +78,7 @@ To run something in the website only, use `npm run <task> --workspace=website`.
 "require.resolve('turbo/package.json')"` from a workspace that depends on it) and read its `docs/README.md`, then the
 relevant pages under its `docs/`, before changing `turbo.json` or a `turbo` command. Turborepo's own managed version of
 this note is turned off (`"agentGuidance": false` in `turbo.json`): the generator owns the root `AGENTS.md`. Update this guidance in
-`packages/agent-tooling/project/instructions.md` and run `npm run agents:generate`.
+`packages/agent-tooling/templates/AGENTS.template.md` and run `npm run agents:generate`.
 
 **`allowScripts` and `overrides` belong in the ROOT package.json.** npm reads both only from the
 project root; in a workspace it prints `allowScripts in workspace … is ignored` and carries on. The
@@ -158,6 +158,12 @@ npm run release          # Release with conventional changelog
 - **Co-located Images**: Blog post images live in `<post-dir>/media/`, other content images in `apps/website/src/content/<section>/media/` (the folder MUST be named `media` — the copy script keys off that path segment). A build-time script (`apps/website/src/lib/images/copy-content-media.ts`) mirrors them to `public/media/content/`. The `public/media/content/` directory is gitignored and regenerated on every build.
 - **API Routes**: Chat (Groq + Upstash Vector RAG), Contact (Resend) and Page View (Anonymous Page Views to GA4 Measurement Protocol). See `.claude/rules/api-routes.md`
 - **Testing**: Automated suite — Vitest (node project for `lib/**`, jsdom + RTL for `components/**`), Playwright e2e, plus lint + typecheck + build; CI gates on coverage thresholds. agent-browser for local live-QA; StrykerJS mutation testing of changed lines (`npm run test:mutation`) as review input, with no threshold and not in CI. See `.claude/rules/testing.md`
+
+## Agent tooling
+
+Edit the templates in `packages/agent-tooling/templates/` and regenerate both root files with `npm run agents:generate`.
+For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
+evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 
 ## Project rules
 
