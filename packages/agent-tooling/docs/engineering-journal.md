@@ -28,7 +28,7 @@ records the new decision.
 
 ## PR 1 — Generating the two entry points
 
-The initial generator in `8ec63a23` called its shared input `project/instructions.md`. A reader had to open it
+The initial generator called its shared input `project/instructions.md`. A reader had to open it
 to discover which file it produced. The templates now name their targets directly. The shared body lands in
 `AGENTS.md`. The Claude file begins with one import followed by its own plugin dispatch instructions.
 Changing a shared sentence therefore changes just one generated file.
@@ -44,14 +44,14 @@ These checks establish file behavior. Record actual client discovery in fresh se
 
 ## Evidence to collect before drafting
 
-| Planned PR           | Question to answer with an example                                                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 · Rules and skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                |
-| 3 · Agents           | Show one role rendered for each client. Which permissions can each enforce?                                                                                                   |
-| 4 · Website Content  | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                        |
-| 5 · Knowledge        | Baseline at `8ec63a23` was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
-| 6 · SDLC             | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                           |
-| 7 · Post             | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                |
+| Planned PR           | Question to answer with an example                                                                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 · Rules and skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
+| 3 · Agents           | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
+| 4 · Website Content  | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
+| 5 · Knowledge        | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
+| 6 · SDLC             | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
+| 7 · Post             | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
