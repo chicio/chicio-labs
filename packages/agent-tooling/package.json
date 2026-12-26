@@ -1,0 +1,12 @@
+{
+  "name": "agent-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node src/instructions.js",
+    "check": "node src/instructions.js --check",
+    "test": "node --test src/instructions.test.js",
+    "test:run": "npm test"
+  }
+}
