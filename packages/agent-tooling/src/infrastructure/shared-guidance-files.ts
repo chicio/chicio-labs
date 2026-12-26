@@ -45,6 +45,9 @@ export function syncArtifacts(root: string, outputs: Artifact[], checkOnly: bool
         if (!info.isDirectory()) {
             throw new Error(`Expected directory at ${dir}. Review it before regenerating.`);
         }
+        if (dir === ".codex") {
+            continue;
+        }
         for (const entry of readdirSync(path)) {
             if (entry.startsWith(".")) {
                 continue;

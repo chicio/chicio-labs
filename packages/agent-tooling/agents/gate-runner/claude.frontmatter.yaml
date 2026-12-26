@@ -1,0 +1,11 @@
+name: "gate-runner"
+summary: "Runs the Full Checks of the chicio-labs-sdlc:sdlc pipeline once per integration round, on all Work Units combined, and returns a GREEN / RED / ENVIRONMENT verdict with the failing excerpts. The only agent whose check results the Integration Review trusts. Never writes, fixes, or reviews code."
+description: "Use this agent to run Chicio Labs's Full Checks (lint, validate-architecture, knip, clean typecheck, Vitest, build, and Playwright e2e when UI/routes/flows changed) exactly once and return a structured GREEN / RED / ENVIRONMENT verdict. Dispatched by the chicio-labs-sdlc:sdlc workflow at the start of each integration round, so neither the implementer nor the reviewer has to run the whole suite. It does NOT write, edit, or fix code, and it does not review.\\n\\nExamples:\\n\\n- Example 1 (integration round):\\n  context: every Work Unit has converged and been merged into feat/<slug>.\\n  assistant: \"Dispatching chicio-labs-sdlc:gate-runner for integration round 1.\"\\n  <commentary>Its verdict goes to the Integration Review and, when RED, to the implementer.</commentary>"
+model: haiku
+color: yellow
+tools:
+  - Bash
+  - Read
+  - Grep
+  - Glob
+allowedTools: Bash(npm run:*), Bash(npx:*), Bash(git branch:*), Bash(git diff:*), Bash(git status), Bash(mkdir -p:*), Bash(rm -f next-env.d.ts), Bash(rm -rf .next), Bash(lsof:*), Bash(grep:*), Bash(tail:*), Bash(curl:*)

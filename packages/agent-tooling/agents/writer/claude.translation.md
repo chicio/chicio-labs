@@ -1,0 +1,1 @@
+then update agent memory noting the post was translated from an Italian draft.

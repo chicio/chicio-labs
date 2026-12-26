@@ -168,6 +168,11 @@ same PR and run `npm run agents:check`. This checks generated files against temp
 For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
 evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 
+The seven roles in `packages/agent-tooling/agents/` generate Claude plugin agents and Codex project agents.
+Edit a role's instructions and provider metadata there and regenerate both clients. Preserve Claude memory
+directories. Codex roles return learnings to their caller. CodeGraph uses the command in `.mcp.json` and the
+generated section of `.codex/config.toml`. Role availability alone does not start an SDLC workflow.
+
 ## Project rules
 
 Read the applicable files in `packages/agent-tooling/rules/` before editing, unless already loaded by the client.

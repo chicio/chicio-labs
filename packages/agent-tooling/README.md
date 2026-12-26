@@ -58,3 +58,14 @@ retained from the v1 lock. Use Git to restore this snapshot since the original e
 
 Review obsolete generated links before removing them after a rename or removal. Generation never deletes paths
 automatically. Claude plugin skills and native agent memory remain outside the generated directories.
+
+## Project agents
+
+Each folder in [agents](agents/) holds a shared Markdown prompt, original Claude frontmatter and Codex role
+metadata. Runtime slots select Claude-specific fragments or Codex text. Keep the Claude plugin and role names
+stable so native memory resolves. Codex roles inherit permissions and return learnings to their caller.
+The writer can consult the existing DSA conventions read-only pending the knowledge migration.
+
+Run the generator after edits. It owns the Claude plugin agent files and `.codex/agents/*.toml`. It also mirrors
+the CodeGraph stdio command from `.mcp.json` into a marked block in `.codex/config.toml`. Other settings stay
+outside that block. Trust the project and install CodeGraph locally to use that server.
