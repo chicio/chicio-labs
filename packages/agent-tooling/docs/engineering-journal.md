@@ -45,25 +45,14 @@ These checks establish file behavior. Record actual client discovery in fresh se
 The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
 Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
 
-## PR 2 — One installation, two discovery paths
+## PR 2 — Separate capabilities
 
-The first implementation linked Codex back to Claude and rewrote three instructions mentioning the Skill tool.
-Review exposed an unwanted dependency. Removing Claude would also remove Codex's sources. An isolated Codex
-profile discovered all six original Matt Pocock skills, so we removed the text substitutions and adopted a
-single universal installation. A skill that needs a client-specific content patch is a poor shared dependency.
+An early generator loop named two client folders inside the application. Review showed that two clients may
+share a discovery path while needing different rule rendering. We split these capabilities, tested a third
+client and kept skill installation in a separate PR. The universal renderer emits a rule index and Claude
+keeps its native selectors.
 
-A local fixture showed that bare npx resolved the npm workspace instead of the nested directory. With
-`--prefix .`, skills 1.12.2 installed the fixture and wrote its lock inside `skills/external/`. Each client gets
-one relative link per skill. All 275 tracked upstream files moved unchanged. The v1 lock failed verification
-for six Vercel skills. We used the CLI to install the tracked snapshot locally and generate v2 hashes, preserving
-the original GitHub sources and skill paths. This verifies the checked-in snapshot, not a fresh download of HEAD.
-An ignored Archive.zip also changed one local result, which is why the clean checkout matters.
-
-The nine rule sources live in the package. Claude still sees the original path selectors, while the Codex entry
-point lists paths. With a temporary CODEX_HOME, Codex app-server skills/list found all 14 unmodified skills enabled.
-Discovery and filesystem checks do not prove how each client follows instructions. Record a real invocation later.
-
-## Workbench review at the end of PR 6
+## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
 and Website Content as Claude Code skills. PR 1 adds Agent Tooling as a generator. Revisit all three descriptions
@@ -80,14 +69,14 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 ## Evidence to collect before drafting
 
-| Planned PR           | Question to answer with an example                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 · Rules and skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
-| 3 · Agents           | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
-| 4 · Website Content  | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
-| 5 · Knowledge        | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
-| 6 · SDLC             | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
-| 7 · Post             | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
+| Planned PR          | Question to answer with an example                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 · External skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
+| 4 · Agents          | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
+| 5 · Website Content | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
+| 6 · Knowledge       | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
+| 7 · SDLC            | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
+| 8 · Post            | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.

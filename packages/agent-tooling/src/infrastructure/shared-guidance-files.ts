@@ -1,7 +1,8 @@
 import { lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { templatePath } from "../domain/project-instructions.ts";
 import { parse } from "yaml";
-import { externalSkillsRoot, type Artifact, type GuidanceSource } from "../application/shared-guidance.ts";
+import { type Artifact, type TemplateReader } from "../application/shared-guidance.ts";
 
 function metadata(body: string) {
     const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(body);
@@ -11,7 +12,7 @@ function metadata(body: string) {
     return match ? parse(match[1]) : {};
 }
 
-export function readGuidance(root: string): GuidanceSource {
+export function readRules(root: string) {
     const ruleDir = join(root, "packages/agent-tooling/rules");
     const rules = readdirSync(ruleDir)
         .filter((name) => name.endsWith(".md"))
@@ -24,46 +25,17 @@ export function readGuidance(root: string): GuidanceSource {
             }
             return { name, body, paths };
         });
-    const external = join(root, externalSkillsRoot);
-    const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
-    const installed = join(external, ".agents/skills");
-    for (const name of readdirSync(installed)) {
-        if (!name.startsWith(".") && !Object.hasOwn(lock.skills, name)) {
-            throw new Error(`Skill missing from the external lockfile: ${name}`);
-        }
-    }
-    const skills = Object.keys(lock.skills)
-        .sort()
-        .map((name) => {
-            if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
-                throw new Error(`Invalid skill name: ${name}`);
-            }
-            const dir = join(installed, name);
-            if (!lstatSync(dir).isDirectory()) {
-                throw new Error(`Expected an installed skill directory: ${name}`);
-            }
-            const body = readFileSync(join(dir, "SKILL.md"), "utf8");
-            const fields = metadata(body);
-            if (fields["disable-model-invocation"] === true) {
-                const config = parse(readFileSync(join(dir, "agents/openai.yaml"), "utf8"));
-                if (config?.policy?.allow_implicit_invocation !== false) {
-                    throw new Error(`Missing explicit invocation policy for ${name}`);
-                }
-            }
-            if (fields.name !== name || !fields.description) {
-                throw new Error(`Invalid skill metadata: ${name}`);
-            }
-            return name;
-        });
-    return { rules, skills };
+    return rules;
+}
+
+export function templates(root: string): TemplateReader {
+    return (name) => readFileSync(join(root, templatePath(name)), "utf8");
 }
 
 export function syncArtifacts(root: string, outputs: Artifact[], checkOnly: boolean): string[] {
     const expected = new Set(outputs.map((output) => output.path));
-    const directories = new Set(outputs.map((output) => dirname(output.path)));
-    directories.add(".agents/skills");
-    directories.add(".claude/skills");
-    directories.add(".claude/rules");
+    const directories = new Set(outputs.map((output) => dirname(output.path)).filter((dir) => dir !== "."));
+
     for (const dir of directories) {
         const path = join(root, dir);
         const info = lstatSync(path, { throwIfNoEntry: false });

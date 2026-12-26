@@ -21,8 +21,7 @@ what cannot move into one: [ADR-0002](claude-plugins/docs/adr/0002-claude-toolin
   `chicio-labs-sdlc-implementer`; renaming a plugin or an agent means moving that folder.
 - **Plugin agents ignore `permissionMode`, `mcpServers` and `hooks`.** MCP tools come from the project's `.mcp.json`
   and are granted by listing them under the agent's `tools`.
-- **What stays in `.claude/`**: generated rule copies, settings, agent memory and links to the shared external
-  skills. Plugins cannot carry rules, `CLAUDE.md` or permissions.
+- **What stays in `.claude/`**: generated rule copies, settings, agent memory and installed external skills. Plugins cannot carry rules, `CLAUDE.md` or permissions.
 
 ## Agentic SDLC Pipeline (code work)
 
