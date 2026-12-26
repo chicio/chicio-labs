@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
-import { sharedArtifacts } from "../src/application/shared-guidance.ts";
-import { codexSkill, insertRuleIndex, claudeRule } from "../src/domain/shared-guidance.ts";
+import { externalSkillsRoot, sharedArtifacts } from "../src/application/shared-guidance.ts";
+import { insertRuleIndex, claudeRule } from "../src/domain/shared-guidance.ts";
 import { readGuidance, syncArtifacts } from "../src/infrastructure/shared-guidance-files.ts";
 
 const source = resolve(import.meta.dirname, "../../..");
@@ -25,34 +25,36 @@ test("all rule scopes are discoverable and Claude frontmatter stays at the start
     assert.throws(() => insertRuleIndex("", rules), /marker/);
 });
 
-test("changes to upstream dispatch require a review", () => {
-    assert.throws(() => codexSkill("grill-me", "upstream changed"), /Review/);
-    assert.throws(() => codexSkill("new-skill", "Call the Skill tool"), /Review/);
+test("a new locked skill gets both discovery paths without any content adaptation", () => {
+    assert.deepEqual(sharedArtifacts({ rules: [], skills: ["new-skill"] }), [
+        {
+            path: ".agents/skills/new-skill",
+            target: "../../packages/agent-tooling/skills/external/.agents/skills/new-skill",
+        },
+        {
+            path: ".claude/skills/new-skill",
+            target: "../../packages/agent-tooling/skills/external/.agents/skills/new-skill",
+        },
+    ]);
 });
 
 test("fresh outputs resolve locked skills and their resources without a second installation", (t) => {
     const root = checkout(t);
     const guidance = readGuidance(source);
-    cpSync(join(source, ".claude/skills"), join(root, ".claude/skills"), { recursive: true });
+    cpSync(join(source, externalSkillsRoot), join(root, externalSkillsRoot), { recursive: true });
     const outputs = sharedArtifacts(guidance);
     assert.equal(syncArtifacts(root, outputs, true).length, outputs.length);
     assert.ok(!existsSync(join(root, ".agents")));
     syncArtifacts(root, outputs, false);
     assert.deepEqual(syncArtifacts(root, outputs, false), []);
-    for (const { name, body, resources } of guidance.skills) {
-        const dir = join(root, ".agents/skills", name);
-        const skill = readFileSync(join(dir, "SKILL.md"), "utf8");
-        assert.doesNotMatch(skill, /Skill tool/);
-        if (!body.includes("Skill tool")) {
-            assert.equal(skill, body);
-        }
-        for (const resource of resources) {
-            assert.ok(existsSync(join(dir, resource)), name + "/" + resource);
+    for (const name of guidance.skills) {
+        const original = join(root, externalSkillsRoot, ".agents/skills", name);
+        for (const client of [".agents", ".claude"]) {
+            const dir = join(root, client, "skills", name);
+            assert.equal(realpathSync(dir), realpathSync(original));
+            assert.deepEqual(readFileSync(join(dir, "SKILL.md")), readFileSync(join(original, "SKILL.md")));
         }
     }
-    const grill = join(root, ".agents/skills/grill-with-docs");
-    assert.match(readFileSync(join(grill, "SKILL.md"), "utf8"), /\$grilling and \$domain-modeling/);
-    assert.match(readFileSync(join(grill, "agents/openai.yaml"), "utf8"), /allow_implicit_invocation: false/);
     const rule = ".claude/rules/testing.md";
     writeFileSync(join(root, rule), "drift");
     assert.deepEqual(syncArtifacts(root, outputs, true), [rule]);
@@ -68,14 +70,12 @@ test("fresh outputs resolve locked skills and their resources without a second i
     );
 });
 
-test("a former link cannot redirect an adapted skill write into the upstream copy", (t) => {
+test("generation never replaces a local skill directory", (t) => {
     const root = checkout(t);
-    const dir = join(root, ".agents/skills");
+    const dir = join(root, ".agents/skills/local");
     mkdirSync(dir, { recursive: true });
-    symlinkSync(root, join(dir, "changed"));
-    assert.throws(
-        () => syncArtifacts(root, [{ path: ".agents/skills/changed/SKILL.md", content: "x" }], false),
-        /Expected directory/,
-    );
-    assert.ok(!existsSync(join(root, "SKILL.md")));
+    writeFileSync(join(dir, "SKILL.md"), "local edits");
+    const outputs = sharedArtifacts({ rules: [], skills: ["local"] });
+    assert.throws(() => syncArtifacts(root, outputs, false), /Unexpected file/);
+    assert.equal(readFileSync(join(dir, "SKILL.md"), "utf8"), "local edits");
 });

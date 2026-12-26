@@ -1,10 +1,12 @@
-import { claudeRule, codexSkill, type Rule } from "../domain/shared-guidance.ts";
+import { claudeRule, type Rule } from "../domain/shared-guidance.ts";
 
 export type Artifact = { path: string; content: string } | { path: string; target: string };
 
+export const externalSkillsRoot = "packages/agent-tooling/skills/external";
+
 export interface GuidanceSource {
     rules: Rule[];
-    skills: Array<{ name: string; body: string; resources: string[] }>;
+    skills: string[];
 }
 
 export function sharedArtifacts({ rules, skills }: GuidanceSource): Artifact[] {
@@ -12,17 +14,10 @@ export function sharedArtifacts({ rules, skills }: GuidanceSource): Artifact[] {
         path: `.claude/rules/${rule.name}`,
         content: claudeRule(rule),
     }));
-    for (const { name, body, resources } of skills) {
-        const path = `.agents/skills/${name}`;
-        const target = `../../.claude/skills/${name}`;
-        const adapted = codexSkill(name, body);
-        if (adapted === undefined) {
-            outputs.push({ path, target });
-        } else {
-            outputs.push({ path: path + "/SKILL.md", content: adapted });
-            for (const resource of resources) {
-                outputs.push({ path: path + "/" + resource, target: `../${target}/${resource}` });
-            }
+    for (const name of skills) {
+        const target = `../../${externalSkillsRoot}/.agents/skills/${name}`;
+        for (const client of [".agents", ".claude"]) {
+            outputs.push({ path: `${client}/skills/${name}`, target });
         }
     }
     return outputs;

@@ -1,0 +1,4 @@
+lockfile: true
+gitignore: false
+agents:
+  default: [universal]

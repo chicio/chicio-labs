@@ -33,6 +33,7 @@ claude-plugins/*/workflows/
 # prettier rewrite these files makes `npm run lint` fail in that workspace.
 packages/matrix-rain-webgpu/
 
-# Rule prose retains the original wrapping. Codex skill adapters preserve upstream Markdown.
+# Rule prose retains the original wrapping. Keep installer-managed skills and their lockfile byte-for-byte intact.
 packages/agent-tooling/rules/
 .agents/skills/
+packages/agent-tooling/skills/external/

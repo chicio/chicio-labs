@@ -47,16 +47,21 @@ Registering Agent Tooling in both the catalog and the Hub made the generator par
 
 ## PR 2 — One installation, two discovery paths
 
-The original plan moved every external skill into the package. Keeping the installer-owned tree and its lockfile
-in place avoided moving 275 tracked files and changing the existing update path. Eleven directory links expose the
-original skills. Three small generated adapters replace Claude Skill tool calls in grill-me, grill-with-docs and
-handoff. The upstream agents/openai.yaml files already preserve explicit invocation for these three and teach.
+The first implementation linked Codex back to Claude and rewrote three instructions mentioning the Skill tool.
+Review exposed an unwanted dependency. Removing Claude would also remove Codex's sources. An isolated Codex
+profile discovered all six original Matt Pocock skills, so we removed the text substitutions and adopted a
+single universal installation. A skill that needs a client-specific content patch is a poor shared dependency.
 
-The nine Markdown rules now live in the package. Claude still sees the original path selectors, while the Codex
-entry point lists paths and tells the agent when to read each rule. This distinction matters when comparing clients.
-A local Codex app-server skills/list call with a temporary CODEX_HOME found all 14 installed skills enabled with
-no discovery errors. Discovery does not demonstrate invocation or the behavior of third-party tools. Test an
-actual upstream update separately. The unit test simulates a changed dispatch instruction and expects generation to stop.
+A local fixture showed that bare npx resolved the npm workspace instead of the nested directory. With
+`--prefix .`, skills 1.12.2 installed the fixture and wrote its lock inside `skills/external/`. Each client gets
+one relative link per skill. All 275 tracked upstream files moved unchanged. The v1 lock failed verification
+for six Vercel skills. We used the CLI to install the tracked snapshot locally and generate v2 hashes, preserving
+the original GitHub sources and skill paths. This verifies the checked-in snapshot, not a fresh download of HEAD.
+An ignored Archive.zip also changed one local result, which is why the clean checkout matters.
+
+The nine rule sources live in the package. Claude still sees the original path selectors, while the Codex entry
+point lists paths. With a temporary CODEX_HOME, Codex app-server skills/list found all 14 unmodified skills enabled.
+Discovery and filesystem checks do not prove how each client follows instructions. Record a real invocation later.
 
 ## Workbench review at the end of PR 6
 

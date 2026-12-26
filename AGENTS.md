@@ -185,9 +185,11 @@ Match repository-relative paths against all patterns below. Claude Code loads ge
 
 ## Project skills
 
-The root `skills-lock.json` tracks external skills. Claude Code uses the installed copies in `.claude/skills/`.
-Codex discovers them through `.agents/skills/`. After updating the installed skills, run `npm run agents:generate`
-and review the generated changes. Keep client adaptations in the generator.
+Use `npm run agents:skills --` from the root to manage the universal installation in
+`packages/agent-tooling/skills/external/` as described in [Agent Tooling](packages/agent-tooling/README.md).
+Keep upstream content unchanged.
+The generator links both `.claude/skills/` and `.agents/skills/` entries to the same installation. After updates
+run `npm run agents:generate` and review the local lockfile, upstream files and links together.
 
 ## Code Style
 

@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parse } from "yaml";
-import type { Artifact, GuidanceSource } from "../application/shared-guidance.ts";
+import { externalSkillsRoot, type Artifact, type GuidanceSource } from "../application/shared-guidance.ts";
 
 function metadata(body: string) {
     const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(body);
@@ -24,14 +24,24 @@ export function readGuidance(root: string): GuidanceSource {
             }
             return { name, body, paths };
         });
-    const lock = JSON.parse(readFileSync(join(root, "skills-lock.json"), "utf8"));
+    const external = join(root, externalSkillsRoot);
+    const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
+    const installed = join(external, ".agents/skills");
+    for (const name of readdirSync(installed)) {
+        if (!name.startsWith(".") && !Object.hasOwn(lock.skills, name)) {
+            throw new Error(`Skill missing from the external lockfile: ${name}`);
+        }
+    }
     const skills = Object.keys(lock.skills)
         .sort()
         .map((name) => {
             if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
                 throw new Error(`Invalid skill name: ${name}`);
             }
-            const dir = join(root, ".claude/skills", name);
+            const dir = join(installed, name);
+            if (!lstatSync(dir).isDirectory()) {
+                throw new Error(`Expected an installed skill directory: ${name}`);
+            }
             const body = readFileSync(join(dir, "SKILL.md"), "utf8");
             const fields = metadata(body);
             if (fields["disable-model-invocation"] === true) {
@@ -43,10 +53,7 @@ export function readGuidance(root: string): GuidanceSource {
             if (fields.name !== name || !fields.description) {
                 throw new Error(`Invalid skill metadata: ${name}`);
             }
-            const resources = readdirSync(dir)
-                .filter((file) => file !== "SKILL.md" && !file.startsWith(".") && file !== "Archive.zip")
-                .sort();
-            return { name, body, resources };
+            return name;
         });
     return { rules, skills };
 }
@@ -55,6 +62,7 @@ export function syncArtifacts(root: string, outputs: Artifact[], checkOnly: bool
     const expected = new Set(outputs.map((output) => output.path));
     const directories = new Set(outputs.map((output) => dirname(output.path)));
     directories.add(".agents/skills");
+    directories.add(".claude/skills");
     directories.add(".claude/rules");
     for (const dir of directories) {
         const path = join(root, dir);
