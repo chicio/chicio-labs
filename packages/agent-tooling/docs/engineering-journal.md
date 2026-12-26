@@ -106,3 +106,9 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
+
+## PR 5 — Website Content
+
+The two collection skills share their full text. The Post interview and approval gates are shared too, but dispatch, follow-up and memory handling differ. Codex reports proposed notes until the knowledge migration. Claude retains its writer protocol. Keeping the scripts and mutable IGDB mapping in the checkout avoids writing to a plugin cache.
+
+A clean temporary Codex profile discovered the three skills only after registering the local marketplace and installing the plugin. Claude validated its manifest with a missing-version warning. These checks cover packaging. The paired videogame exercise still needs real content and separate sessions.

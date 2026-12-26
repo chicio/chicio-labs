@@ -12,7 +12,7 @@ Bootstrap a new game entry under `apps/website/src/content/videogames/console/<c
 
 ### 1. Check IGDB Credentials
 
-Before collecting any input, verify `.env.others` exists and contains `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET`.
+Before collecting any input, without displaying values, verify `apps/website/.env.others` (fallback: repository-root `.env.others`) exists and contains `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET`.
 If missing, **stop** and ask the user to add them. Do not proceed without credentials.
 
 ### 2. Gather Information
@@ -139,7 +139,7 @@ import { ImageCarousel } from "@/components/features/design-system-next/image-ca
 Run the `add-game-screenshots.py` script to download gameplay screenshots and add the Gameplay section to the MDX:
 
 ```bash
-uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py \
+uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py \
     --game-folder apps/website/src/content/videogames/console/<console>/game/<slug>
 ```
 

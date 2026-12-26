@@ -49,7 +49,7 @@ export function syncArtifacts(root: string, outputs: Artifact[], checkOnly: bool
             continue;
         }
         for (const entry of readdirSync(path)) {
-            if (entry.startsWith(".")) {
+            if (entry.startsWith(".") || entry === "__pycache__") {
                 continue;
             }
             const relative = dir + "/" + entry;
