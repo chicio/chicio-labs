@@ -1,5 +1,9 @@
 import { resolve } from "node:path";
-import { sharedArtifacts } from "./application/shared-guidance.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { definitions } from "./infrastructure/definitions.ts";
+import { renderAgents } from "./application/agents.ts";
+import { claudeAgent, codexAgent, codeGraphConfig } from "./providers/agent-renderers.ts";
+import { composeArtifacts, sharedArtifacts } from "./application/shared-guidance.ts";
 import { skillLinks } from "./providers/skill-links.ts";
 import {
     externalSkillsRoot,
@@ -14,7 +18,7 @@ import { universalRules } from "./providers/universal.ts";
 const root = resolve(import.meta.dirname, "../../..");
 const read = templates(root);
 const source = externalSkillsRoot + "/.agents/skills";
-const outputs = sharedArtifacts(
+const guidance = sharedArtifacts(
     [
         { renderRules: universalRules(read), distributeSkills: skillLinks(source, ".agents/skills") },
         { renderRules: claudeRules(read), distributeSkills: skillLinks(source, ".claude/skills") },
@@ -22,6 +26,18 @@ const outputs = sharedArtifacts(
     readRules(root),
     readExternalSkills(root),
 );
+const roles = definitions(root);
+const config = resolve(root, ".codex/config.toml");
+const outputs = composeArtifacts([
+    guidance,
+    renderAgents(roles.agents, [claudeAgent(roles.read), codexAgent(roles.read)]),
+    [
+        codeGraphConfig(
+            readFileSync(resolve(root, ".mcp.json"), "utf8"),
+            existsSync(config) ? readFileSync(config, "utf8") : "",
+        ),
+    ],
+]);
 const check = process.argv[2] === "--check";
 if (!check && process.argv.length !== 2) {
     throw new Error("Expected no arguments or --check");

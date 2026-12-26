@@ -1,0 +1,7 @@
+{
+  "description": "Implement an approved work unit and verify its tests and mutation results.",
+  "fragments": {
+    "memory": "Return reusable findings to the caller.",
+    "rules": "select the applicable paths in AGENTS.md"
+  }
+}

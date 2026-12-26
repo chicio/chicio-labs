@@ -37,3 +37,4 @@ packages/matrix-rain-webgpu/
 packages/agent-tooling/rules/
 .agents/skills/
 packages/agent-tooling/skills/external/
+packages/agent-tooling/agents/

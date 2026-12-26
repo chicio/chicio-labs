@@ -1,0 +1,8 @@
+{
+  "description": "Diagnose a reported failure and return an evidence-based root cause without applying a fix.",
+  "fragments": {
+    "memory": "Return reusable findings to the caller.",
+    "writes": "- Do not edit files.",
+    "diagnosis": "fix mode. Root-cause synthesis"
+  }
+}

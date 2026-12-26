@@ -1,0 +1,48 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { parse } from "smol-toml";
+import { definitions } from "../src/infrastructure/definitions.ts";
+import { claudeAgent, codexAgent, codeGraphConfig } from "../src/providers/agent-renderers.ts";
+import { bindInstructions } from "../src/domain/agent.ts";
+
+const root = join(import.meta.dirname, "../../..");
+test("all seven roles preserve Claude names and produce independently parseable Codex definitions", () => {
+    const { agents, read } = definitions(root);
+    assert.deepEqual(agents.map((a) => a.name).sort(), [
+        "bug-investigator",
+        "code-reviewer",
+        "e2e-sentinel",
+        "explorer",
+        "gate-runner",
+        "implementer",
+        "writer",
+    ]);
+    for (const agent of agents) {
+        const claude = claudeAgent(read)(agent);
+        const codex = codexAgent(read)(agent);
+        assert.ok("content" in claude && "content" in codex);
+        assert.equal(claude.content, readFileSync(join(root, claude.path), "utf8"));
+        const role = parse(codex.content);
+        assert.equal(role.name, agent.name);
+        assert.ok(role.description);
+        assert.doesNotMatch(
+            String(role.developer_instructions),
+            /\{\{runtime:|\.claude\/rules|chicio-labs-sdlc:|Persistent Agent Memory/,
+        );
+    }
+});
+test("missing runtime bindings fail generation", () => {
+    assert.throws(() => bindInstructions({ name: "test", instructions: "{{runtime:missing}}" }, {}), /Missing/);
+});
+test("the CodeGraph block is idempotent and preserves other project settings", () => {
+    const source = readFileSync(join(root, ".mcp.json"), "utf8");
+    const { content } = codeGraphConfig(source, "# local\n[features]\nhooks = true\n");
+    assert.match(content, /^# local/);
+    assert.equal(codeGraphConfig(source, content).content, content);
+    assert.deepEqual(JSON.parse(JSON.stringify(parse(content).mcp_servers)), {
+        codegraph: { command: "codegraph", args: ["serve", "--mcp"] },
+    });
+    assert.throws(() => codeGraphConfig(source, "# BEGIN generated CodeGraph"), /markers/);
+});

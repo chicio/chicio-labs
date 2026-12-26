@@ -70,6 +70,14 @@ The nine rule sources live in the package. Claude still sees the original path s
 point lists paths. With a temporary CODEX_HOME, Codex app-server skills/list found all 14 unmodified skills enabled.
 Discovery and filesystem checks do not prove how each client follows instructions. Record a real invocation later.
 
+## PR 4 — Seven roles, two renderers
+
+We split Claude frontmatter and native memory instructions from the common role bodies. Compare the reviewer's
+write policy on both clients. Claude can write its native project notes while the Codex reviewer reports findings
+to the caller. Verify the Claude outputs against the previous commit and parse every generated TOML file.
+Codex inherits permissions. A prompt asking for read-only behavior is not a sandbox. CodeGraph uses the same
+stdio command from both clients. Interactive dispatch and knowledge migration are separate experiments.
+
 ## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
