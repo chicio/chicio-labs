@@ -32,3 +32,7 @@ claude-plugins/*/workflows/
 # Formatted by oxfmt, not prettier: its `lint` script runs `oxfmt --check`, so letting
 # prettier rewrite these files makes `npm run lint` fail in that workspace.
 packages/matrix-rain-webgpu/
+
+# Rule prose retains the original wrapping. Codex skill adapters preserve upstream Markdown.
+packages/agent-tooling/rules/
+.agents/skills/

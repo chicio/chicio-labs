@@ -45,6 +45,19 @@ These checks establish file behavior. Record actual client discovery in fresh se
 The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
 Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
 
+## PR 2 — One installation, two discovery paths
+
+The original plan moved every external skill into the package. Keeping the installer-owned tree and its lockfile
+in place avoided moving 275 tracked files and changing the existing update path. Eleven directory links expose the
+original skills. Three small generated adapters replace Claude Skill tool calls in grill-me, grill-with-docs and
+handoff. The upstream agents/openai.yaml files already preserve explicit invocation for these three and teach.
+
+The nine Markdown rules now live in the package. Claude still sees the original path selectors, while the Codex
+entry point lists paths and tells the agent when to read each rule. This distinction matters when comparing clients.
+A local Codex app-server skills/list call with a temporary CODEX_HOME found all 14 installed skills enabled with
+no discovery errors. Discovery does not demonstrate invocation or the behavior of third-party tools. Test an
+actual upstream update separately. The unit test simulates a changed dispatch instruction and expects generation to stop.
+
 ## Workbench review at the end of PR 6
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC

@@ -19,3 +19,5 @@ always: true
 ## Component-Store Model
 
 All UI components follow the component-store model — the full contract is in `.claude/rules/component-architecture.md` (loads automatically on component work). The two rules that bite most often in everyday coding: a component `.tsx` file calls exactly one hook (its own `use<Name>Store()`; `useGlassmorphism` is the permanent exception), and no functions in JSX (`react/jsx-no-bind` at error — curry parameterized handlers in the store).
+
+<!-- Generated from packages/agent-tooling/rules/code-style.md -->

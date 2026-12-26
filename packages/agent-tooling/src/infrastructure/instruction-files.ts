@@ -2,11 +2,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { templatePath } from "../domain/project-instructions.ts";
 import type { InstructionStore } from "../application/project-instructions.ts";
+import { insertRuleIndex, type Rule } from "../domain/shared-guidance.ts";
 
-export function instructionFiles(sourceRoot: string, outputRoot: string): InstructionStore {
+export function instructionFiles(sourceRoot: string, outputRoot: string, rules: Rule[]): InstructionStore {
     return {
         readTemplate(file) {
-            return readFileSync(resolve(sourceRoot, templatePath(file)), "utf8");
+            const template = readFileSync(resolve(sourceRoot, templatePath(file)), "utf8");
+            return file === "AGENTS.md" ? insertRuleIndex(template, rules) : template;
         },
         readOutput(file) {
             try {

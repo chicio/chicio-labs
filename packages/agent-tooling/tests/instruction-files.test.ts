@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { checkProjectInstructions, generateProjectInstructions } from "../src/application/project-instructions.ts";
+import { readGuidance } from "../src/infrastructure/shared-guidance-files.ts";
 import { instructionFiles } from "../src/infrastructure/instruction-files.ts";
 
 function checkout(t: TestContext) {
@@ -14,7 +15,8 @@ function checkout(t: TestContext) {
 
 test("a fresh checkout loads shared guidance once and keeps Claude dispatch separate", (t) => {
     const root = checkout(t);
-    const files = instructionFiles(join(import.meta.dirname, "../../.."), root);
+    const source = join(import.meta.dirname, "../../..");
+    const files = instructionFiles(source, root, readGuidance(source).rules);
     generateProjectInstructions(files);
     const shared = readFileSync(join(root, "AGENTS.md"), "utf8");
     const claude = readFileSync(join(root, "CLAUDE.md"), "utf8");
@@ -29,7 +31,8 @@ test("a fresh checkout loads shared guidance once and keeps Claude dispatch sepa
 
 test("check reports missing and modified files without writing either", (t) => {
     const root = checkout(t);
-    const files = instructionFiles(join(import.meta.dirname, "../../.."), root);
+    const source = join(import.meta.dirname, "../../..");
+    const files = instructionFiles(source, root, readGuidance(source).rules);
     const claude = join(root, "CLAUDE.md");
     writeFileSync(claude, "edited");
     assert.deepEqual(checkProjectInstructions(files), ["AGENTS.md", "CLAUDE.md"]);

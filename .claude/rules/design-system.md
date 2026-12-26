@@ -96,3 +96,5 @@ Every design-system component follows the folder-per-component + store pattern (
 - `useMotionStore` — global motion setting via `useSyncExternalStore`, syncs across tabs
 - `useReducedMotions` — OS prefers-reduced-motion detection
 - Always respect user's motion preference. Use `useGlassmorphism` for glass effects, never hardcode the class.
+
+<!-- Generated from packages/agent-tooling/rules/design-system.md -->

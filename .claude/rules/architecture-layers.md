@@ -4,9 +4,10 @@ This document defines the dependency boundaries between the major layers of the 
 **enforced** (dependency-cruiser fails `npm run validate-architecture`, and CI, at error level) or **convention**
 (nothing checks it: hold it by hand, and grep before claiming it holds).
 
-There are two dependency-cruiser configs, one per workspace that holds components:
+The two component workspaces use these dependency-cruiser configs:
 `packages/matrix-design-system/.dependency-cruiser.cjs` and `apps/website/.dependency-cruiser.js`. Both exclude tests;
 the design system's also excludes stories, which compose across layers on purpose.
+The separate agent-tooling config keeps the domain pure and the application independent of infrastructure.
 
 ## Layer Map
 
@@ -79,3 +80,5 @@ ESLint through `packages/eslint-plugin-chicio`, not by dependency-cruiser; see `
 
 Add it to the `forbidden` array of the config for the workspace it constrains, with `severity: "error"`, and mark it
 **enforced** here. Run `npm run validate-architecture` after every structural change; CI runs it as its own job.
+
+<!-- Generated from packages/agent-tooling/rules/architecture-layers.md -->

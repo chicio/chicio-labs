@@ -55,3 +55,5 @@ Additional metadata fields per content type:
 - Use code blocks with `typescript` language tag for all code examples
 - Include practical tips and edge cases in prose
 - End topics with `<TopicExercises topic="slug" />` to render the exercise table
+
+<!-- Generated from packages/agent-tooling/rules/mdx-content.md -->

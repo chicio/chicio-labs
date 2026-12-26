@@ -29,3 +29,5 @@ When a design-system component needs feature behavior, expose a prop (a render s
 2. Put pure logic (no JSX) under `apps/website/src/lib/<name>/`
 3. Mount from the appropriate layout or composition root; no route required
 4. If a design-system component must use it, inject via props — never import `features/` from `design-system/`
+
+<!-- Generated from packages/agent-tooling/rules/features.md -->
