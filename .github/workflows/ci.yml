@@ -66,6 +66,8 @@ jobs:
       # .prettierignore, so scoping it per workspace would only hide files from it.
       - name: Check formatting
         run: npm run format:check
+      - name: Verify generated agent instructions
+        run: npm run agents:check && npm run agents:test
 
   knip:
     name: Knip

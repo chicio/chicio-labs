@@ -56,6 +56,7 @@ describe("catalog", () => {
             "labs-hub",
             "labs-catalog",
             "mutation-testing",
+            "agent-tooling",
         ]);
 
         const withoutImage = labProjects.filter((project) => project.cardImage === undefined).map(({ id }) => id);
@@ -67,6 +68,7 @@ describe("catalog", () => {
             "labs-hub",
             "labs-catalog",
             "mutation-testing",
+            "agent-tooling",
         ]);
     });
 
