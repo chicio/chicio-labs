@@ -82,3 +82,39 @@ export function syncArtifacts(root: string, outputs: Artifact[], checkOnly: bool
     }
     return changed;
 }
+
+export const externalSkillsRoot = "packages/agent-tooling/skills/external";
+export function readExternalSkills(root: string) {
+    const external = join(root, externalSkillsRoot);
+    const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
+    const installed = join(external, ".agents/skills");
+    for (const name of readdirSync(installed)) {
+        if (!name.startsWith(".") && !Object.hasOwn(lock.skills, name)) {
+            throw new Error(`Skill missing from the external lockfile: ${name}`);
+        }
+    }
+    const skills = Object.keys(lock.skills)
+        .sort()
+        .map((name) => {
+            if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
+                throw new Error(`Invalid skill name: ${name}`);
+            }
+            const dir = join(installed, name);
+            if (!lstatSync(dir).isDirectory()) {
+                throw new Error(`Expected an installed skill directory: ${name}`);
+            }
+            const body = readFileSync(join(dir, "SKILL.md"), "utf8");
+            const fields = metadata(body);
+            if (fields["disable-model-invocation"] === true) {
+                const config = parse(readFileSync(join(dir, "agents/openai.yaml"), "utf8"));
+                if (config?.policy?.allow_implicit_invocation !== false) {
+                    throw new Error(`Missing explicit invocation policy for ${name}`);
+                }
+            }
+            if (fields.name !== name || !fields.description) {
+                throw new Error(`Invalid skill metadata: ${name}`);
+            }
+            return name;
+        });
+    return skills;
+}

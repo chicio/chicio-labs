@@ -183,6 +183,14 @@ Match repository-relative paths against all patterns below. Claude Code loads ge
 - `mdx-content.md` — `apps/website/src/content/**/*.mdx`, `apps/website/src/mdx-components.tsx`
 - `testing.md` — always
 
+## Project skills
+
+Use `npm run agents:skills --` from the root to manage the universal installation in
+`packages/agent-tooling/skills/external/` as described in [Agent Tooling](packages/agent-tooling/README.md).
+Keep upstream content unchanged.
+The generator links both `.claude/skills/` and `.agents/skills/` entries to the same installation. After updates
+run `npm run agents:generate` and review the local lockfile, upstream files and links together.
+
 ## Code Style
 
 See `packages/agent-tooling/rules/code-style.md`. Key points: 4 spaces, 120 char lines, always braces on `if`, `@/` import alias, conventional commits with Gitmoji, one-hook-per-component, no functions in JSX.

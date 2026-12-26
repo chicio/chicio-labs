@@ -22,5 +22,39 @@ Edit [rules](rules/) here. The generator keeps Claude's YAML frontmatter at the 
 that select guidance from instructions. A rule with no paths applies everywhere. This index relies on the
 client following the guidance. Claude Code still has its native path matching.
 
-The CLI injects rule renderers and skill distributors independently. Clients can reuse the same distributor.
-Composition rejects conflicting output paths before writing. The filesystem adapter checks only owned directories.
+### External skills
+
+Install once in [skills/external](skills/external/). The skills CLI owns its local
+[lockfile](skills/external/skills-lock.json) and `.agents/skills/` tree. Configure the universal target in
+[skills.config.yaml](skills/external/skills.config.yaml). The root script pins the CLI and runs it with
+`--prefix .` inside that directory so npm workspace resolution cannot redirect the install to the repository root.
+
+From the repository root, choose the relevant maintenance command.
+
+```sh
+npm run agents:skills -- list --project
+npm run agents:skills -- add <owner/repo> --skill <name> --project --agent universal
+npm run agents:skills -- check --project
+npm run agents:skills -- update --project
+```
+
+After a change, verify the local installation and regenerate the entry points.
+
+```sh
+npm run agents:skills -- install --frozen-lockfile --dry-run
+npm run agents:generate
+npm run agents:check
+npm run agents:test
+```
+
+Review and commit the installed files, lockfile and links together. The generator links both root discovery
+directories (`.agents/skills/<name>` and `.claude/skills/<name>`) directly to the same installed directory.
+Use a checkout that preserves Git symlinks. Do not edit through a link. Choose skills that work unchanged across
+clients. Update or replace incompatible skills upstream. The generator never rewrites third-party instructions.
+
+Generation runs offline after npm dependencies are installed. It checks inventory and links. The skills CLI
+checks content against its lockfile. The initial v2 hashes describe the files tracked in Git, with source paths
+retained from the v1 lock. Use Git to restore this snapshot since the original entries lacked upstream commit pins.
+
+Review obsolete generated links before removing them after a rename or removal. Generation never deletes paths
+automatically. Claude plugin skills and native agent memory remain outside the generated directories.
