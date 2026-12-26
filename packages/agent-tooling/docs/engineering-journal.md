@@ -42,6 +42,9 @@ Reproduce with `npm run agents:generate`, `npm run agents:check` and `npm run ag
 counts writes across identical runs and a shared edit. Temporary checkouts cover missing and manually edited outputs.
 These checks establish file behavior. Record actual client discovery in fresh sessions separately.
 
+The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
+Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
+
 ## Evidence to collect before drafting
 
 | Planned PR           | Question to answer with an example                                                                                                                                               |
