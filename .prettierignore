@@ -38,3 +38,6 @@ packages/agent-tooling/rules/
 .agents/skills/
 packages/agent-tooling/skills/external/
 packages/agent-tooling/agents/
+
+packages/agent-tooling/skills/custom/
+codex-plugins/*/skills/

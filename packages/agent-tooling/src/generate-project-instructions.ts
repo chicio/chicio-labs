@@ -1,3 +1,5 @@
+import { websiteContent } from "./application/website-content.ts";
+import { claudeWebsite, codexWebsite } from "./providers/website-content.ts";
 import { resolve } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { definitions } from "./infrastructure/definitions.ts";
@@ -30,6 +32,14 @@ const roles = definitions(root);
 const config = resolve(root, ".codex/config.toml");
 const outputs = composeArtifacts([
     guidance,
+    websiteContent(
+        (name) =>
+            readFileSync(
+                resolve(root, "packages/agent-tooling/skills/custom/website-content", name, "SKILL.md"),
+                "utf8",
+            ),
+        [claudeWebsite, codexWebsite],
+    ),
     renderAgents(roles.agents, [claudeAgent(roles.read), codexAgent(roles.read)]),
     [
         codeGraphConfig(

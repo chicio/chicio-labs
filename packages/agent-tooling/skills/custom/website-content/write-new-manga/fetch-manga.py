@@ -17,8 +17,8 @@ original publisher are not exposed by the API either, so they must come from the
 reliable source and never be guessed.
 
 Usage:
-    uv run --script claude-plugins/website-content/skills/write-new-manga/fetch-manga.py --title "Demon Slayer"
-    uv run --script claude-plugins/website-content/skills/write-new-manga/fetch-manga.py --title "Death Note" \\
+    uv run --script packages/agent-tooling/skills/custom/website-content/write-new-manga/fetch-manga.py --title "Demon Slayer"
+    uv run --script packages/agent-tooling/skills/custom/website-content/write-new-manga/fetch-manga.py --title "Death Note" \\
         --folder apps/website/src/content/manga/death-note \\
         --cover-url https://example.com/edition-cover.jpg
 
