@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { parse } from "smol-toml";
-import { definitions } from "../src/infrastructure/definitions.ts";
-import { claudeAgent, codexAgent, codeGraphConfig } from "../src/providers/agent-renderers.ts";
-import { bindInstructions } from "../src/domain/agent.ts";
+import { definitions } from "../src/infrastructure/filesystem/definitions.ts";
+import { claudeAgent } from "../src/infrastructure/adapters/claude-code/agent-renderer.ts";
+import { codexAgent } from "../src/infrastructure/adapters/codex/agent-renderer.ts";
+import { codeGraphConfig } from "../src/infrastructure/adapters/codex/codegraph-config.ts";
+import { bindInstructions } from "../src/domain/models/agent.ts";
 
 const root = join(import.meta.dirname, "../../..");
 test("all seven roles preserve Claude names and produce independently parseable Codex definitions", () => {

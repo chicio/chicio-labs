@@ -180,7 +180,7 @@ export const labProjects: readonly LabProject[] = [
         kind: "workbench",
         type: "Developer tool",
         sourcePath: "packages/agent-tooling",
-        description: "Generates AGENTS.md and CLAUDE.md from shared project guidance and checks both files for drift.",
+        description: "Generates AGENTS.md and client configuration from shared sources and checks for drift.",
         links: {
             docs: docsUrl("agent-tooling"),
             source: sourceUrl("packages/agent-tooling"),

@@ -80,5 +80,3 @@ ESLint through `packages/eslint-plugin-chicio`, not by dependency-cruiser; see `
 
 Add it to the `forbidden` array of the config for the workspace it constrains, with `severity: "error"`, and mark it
 **enforced** here. Run `npm run validate-architecture` after every structural change; CI runs it as its own job.
-
-<!-- Generated from packages/agent-tooling/rules/architecture-layers.md -->
