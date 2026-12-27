@@ -73,7 +73,7 @@ Layering is enforced by dependency-cruiser at error: no upward imports between t
 
 ## Folder-Per-Component Model
 
-Every design-system component follows the folder-per-component + store pattern (own kebab-case folder matching the `.tsx` name, a `use-<name>-store.ts` hook, an `index.ts` barrel, one hook per component file). The full contract lives in `packages/agent-tooling/rules/component-architecture.md` — it is not restated here.
+Every design-system component follows the folder-per-component + store pattern (own kebab-case folder matching the `.tsx` name, a `use-<name>-store.ts` hook, an `index.ts` barrel, one hook per component file). The full contract lives in [component-architecture.md](./component-architecture.md) — it is not restated here.
 
 ## Matrix Theme
 

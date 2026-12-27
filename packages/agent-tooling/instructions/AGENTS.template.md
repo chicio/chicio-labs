@@ -166,10 +166,9 @@ same PR and run `npm run agents:check`. This checks generated files against sour
 For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
 evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 
-The seven roles in `packages/agent-tooling/agents/` generate Claude plugin agents and Codex project agents.
-Edit a role's instructions and provider metadata there and regenerate both clients. Preserve Claude memory
-directories. Codex roles return learnings to their caller. CodeGraph uses the command in `.mcp.json` and the
-generated section of `.codex/config.toml`. Role availability alone does not start an SDLC workflow.
+Edit shared agent roles and runtime metadata in `packages/agent-tooling/agents/` and regenerate the definitions.
+Preserve existing memory directories. See [Agent Tooling](packages/agent-tooling/README.md) for runtime-specific
+permissions, memory behavior and CodeGraph setup. Role availability alone does not start an SDLC workflow.
 
 ## Project rules
 

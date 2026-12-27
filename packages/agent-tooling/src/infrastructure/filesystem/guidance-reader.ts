@@ -35,6 +35,7 @@ export function readExternalSkills(root: string) {
     const external = join(root, externalSkillsRoot);
     const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
     const installed = join(external, ".agents/skills");
+    const excluded = new Set<string>(JSON.parse(readFileSync(join(external, "exclusions.json"), "utf8")));
     for (const name of readdirSync(installed)) {
         if (!name.startsWith(".") && !Object.hasOwn(lock.skills, name)) {
             throw new Error(`Skill missing from the external lockfile: ${name}`);
@@ -69,7 +70,7 @@ export function readExternalSkills(root: string) {
                     if (
                         info.isDirectory() ||
                         path.endsWith(".DS_Store") ||
-                        (path === "Archive.zip" && name === "deploy-to-vercel")
+                        excluded.has(name + "/" + path.replaceAll("\\", "/"))
                     ) {
                         return [];
                     }
