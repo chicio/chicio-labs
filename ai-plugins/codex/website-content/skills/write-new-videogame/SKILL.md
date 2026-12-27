@@ -35,7 +35,7 @@ missing details, especially acquisition year. Do not infer ownership dates from 
 
 ### 3. Validate
 
-- **Console exists**: verify `apps/website/src/content/videogames/console/<console>/` directory exists. If not, abort with the list above.
+- **Console exists**: verify `apps/website/src/content/videogames/console/<console>/` directory exists. If missing, stop and list the Console slugs discovered in step 2.
 - **Game does not exist**: verify `apps/website/src/content/videogames/console/<console>/game/<slug>/` does NOT exist. If it does, abort.
 - Use an explicit user slug when supplied. Otherwise derive the **slug** from the title: lowercase, hyphens for spaces, strip special characters (e.g., "Elden Ring" -> `elden-ring`).
 
