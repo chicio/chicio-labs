@@ -2,6 +2,7 @@ import { parse } from "yaml";
 import { bindInstructions } from "../../../domain/models/agent.ts";
 import type { AgentRenderer } from "../../../domain/ports/agent-renderer.ts";
 import type { ReadDefinition } from "../../../application/ports/definition-reader.ts";
+
 export function claudeAgent(read: ReadDefinition): AgentRenderer {
     return (agent) => {
         const { name, instructions } = agent;

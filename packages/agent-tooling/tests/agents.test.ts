@@ -10,6 +10,7 @@ import { codeGraphConfig } from "../src/infrastructure/adapters/codex/codegraph-
 import { bindInstructions } from "../src/domain/models/agent.ts";
 
 const root = join(import.meta.dirname, "../../..");
+
 test("all seven roles preserve Claude names and produce independently parseable Codex definitions", () => {
     const { agents, read } = definitions(root);
     assert.deepEqual(agents.map((a) => a.name).sort(), [
@@ -35,9 +36,11 @@ test("all seven roles preserve Claude names and produce independently parseable 
         );
     }
 });
+
 test("missing runtime bindings fail generation", () => {
     assert.throws(() => bindInstructions({ name: "test", instructions: "{{runtime:missing}}" }, {}), /Missing/);
 });
+
 test("the CodeGraph block is idempotent and preserves other project settings", () => {
     const source = readFileSync(join(root, ".mcp.json"), "utf8");
     const { content } = codeGraphConfig(source, "# local\n[features]\nhooks = true\n");

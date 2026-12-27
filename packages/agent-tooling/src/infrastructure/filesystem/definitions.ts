@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
 export function definitions(root: string) {
     const directory = join(root, "packages/agent-tooling/agents");
     const read = (name: string, file: string) => readFileSync(join(directory, name, file), "utf8");

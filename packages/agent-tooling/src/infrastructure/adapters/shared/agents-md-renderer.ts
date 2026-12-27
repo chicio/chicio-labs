@@ -1,11 +1,12 @@
 import type { InstructionRenderer } from "../../../domain/ports/instruction-renderer.ts";
+import type { Rule } from "../../../domain/models/rule.ts";
+
 export const agentsMarkdown: InstructionRenderer = (template, rules) => ({
     path: "AGENTS.md",
     content:
         "<!-- Generated from packages/agent-tooling/instructions/AGENTS.template.md. Run npm run agents:generate after editing the source. -->\n\n" +
         insertRuleIndex(template, rules),
 });
-import type { Rule } from "../../../domain/models/rule.ts";
 
 export function insertRuleIndex(template: string, rules: readonly Rule[]): string {
     const marker = "<!-- rule-index -->";

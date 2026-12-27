@@ -1,4 +1,5 @@
 import { parse as parseToml, stringify } from "smol-toml";
+
 export function codeGraphConfig(source: string, existing = "") {
     const { command, args } = JSON.parse(source).mcpServers.codegraph;
     if (typeof command !== "string" || !Array.isArray(args)) {

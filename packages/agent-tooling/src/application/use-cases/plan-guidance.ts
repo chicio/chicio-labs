@@ -2,6 +2,7 @@ import type { GuidanceReader } from "../ports/guidance-reader.ts";
 import type { RuleDistributor } from "../../domain/ports/rule-distributor.ts";
 import type { InstructionRenderer } from "../../domain/ports/instruction-renderer.ts";
 import type { SkillDistributor } from "../../domain/ports/skill-distributor.ts";
+
 export function planGuidance(cap: {
     reader: GuidanceReader;
     instructions: InstructionRenderer;
