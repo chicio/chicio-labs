@@ -172,3 +172,15 @@ the harnesses. The roughly sixfold difference in stored photo bytes does not mea
 Consider a shared photo policy, metadata removal, a screenshot relevance check, explicit slug handling and
 a post-build index checklist. Repeat on the same inputs to measure consistency before attributing differences
 to the harness. Keep these changes separate from the content PRs.
+
+## From the field trial to a Console skill
+
+The harnesses interpreted "preserve quality" differently. Games and Consoles now share one photo helper
+with EXIF orientation, a 2048 px maximum long edge, metadata removal and separate cover or logo handling.
+Manga keeps its 1600 px shelf workflow because it also appends to existing galleries and rewrites MDX.
+The Game skill discovers Consoles from their content files. The screenshot picker preserves provider order
+for identical inputs. Relevance still needs visual judgment.
+
+Four owner photos of a handheld were processed in temporary storage with a stand-in logo. All four outputs
+were 2048 × 1536 without EXIF or XMP. No personal photo or hardware identifier is a test fixture.
+A fresh-session Console run with confirmed model, acquisition year and correct artwork remains to be tested.

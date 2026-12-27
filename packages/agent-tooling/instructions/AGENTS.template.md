@@ -270,5 +270,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Website Content
 
-Use the Website Content plugin for Posts, Manga and Videogames. Run helpers from the repository root.
+Use the Website Content plugin for Posts, Manga, Consoles and Games. Run helpers from the repository root.
 Edit shared skills in `packages/agent-tooling/skills/custom/website-content/` and run `npm run agents:generate`.

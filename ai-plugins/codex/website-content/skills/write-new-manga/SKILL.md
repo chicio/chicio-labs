@@ -117,6 +117,9 @@ Rules:
 
 ### 5. Shelf photos (now or later)
 
+Work only on copies of the supplied images. Keep originals outside the checkout. Verify the final orientation
+and absence of GPS metadata. Use temporary non-numeric filenames for unprocessed numbered inputs.
+
 When the user drops photos in `apps/website/src/content/manga/<slug>/media/gallery/` (jpg, jpeg or png; export HEIC
 first), process them:
 
@@ -141,5 +144,7 @@ generate any.
   entry up on their own: nothing else to register.
 - MCP `get_manga` and the `get_site_stats` counts read the same section, so they follow too.
 
+Run the Website build and review both public/filesystem.json and public/search-index.json for intended changes.
+Include generated changes with the content. After integrating another content PR regenerate both indexes.
 Print what was created (the folder, `content.mdx`, `media/cover.jpg`) and the manual TODOs: add shelf photos (then step
 5), and re-check facts that could not be verified.

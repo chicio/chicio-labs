@@ -439,14 +439,13 @@ def select_candidates(
     if not pool:
         return []
 
-    random.shuffle(pool)
+    # Preserve the source rankings and alternate providers for reproducible selection.
 
     by_provider: dict[str, list[Candidate]] = {}
     for candidate in pool:
         by_provider.setdefault(candidate.provider, []).append(candidate)
 
     providers = list(by_provider.keys())
-    random.shuffle(providers)
 
     selected: list[Candidate] = []
     while len(selected) < max_images:
