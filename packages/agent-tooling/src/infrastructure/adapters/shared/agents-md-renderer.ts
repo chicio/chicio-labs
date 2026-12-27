@@ -1,10 +1,11 @@
-import type { Rule } from "../domain/shared-guidance.ts";
-import type { RuleRenderer, TemplateReader } from "../application/shared-guidance.ts";
-import { renderInstructions } from "../domain/project-instructions.ts";
-
-export function universalRules(read: TemplateReader): RuleRenderer {
-    return (rules) => [renderInstructions("AGENTS.md", insertRuleIndex(read("AGENTS.md"), rules))];
-}
+import type { InstructionRenderer } from "../../../domain/ports/instruction-renderer.ts";
+export const agentsMarkdown: InstructionRenderer = (template, rules) => ({
+    path: "AGENTS.md",
+    content:
+        "<!-- Generated from packages/agent-tooling/instructions/AGENTS.template.md. Run npm run agents:generate after editing the source. -->\n\n" +
+        insertRuleIndex(template, rules),
+});
+import type { Rule } from "../../../domain/models/rule.ts";
 
 export function insertRuleIndex(template: string, rules: readonly Rule[]): string {
     const marker = "<!-- rule-index -->";

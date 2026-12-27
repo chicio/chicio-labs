@@ -26,31 +26,17 @@ records the new decision.
   measure reviewer quality or reproduce Claude's replay behavior. Preserve native execution and test shared decisions.
 - Image Peek and Glossary Browser stay native. Packaging another client is only useful where a real task needs it.
 
-## PR 1 — Generating the two entry points
+## PR 1 — One entry point
 
-The initial generator called its shared input `project/instructions.md`. A reader had to open it
-to discover which file it produced. The templates now name their targets directly. The shared body lands in
-`AGENTS.md`. The Claude file begins with one import followed by its own plugin dispatch instructions.
-Changing a shared sentence therefore changes just one generated file.
+The first version imported AGENTS.md from CLAUDE.md. Review identified native AGENTS.md support in Claude Code.
+The shared template generates one root file. An unconditional Claude rule preserves runtime instructions.
+The composition root selects implementations. Domain ports own rendering and application ports own I/O.
+Registering the workspace in Labs Hub was required by the catalog checks.
 
-The [CLI](../src/generate-project-instructions.ts) wires the filesystem adapter into the application.
-The [renderer](../src/domain/project-instructions.ts) accepts strings. The check operation only receives a reader.
-The generation operation also receives a writer. Both calculate changes before any write.
-Dependency Cruiser restricts imports in the domain and application layers.
+## PR 2 — Scoped rules
 
-Reproduce with `npm run agents:generate`, `npm run agents:check` and `npm run agents:test`. The in-memory test
-counts writes across identical runs and a shared edit. Temporary checkouts cover missing and manually edited outputs.
-These checks establish file behavior. Record actual client discovery in fresh sessions separately.
-
-The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
-Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
-
-## PR 2 — Separate capabilities
-
-An early generator loop named two client folders inside the application. Review showed that two clients may
-share a discovery path while needing different rule rendering. We split these capabilities, tested a third
-client and kept skill installation in a separate PR. The universal renderer emits a rule index and Claude
-keeps its native selectors.
+The same shared rules feed a path index and Claude's native rule files. The index is guidance, while Claude
+matches paths at runtime. Keep native rules out of the index. The store checks explicitly owned trees for stale files.
 
 ## Workbench review at the end of PR 7
 

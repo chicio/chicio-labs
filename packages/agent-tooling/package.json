@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "node src/generate-project-instructions.ts",
-    "check": "node src/generate-project-instructions.ts --check",
+    "generate": "node src/composition-root.ts",
+    "check": "node src/composition-root.ts --check",
     "test": "node --test tests/*.test.ts",
     "test:run": "npm test",
     "typecheck": "tsc --noEmit",

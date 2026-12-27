@@ -1,5 +1,5 @@
 export interface Rule {
     name: string;
     body: string;
-    paths: string[];
+    paths: readonly string[];
 }

@@ -1,19 +1,27 @@
 # Agent tooling
 
-| Edit this template                                 | Generated file at the repository root | Readers                          |
-| -------------------------------------------------- | ------------------------------------- | -------------------------------- |
-| [AGENTS.template.md](templates/AGENTS.template.md) | [AGENTS.md](../../AGENTS.md)          | Codex and Claude Code via import |
-| [CLAUDE.template.md](templates/CLAUDE.template.md) | [CLAUDE.md](../../CLAUDE.md)          | Claude Code                      |
+Edit [AGENTS.template.md](instructions/AGENTS.template.md) for shared guidance and
+[workflow-and-plugins.md](rules/claude-code/workflow-and-plugins.md) for Claude Code. The generated root
+AGENTS.md relies on native discovery. Check Claude's project instructions setting and local overrides if absent.
 
-Run `npm run agents:generate` from the repository root and commit both templates and their outputs.
-Claude imports the shared file before loading its plugin instructions. A fresh clone includes the generated
-files so clients can read them before dependency installation. Generation leaves runtime state alone.
+Run `npm run agents:generate` and commit sources and outputs. CI runs `npm run agents:check` without writing.
+Use `npm run agents:test` for the generator tests. Generated files are regular files. Edit only their sources.
 
-Run `npm run agents:check` to detect drift without writing files and `npm run agents:test` to test generation.
-The workspace also participates in the root type and architecture checks.
+```mermaid
+flowchart TD
+    CompositionRoot --> Application
+    CompositionRoot --> Adapters
+    Application --> Domain
+    Adapters --> Domain
+    Filesystem --> Application
+    CompositionRoot --> Filesystem
+```
 
-See [ADR-0010](../../docs/adr/0010-provider-agnostic-agent-tooling.md) for the migration boundary and
-the [engineering journal](docs/engineering-journal.md) for evidence and open questions for the blog post.
+[Composition root](src/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
+artifacts. Application use cases plan, check and generate them through narrow I/O ports. The filesystem store
+checks for unexpected files only in explicitly owned directories. Review obsolete outputs before removing them.
+
+See [ADR-0010](../../docs/adr/0010-provider-agnostic-agent-tooling.md) and the [journal](docs/engineering-journal.md).
 
 ## Sharing rules and skills
 
@@ -21,6 +29,3 @@ Edit [rules](rules/) here. The generator keeps Claude's YAML frontmatter at the 
 `.claude/rules/` and adjusts relative links. The root AGENTS.md lists each rule's path patterns for clients
 that select guidance from instructions. A rule with no paths applies everywhere. This index relies on the
 client following the guidance. Claude Code still has its native path matching.
-
-The CLI injects rule renderers and skill distributors independently. Clients can reuse the same distributor.
-Composition rejects conflicting output paths before writing. The filesystem adapter checks only owned directories.
