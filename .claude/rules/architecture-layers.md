@@ -4,9 +4,10 @@ This document defines the dependency boundaries between the major layers of the 
 **enforced** (dependency-cruiser fails `npm run validate-architecture`, and CI, at error level) or **convention**
 (nothing checks it: hold it by hand, and grep before claiming it holds).
 
-There are two dependency-cruiser configs, one per workspace that holds components:
+The two component workspaces use these dependency-cruiser configs:
 `packages/matrix-design-system/.dependency-cruiser.cjs` and `apps/website/.dependency-cruiser.js`. Both exclude tests;
 the design system's also excludes stories, which compose across layers on purpose.
+The separate agent-tooling config keeps the domain pure and the application independent of infrastructure.
 
 ## Layer Map
 
@@ -28,7 +29,7 @@ apps/website/src/types/             → TypeScript types and pure configuration 
 
 - **Enforced (`no-next`)**: the design system imports nothing from `next`. What only the host can know (link and image
   implementations, the current path, its assets, tracking callbacks) arrives as props; see
-  [ADR-0001](../../packages/matrix-design-system/docs/adr/0001-framework-agnostic-with-bindings.md).
+  ADR-0001 (`packages/matrix-design-system/docs/adr/0001-framework-agnostic-with-bindings.md`).
 - **Structural, no rule needed**: it cannot import the website at all. It is a separate package with no path into
   `apps/website`, so there is no `@/` alias to reach for; types it needs are its own.
 - **Enforced (`root-barrel-no-optional-peers`)**: nothing reachable from the root barrel (`src/index.ts`) may need an
@@ -73,7 +74,7 @@ circular chains.
 - **Enforced (`no-circular`)**: circular dependencies are forbidden.
 
 The component-store rules (one store hook per component, store return shapes, folder composition) are enforced by
-ESLint through `packages/eslint-plugin-chicio`, not by dependency-cruiser; see `.claude/rules/component-architecture.md`.
+ESLint through `packages/eslint-plugin-chicio`, not by dependency-cruiser; see [component-architecture.md](./component-architecture.md).
 
 ## Adding a New Rule
 

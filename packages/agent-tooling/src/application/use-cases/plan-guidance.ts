@@ -7,5 +7,6 @@ export function planGuidance(cap: {
     instructions: InstructionRenderer;
     rules: RuleDistributor;
 }) {
-    return [cap.instructions(cap.reader.template()), ...cap.rules(cap.reader.nativeRules())];
+    const shared = cap.reader.sharedRules();
+    return [cap.instructions(cap.reader.template(), shared), ...cap.rules([...shared, ...cap.reader.nativeRules()])];
 }

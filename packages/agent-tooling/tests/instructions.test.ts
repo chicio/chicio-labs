@@ -8,7 +8,7 @@ import { agentsMarkdown } from "../src/infrastructure/adapters/shared/agents-md-
 test("one shared entry point and separate Claude workflow guidance", () => {
     const root = join(import.meta.dirname, "../../..");
     const reader = guidanceReader(root);
-    const artifact = agentsMarkdown(reader.template());
+    const artifact = agentsMarkdown(reader.template(), reader.sharedRules());
     assert.equal(artifact.path, "AGENTS.md");
     assert.equal(artifact.content, readFileSync(join(root, artifact.path), "utf8"));
     assert.ok(!existsSync(join(root, "CLAUDE.md")));

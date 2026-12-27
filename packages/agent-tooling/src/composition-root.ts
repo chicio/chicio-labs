@@ -11,7 +11,7 @@ export function createAgentTooling(root: string) {
 
     const outputs = planGuidance({ reader, instructions: agentsMarkdown, rules: claudeRules });
 
-    const store = artifactStore(root, []);
+    const store = artifactStore(root, [".claude/rules"]);
 
     return {
         check: () => checkGuidance(store, outputs),

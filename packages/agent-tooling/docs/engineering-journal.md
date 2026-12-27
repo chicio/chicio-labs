@@ -33,6 +33,11 @@ The shared template generates one root file. An unconditional Claude rule preser
 The composition root selects implementations. Domain ports own rendering and application ports own I/O.
 Registering the workspace in Labs Hub was required by the catalog checks.
 
+## PR 2 — Scoped rules
+
+The same shared rules feed a path index and Claude's native rule files. The index is guidance, while Claude
+matches paths at runtime. Keep native rules out of the index. The store checks explicitly owned trees for stale files.
+
 ## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
@@ -66,3 +71,6 @@ checked and anything still unknown. Record failed experiments as well as success
 
 The workflow remains native. Keep the Claude JavaScript runtime, replay and parallelism when extracting shared
 policies later. In the filesystem adapter an executable check compares Unix execute bits for distributed scripts.
+
+Distribute rules unchanged. Repository-root references in the shared prose work for readers of both the source
+and the generated rule. Claude-only links may use their final destination. Test byte equality.
