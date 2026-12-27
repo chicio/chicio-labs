@@ -41,6 +41,25 @@ class CollectionPhotos(unittest.TestCase):
                 self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
                 self.assertEqual(original, photo.read_bytes())
 
+    def test_svg_logo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            photo = root / "photo.jpg"
+            Image.new("RGB", (40, 20)).save(photo)
+            logo = root / "logo.svg"
+            cmd = [sys.executable, HELPER, "--kind", "console", "--entry", root / "entry", "--logo", logo, photo]
+            logo.write_text("not an SVG")
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            self.assertFalse((root / "entry/media").exists())
+            logo.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="30"><rect width="45" height="30"/></svg>'
+            )
+            subprocess.run(cmd, check=True, capture_output=True)
+            with Image.open(root / "entry/media/logo.jpg") as result:
+                self.assertEqual(result.size, (1200, 400))
+                self.assertLess(max(result.getpixel((300, 200))), 10)
+                self.assertGreater(min(result.getpixel((900, 200))), 245)
+
 
 if __name__ == "__main__":
     unittest.main()

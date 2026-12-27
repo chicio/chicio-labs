@@ -117,4 +117,5 @@ Keep shared prose complete. Model selection stays in the client configuration.
 Edit `skills/custom/resources/prepare-photos.py` once for Games and Consoles. Run
 `uv run --script packages/agent-tooling/tests/collection-photos.py` for the synthetic photo tests.
 Provide a separate cover for Games or logo for Consoles. Use a new entry directory and pass the original
-photo paths in the desired order. No source image is overwritten. Manga retains its incremental shelf workflow.
+photo paths in the desired order. SVG artwork is rasterized with the checkout's `sharp`, so run `npm install` first.
+No source image is overwritten. Manga retains its incremental shelf workflow.
