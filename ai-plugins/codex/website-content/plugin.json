@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "website-content",
+  "description": "Project Plugin, Chicio Labs only. Write Posts in Fabrizio Duroni's voice and add Manga and Games to the collections",
+  "version": "1.0.1",
+  "skills": "./skills/"
+}

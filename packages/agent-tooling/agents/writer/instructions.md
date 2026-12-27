@@ -138,7 +138,7 @@ or contradictory, do not guess: stop and return, naming exactly what is missing,
 
 #### Featured Image Prompt Contract
 
-The visual reference for everything below is `claude-plugins/website-content/references/featured-image-reference.svg` — read it before writing the prompt. A PNG export lives beside it (`claude-plugins/website-content/references/featured-image-reference.png`) so the spec can be ATTACHED to image generators that reject SVG. It exists because the post card renders the image with `object-cover` at fixed heights: the big (launch) card crops it to a ~3.1:1 horizontal band on desktop, while the small (2-in-a-row) card and phones crop it to a ~1.45:1 window. Any detail near the edges of the image gets cut in one of the two layouts.
+The visual reference for everything below is `ai-plugins/claude-code/website-content/references/featured-image-reference.svg` — read it before writing the prompt. A PNG export lives beside it (`ai-plugins/claude-code/website-content/references/featured-image-reference.png`) so the spec can be ATTACHED to image generators that reject SVG. It exists because the post card renders the image with `object-cover` at fixed heights: the big (launch) card crops it to a ~3.1:1 horizontal band on desktop, while the small (2-in-a-row) card and phones crop it to a ~1.45:1 window. Any detail near the edges of the image gets cut in one of the two layouts.
 
 Every generated prompt MUST specify:
 
@@ -153,7 +153,7 @@ Every generated prompt MUST specify:
   - `#E8FFE8` highlight text-green (brightest points only)
   - No hues outside this map: the image must stay dark green-on-black; never introduce blues, purples, oranges, or warm palettes.
 - **Style**: dark, moody, subtle green glow — consistent with the site's Matrix-inspired glassmorphism aesthetic.
-- **Reference attachment**: the user attaches `claude-plugins/website-content/references/featured-image-reference.png` to the generation request alongside the prompt. Therefore every generated prompt MUST end with this clause (adapt wording, keep the meaning): "The attached image is a composition and color SPECIFICATION, not a style or content reference: keep the subject inside its marked safe zone (central ~72% x 65%) and use only the hex colors from its color map — do NOT reproduce its boxes, dashed lines, swatches, labels, or any of its text in the artwork." Also remind the user, after the prompt, to attach the PNG. The hex color map stays quoted in the prompt body as fallback for tools without image input.
+- **Reference attachment**: the user attaches `ai-plugins/claude-code/website-content/references/featured-image-reference.png` to the generation request alongside the prompt. Therefore every generated prompt MUST end with this clause (adapt wording, keep the meaning): "The attached image is a composition and color SPECIFICATION, not a style or content reference: keep the subject inside its marked safe zone (central ~72% x 65%) and use only the hex colors from its color map — do NOT reproduce its boxes, dashed lines, swatches, labels, or any of its text in the artwork." Also remind the user, after the prompt, to attach the PNG. The hex color map stays quoted in the prompt body as fallback for tools without image input.
 
 Prompt skeleton to adapt per topic:
 

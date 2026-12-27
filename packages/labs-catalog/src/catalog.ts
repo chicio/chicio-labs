@@ -75,12 +75,12 @@ export const labProjects: readonly LabProject[] = [
         name: "Glossary Browser",
         kind: "public-plugin",
         type: "Claude Code plugin",
-        sourcePath: "claude-plugins/glossary-browser",
+        sourcePath: "ai-plugins/claude-code/glossary-browser",
         description:
             "Browse a repository's ubiquitous language in a band above the prompt, and steer you and the model away from its Avoid words.",
         links: {
             docs: docsUrl("glossary-browser"),
-            source: sourceUrl("claude-plugins/glossary-browser"),
+            source: sourceUrl("ai-plugins/claude-code/glossary-browser"),
         },
         cardImage: "claude-code-mods-glossary-browser.jpg",
     },
@@ -89,12 +89,12 @@ export const labProjects: readonly LabProject[] = [
         name: "Image Peek",
         kind: "public-plugin",
         type: "Claude Code plugin",
-        sourcePath: "claude-plugins/image-peek",
+        sourcePath: "ai-plugins/claude-code/image-peek",
         description:
             "See the images you paste into Claude Code: a thumbnail above the prompt for each one, and a button to open it full size in Quick Look.",
         links: {
             docs: docsUrl("image-peek"),
-            source: sourceUrl("claude-plugins/image-peek"),
+            source: sourceUrl("ai-plugins/claude-code/image-peek"),
         },
         cardImage: "image-peek.jpg",
     },
@@ -103,12 +103,12 @@ export const labProjects: readonly LabProject[] = [
         name: "Chicio Labs SDLC",
         kind: "workbench",
         type: "Claude Code skills",
-        sourcePath: "claude-plugins/chicio-labs-sdlc",
+        sourcePath: "ai-plugins/claude-code/chicio-labs-sdlc",
         description:
             "The agentic SDLC pipeline behind this repository: explore, Human Gate, parallel Work Units, reviews and a pull request.",
         links: {
             docs: docsUrl("chicio-labs-sdlc"),
-            source: sourceUrl("claude-plugins/chicio-labs-sdlc"),
+            source: sourceUrl("ai-plugins/claude-code/chicio-labs-sdlc"),
         },
     },
     {
@@ -116,11 +116,11 @@ export const labProjects: readonly LabProject[] = [
         name: "Website Content",
         kind: "workbench",
         type: "Claude Code skills",
-        sourcePath: "claude-plugins/website-content",
+        sourcePath: "ai-plugins/claude-code/website-content",
         description: "Writes Posts in Fabrizio Duroni's voice and adds Manga and Games to the Website's collections.",
         links: {
             docs: docsUrl("website-content"),
-            source: sourceUrl("claude-plugins/website-content"),
+            source: sourceUrl("ai-plugins/claude-code/website-content"),
         },
     },
     {

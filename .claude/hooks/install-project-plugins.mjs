@@ -1,6 +1,6 @@
 // SessionStart hook: installs the plugins this project enables but this machine has not installed yet.
 // Project settings can declare a marketplace and enable plugins, but Claude Code never installs them on a new clone
-// (claude-plugins/docs/adr/0002-claude-tooling-ships-as-plugins.md), so a fresh clone would load none of them.
+// (ai-plugins/claude-code/docs/adr/0002-claude-tooling-ships-as-plugins.md), so a fresh clone would load none of them.
 // Silent when nothing is missing; a missing plugin loads after /reload-plugins or the next session.
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";

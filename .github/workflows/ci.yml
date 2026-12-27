@@ -195,7 +195,7 @@ jobs:
         run: claude plugin validate .
       - name: Validate and test every plugin
         run: |
-          for plugin in claude-plugins/*/.claude-plugin/plugin.json; do
+          for plugin in ai-plugins/claude-code/*/.claude-plugin/plugin.json; do
             dir="$(dirname "$(dirname "$plugin")")"
             echo "::group::$dir"
             claude plugin validate "$dir"

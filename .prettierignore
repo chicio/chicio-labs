@@ -25,9 +25,9 @@ CHANGELOG.md
 # Agent tooling: vendored skills, this repo's agent memory and rules, and the prompts of the plugins' agents, skills
 # and workflows. Not shipped code, and reflowing instruction markdown is churn with no reader.
 .claude/
-claude-plugins/*/agents/
-claude-plugins/*/skills/
-claude-plugins/*/workflows/
+ai-plugins/claude-code/*/agents/
+ai-plugins/claude-code/*/skills/
+ai-plugins/claude-code/*/workflows/
 
 # Formatted by oxfmt, not prettier: its `lint` script runs `oxfmt --check`, so letting
 # prettier rewrite these files makes `npm run lint` fail in that workspace.
@@ -40,4 +40,6 @@ packages/agent-tooling/skills/external/
 packages/agent-tooling/agents/
 
 packages/agent-tooling/skills/custom/
-codex-plugins/*/skills/
+ai-plugins/codex/*/skills/
+ai-plugins/claude-code/website-content/.claude-plugin/plugin.json
+ai-plugins/codex/website-content/plugin.json

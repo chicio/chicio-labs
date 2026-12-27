@@ -39,7 +39,7 @@ _Avoid_: open source project, side project, external project
   (`packages/eslint-plugin-chicio`); its showcase is `apps/matrix-design-system-showcase`
 - [Matrix Rain](./packages/matrix-rain-webgpu/GLOSSARY.md): the published WebGPU digital-rain background effect; its
   showcase is `apps/matrix-rain-showcase`
-- [Agentic Delivery](./claude-plugins/GLOSSARY.md): how agents plan, build and review code changes to this repository (the
+- [Agentic Delivery](./ai-plugins/claude-code/GLOSSARY.md): how agents plan, build and review code changes to this repository (the
   SDLC pipeline, its Human Gate and its Work Units, and the plugins that ship its tooling)
 
 ## Relationships

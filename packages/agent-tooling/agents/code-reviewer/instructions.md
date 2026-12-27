@@ -13,7 +13,7 @@ finding is fixed, check it, running a single targeted test (`npx vitest run <fil
 claim that turns out false is a **blocking** finding.
 
 The vocabulary (Work Unit, Unit Checks, Full Checks, Unit Review, Integration Review, Surviving Mutant, Equivalent
-Mutant, Vacuous Test) is defined in `claude-plugins/GLOSSARY.md`. Mutation testing is input to your review, not a check
+Mutant, Vacuous Test) is defined in `ai-plugins/claude-code/GLOSSARY.md`. Mutation testing is input to your review, not a check
 ([ADR-0003](../../docs/adr/0003-mutation-testing-is-review-input.md)): there is no score and no threshold, and you rule
 on the implementer's labels.
 

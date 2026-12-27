@@ -1,10 +1,10 @@
 ## Claude Code Plugins
 
 The repository root is a Claude Code plugin marketplace, **`chicio-labs`** (`.claude-plugin/marketplace.json`), listing
-the plugins in `claude-plugins/<name>/`. A **Public Plugin** (`glossary-browser`) works in any repository, carries a
+the plugins in `ai-plugins/claude-code/<name>/`. A **Public Plugin** (`glossary-browser`) works in any repository, carries a
 semver `version` and is released by `release-plugin.yml`; a **Project Plugin** (`chicio-labs-sdlc`,
 `website-content`) only works here and carries no version. Each description says which kind it is. Why plugins, and
-what cannot move into one: [ADR-0002](../../claude-plugins/docs/adr/0002-claude-tooling-ships-as-plugins.md).
+what cannot move into one: [ADR-0002](../../ai-plugins/claude-code/docs/adr/0002-claude-tooling-ships-as-plugins.md).
 
 - **This repo loads them in place.** `.claude/settings.json` declares the marketplace with a `directory` source and
   enables all three at project scope, so an edit (or a `git pull`) takes effect after `/reload-plugins`, with no
@@ -28,14 +28,14 @@ what cannot move into one: [ADR-0002](../../claude-plugins/docs/adr/0002-claude-
 
 Non-trivial **code** changes can be run through an orchestrated, multi-agent SDLC via the
 `/chicio-labs-sdlc:sdlc` skill. The main thread explores and hosts the one Human Gate, where the plan is
-approved together with its Work Unit Graph. Then the saved workflow `claude-plugins/chicio-labs-sdlc/workflows/workflow.js`
+approved together with its Work Unit Graph. Then the saved workflow `ai-plugins/claude-code/chicio-labs-sdlc/workflows/workflow.js`
 builds it Wave by Wave, parallel Work Units each in their own worktree, with bounded implement⇄review loops, the
 Full Checks and an Integration Review. The main thread then opens the PR. The skill documents every stage, both modes
 (feature and `--fix`), the agent roster and the checks; it loads on invocation, so that detail is not repeated here.
-Its vocabulary is the Agentic Delivery context (`claude-plugins/GLOSSARY.md`), and why it is shaped this way is
-`claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`. The implementer also mutation-tests its Work Unit's
+Its vocabulary is the Agentic Delivery context (`ai-plugins/claude-code/GLOSSARY.md`), and why it is shaped this way is
+`ai-plugins/claude-code/docs/adr/0001-parallel-work-units-in-a-workflow.md`. The implementer also mutation-tests its Work Unit's
 changed lines and labels every Surviving Mutant, and the reviewer rules on those labels; it is review input, never a
-check ([ADR-0003](../../claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
+check ([ADR-0003](../../ai-plugins/claude-code/docs/adr/0003-mutation-testing-is-review-input.md)).
 
 **When to use what**: full pipeline (`/chicio-labs-sdlc:sdlc`) for non-trivial code features/fixes; call
 `chicio-labs-sdlc:implementer` **directly** as a quick-path escape hatch for trivial, well-specified code

@@ -8,7 +8,7 @@ const context: LinkContext = {
         ["GLOSSARY-MAP.md", "/glossary/chicio-labs/"],
         ["docs/adr/0001-monorepo.md", "/glossary/chicio-labs/adr/0001/"],
     ]),
-    isDirectory: (repoPath) => repoPath === "packages/lib" || repoPath === "claude-plugins",
+    isDirectory: (repoPath) => repoPath === "packages/lib" || repoPath === "ai-plugins/claude-code",
 };
 
 describe("links", () => {
@@ -44,9 +44,9 @@ describe("links", () => {
         });
 
         it("resolves a link relative to the document it appears in", () => {
-            expect(rewriteLink("claude-plugins/x/README.md", "../../docs/adr/0001-monorepo.md", context).href).toBe(
-                "/glossary/chicio-labs/adr/0001/",
-            );
+            expect(
+                rewriteLink("ai-plugins/claude-code/x/README.md", "../../../docs/adr/0001-monorepo.md", context).href,
+            ).toBe("/glossary/chicio-labs/adr/0001/");
         });
 
         it("resolves a root-absolute link against the repository root", () => {

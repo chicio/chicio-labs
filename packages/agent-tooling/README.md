@@ -80,19 +80,29 @@ codex plugin marketplace add .
 codex plugin add website-content@chicio-labs
 ```
 
-Start a fresh session in this repository. Invoke `$write-new-videogame`, `$write-new-manga` or `$write-post`. Claude keeps its existing `/website-content:…` commands. Both plugins depend on this checkout for scripts and writer definitions. Keep each client’s plugin cache in sync with the branch under test.
+Start a fresh session in this repository. Invoke `$write-new-videogame`, `$write-new-manga` or `$write-post`. Claude keeps its existing `/website-content:…` commands. Both plugins depend on this checkout for project data and writer definitions. Keep each client’s plugin cache in sync with the branch under test.
 
-Edit `skills/custom/website-content` and regenerate both plugin trees with `npm run agents:generate`. Only the Post orchestrator uses provider slots. Native manifests stay with each client. Run helper scripts from the repository root. IGDB credentials come from `apps/website/.env.others` with a root fallback.
+Edit `skills/custom/website-content` and regenerate both plugin trees with `npm run agents:generate`. Collection skills resolve helper paths per client. The Post orchestrator also adapts delegation and memory instructions. Run helper scripts from the repository root. IGDB credentials come from `apps/website/.env.others` with a root fallback.
 
 Before the knowledge migration, exercise one distinct videogame per client on branches from the same reviewed revision. Compare metadata, console paths, images, gameplay, previews and CI. Record any manual fixes. Keep the two content PRs separate.
 
-### Prompt slots
+Both plugins include the Python helpers beside their SKILL.md. Run from the checkout root so both copies
+share `packages/agent-tooling/data/igdb-platform-mapping.json`. Review changes to this project data separately.
+The generator never writes the mapping.
+
+## Plugin distribution
+
+The plugins live in `ai-plugins/claude-code/` and `ai-plugins/codex/`. Maintain
+`.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` by hand. CI checks the local registrations
+against actual plugin directories and names. The Claude public mods retain their own release metadata.
+The native Claude SDLC plugin keeps its manifest, skill, workflow and tests. Its agents are generated.
+
+For Website Content edit [shared metadata](plugins/website-content/plugin.json) and the adjacent client files.
+Bump the Codex version when redistributing cached content. Regenerate and commit both manifests and skill trees.
+
+## Prompt slots
 
 Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
 The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
 shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
 Keep shared prose complete. Model selection stays in the client configuration.
-
-Both plugins include the Python helpers beside their SKILL.md. Run from the checkout root so both copies
-share `packages/agent-tooling/data/igdb-platform-mapping.json`. Review changes to this project data separately.
-The generator never writes the mapping.

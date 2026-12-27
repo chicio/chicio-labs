@@ -23,13 +23,13 @@
         "$TURBO_ROOT$/packages/*/CHANGELOG.md",
         "$TURBO_ROOT$/packages/*/GLOSSARY.md",
         "$TURBO_ROOT$/packages/*/docs/adr/*.md",
-        "$TURBO_ROOT$/claude-plugins/GLOSSARY.md",
-        "$TURBO_ROOT$/claude-plugins/docs/adr/*.md",
-        "$TURBO_ROOT$/claude-plugins/*/.claude-plugin/plugin.json",
-        "$TURBO_ROOT$/claude-plugins/*/README.md",
-        "$TURBO_ROOT$/claude-plugins/*/CHANGELOG.md",
-        "$TURBO_ROOT$/claude-plugins/*/agents/*.md",
-        "$TURBO_ROOT$/claude-plugins/*/skills/*/SKILL.md"
+        "$TURBO_ROOT$/ai-plugins/claude-code/GLOSSARY.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/docs/adr/*.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/.claude-plugin/plugin.json",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/README.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/CHANGELOG.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/agents/*.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/skills/*/SKILL.md"
       ]
     },
     "test:run": {
@@ -49,13 +49,13 @@
         "$TURBO_ROOT$/packages/*/CHANGELOG.md",
         "$TURBO_ROOT$/packages/*/GLOSSARY.md",
         "$TURBO_ROOT$/packages/*/docs/adr/*.md",
-        "$TURBO_ROOT$/claude-plugins/GLOSSARY.md",
-        "$TURBO_ROOT$/claude-plugins/docs/adr/*.md",
-        "$TURBO_ROOT$/claude-plugins/*/.claude-plugin/plugin.json",
-        "$TURBO_ROOT$/claude-plugins/*/README.md",
-        "$TURBO_ROOT$/claude-plugins/*/CHANGELOG.md",
-        "$TURBO_ROOT$/claude-plugins/*/agents/*.md",
-        "$TURBO_ROOT$/claude-plugins/*/skills/*/SKILL.md"
+        "$TURBO_ROOT$/ai-plugins/claude-code/GLOSSARY.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/docs/adr/*.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/.claude-plugin/plugin.json",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/README.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/CHANGELOG.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/agents/*.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/skills/*/SKILL.md"
       ]
     },
     "test:coverage": {
@@ -75,13 +75,13 @@
         "$TURBO_ROOT$/packages/*/CHANGELOG.md",
         "$TURBO_ROOT$/packages/*/GLOSSARY.md",
         "$TURBO_ROOT$/packages/*/docs/adr/*.md",
-        "$TURBO_ROOT$/claude-plugins/GLOSSARY.md",
-        "$TURBO_ROOT$/claude-plugins/docs/adr/*.md",
-        "$TURBO_ROOT$/claude-plugins/*/.claude-plugin/plugin.json",
-        "$TURBO_ROOT$/claude-plugins/*/README.md",
-        "$TURBO_ROOT$/claude-plugins/*/CHANGELOG.md",
-        "$TURBO_ROOT$/claude-plugins/*/agents/*.md",
-        "$TURBO_ROOT$/claude-plugins/*/skills/*/SKILL.md"
+        "$TURBO_ROOT$/ai-plugins/claude-code/GLOSSARY.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/docs/adr/*.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/.claude-plugin/plugin.json",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/README.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/CHANGELOG.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/agents/*.md",
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/skills/*/SKILL.md"
       ]
     }
   }

@@ -1,0 +1,21 @@
+{
+  "name": "glossary-browser",
+  "version": "0.2.0",
+  "description": "Browse a repository's ubiquitous language (GLOSSARY-MAP.md, each context's GLOSSARY.md, the ADRs) in a band above the prompt and a pane, and steer you and the model away from its Avoid words: a note to the model on prompts, a refusal on Markdown edits",
+  "author": {
+    "name": "Fabrizio Duroni",
+    "url": "https://github.com/chicio"
+  },
+  "homepage": "https://github.com/chicio/chicio-labs/tree/main/ai-plugins/claude-code/glossary-browser",
+  "repository": "https://github.com/chicio/chicio-labs",
+  "keywords": ["ddd", "glossary", "ubiquitous-language", "adr", "mod"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "denyEdits": {
+      "type": "boolean",
+      "title": "Refuse Avoid words in edits",
+      "description": "Refuse a Write or Edit to a Markdown file that uses an Avoid word of the context owning that file, so the model rewrites it with the canonical term. Sending the same edit again unchanged lets it through. Off, the Term Check only flags the word in the band.",
+      "default": true
+    }
+  }
+}

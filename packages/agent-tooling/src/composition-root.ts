@@ -17,6 +17,9 @@ import { claudeWebsite } from "./infrastructure/adapters/claude-code/website-con
 import { codexWebsite } from "./infrastructure/adapters/codex/website-content.ts";
 import { names } from "./domain/ports/website-renderer.ts";
 import { websiteContent } from "./application/use-cases/website-content.ts";
+import { pluginDefinition } from "./infrastructure/filesystem/plugin-definition.ts";
+import { claudeManifest } from "./infrastructure/adapters/claude-code/plugin-manifest.ts";
+import { codexManifest } from "./infrastructure/adapters/codex/plugin-manifest.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const reader = guidanceReader(root);
@@ -39,12 +42,19 @@ outputs.push(
     ),
 );
 
+const website = pluginDefinition(root, "website-content");
+
+outputs.push(claudeManifest(website.plugin, website.claude), codexManifest(website.plugin, website.codex));
+
 const websiteSource = resolve(root, "packages/agent-tooling/skills/custom/website-content");
 const resources = names.map((name) => ({
     name,
     files: skillFiles(resolve(websiteSource, name), name).filter((file) => file.path !== "SKILL.md"),
 }));
-const websiteDestinations = ["claude-plugins/website-content/skills", "codex-plugins/website-content/skills"];
+const websiteDestinations = [
+    "ai-plugins/claude-code/website-content/skills",
+    "ai-plugins/codex/website-content/skills",
+];
 
 outputs.push(
     ...websiteDestinations.flatMap((destination) => copySkills(destination)(resources)),
@@ -60,8 +70,8 @@ const store = artifactStore(root, [
     ".agents/skills",
     ".claude/skills",
     ".codex/agents",
-    "claude-plugins/chicio-labs-sdlc/agents",
-    "claude-plugins/website-content/agents",
+    "ai-plugins/claude-code/chicio-labs-sdlc/agents",
+    "ai-plugins/claude-code/website-content/agents",
 ]);
 
 const check = process.argv[2] === "--check";

@@ -112,7 +112,7 @@ Mutant**, evidence that a behaviour has no test that would catch it. It covers t
 Unit only, never on whole files or workspaces by default. The code lives in `packages/mutation-testing/` (the shared
 Stryker config, the className ignorer and the runner); each workspace has a `stryker.config.mjs` of a few lines over it (the website's also raises `timeoutMS`).
 
-**It is review input, not a check** (ADR-0003 (`claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md`)).
+**It is review input, not a check** (ADR-0003 (`ai-plugins/claude-code/docs/adr/0003-mutation-testing-is-review-input.md`)).
 There is no mutation-score threshold, it is neither a Unit Check nor a Full Check, and it runs in neither `ci.yml` nor the
 pre-push hook. A threshold would reward assertions written to kill mutants (pinned log strings, internal call counts):
 a Vacuous Test, which the review exists to catch. Pull requests outside the pipeline are not mutation-tested.

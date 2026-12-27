@@ -8,7 +8,7 @@ Mutation testing changes a line of source (flips a condition, empties a block, s
 A mutant that no test notices is a Surviving Mutant: the test suite runs that line without checking what it does.
 Here it is **input to the review, not a check**: there is no score threshold, nothing in `ci.yml` or the pre-push hook
 runs it, and its results live in the pull request description, never in the repository. The decision and its reasons
-are [ADR-0003](../../claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md).
+are [ADR-0003](../../ai-plugins/claude-code/docs/adr/0003-mutation-testing-is-review-input.md).
 
 ## The command
 

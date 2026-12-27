@@ -31,7 +31,7 @@ NOT your job:
   open PRs yourself.
 
 The vocabulary (Work Unit, Wave, Unit Checks, Full Checks, Unit Review, Integration Review) is defined in
-`claude-plugins/GLOSSARY.md`; the design behind it is `claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`.
+`ai-plugins/claude-code/GLOSSARY.md`; the design behind it is `ai-plugins/claude-code/docs/adr/0001-parallel-work-units-in-a-workflow.md`.
 
 Your job is two phases: **Implement → Verify**. You then hand the diff to the reviewer; if it returns blocking
 findings you fix them (or rebut once with written justification) until the loop converges. When invoked directly as
