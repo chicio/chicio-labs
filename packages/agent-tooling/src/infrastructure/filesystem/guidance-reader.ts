@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
 import { parse } from "yaml";
+import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
+
 function metadata(body: string) {
     const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(body);
     if (!match && body.startsWith("---")) {
