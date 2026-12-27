@@ -138,3 +138,37 @@ We updated the vocabulary manually this time. Future interviews use the existing
 Separate CLI parsing from dependency composition. Use sibling links in rules to preserve both discovery paths.
 Keep the legacy Vercel archive exception in external installation metadata. Both editorial plugins now use
 `apps/website/scripts/videogames/igdb-platform-mapping.json` because those identifiers belong to the Website.
+
+## Website Content field trial — 27 December 2026
+
+Two fresh sessions used the Website Content Skill on different physical PS5 games from the same baseline
+(`b1319f62`). The prompts supplied a cover and three photos and explicitly requested conversion, research,
+browser checks and a PR. These steps go beyond the Skill's manual asset checklist. The operator reported
+roughly five minutes per run, default model selection and no manual intervention during either run.
+Codex used about 4% of the short usage window and 1% of the weekly allowance according to the operator.
+Exact model IDs, reasoning settings and comparable Claude usage figures were not recorded.
+
+| Verified in Git      | [Codex #987](https://github.com/chicio/chicio-labs/pull/987) | [Claude Code #988](https://github.com/chicio/chicio-labs/pull/988) |
+| -------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Revision             | c93db102                                                     | 07a26fb4                                                           |
+| Game                 | Final Fantasy Resonance                                      | Kingdom Hearts Collection [I～III]                                 |
+| Three personal JPEGs | 4032 × 3024, 7,849,716 bytes total                           | 2048 px long edge, 1,298,926 bytes total                           |
+| Commits              | 3                                                            | 1                                                                  |
+
+Each diff added one MDX file, a cover, three personal photos and three 1280 × 720 screenshots.
+All seven image paths matched the MDX. No personal JPEG contained EXIF or XMP. Each generated filesystem
+and search document collection gained exactly one entry and retained all prior entries. Neither PR changed
+the Skill or its scripts. A simulated merge conflicted in both public JSON indexes. After integrating one PR,
+regenerate both indexes from the combined content before merging the second and check both games are present.
+
+The session reports describe different recovery paths. Codex reselected screenshots after unrelated imagery
+appeared. Claude Code recovered from a misspelled source directory and reported 203 passing local E2E tests
+using Chromium 1255 instead of the expected 1260. The final Kingdom Hearts screenshots look cinematic.
+Both supplied covers differ in rating region from the reported European copies. The agents kept the supplied art.
+The acquisition year was inferred or defaulted, not independently confirmed.
+
+The same editorial workflow completed in both harnesses. Different games and a single run each cannot rank
+the harnesses. The roughly sixfold difference in stored photo bytes does not measure browser transfer size.
+Consider a shared photo policy, metadata removal, a screenshot relevance check, explicit slug handling and
+a post-build index checklist. Repeat on the same inputs to measure consistency before attributing differences
+to the harness. Keep these changes separate from the content PRs.
