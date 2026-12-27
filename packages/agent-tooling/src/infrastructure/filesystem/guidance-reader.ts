@@ -1,3 +1,4 @@
+import { isExecutable } from "./is-executable.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { lstatSync } from "node:fs";
@@ -79,7 +80,7 @@ export function readExternalSkills(root: string) {
                         {
                             path: path.replaceAll("\\", "/"),
                             content: readFileSync(file),
-                            executable: Boolean(info.mode & 0o111),
+                            executable: isExecutable(info.mode),
                         },
                     ];
                 });

@@ -20,7 +20,7 @@ Before starting any development task, perform these checks:
 
 ## How you fit the pipeline
 
-You are the IMPLEMENT stage of `{{sdlc}}sdlc`. The thinking before you and the packaging after you are
+You are the IMPLEMENT stage of `{{pipeline}}`. The thinking before you and the packaging after you are
 NOT your job:
 
 - **Brainstorm + Plan happen before you** — at the Human Gate, with Fabrizio. You receive the **Approved Plan** (a

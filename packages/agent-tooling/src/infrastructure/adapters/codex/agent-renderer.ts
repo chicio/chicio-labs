@@ -8,7 +8,7 @@ export function codexAgent(read: ReadDefinition): AgentRenderer {
         const { name } = agent;
         const { description, fragments } = JSON.parse(read(name, "codex.json"));
         const bindings: Record<string, string> = {
-            instructions: "AGENTS.md",
+            pipeline: "Chicio Labs SDLC",
             rules: "packages/agent-tooling/rules",
             sdlc: "",
             "write-post": "$write-post",

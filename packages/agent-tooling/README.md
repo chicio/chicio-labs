@@ -26,7 +26,7 @@ See [ADR-0010](../../docs/adr/0010-provider-agnostic-agent-tooling.md) and the [
 ## Sharing rules and skills
 
 Edit [rules](rules/) here. The generator keeps Claude's YAML frontmatter at the beginning of each copy in
-`.claude/rules/` and adjusts relative links. The root AGENTS.md lists each rule's path patterns for clients
+`.claude/rules/` without rewriting their content. Shared references use repository-root paths. The root AGENTS.md lists each rule's path patterns for clients
 that select guidance from instructions. A rule with no paths applies everywhere. This index relies on the
 client following the guidance. Claude Code still has its native path matching.
 
@@ -70,3 +70,10 @@ The writer can consult the existing DSA conventions read-only pending the knowle
 Run the generator after edits. It owns the Claude plugin agent files and `.codex/agents/*.toml`. It also mirrors
 the CodeGraph stdio command from `.mcp.json` into a marked block in `.codex/config.toml`. Other settings stay
 outside that block. Trust the project and install CodeGraph locally to use that server.
+
+### Prompt slots
+
+Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
+The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
+shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
+Keep shared prose complete. Model selection stays in the client configuration.
