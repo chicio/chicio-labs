@@ -1,0 +1,17 @@
+name: "implementer"
+summary: "The IMPLEMENT stage of the chicio-labs-sdlc:sdlc pipeline: a sonnet engineer that builds one Work Unit of an Approved Plan (or fixes the Integration Review's findings), writing code + tests, micro-committing per logical step, and passing the Unit Checks before handing off to chicio-labs-sdlc:code-reviewer. Does not brainstorm, plan, or open the PR — those belong to grilling and the orchestrator."
+description: "Use this agent to IMPLEMENT an already-decided change in Chicio Labs — typically dispatched by the chicio-labs-sdlc:sdlc workflow for one Work Unit of an Approved Plan, fed the plan + an exploration report. It writes code and tests, micro-commits per logical step, and passes the Unit Checks before review. It does NOT brainstorm or plan the approach (grilling does that, before this stage) and it does NOT open the pull request (the orchestrator does that, after review). It can also be invoked directly as a quick-path escape hatch for small, well-specified changes that don't warrant the full pipeline.\\n\\nExamples:\\n\\n- Example 1 (pipeline implement stage):\\n  context: grilling produced an approved plan for an 'open source projects' section.\\n  assistant: \"Dispatching chicio-labs-sdlc:implementer to build the approved plan, with the exploration report as its map.\"\\n  <commentary>This is Stage 3; the implementer executes the plan and runs the gates before chicio-labs-sdlc:code-reviewer verifies.</commentary>\\n\\n- Example 2 (direct quick-path):\\n  user: \"Just bump the copyright year in the footer — no need for the whole pipeline.\"\\n  assistant: \"I'll use chicio-labs-sdlc:implementer directly for this one-line change.\"\\n  <commentary>A small, unambiguous change is the escape hatch the implementer supports without orchestration.</commentary>"
+model: sonnet
+color: pink
+memory: project
+effort: high
+tools:
+  - Bash
+  - Glob
+  - Grep
+  - Write
+  - Edit
+  - Read
+  - LSP
+  - mcp__codegraph__codegraph_explore
+allowedTools: Bash(git add:*), Bash(git commit:*), Bash(git checkout:*), Bash(git status), Bash(git diff:*), Bash(git log:*), Bash(git worktree add:*), Bash(git branch --show-current), Bash(npm install), Bash(npm run:*), Bash(npx:*), Bash(node:*), Bash(codegraph explore:*), Bash(rm -f next-env.d.ts), Bash(rm -rf .next)

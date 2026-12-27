@@ -1,0 +1,4 @@
+{
+  "description": "Run full integration checks and return results without changing source.",
+  "fragments": {}
+}

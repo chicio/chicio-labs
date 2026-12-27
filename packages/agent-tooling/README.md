@@ -62,3 +62,21 @@ Commit the installation, lockfile and both generated trees together. Each file i
 `.agents/skills/` and `.claude/skills/` with its executable bit. Upstream instructions stay unchanged.
 Use the skills CLI to check upstream integrity and agents:check to verify local copies. Remove obsolete
 outputs explicitly after reviewing the inventory. The initial lock was migrated without upstream commit pins.
+
+## Project agents
+
+Each folder in [agents](agents/) holds a shared Markdown prompt, original Claude frontmatter and Codex role
+metadata. Runtime slots select Claude-specific fragments or Codex text. Keep the Claude plugin and role names
+stable so native memory resolves. Codex roles inherit permissions and return learnings to their caller.
+The writer can consult the existing DSA conventions read-only pending the knowledge migration.
+
+Run the generator after edits. It owns the Claude plugin agent files and `.codex/agents/*.toml`. It also mirrors
+the CodeGraph stdio command from `.mcp.json` into a marked block in `.codex/config.toml`. Other settings stay
+outside that block. Trust the project and install CodeGraph locally to use that server.
+
+### Prompt slots
+
+Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
+The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
+shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
+Keep shared prose complete. Model selection stays in the client configuration.

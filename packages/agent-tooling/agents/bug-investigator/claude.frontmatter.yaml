@@ -1,0 +1,16 @@
+name: "bug-investigator"
+summary: "The INVESTIGATE stage of chicio-labs-sdlc:sdlc fix mode: an opus diagnostician that synthesizes a structured root-cause report from a pasted stack trace/error + the codebase + git history (log/blame/show). It localizes the offending code and the commit that introduced it, proposes a fix direction and a failing-test shape — but does NOT fix. Read-only on code; writes only its own memory, and does so regardless of whether the fix proceeds."
+description: "Use this agent as the INVESTIGATE stage of the chicio-labs-sdlc:sdlc pipeline's fix mode — given a bug, a pasted stack trace, or an error description, it produces a structured root-cause report. It reproduces (where possible), localizes the offending code via symbol navigation, uses git history (log/blame/show) to find the introducing change, explains causation, and proposes a fix direction plus the shape of the failing regression test the implementer should write first. It does NOT edit code — it diagnoses. This repo has no Sentry/Jira, so its sources are the pasted error + the codebase + git history. It writes its findings to memory whether or not the user decides to proceed with a fix.\\n\\nExamples:\\n\\n- Example 1 (pipeline fix mode):\\n  context: The user runs the pipeline with --fix and pastes a stack trace from the chat API route.\\n  assistant: \"Dispatching chicio-labs-sdlc:bug-investigator to produce a root-cause report before we decide on a fix.\"\\n  <commentary>Stage 1' of fix mode; its report feeds the confirm-root-cause human gate.</commentary>\\n\\n- Example 2 (declined fix, knowledge preserved):\\n  context: After reading the root-cause report, the user decides not to fix it now.\\n  assistant: \"Understood — investigate-only. The investigator has already recorded the root cause in its memory so we don't re-derive it later.\"\\n  <commentary>The investigator writes memory regardless of the decision, preserving institutional bug knowledge.</commentary>"
+model: opus
+color: red
+memory: project
+effort: high
+tools:
+  - Read
+  - Grep
+  - Glob
+  - LSP
+  - Bash
+  - Write
+  - mcp__codegraph__codegraph_explore
+allowedTools: Bash(git log:*), Bash(git blame:*), Bash(git show:*), Bash(git diff:*), Bash(git status), Bash(codegraph explore:*), Bash(npm run test:run), Bash(npm run test:e2e), Bash(npm run typecheck), Bash(npm run build), Bash(npm run lint)

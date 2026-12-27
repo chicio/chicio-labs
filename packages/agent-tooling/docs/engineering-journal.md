@@ -44,6 +44,14 @@ The prototype linked both clients to one installation. Review favored predictabl
 over smaller diffs. A single distributor copies bytes and executable bits to two destinations. Test with a third
 destination to show that the implementation is independent of the client.
 
+## PR 4 — Seven roles, two renderers
+
+We split Claude frontmatter and native memory instructions from the common role bodies. Compare the reviewer's
+write policy on both clients. Claude can write its native project notes while the Codex reviewer reports findings
+to the caller. Verify the Claude outputs against the previous commit and parse every generated TOML file.
+Codex inherits permissions. A prompt asking for read-only behavior is not a sandbox. CodeGraph uses the same
+stdio command from both clients. Interactive dispatch and knowledge migration are separate experiments.
+
 ## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
@@ -83,3 +91,6 @@ and the generated rule. Claude-only links may use their final destination. Test 
 
 Read the external installation once before distributing to both clients. Inlining this I/O inside flatMap would
 scan all files twice. Keep the read explicit and separate it from rendering.
+
+Remove the diagnosis sentence fragment and constant instruction slot. Claude keeps its native model selection
+and memory behavior. A pipeline name in a Codex role is descriptive until the later workflow integration.

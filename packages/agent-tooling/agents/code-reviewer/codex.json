@@ -1,0 +1,8 @@
+{
+  "description": "Independently review a work unit or integrated change and report blocking findings.",
+  "fragments": {
+    "memory": "Return reusable review heuristics to the caller.",
+    "writes": "- Do not edit files.",
+    "review": "pipeline. Review the implementer independently. Your value"
+  }
+}

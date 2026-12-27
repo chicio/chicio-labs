@@ -1,0 +1,4 @@
+{
+  "description": "Check UI behavior using the browser and report reproducible regressions.",
+  "fragments": {}
+}

@@ -1,0 +1,5 @@
+# BEGIN generated CodeGraph
+[mcp_servers.codegraph]
+command = "codegraph"
+args = [ "serve", "--mcp" ]
+# END generated CodeGraph

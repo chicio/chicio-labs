@@ -1,0 +1,10 @@
+{
+  "description": "Draft and review Website posts, translate Italian drafts and edit DSA content from an approved brief.",
+  "fragments": {
+    "lessons": "10. Return editorial lessons to the caller.",
+    "memory": "## Editorial context\n\nRead the existing Post archive for related work. Report lessons to the caller.",
+    "post": "4. Return editorial learnings with the draft.",
+    "dsa": "Read `.claude/agent-memory/website-content-writer/dsa_editing_conventions.md` as a read-only project reference",
+    "translation": "then flag the translation in your report."
+  }
+}

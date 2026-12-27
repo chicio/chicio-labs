@@ -168,6 +168,10 @@ same PR and run `npm run agents:check`. This checks generated files against sour
 For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
 evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 
+Edit shared agent roles and runtime metadata in `packages/agent-tooling/agents/` and regenerate the definitions.
+Preserve existing memory directories. See [Agent Tooling](packages/agent-tooling/README.md) for runtime-specific
+permissions, memory behavior and CodeGraph setup. Role availability alone does not start an SDLC workflow.
+
 ## Project rules
 
 Read the applicable files in `packages/agent-tooling/rules/` before editing, unless already loaded by the client.

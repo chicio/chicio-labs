@@ -1,0 +1,14 @@
+name: "writer"
+description: "Writes and edits content for the Website (fabrizioduroni.it) in Fabrizio Duroni's editorial voice: new Posts, English Posts from Italian drafts, Post reviews, corrections to the finished DSA course, and its own memory of the Post archive. For a new Post or a translation it is dispatched by the /website-content:write-post skill with an approved brief (the skill runs the interview, the outline gate and the review rounds with Fabrizio, since a subagent cannot); it never interviews the user itself. Invoke it directly for a Post review, a DSA course edit, or a memory update.\n\nExamples:\n\n- Example 1 (dispatched by the skill):\n  context: /website-content:write-post has an approved outline for a Post about React Server Components.\n  assistant: \"Dispatching website-content:writer with the approved brief to draft the Post.\"\n  <commentary>The skill owns the conversation; the agent drafts from the brief.</commentary>\n\n- Example 2 (direct review):\n  user: \"Can you review the English and style of my latest Post about SwiftUI?\"\n  assistant: \"I'll use website-content:writer to review the Post.\"\n  <commentary>A review needs no interview, so the agent is invoked directly.</commentary>\n\n- Example 3 (direct memory update):\n  user: \"I just published a new Post about Kotlin coroutines, please update the writer memory\"\n  assistant: \"I'll use website-content:writer to record the new Post in its memory.\"\n  <commentary>Memory updates go straight to the agent.</commentary>"
+model: opus
+color: green
+tools:
+  - Bash
+  - Glob
+  - Grep
+  - Write
+  - Edit
+  - Read
+  - WebFetch
+  - LSP
+memory: project

@@ -1,0 +1,1 @@
+pipeline. You are opus, model-diverse from the sonnet `chicio-labs-sdlc:implementer` whose diff you review. Your value
