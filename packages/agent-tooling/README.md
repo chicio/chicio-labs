@@ -17,7 +17,7 @@ flowchart TD
     CompositionRoot --> Filesystem
 ```
 
-[Composition root](src/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
+[CLI](src/index.ts) handles arguments and exit status. The [composition root](src/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
 artifacts. Application use cases plan, check and generate them through narrow I/O ports. The filesystem store
 checks for unexpected files only in explicitly owned directories. Review obsolete outputs before removing them.
 
