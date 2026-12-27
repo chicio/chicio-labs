@@ -133,6 +133,13 @@ export const labProjects: readonly LabProjectDefinition[] = [
         readme: "packages/mutation-testing/README.md",
         glossaryContext: "agentic-delivery",
     },
+    {
+        id: "agent-tooling",
+        sourcePath: "packages/agent-tooling",
+        manifest: { type: "package" },
+        readme: "packages/agent-tooling/README.md",
+        glossaryContext: "agentic-delivery",
+    },
 ];
 
 export const glossaryContexts: readonly GlossaryContextDefinition[] = [

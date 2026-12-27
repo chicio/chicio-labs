@@ -174,6 +174,18 @@ export const labProjects: readonly LabProject[] = [
             source: sourceUrl("packages/mutation-testing"),
         },
     },
+    {
+        id: "agent-tooling",
+        name: "Agent Tooling",
+        kind: "workbench",
+        type: "Developer tool",
+        sourcePath: "packages/agent-tooling",
+        description: "Generates AGENTS.md and client configuration from shared sources and checks for drift.",
+        links: {
+            docs: docsUrl("agent-tooling"),
+            source: sourceUrl("packages/agent-tooling"),
+        },
+    },
 ];
 
 export const standaloneProjects: readonly StandaloneProject[] = [

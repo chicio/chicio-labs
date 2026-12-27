@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0010
+---
+
 # Claude Code is the first-class agent
 
 The repository's agent setup targets Claude Code alone, instead of staying tool-agnostic. Project instructions live in

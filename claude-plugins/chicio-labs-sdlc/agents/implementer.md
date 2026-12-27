@@ -314,7 +314,7 @@ Then add a pointer to `MEMORY.md` in the memory directory. Each entry should be 
 ## What NOT to Save
 
 - Code patterns derivable from reading the current codebase
-- Anything already in CLAUDE.md
+- Anything already in AGENTS.md
 - Git history or who-changed-what — use `git log`
 - Ephemeral task details or in-progress conversation state
 - Debugging solutions — the fix is in the code, the context in the commit message
