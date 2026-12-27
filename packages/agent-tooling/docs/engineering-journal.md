@@ -26,49 +26,23 @@ records the new decision.
   measure reviewer quality or reproduce Claude's replay behavior. Preserve native execution and test shared decisions.
 - Image Peek and Glossary Browser stay native. Packaging another client is only useful where a real task needs it.
 
-## PR 1 — Generating the two entry points
+## PR 1 — One entry point
 
-The initial generator called its shared input `project/instructions.md`. A reader had to open it
-to discover which file it produced. The templates now name their targets directly. The shared body lands in
-`AGENTS.md`. The Claude file begins with one import followed by its own plugin dispatch instructions.
-Changing a shared sentence therefore changes just one generated file.
+The first version imported AGENTS.md from CLAUDE.md. Review identified native AGENTS.md support in Claude Code.
+The shared template generates one root file. An unconditional Claude rule preserves runtime instructions.
+The composition root selects implementations. Domain ports own rendering and application ports own I/O.
+Registering the workspace in Labs Hub was required by the catalog checks.
 
-The [CLI](../src/generate-project-instructions.ts) wires the filesystem adapter into the application.
-The [renderer](../src/domain/project-instructions.ts) accepts strings. The check operation only receives a reader.
-The generation operation also receives a writer. Both calculate changes before any write.
-Dependency Cruiser restricts imports in the domain and application layers.
+## PR 2 — Scoped rules
 
-Reproduce with `npm run agents:generate`, `npm run agents:check` and `npm run agents:test`. The in-memory test
-counts writes across identical runs and a shared edit. Temporary checkouts cover missing and manually edited outputs.
-These checks establish file behavior. Record actual client discovery in fresh sessions separately.
+The same shared rules feed a path index and Claude's native rule files. The index is guidance, while Claude
+matches paths at runtime. Keep native rules out of the index. The store checks explicitly owned trees for stale files.
 
-The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
-Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
+## PR 3 — One installation, two distributions
 
-## PR 2 — Separate capabilities
-
-An early generator loop named two client folders inside the application. Review showed that two clients may
-share a discovery path while needing different rule rendering. We split these capabilities, tested a third
-client and kept skill installation in a separate PR. The universal renderer emits a rule index and Claude
-keeps its native selectors.
-
-## PR 3 — One installation, two discovery paths
-
-The first implementation linked Codex back to Claude and rewrote three instructions mentioning the Skill tool.
-Review exposed an unwanted dependency. Removing Claude would also remove Codex's sources. An isolated Codex
-profile discovered all six original Matt Pocock skills, so we removed the text substitutions and adopted a
-single universal installation. A skill that needs a client-specific content patch is a poor shared dependency.
-
-A local fixture showed that bare npx resolved the npm workspace instead of the nested directory. With
-`--prefix .`, skills 1.12.2 installed the fixture and wrote its lock inside `skills/external/`. Each client gets
-one relative link per skill. All 275 tracked upstream files moved unchanged. The v1 lock failed verification
-for six Vercel skills. We used the CLI to install the tracked snapshot locally and generate v2 hashes, preserving
-the original GitHub sources and skill paths. This verifies the checked-in snapshot, not a fresh download of HEAD.
-An ignored Archive.zip also changed one local result, which is why the clean checkout matters.
-
-The nine rule sources live in the package. Claude still sees the original path selectors, while the Codex entry
-point lists paths. With a temporary CODEX_HOME, Codex app-server skills/list found all 14 unmodified skills enabled.
-Discovery and filesystem checks do not prove how each client follows instructions. Record a real invocation later.
+The prototype linked both clients to one installation. Review favored predictable checkout and plugin behavior
+over smaller diffs. A single distributor copies bytes and executable bits to two destinations. Test with a third
+destination to show that the implementation is independent of the client.
 
 ## PR 4 — Seven roles, two renderers
 
@@ -77,6 +51,12 @@ write policy on both clients. Claude can write its native project notes while th
 to the caller. Verify the Claude outputs against the previous commit and parse every generated TOML file.
 Codex inherits permissions. A prompt asking for read-only behavior is not a sandbox. CodeGraph uses the same
 stdio command from both clients. Interactive dispatch and knowledge migration are separate experiments.
+
+## PR 5 — Website Content
+
+The two collection skills share their full text. The Post interview and approval gates are shared too, but dispatch, follow-up and memory handling differ. Codex reports proposed notes until the knowledge migration. Claude retains its writer protocol. Keeping the scripts and mutable IGDB mapping in the checkout avoids writing to a plugin cache.
+
+A clean temporary Codex profile discovered the three skills only after registering the local marketplace and installing the plugin. Claude validated its manifest with a missing-version warning. These checks cover packaging. The paired videogame exercise still needs real content and separate sessions.
 
 ## Workbench review at the end of PR 7
 
@@ -106,9 +86,3 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
-
-## PR 5 — Website Content
-
-The two collection skills share their full text. The Post interview and approval gates are shared too, but dispatch, follow-up and memory handling differ. Codex reports proposed notes until the knowledge migration. Claude retains its writer protocol. Keeping the scripts and mutable IGDB mapping in the checkout avoids writing to a plugin cache.
-
-A clean temporary Codex profile discovered the three skills only after registering the local marketplace and installing the plugin. Claude validated its manifest with a missing-version warning. These checks cover packaging. The paired videogame exercise still needs real content and separate sessions.

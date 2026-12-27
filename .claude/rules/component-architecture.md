@@ -197,5 +197,3 @@ ESLint plugin source: `packages/eslint-plugin-chicio/rules/`
 - `store-return-shape` — store returns only the named typed halves it has
 - `index-only-component` — index barrels export only components and prop types
 - `folder-composition` — folder name must match component filename
-
-<!-- Generated from packages/agent-tooling/rules/component-architecture.md -->

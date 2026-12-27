@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { websiteContent } from "../src/application/website-content.ts";
-import { claudeWebsite, codexWebsite } from "../src/providers/website-content.ts";
+import { websiteContent } from "../src/application/use-cases/website-content.ts";
+import { claudeWebsite } from "../src/infrastructure/adapters/claude-code/website-content.ts";
+import { codexWebsite } from "../src/infrastructure/adapters/codex/website-content.ts";
 
 test("collection instructions match and Post delegation stays native", () => {
     const outputs = websiteContent(
@@ -13,9 +14,8 @@ test("collection instructions match and Post delegation stays native", () => {
     assert.equal(outputs.length, 6);
     const bodies = new Map(
         outputs.map((output) => {
-            if (!("content" in output)) throw new Error(output.path);
-            assert.doesNotMatch(output.content, /\{\{\w+\}\}/);
-            return [output.path, output.content] as const;
+            assert.doesNotMatch(String(output.content), /\{\{\w+\}\}/);
+            return [output.path, String(output.content)] as const;
         }),
     );
     for (const name of ["write-new-manga", "write-new-videogame"]) {
