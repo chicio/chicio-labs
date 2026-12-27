@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { lstatSync, readFileSync } from "node:fs";
 import { readExternalSkills } from "../src/infrastructure/filesystem/guidance-reader.ts";
 import { copySkills } from "../src/infrastructure/adapters/shared/skill-distributor.ts";
+
 test("every installed file is distributed byte for byte without links", () => {
     const root = join(import.meta.dirname, "../../..");
     const skills = readExternalSkills(root);

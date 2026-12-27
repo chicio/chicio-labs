@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
+import { lstatSync } from "node:fs";
 import { parse } from "yaml";
+import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
+
 function metadata(body: string) {
     const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(body);
     if (!match && body.startsWith("---")) {
@@ -26,8 +28,8 @@ export function readRules(root: string) {
     return rules;
 }
 
-import { lstatSync } from "node:fs";
 export const externalSkillsRoot = "packages/agent-tooling/skills/external";
+
 export function readExternalSkills(root: string) {
     const external = join(root, externalSkillsRoot);
     const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
@@ -85,6 +87,7 @@ export function readExternalSkills(root: string) {
         });
     return skills;
 }
+
 export function guidanceReader(root: string): GuidanceReader {
     const base = join(root, "packages/agent-tooling");
     return {

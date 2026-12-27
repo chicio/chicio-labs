@@ -2,6 +2,7 @@ import { stringify } from "smol-toml";
 import { bindInstructions } from "../../../domain/models/agent.ts";
 import type { AgentRenderer } from "../../../domain/ports/agent-renderer.ts";
 import type { ReadDefinition } from "../../../application/ports/definition-reader.ts";
+
 export function codexAgent(read: ReadDefinition): AgentRenderer {
     return (agent) => {
         const { name } = agent;
