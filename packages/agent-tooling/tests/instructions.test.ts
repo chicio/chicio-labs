@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { guidanceReader } from "../src/infrastructure/filesystem/guidance-reader.ts";
 import { agentsMarkdown } from "../src/infrastructure/adapters/shared/agents-md-renderer.ts";
+
 test("one shared entry point and separate Claude workflow guidance", () => {
     const root = join(import.meta.dirname, "../../..");
     const reader = guidanceReader(root);

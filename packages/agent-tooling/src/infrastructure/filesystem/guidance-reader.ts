@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
+
 export function guidanceReader(root: string): GuidanceReader {
     const base = join(root, "packages/agent-tooling");
     return {

@@ -17,9 +17,11 @@ export function artifactStore(root: string, owned: readonly string[]): ArtifactS
         }
         return current;
     }
+
     return {
         differences(outputs) {
             const expected = new Set(outputs.map((output) => output.path));
+
             function inventory(directory: string) {
                 const path = inspect(directory);
                 if (!lstatSync(path, { throwIfNoEntry: false })) {
@@ -37,6 +39,7 @@ export function artifactStore(root: string, owned: readonly string[]): ArtifactS
                     }
                 }
             }
+
             for (const directory of owned) {
                 inventory(directory);
             }
@@ -55,6 +58,7 @@ export function artifactStore(root: string, owned: readonly string[]): ArtifactS
                 );
             });
         },
+
         write({ path, content, executable }) {
             const file = inspect(path);
             mkdirSync(dirname(file), { recursive: true });

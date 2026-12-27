@@ -1,4 +1,5 @@
 import type { InstructionRenderer } from "../../../domain/ports/instruction-renderer.ts";
+
 export const agentsMarkdown: InstructionRenderer = (template) => ({
     path: "AGENTS.md",
     content:
