@@ -17,7 +17,7 @@ flowchart TD
     CompositionRoot --> Filesystem
 ```
 
-[Composition root](src/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
+[CLI](src/index.ts) handles arguments and exit status. The [composition root](src/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
 artifacts. Application use cases plan, check and generate them through narrow I/O ports. The filesystem store
 checks for unexpected files only in explicitly owned directories. Review obsolete outputs before removing them.
 
@@ -31,6 +31,9 @@ that select guidance from instructions. A rule with no paths applies everywhere.
 client following the guidance. Claude Code still has its native path matching.
 
 ### External skills
+
+The external [exclusions](skills/external/exclusions.json) list uses exact paths relative to the installed skills.
+The legacy Vercel archive contains macOS metadata and another copy of the skill. Other ZIP resources are preserved.
 
 Install once in [skills/external](skills/external/). The skills CLI owns its local
 [lockfile](skills/external/skills-lock.json) and `.agents/skills/` tree. Configure the universal target in
@@ -94,5 +97,5 @@ shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude
 Keep shared prose complete. Model selection stays in the client configuration.
 
 Both plugins include the Python helpers beside their SKILL.md. Run from the checkout root so both copies
-share `packages/agent-tooling/data/igdb-platform-mapping.json`. Review changes to this project data separately.
+share `apps/website/scripts/videogames/igdb-platform-mapping.json`. Review changes to this project data separately.
 The generator never writes the mapping.

@@ -18,64 +18,54 @@ import { codexWebsite } from "./infrastructure/adapters/codex/website-content.ts
 import { names } from "./domain/ports/website-renderer.ts";
 import { websiteContent } from "./application/use-cases/website-content.ts";
 
-const root = resolve(import.meta.dirname, "../../..");
-const reader = guidanceReader(root);
+export function createAgentTooling(root: string) {
+    const reader = guidanceReader(root);
 
-const outputs = planGuidance({
-    reader,
-    instructions: agentsMarkdown,
-    rules: claudeRules,
-    skills: [copySkills(".agents/skills"), copySkills(".claude/skills")],
-});
+    const outputs = planGuidance({
+        reader,
+        instructions: agentsMarkdown,
+        rules: claudeRules,
+        skills: [copySkills(".agents/skills"), copySkills(".claude/skills")],
+    });
 
-const roles = definitions(root);
-const config = resolve(root, ".codex/config.toml");
+    const roles = definitions(root);
+    const config = resolve(root, ".codex/config.toml");
 
-outputs.push(
-    ...renderAgents(roles.agents, [claudeAgent(roles.read), codexAgent(roles.read)]),
-    codeGraphConfig(
-        readFileSync(resolve(root, ".mcp.json"), "utf8"),
-        existsSync(config) ? readFileSync(config, "utf8") : "",
-    ),
-);
+    outputs.push(
+        ...renderAgents(roles.agents, [claudeAgent(roles.read), codexAgent(roles.read)]),
+        codeGraphConfig(
+            readFileSync(resolve(root, ".mcp.json"), "utf8"),
+            existsSync(config) ? readFileSync(config, "utf8") : "",
+        ),
+    );
 
-const websiteSource = resolve(root, "packages/agent-tooling/skills/custom/website-content");
-const resources = names.map((name) => ({
-    name,
-    files: skillFiles(resolve(websiteSource, name), name).filter((file) => file.path !== "SKILL.md"),
-}));
-const websiteDestinations = ["claude-plugins/website-content/skills", "codex-plugins/website-content/skills"];
+    const websiteSource = resolve(root, "packages/agent-tooling/skills/custom/website-content");
+    const resources = names.map((name) => ({
+        name,
+        files: skillFiles(resolve(websiteSource, name), name).filter((file) => file.path !== "SKILL.md"),
+    }));
+    const websiteDestinations = ["claude-plugins/website-content/skills", "codex-plugins/website-content/skills"];
 
-outputs.push(
-    ...websiteDestinations.flatMap((destination) => copySkills(destination)(resources)),
-    ...websiteContent(
-        (name) => readFileSync(resolve(websiteSource, name, "SKILL.md"), "utf8"),
-        [claudeWebsite, codexWebsite],
-    ),
-);
+    outputs.push(
+        ...websiteDestinations.flatMap((destination) => copySkills(destination)(resources)),
+        ...websiteContent(
+            (name) => readFileSync(resolve(websiteSource, name, "SKILL.md"), "utf8"),
+            [claudeWebsite, codexWebsite],
+        ),
+    );
 
-const store = artifactStore(root, [
-    ...websiteDestinations,
-    ".claude/rules",
-    ".agents/skills",
-    ".claude/skills",
-    ".codex/agents",
-    "claude-plugins/chicio-labs-sdlc/agents",
-    "claude-plugins/website-content/agents",
-]);
+    const store = artifactStore(root, [
+        ...websiteDestinations,
+        ".claude/rules",
+        ".agents/skills",
+        ".claude/skills",
+        ".codex/agents",
+        "claude-plugins/chicio-labs-sdlc/agents",
+        "claude-plugins/website-content/agents",
+    ]);
 
-const check = process.argv[2] === "--check";
-
-if (process.argv.length !== (check ? 3 : 2)) {
-    throw new Error("Expected no arguments or --check");
-}
-
-if (check) {
-    const changes = checkGuidance(store, outputs);
-    if (changes.length) {
-        console.error("Run npm run agents:generate to update " + changes.map((file) => file.path).join(", "));
-        process.exitCode = 1;
-    }
-} else {
-    generateGuidance(store, outputs);
+    return {
+        check: () => checkGuidance(store, outputs),
+        generate: () => generateGuidance(store, outputs),
+    };
 }
