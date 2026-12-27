@@ -13,3 +13,13 @@ checkout works before dependency installation. CI checks that the generated file
   notes and update their references. Keep private account memories outside the repository.
 - Generating configuration must never overwrite runtime state. A new client can adopt shared instructions
   independently of support for workflow execution.
+
+## Distribution after review
+
+Generate regular files from one editable workspace. This increases the checkout size and review diff but avoids
+link-dependent discovery, packaging and editing behavior. CI compares the distributed files with their sources.
+Claude Code uses AGENTS.md through native discovery. A local CLAUDE.md or a restrictive client policy can override
+that default. Keep plugin and workflow guidance in an unconditional Claude rule.
+
+The domain describes artifacts and rendering contracts. Application ports describe reading inputs and persisting
+outputs. The composition root supplies filesystem implementations and chooses shared or client-specific adapters.
