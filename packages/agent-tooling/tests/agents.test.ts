@@ -1,18 +1,18 @@
+import { plan } from "./plugin-fixture.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { parse } from "smol-toml";
 import { definitions } from "../src/infrastructure/filesystem/definitions.ts";
-import { claudeAgent } from "../src/infrastructure/adapters/claude-code/agent-renderer.ts";
-import { codexAgent } from "../src/infrastructure/adapters/codex/agent-renderer.ts";
 import { codeGraphConfig } from "../src/infrastructure/adapters/codex/codegraph-config.ts";
 import { bindInstructions } from "../src/domain/models/agent.ts";
 
 const root = join(import.meta.dirname, "../../..");
 
 test("all seven roles preserve Claude names and produce independently parseable Codex definitions", () => {
-    const { agents, read } = definitions(root);
+    const { outputs } = plan(root);
+    const { agents } = definitions(root);
     assert.deepEqual(agents.map((a) => a.name).sort(), [
         "bug-investigator",
         "code-reviewer",
@@ -23,9 +23,9 @@ test("all seven roles preserve Claude names and produce independently parseable 
         "writer",
     ]);
     for (const agent of agents) {
-        const claude = claudeAgent(read)(agent);
-        const codex = codexAgent(read)(agent);
-        assert.ok("content" in claude && "content" in codex);
+        const claude = outputs.find((x) => x.path.endsWith("/agents/" + agent.name + ".md"));
+        const codex = outputs.find((x) => x.path.endsWith("/agents/" + agent.name + ".toml"));
+        assert.ok(claude && codex && typeof codex.content === "string");
         assert.equal(claude.content, readFileSync(join(root, claude.path), "utf8"));
         const role = parse(codex.content);
         assert.equal(role.name, agent.name);

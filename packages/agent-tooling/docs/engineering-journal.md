@@ -184,3 +184,27 @@ for identical inputs. Relevance still needs visual judgment.
 Four owner photos of a handheld were processed in temporary storage with a stand-in logo. All four outputs
 were 2048 × 1536 without EXIF or XMP. No personal photo or hardware identifier is a test fixture.
 A fresh-session Console run with confirmed model, acquisition year and correct artwork remains to be tested.
+
+## Declarative plugin composition and Codex discovery
+
+Adding Console support exposed three separate decisions in TypeScript. One list selected skills, another
+selected recipients of the photo helper, and a writer exception routed agents. Moving these decisions into a
+Plugin Definition lets the author review them together. Harness adapters retain command syntax, manifest
+formats and agent locations. The SDLC definition generates only roles. Claude Code still runs its native
+Dynamic Workflow. Public mods and Marketplace registration remain manual.
+
+The generator rejects unlisted custom skills. Every custom skill we maintain ships in a plugin, so a separate
+distribution mechanism would add a second installation path without a consumer. Revisit when a real project
+skill needs to ship independently. A synthetic plugin test exercises both targets, role references and a
+shared helper with no changes to generator code. The existing outputs passed the drift check unchanged.
+
+In a temporary trusted checkout with isolated CODEX_HOME, Codex CLI 0.180.0-alpha.5.1 installed a probe plugin.
+A local mock endpoint captured the initial request. It exposed the plugin skill and the project control role
+in the agent tool description. The role under the installed plugin's agents directory was present on disk but
+absent from that description. Keep project TOML files and repeat this probe if plugin discovery changes.
+This measured discovery on one CLI build. Desktop discovery and actual delegation need separate validation.
+
+Website Content also exposed a distinction between the checkout, installed cache and active session.
+The older checkout and session pointed at 1.1.0. After updating main and installing from the local Marketplace,
+the cached 1.2.0 skills matched the generated tree byte for byte. Keep installation separate from generation
+so CI and branch switches cannot change a developer's profile.

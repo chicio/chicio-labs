@@ -1,25 +1,19 @@
 import { resolve } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import { artifactStore } from "./infrastructure/filesystem/artifact-store.ts";
-import { guidanceReader, skillFiles } from "./infrastructure/filesystem/guidance-reader.ts";
+import { guidanceReader } from "./infrastructure/filesystem/guidance-reader.ts";
 import { agentsMarkdown } from "./infrastructure/adapters/shared/agents-md-renderer.ts";
 import { claudeRules } from "./infrastructure/adapters/claude-code/rule-distributor.ts";
 import { checkGuidance } from "./application/use-cases/check-guidance.ts";
 import { generateGuidance } from "./application/use-cases/generate-guidance.ts";
 import { planGuidance } from "./application/use-cases/plan-guidance.ts";
 import { copySkills } from "./infrastructure/adapters/shared/skill-distributor.ts";
-import { claudeAgent } from "./infrastructure/adapters/claude-code/agent-renderer.ts";
-import { codexAgent } from "./infrastructure/adapters/codex/agent-renderer.ts";
 import { codeGraphConfig } from "./infrastructure/adapters/codex/codegraph-config.ts";
 import { definitions } from "./infrastructure/filesystem/definitions.ts";
-import { renderAgents } from "./application/use-cases/render-agents.ts";
-import { claudeWebsite } from "./infrastructure/adapters/claude-code/website-content.ts";
-import { codexWebsite } from "./infrastructure/adapters/codex/website-content.ts";
-import { names } from "./domain/ports/website-renderer.ts";
-import { websiteContent } from "./application/use-cases/website-content.ts";
-import { pluginDefinition } from "./infrastructure/filesystem/plugin-definition.ts";
-import { claudeManifest } from "./infrastructure/adapters/claude-code/plugin-manifest.ts";
-import { codexManifest } from "./infrastructure/adapters/codex/plugin-manifest.ts";
+import { planPlugins } from "./application/use-cases/plan-plugins.ts";
+import { claudePlugins } from "./infrastructure/adapters/claude-code/plugin.ts";
+import { codexPlugins } from "./infrastructure/adapters/codex/plugin.ts";
+import { pluginDefinitions } from "./infrastructure/filesystem/plugin-definition.ts";
 
 export function createAgentTooling(root: string) {
     const reader = guidanceReader(root);
@@ -32,52 +26,21 @@ export function createAgentTooling(root: string) {
     });
 
     const roles = definitions(root);
+    const plugins = planPlugins(pluginDefinitions(root), roles.agents, {
+        "claude-code": claudePlugins(roles.read),
+        codex: codexPlugins(roles.read),
+    });
     const config = resolve(root, ".codex/config.toml");
 
     outputs.push(
-        ...renderAgents(roles.agents, [claudeAgent(roles.read), codexAgent(roles.read)]),
+        ...plugins.outputs,
         codeGraphConfig(
             readFileSync(resolve(root, ".mcp.json"), "utf8"),
             existsSync(config) ? readFileSync(config, "utf8") : "",
         ),
     );
 
-    const website = pluginDefinition(root, "website-content");
-
-    outputs.push(claudeManifest(website.plugin, website.claude), codexManifest(website.plugin, website.codex));
-
-    const websiteSource = resolve(root, "packages/agent-tooling/skills/custom/website-content");
-    const photoResources = skillFiles(resolve(websiteSource, "../resources"), "resources");
-
-    const resources = names.map((name) => ({
-        name,
-        files: [
-            ...skillFiles(resolve(websiteSource, name), name).filter((file) => file.path !== "SKILL.md"),
-            ...(["write-new-videogame", "write-new-console"].includes(name) ? photoResources : []),
-        ],
-    }));
-    const websiteDestinations = [
-        "ai-plugins/claude-code/website-content/skills",
-        "ai-plugins/codex/website-content/skills",
-    ];
-
-    outputs.push(
-        ...websiteDestinations.flatMap((destination) => copySkills(destination)(resources)),
-        ...websiteContent(
-            (name) => readFileSync(resolve(websiteSource, name, "SKILL.md"), "utf8"),
-            [claudeWebsite, codexWebsite],
-        ),
-    );
-
-    const store = artifactStore(root, [
-        ...websiteDestinations,
-        ".claude/rules",
-        ".agents/skills",
-        ".claude/skills",
-        ".codex/agents",
-        "ai-plugins/claude-code/chicio-labs-sdlc/agents",
-        "ai-plugins/claude-code/website-content/agents",
-    ]);
+    const store = artifactStore(root, [...plugins.owned, ".claude/rules", ".agents/skills", ".claude/skills"]);
 
     return {
         check: () => checkGuidance(store, outputs),

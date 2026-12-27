@@ -1,16 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, existsSync } from "node:fs";
-import { websiteContent } from "../src/application/use-cases/website-content.ts";
-import { claudeWebsite } from "../src/infrastructure/adapters/claude-code/website-content.ts";
-import { codexWebsite } from "../src/infrastructure/adapters/codex/website-content.ts";
+import { plan } from "./plugin-fixture.ts";
+import { join } from "node:path";
+import { renderTemplate } from "../src/domain/models/plugin-artifacts.ts";
 
 test("collection scripts are distributed and Post delegation stays native", () => {
-    const outputs = websiteContent(
-        (name) =>
-            readFileSync(new URL("../skills/custom/website-content/" + name + "/SKILL.md", import.meta.url), "utf8"),
-        [claudeWebsite, codexWebsite],
-    );
+    const outputs = plan(join(import.meta.dirname, "../../..")).outputs.filter((x) => x.path.endsWith("/SKILL.md"));
     assert.equal(outputs.length, 8);
     const bodies = new Map(
         outputs.map((output) => {
@@ -47,5 +43,5 @@ test("collection scripts are distributed and Post delegation stays native", () =
     const codex = bodies.get("ai-plugins/codex" + post) ?? "";
     assert.match(codex, /\$write-post/);
     assert.doesNotMatch(codex, /SendMessage|website-content:writer|Skill tool/);
-    assert.throws(() => codexWebsite("write-post", "{{unknown}}"), /Unknown/);
+    assert.throws(() => renderTemplate("{{unknown}}", {}), /Unknown/);
 });

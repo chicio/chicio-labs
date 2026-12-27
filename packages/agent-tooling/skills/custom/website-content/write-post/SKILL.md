@@ -1,12 +1,12 @@
 ---
 name: write-post
-description: Write a new Post, or turn an Italian draft into one, for the Website — interview and outline approval in the main thread, drafting by {{writer}}, review rounds, then the PR. Also routes Post reviews, DSA course edits and {{memoryLabel}} to the agent.
+description: Write a new Post, or turn an Italian draft into one, for the Website — interview and outline approval in the main thread, drafting by {{agent:writer}}, review rounds, then the PR. Also routes Post reviews, DSA course edits and {{memoryLabel}} to the agent.
 disable-model-invocation: false
 ---
 
 # {{title}} — orchestrator
 
-You (the main thread) own every conversation with Fabrizio; **`{{writer}}`** owns the writing. A
+You (the main thread) own every conversation with Fabrizio; **`{{agent:writer}}`** owns the writing. A
 subagent cannot hold a real back-and-forth, so the interview, the outline gate and the review rounds happen here, and
 the agent receives an approved brief and never asks the user anything.
 
@@ -15,7 +15,7 @@ Vocabulary: "Post" is the canonical term (see `apps/website/GLOSSARY.md`), never
 ## Invocation
 
 ```
-{{command}} [topic or draft path] [--translate] [--review <post>] [--dsa <topic or exercise>] [--memory]
+{{skill:write-post}} [topic or draft path] [--translate] [--review <post>] [--dsa <topic or exercise>] [--memory]
 ```
 
 Pick the mode from the arguments or the request:
@@ -59,7 +59,7 @@ before the outline is approved.** The approved outline plus every Stage 1 answer
 
 ## Stage 3 — Draft
 
-Dispatch **`{{writer}}`** with the brief (or, for Translate, the draft path plus the gap answers),
+Dispatch **`{{agent:writer}}`** with the brief (or, for Translate, the draft path plus the gap answers),
 the branch name, and the instruction to stop after the draft: write the MDX and media, generate the featured-image
 prompt if one is needed, run `npm run lint` and `npm run build`, and return. Do not let it commit yet.
 
