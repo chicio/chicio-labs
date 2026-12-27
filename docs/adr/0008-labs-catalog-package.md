@@ -20,7 +20,7 @@ folder); the package's build gathers them into its `dist/`, so no image is commi
 
 ## Consequences
 
-- The package's turbo inputs include every Brand Kit (`{apps,packages,claude-plugins}/*/brand/**`). A change to a
+- The package's turbo inputs include every Brand Kit (`{apps,packages,ai-plugins/claude-code}/*/brand/**`). A change to a
   Brand Kit alone rebuilds the hub, but it redeploys the Website only when the Website's own workspace is affected; the
   weekly scheduled rebuild covers the rest.
 - The hub's `registry.ts` keeps only what is about documentation (manifests, READMEs, CHANGELOGs, glossaries); a new

@@ -1,6 +1,6 @@
 import { renderer } from "../shared/website-content.ts";
 
-export const claudeWebsite = renderer("claude-plugins", {
+export const claudeWebsite = renderer("ai-plugins/claude-code", {
     writer: "website-content:writer",
     command: "/website-content:write-post",
     title: "website-content:write-post",

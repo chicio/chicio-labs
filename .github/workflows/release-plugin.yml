@@ -62,7 +62,7 @@ jobs:
             *)       echo "args=${{ inputs.increment }}" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: Release
-        working-directory: claude-plugins/${{ inputs.plugin }}
+        working-directory: ai-plugins/claude-code/${{ inputs.plugin }}
         run: npx release-it ${{ steps.args.outputs.args }} ${{ inputs.dry_run && '--dry-run' || '' }} --ci
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

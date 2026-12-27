@@ -180,8 +180,8 @@ describe("changelog", () => {
             "CHANGELOG.md",
             "packages/matrix-design-system/CHANGELOG.md",
             "packages/matrix-rain-webgpu/CHANGELOG.md",
-            "claude-plugins/glossary-browser/CHANGELOG.md",
-            "claude-plugins/image-peek/CHANGELOG.md",
+            "ai-plugins/claude-code/glossary-browser/CHANGELOG.md",
+            "ai-plugins/claude-code/image-peek/CHANGELOG.md",
         ];
 
         it.each(files)("%s parses into releases whose entries all carry a message", (file) => {

@@ -107,8 +107,8 @@ export const discoverWorkspaces = (root: string): string[] =>
     });
 
 export const discoverPlugins = (root: string): string[] =>
-    listRepoDirectory(root, "claude-plugins")
-        .map((child) => `claude-plugins/${child}`)
+    listRepoDirectory(root, "ai-plugins/claude-code")
+        .map((child) => `ai-plugins/claude-code/${child}`)
         .filter((candidate) => repoFileExists(root, `${candidate}/.claude-plugin/plugin.json`));
 
 export const discoverLabProjectSources = (root: string): string[] => [

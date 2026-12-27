@@ -21,7 +21,7 @@ export function claudeAgent(read: ReadDefinition): AgentRenderer {
             bindings["runtime:" + key] = read(name, "claude." + key + ".md");
         }
         return {
-            path: `claude-plugins/${plugin}/agents/${name}.md`,
+            path: `ai-plugins/claude-code/${plugin}/agents/${name}.md`,
             content: "---\n" + header + "---\n" + bindInstructions(agent, bindings),
         };
     };

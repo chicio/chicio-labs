@@ -11,7 +11,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/*/brand/**",
         "$TURBO_ROOT$/packages/*/brand/**",
-        "$TURBO_ROOT$/claude-plugins/*/brand/**"
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/brand/**"
       ]
     },
     "test:run": {
@@ -19,7 +19,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/*/brand/**",
         "$TURBO_ROOT$/packages/*/brand/**",
-        "$TURBO_ROOT$/claude-plugins/*/brand/**"
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/brand/**"
       ]
     },
     "test:coverage": {
@@ -27,7 +27,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/*/brand/**",
         "$TURBO_ROOT$/packages/*/brand/**",
-        "$TURBO_ROOT$/claude-plugins/*/brand/**"
+        "$TURBO_ROOT$/ai-plugins/claude-code/*/brand/**"
       ]
     }
   }

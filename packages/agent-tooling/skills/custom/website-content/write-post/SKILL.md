@@ -64,7 +64,7 @@ the branch name, and the instruction to stop after the draft: write the MDX and 
 prompt if one is needed, run `npm run lint` and `npm run build`, and return. Do not let it commit yet.
 
 Relay what it returns **in full** in your reply: the draft path, the featured-image prompt (with the reminder to attach
-`claude-plugins/website-content/references/featured-image-reference.png`), and for Translate every flagged idiom with its alternatives. Tool
+`ai-plugins/claude-code/website-content/references/featured-image-reference.png`), and for Translate every flagged idiom with its alternatives. Tool
 results are invisible to Fabrizio.
 
 ## Stage 4 — Review rounds 🚪 [INTERACTIVE]

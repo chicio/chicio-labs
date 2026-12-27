@@ -84,30 +84,30 @@ export const labProjects: readonly LabProjectDefinition[] = [
     },
     {
         id: "glossary-browser",
-        sourcePath: "claude-plugins/glossary-browser",
+        sourcePath: "ai-plugins/claude-code/glossary-browser",
         manifest: { type: "plugin" },
-        readme: "claude-plugins/glossary-browser/README.md",
-        changelog: "claude-plugins/glossary-browser/CHANGELOG.md",
+        readme: "ai-plugins/claude-code/glossary-browser/README.md",
+        changelog: "ai-plugins/claude-code/glossary-browser/CHANGELOG.md",
     },
     {
         id: "image-peek",
-        sourcePath: "claude-plugins/image-peek",
+        sourcePath: "ai-plugins/claude-code/image-peek",
         manifest: { type: "plugin" },
-        readme: "claude-plugins/image-peek/README.md",
-        changelog: "claude-plugins/image-peek/CHANGELOG.md",
+        readme: "ai-plugins/claude-code/image-peek/README.md",
+        changelog: "ai-plugins/claude-code/image-peek/CHANGELOG.md",
     },
     {
         id: "chicio-labs-sdlc",
-        sourcePath: "claude-plugins/chicio-labs-sdlc",
+        sourcePath: "ai-plugins/claude-code/chicio-labs-sdlc",
         manifest: { type: "plugin" },
-        readme: "claude-plugins/chicio-labs-sdlc/README.md",
+        readme: "ai-plugins/claude-code/chicio-labs-sdlc/README.md",
         glossaryContext: "agentic-delivery",
     },
     {
         id: "website-content",
-        sourcePath: "claude-plugins/website-content",
+        sourcePath: "ai-plugins/claude-code/website-content",
         manifest: { type: "plugin" },
-        readme: "claude-plugins/website-content/README.md",
+        readme: "ai-plugins/claude-code/website-content/README.md",
     },
     {
         id: "eslint-plugin-chicio",
@@ -163,8 +163,8 @@ export const glossaryContexts: readonly GlossaryContextDefinition[] = [
     {
         id: "agentic-delivery",
         name: "Agentic Delivery",
-        glossary: "claude-plugins/GLOSSARY.md",
-        adrDirectory: "claude-plugins/docs/adr",
+        glossary: "packages/agent-tooling/GLOSSARY.md",
+        adrDirectory: "packages/agent-tooling/docs/adr",
     },
 ];
 

@@ -41,7 +41,7 @@ apps/matrix-rain-showcase/        Astro docs and playground for the rain effect;
 apps/labs-hub/                    the Labs Hub: an Astro site (private) presenting every Lab Project, its
                                   docs generated at build time from READMEs, CHANGELOGs, glossaries and ADRs
                                   elsewhere in the repository; deploys to the root of GitHub Pages
-packages/agent-tooling/           private: generates repository instructions for coding agents
+packages/agent-tooling/           private: Agentic Delivery glossary, ADRs and configuration generator
 packages/labs-catalog/            private: the public facts (name, type, description, links, card image) of every
                                   Lab Project and Standalone Project, read by the Labs Hub and the Website's
                                   About me (ADR-0008)
@@ -50,12 +50,13 @@ packages/eslint-plugin-chicio/    the component-store lint rules, shared by both
 packages/mutation-testing/        private: the shared Stryker config, the className ignorer and the
                                   changed-lines runner behind `npm run test:mutation`
 .claude-plugin/marketplace.json   the chicio-labs Claude Code plugin marketplace (see .claude/rules/workflow-and-plugins.md)
-claude-plugins/                   the plugins it lists, plus the Agentic Delivery glossary and ADRs
+ai-plugins/claude-code/          the Claude Code plugins it lists
+ai-plugins/codex/                Codex project plugins listed in .agents/plugins/marketplace.json
 .claude/                          Claude Code config: rules, settings, agent memory, third-party skills
 ```
 
 **Every Lab Project keeps its Brand Kit in `brand/` at its own root** (`apps/website/brand/`,
-`packages/matrix-design-system/brand/`, `claude-plugins/image-peek/brand/`, …): the images that carry its identity,
+`packages/matrix-design-system/brand/`, `ai-plugins/claude-code/image-peek/brand/`, …): the images that carry its identity,
 with their source files. A Lab Project's card image is one of them, registered in `packages/labs-catalog/src/catalog.ts`
 as a path inside its Brand Kit; the catalog's build gathers every card image into its gitignored `dist/media/`, so
 none is committed twice. A new Lab Project is also registered in the Labs Hub's `registry.ts`, which holds what is
@@ -208,7 +209,7 @@ See `packages/agent-tooling/rules/code-style.md`. Key points: 4 spaces, 120 char
 
 Eight workflows:
 
-- **`ci.yml`** — lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` on the marketplace and on every plugin in `claude-plugins/`, plus `claude plugin test` for each plugin that has `hooks/*.test.ts` or `tests/*.test.ts`, and `node --test` for each plugin's `tests/*.test.mjs`, which is how the SDLC workflow script is tested since `claude plugin test` needs a hooks module; with no Claude credentials; no `tsc` step), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
+- **`ci.yml`** — lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` on the marketplace and on every plugin in `ai-plugins/claude-code/`, plus `claude plugin test` for each plugin that has `hooks/*.test.ts` or `tests/*.test.ts`, and `node --test` for each plugin's `tests/*.test.mjs`, which is how the SDLC workflow script is tested since `claude plugin test` needs a hooks module; with no Claude credentials; no `tsc` step), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
 - **`release-package.yml`** — manual `workflow_dispatch` to publish a package, authenticated by npm OIDC trusted publishing (no `NPM_TOKEN`). Pick the package and the increment; `initial` maps to `--no-increment` for a first release.
 - **`release-plugin.yml`** — manual `workflow_dispatch` to release a Public Plugin: release-it bumps its `.claude-plugin/plugin.json`, writes its `CHANGELOG.md`, tags `<plugin>--v<version>` (the Claude Code convention, not the packages' `@`) and creates the GitHub release. Nothing is published anywhere: users receive a release when the new `version` reaches `main`.
 - **`pages.yml`** — builds the Labs Hub and both Showcases and deploys them to GitHub Pages, at the custom domain `labs.fabrizioduroni.it` (a CNAME at register.it, which hosts the zone; the apex and `www` point at Vercel). The Labs Hub (`apps/labs-hub`, Astro, built entirely from `matrix-design-system`) owns the root; the Storybook sits under `/design-system/` and the rain showcase under `/matrix-rain/`, and the hub must never emit either path (the workflow fails if it does). The hub renders documents from all over the repository, so the workflow's `paths:` cover every README, CHANGELOG, glossary, ADR and plugin file, and `apps/labs-hub/turbo.json` lists the same files as the hub's turbo inputs (a cache hit must never serve a stale hub). `release-package.yml`, `release-plugin.yml` and `release-website.yml` dispatch `pages.yml` after a real release, because the pushes they make with `GITHUB_TOKEN` do not trigger it. Storybook emits relative asset paths, so nothing needs to know the subpath it is served from; the rain showcase's Astro `base` is `/matrix-rain/` and must follow the Pages path.

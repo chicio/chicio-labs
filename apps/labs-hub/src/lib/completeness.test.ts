@@ -31,9 +31,9 @@ describe("completeness", () => {
         });
 
         it("reports a workspace or plugin no Lab Project covers", () => {
-            const report = checkCompleteness([project({})], ["packages/a", "packages/b", "claude-plugins/c"]);
+            const report = checkCompleteness([project({})], ["packages/a", "packages/b", "ai-plugins/claude-code/c"]);
 
-            expect(report.missing).toEqual(["claude-plugins/c", "packages/b"]);
+            expect(report.missing).toEqual(["ai-plugins/claude-code/c", "packages/b"]);
         });
 
         it("reports a registered source that is not in the repository", () => {
@@ -146,8 +146,8 @@ describe("completeness", () => {
             manifest("packages/lib", "package.json");
             manifest("tools/single", "package.json");
             mkdirSync(path.join(root, "packages/not-a-workspace"), { recursive: true });
-            manifest("claude-plugins/plug/.claude-plugin", "plugin.json");
-            mkdirSync(path.join(root, "claude-plugins/docs"), { recursive: true });
+            manifest("ai-plugins/claude-code/plug/.claude-plugin", "plugin.json");
+            mkdirSync(path.join(root, "ai-plugins/claude-code/other-directory"), { recursive: true });
         });
 
         afterEach(() => {
@@ -159,7 +159,7 @@ describe("completeness", () => {
         });
 
         it("finds only the plugin folders that carry a plugin manifest", () => {
-            expect(discoverPlugins(root)).toEqual(["claude-plugins/plug"]);
+            expect(discoverPlugins(root)).toEqual(["ai-plugins/claude-code/plug"]);
         });
 
         it("joins workspaces and plugins", () => {
@@ -167,7 +167,7 @@ describe("completeness", () => {
                 "apps/site",
                 "packages/lib",
                 "tools/single",
-                "claude-plugins/plug",
+                "ai-plugins/claude-code/plug",
             ]);
         });
 

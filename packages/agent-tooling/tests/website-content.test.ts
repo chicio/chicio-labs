@@ -19,9 +19,9 @@ test("collection scripts are distributed and Post delegation stays native", () =
         }),
     );
     for (const name of ["write-new-manga", "write-new-videogame"]) {
-        const path = "-plugins/website-content/skills/" + name + "/SKILL.md";
-        assert.ok(bodies.has("claude" + path));
-        for (const client of ["claude", "codex"]) {
+        const path = "/website-content/skills/" + name + "/SKILL.md";
+        assert.ok(bodies.has("ai-plugins/claude-code" + path));
+        for (const client of ["ai-plugins/claude-code", "ai-plugins/codex"]) {
             const body = bodies.get(client + path) ?? "";
             const scripts = [...body.matchAll(/uv run --script (\S+\.py)/g)];
             assert.equal(scripts.length, name === "write-new-manga" ? 2 : 1);
@@ -41,9 +41,9 @@ test("collection scripts are distributed and Post delegation stays native", () =
             );
         }
     }
-    const post = "-plugins/website-content/skills/write-post/SKILL.md";
-    assert.match(bodies.get("claude" + post) ?? "", /SendMessage/);
-    const codex = bodies.get("codex" + post) ?? "";
+    const post = "/website-content/skills/write-post/SKILL.md";
+    assert.match(bodies.get("ai-plugins/claude-code" + post) ?? "", /SendMessage/);
+    const codex = bodies.get("ai-plugins/codex" + post) ?? "";
     assert.match(codex, /\$write-post/);
     assert.doesNotMatch(codex, /SendMessage|website-content:writer|Skill tool/);
     assert.throws(() => codexWebsite("write-post", "{{unknown}}"), /Unknown/);

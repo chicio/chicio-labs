@@ -1,6 +1,6 @@
 import { renderer } from "../shared/website-content.ts";
 
-export const codexWebsite = renderer("codex-plugins", {
+export const codexWebsite = renderer("ai-plugins/codex", {
     writer: "writer",
     command: "$write-post",
     title: "write-post",

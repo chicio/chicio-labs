@@ -21,7 +21,7 @@ records the new decision.
 - Synchronizing memory directories would require understanding two native storage lifecycles. Filtering by
   provider would hide a Claude reviewer's lesson from a Claude implementer. The intended migration indexes legacy
   notes in place before moving portable lessons into one shared store. Runtime behavior stays local to the client.
-- A common JavaScript runner looked plausible because the [workflow tests](../../../claude-plugins/chicio-labs-sdlc/tests/workflow.test.mjs)
+- A common JavaScript runner looked plausible because the [workflow tests](../../../ai-plugins/claude-code/chicio-labs-sdlc/tests/workflow.test.mjs)
   inject agent responses. Those six deterministic tests exercise decisions about review findings. They do not
   measure reviewer quality or reproduce Claude's replay behavior. Preserve native execution and test shared decisions.
 - Image Peek and Glossary Browser stay native. Packaging another client is only useful where a real task needs it.
@@ -54,11 +54,31 @@ stdio command from both clients. Interactive dispatch and knowledge migration ar
 
 ## PR 5 — Website Content
 
-The two collection skills share their full text. The Post interview and approval gates are shared too, but dispatch, follow-up and memory handling differ. Codex reports proposed notes until the knowledge migration. Claude retains its writer protocol. Keeping the scripts and mutable IGDB mapping in the checkout avoids writing to a plugin cache.
+The two collection skills share templates with a client-specific script directory. The Post interview and approval gates are shared too, but dispatch, follow-up and memory handling differ. Codex reports proposed notes until the knowledge migration. Claude retains its writer protocol. Keeping the scripts and mutable IGDB mapping in the checkout avoids writing to a plugin cache.
 
 A clean temporary Codex profile discovered the three skills only after registering the local marketplace and installing the plugin. Claude validated its manifest with a missing-version warning. These checks cover packaging. The paired videogame exercise still needs real content and separate sessions.
 
-## Workbench review at the end of PR 7
+## PR 6 — Plugin layout and the native boundary
+
+Maximize portability while preserving each client's native capabilities. The Claude workflow still runs through
+`Workflow()`, with its existing identity, replay, parallelism and native agent memory. The move to
+`ai-plugins/claude-code/` preserved workflow.js byte for byte. Six scenario tests and 30 mod tests passed.
+Scenario tests stub the agents. They do not measure model quality or exercise a real replay.
+
+The marketplace is an editorial choice. Keep both catalogs manual, including native public plugins and their
+independent release metadata. Generate the two Website Content manifests from one identity and client metadata.
+Check local paths, duplicate entries and manifest names in CI. A clean Codex profile installed version 1.0.1 with
+three instructions and three Python helpers. Rebuilding Labs Catalog before Labs Hub mattered because the Hub
+reads the built package. Recheck the public links after deployment.
+
+After the first six PRs merge, use two distinct games on the same baseline. Record the branch, client version,
+discovery, manual edits, mapping changes, image selection and CI results. Defer the knowledge migration until then.
+
+For PRs 8 and 9 extract process policy incrementally. Preserve Claude's native workflow and verify the same
+decisions with shared scenarios. Before choosing a Codex runner, test subscription authentication, agent discovery,
+permissions, worktree isolation, structured results, resumption and usage limits. Avoid assuming SDK parity.
+
+## Workbench review at the end of PR 10
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
 and Website Content as Claude Code skills. PR 1 adds Agent Tooling as a generator. Revisit all three descriptions
@@ -80,9 +100,12 @@ after the SDLC and knowledge work lands, before drafting the Post.
 | 3 · External skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
 | 4 · Agents          | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
 | 5 · Website Content | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
-| 6 · Knowledge       | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
-| 7 · SDLC            | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
-| 8 · Post            | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
+| 6 · Plugins         | Show the two installed packages and compare one generated resource with its source.                                                                                              |
+| 7 · Knowledge       | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
+| 8 · Contracts       | Verify wave limits, retries, mutation review and escalation in deterministic fixtures.                                                                                           |
+| 9 · SDLC            | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
+| 10 · Workbench      | Check the deployed plugin links and client-specific invocation instructions.                                                                                                     |
+| 11 · Post           | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
@@ -96,10 +119,22 @@ Distribute rules unchanged. Repository-root references in the shared prose work 
 and the generated rule. Claude-only links may use their final destination. Test byte equality.
 
 Read the external installation once before distributing to both clients. Inlining this I/O inside flatMap would
-scan all files twice. Keep the read explicit and separate it from rendering.
+scan all files twice. Keep the read explicit and separate it from rendering. Likewise read shared rules once for the index and Claude distribution.
 
 Remove the diagnosis sentence fragment and constant instruction slot. Claude keeps its native model selection
 and memory behavior. A pipeline name in a Codex role is descriptive until the later workflow integration.
 
 Ship recursive skill resources with each client. Scripts use one repository mapping for IGDB so regeneration
 cannot overwrite learned platform identifiers. Keep credentials outside both plugins.
+
+## Review before the two-game trial
+
+The [Agentic Delivery glossary](../GLOSSARY.md) and its three ADRs moved together. The domain covers both
+harnesses. Clients expose the harness, which manages execution, while model providers supply inference.
+The [Claude Code overview](https://code.claude.com/docs/en/how-claude-code-works) and
+[Codex platform description](https://developers.openai.com/blog/codex-as-a-platform) informed the distinction.
+We updated the vocabulary manually this time. Future interviews use the existing grill-with-docs process.
+
+Separate CLI parsing from dependency composition. Use sibling links in rules to preserve both discovery paths.
+Keep the legacy Vercel archive exception in external installation metadata. Both editorial plugins now use
+`apps/website/scripts/videogames/igdb-platform-mapping.json` because those identifiers belong to the Website.

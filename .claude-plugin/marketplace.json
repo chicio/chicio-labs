@@ -10,26 +10,26 @@
   "plugins": [
     {
       "name": "glossary-browser",
-      "source": "./claude-plugins/glossary-browser",
+      "source": "./ai-plugins/claude-code/glossary-browser",
       "description": "Public Plugin. Browse a repository's ubiquitous language (GLOSSARY-MAP.md, each context's GLOSSARY.md, the ADRs) in a band above the prompt and a pane, and steer you and the model away from its Avoid words: a note to the model on prompts, a refusal on Markdown edits",
       "category": "productivity",
       "tags": ["ddd", "glossary", "ubiquitous-language", "adr", "mod"]
     },
     {
       "name": "image-peek",
-      "source": "./claude-plugins/image-peek",
+      "source": "./ai-plugins/claude-code/image-peek",
       "description": "Public Plugin, macOS. See the images you paste into Claude Code: a thumbnail above the prompt for each [Image #N], drawn in any truecolor terminal (Warp included) and with real pixels in kitty and Ghostty, and a button that opens it full size in Quick Look",
       "category": "productivity",
       "tags": ["images", "paste", "preview", "thumbnails", "warp", "mod"]
     },
     {
       "name": "chicio-labs-sdlc",
-      "source": "./claude-plugins/chicio-labs-sdlc",
+      "source": "./ai-plugins/claude-code/chicio-labs-sdlc",
       "description": "Project Plugin, Chicio Labs only. The agentic SDLC pipeline (explore, Human Gate, parallel Work Units, reviews, PR) and the release checklist"
     },
     {
       "name": "website-content",
-      "source": "./claude-plugins/website-content",
+      "source": "./ai-plugins/claude-code/website-content",
       "description": "Project Plugin, Chicio Labs only. Write Posts in Fabrizio Duroni's voice and add Manga and Games to the collections"
     }
   ]
