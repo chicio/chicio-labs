@@ -12,7 +12,7 @@ export function claudeAgent(read: ReadDefinition): AgentRenderer {
         }
         const plugin = name === "writer" ? "website-content" : "chicio-labs-sdlc";
         const bindings: Record<string, string> = {
-            instructions: "AGENTS.md",
+            pipeline: "chicio-labs-sdlc:sdlc",
             rules: ".claude/rules",
             sdlc: "chicio-labs-sdlc:",
             "write-post": "/website-content:write-post",

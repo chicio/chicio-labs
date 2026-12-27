@@ -8,9 +8,9 @@ paths:
 
 `apps/website/src/components/content/<page>/` holds the components that compose a route — one folder per menu entry / route, mirroring `apps/website/src/content/<page>/` where MDX exists (e.g. `apps/website/src/components/content/blog/` ↔ `apps/website/src/content/blog/`).
 
-Content pages may depend on the design system, `apps/website/src/components/features/`, and `apps/website/src/lib/` — but there are **no cross-page imports between `content/` folders** (enforced at error by dependency-cruiser). Cross-cutting UI belongs in `features/` — see `.claude/rules/features.md`.
+Content pages may depend on the design system, `apps/website/src/components/features/`, and `apps/website/src/lib/` — but there are **no cross-page imports between `content/` folders** (enforced at error by dependency-cruiser). Cross-cutting UI belongs in `features/` — see `packages/agent-tooling/rules/features.md`.
 
-Components follow the folder-per-component + store pattern; the full contract is in `.claude/rules/component-architecture.md`. There are no separate `components/`/`hooks/` subdirectories inside a page folder — private children (used by exactly 1 parent) nest directly inside the parent component's folder.
+Components follow the folder-per-component + store pattern; the full contract is in `packages/agent-tooling/rules/component-architecture.md`. There are no separate `components/`/`hooks/` subdirectories inside a page folder — private children (used by exactly 1 parent) nest directly inside the parent component's folder.
 
 ## New Page Checklist
 

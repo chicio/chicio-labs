@@ -1,3 +1,4 @@
+import { isExecutable } from "./is-executable.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { lstatSync } from "node:fs";
@@ -60,29 +61,7 @@ export function readExternalSkills(root: string) {
             if (fields.name !== name || !fields.description) {
                 throw new Error(`Invalid skill metadata: ${name}`);
             }
-            const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
-                .sort()
-                .flatMap((path) => {
-                    const file = join(dir, path);
-                    const info = lstatSync(file);
-                    if (
-                        info.isDirectory() ||
-                        path.endsWith(".DS_Store") ||
-                        (path === "Archive.zip" && name === "deploy-to-vercel")
-                    ) {
-                        return [];
-                    }
-                    if (!info.isFile()) {
-                        throw new Error("Unexpected skill entry " + file);
-                    }
-                    return [
-                        {
-                            path: path.replaceAll("\\", "/"),
-                            content: readFileSync(file),
-                            executable: Boolean(info.mode & 0o111),
-                        },
-                    ];
-                });
+            const files = skillFiles(dir, name);
             return { name, files };
         });
     return skills;
@@ -104,4 +83,31 @@ export function guidanceReader(root: string): GuidanceReader {
         sharedRules: () => readRules(root),
         skills: () => readExternalSkills(root),
     };
+}
+
+export function skillFiles(dir: string, name: string) {
+    return readdirSync(dir, { recursive: true, encoding: "utf8" })
+        .sort()
+        .flatMap((path) => {
+            const file = join(dir, path);
+            const info = lstatSync(file);
+            if (
+                info.isDirectory() ||
+                path.split(/[\\/]/).includes("__pycache__") ||
+                path.endsWith(".DS_Store") ||
+                (path === "Archive.zip" && name === "deploy-to-vercel")
+            ) {
+                return [];
+            }
+            if (!info.isFile()) {
+                throw new Error("Unexpected skill entry " + file);
+            }
+            return [
+                {
+                    path: path.replaceAll("\\", "/"),
+                    content: readFileSync(file),
+                    executable: isExecutable(info.mode),
+                },
+            ];
+        });
 }

@@ -46,15 +46,15 @@ Interactive platform mapping:
     to filter IGDB searches by platform and to include the console name in Wikimedia
     Commons queries for more precise results.
 
-    The mapping is saved to scripts/igdb-platform-mapping.json and reused on
+    The mapping is saved to packages/agent-tooling/data/igdb-platform-mapping.json and reused on
     subsequent runs. Use --refresh-platforms to force a new interactive mapping.
     If new consoles are found that are not in the saved mapping, the interactive
     prompt runs automatically for those consoles only.
     If IGDB credentials are not configured, the mapping phase is skipped.
 
 Usage:
-    uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py --game-folder <path>
-    uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py --all-games
+    uv run --script <skill-directory>/add-game-screenshots.py --game-folder <path>
+    uv run --script <skill-directory>/add-game-screenshots.py --all-games
 
     Required (choose one):
         --game-folder     Path to one game folder, e.g.:
@@ -74,19 +74,19 @@ Usage:
                                             (default: 120)
 
 Examples:
-  uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --game-folder src/content/videogames/console/nintendo-entertainment-system/game/super-mario-bros-3
 
-  uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --game-folder src/content/videogames/console/playstation5/game/astrobot \\
       --max-images 3 \\
       --dry-run
 
-  uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --all-games \\
       --dry-run
 
-  uv run --script packages/agent-tooling/skills/custom/website-content/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --all-games \\
       --force \\
       --min-delay 45 \\
@@ -648,7 +648,7 @@ def interactive_platform_mapping(
     return mapping
 
 
-PLATFORM_MAPPING_FILE = Path(__file__).parent / "igdb-platform-mapping.json"
+PLATFORM_MAPPING_FILE = Path("packages/agent-tooling/data/igdb-platform-mapping.json")
 
 
 def load_platform_mapping() -> dict[str, int | None] | None:

@@ -7,7 +7,7 @@ paths:
 
 `apps/website/src/components/features/<feature>/` holds **cross-cutting UI not tied to a single route** (e.g. `pwa/`, `easter-eggs/`, `seo/`). Features are mounted from layouts, the app composition root, or wherever needed.
 
-Features follow the same folder-per-component + store pattern as the rest of the codebase — full contract in `.claude/rules/component-architecture.md`.
+Features follow the same folder-per-component + store pattern as the rest of the codebase — full contract in `packages/agent-tooling/rules/component-architecture.md`.
 
 ## Dependency direction (enforced at error)
 

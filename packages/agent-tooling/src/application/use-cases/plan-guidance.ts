@@ -11,6 +11,7 @@ export function planGuidance(cap: {
 }) {
     const shared = cap.reader.sharedRules();
     const skills = cap.reader.skills();
+
     return [
         cap.instructions(cap.reader.template(), shared),
         ...cap.rules([...shared, ...cap.reader.nativeRules()]),

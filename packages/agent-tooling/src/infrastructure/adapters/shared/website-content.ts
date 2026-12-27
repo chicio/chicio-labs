@@ -9,7 +9,12 @@ export function renderer(directory: string, vocabulary: Vocabulary): WebsiteRend
     return (name, template) => ({
         path: directory + "/website-content/skills/" + name + "/SKILL.md",
         content: template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
-            if (!Object.hasOwn(vocabulary, key)) throw new Error("Unknown Website Content slot: " + key);
+            if (key === "skillDirectory") {
+                return directory + "/website-content/skills/" + name;
+            }
+            if (!Object.hasOwn(vocabulary, key)) {
+                throw new Error("Unknown Website Content slot: " + key);
+            }
             return vocabulary[key as keyof Vocabulary];
         }),
     });

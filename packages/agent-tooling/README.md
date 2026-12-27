@@ -26,7 +26,7 @@ See [ADR-0010](../../docs/adr/0010-provider-agnostic-agent-tooling.md) and the [
 ## Sharing rules and skills
 
 Edit [rules](rules/) here. The generator keeps Claude's YAML frontmatter at the beginning of each copy in
-`.claude/rules/` and adjusts relative links. The root AGENTS.md lists each rule's path patterns for clients
+`.claude/rules/` without rewriting their content. Shared references use repository-root paths. The root AGENTS.md lists each rule's path patterns for clients
 that select guidance from instructions. A rule with no paths applies everywhere. This index relies on the
 client following the guidance. Claude Code still has its native path matching.
 
@@ -85,3 +85,14 @@ Start a fresh session in this repository. Invoke `$write-new-videogame`, `$write
 Edit `skills/custom/website-content` and regenerate both plugin trees with `npm run agents:generate`. Only the Post orchestrator uses provider slots. Native manifests stay with each client. Run helper scripts from the repository root. IGDB credentials come from `apps/website/.env.others` with a root fallback.
 
 Before the knowledge migration, exercise one distinct videogame per client on branches from the same reviewed revision. Compare metadata, console paths, images, gameplay, previews and CI. Record any manual fixes. Keep the two content PRs separate.
+
+### Prompt slots
+
+Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
+The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
+shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
+Keep shared prose complete. Model selection stays in the client configuration.
+
+Both plugins include the Python helpers beside their SKILL.md. Run from the checkout root so both copies
+share `packages/agent-tooling/data/igdb-platform-mapping.json`. Review changes to this project data separately.
+The generator never writes the mapping.

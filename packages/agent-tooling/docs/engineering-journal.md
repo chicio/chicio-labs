@@ -86,3 +86,20 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
+
+## Review decisions
+
+The workflow remains native. Keep the Claude JavaScript runtime, replay and parallelism when extracting shared
+policies later. In the filesystem adapter an executable check compares Unix execute bits for distributed scripts.
+
+Distribute rules unchanged. Repository-root references in the shared prose work for readers of both the source
+and the generated rule. Claude-only links may use their final destination. Test byte equality.
+
+Read the external installation once before distributing to both clients. Inlining this I/O inside flatMap would
+scan all files twice. Keep the read explicit and separate it from rendering.
+
+Remove the diagnosis sentence fragment and constant instruction slot. Claude keeps its native model selection
+and memory behavior. A pipeline name in a Codex role is descriptive until the later workflow integration.
+
+Ship recursive skill resources with each client. Scripts use one repository mapping for IGDB so regeneration
+cannot overwrite learned platform identifiers. Keep credentials outside both plugins.
