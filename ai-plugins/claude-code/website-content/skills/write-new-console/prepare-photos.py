@@ -4,10 +4,24 @@
 # ///
 """Prepare original collection photos in a new gallery, leaving inputs untouched."""
 import argparse
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageOps
+
+RASTERIZE = """
+const [source, target] = process.argv.slice(1);
+require("sharp")(source).resize(1200, 1200, { fit: "inside" }).png().toFile(target)
+    .catch((error) => { console.error(error.message); process.exit(1); });
+"""
+
+
+def rasterize(source: Path, target: Path) -> Path:
+    # Pillow cannot read SVG. Running beside this script resolves sharp from the checkout's node_modules.
+    command = ["node", "-e", RASTERIZE, str(source.resolve()), str(target.resolve())]
+    subprocess.run(command, check=True, cwd=Path(__file__).resolve().parent)
+    return target
 
 
 def convert(source: Path, target: Path) -> None:
@@ -45,6 +59,8 @@ def main() -> None:
         stage = Path(temporary, "media")
         (stage / folder).mkdir(parents=True)
         for source, relative in jobs:
+            if source.suffix.lower() == ".svg":
+                source = rasterize(source, Path(temporary, "raster.png"))
             convert(source, stage / relative)
         stage.rename(target)
     for _, relative in jobs:
