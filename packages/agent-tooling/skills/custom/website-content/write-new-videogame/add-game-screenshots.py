@@ -669,7 +669,8 @@ def save_platform_mapping(mapping: dict[str, int | None]) -> None:
     """Save platform mapping to JSON file."""
     PLATFORM_MAPPING_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(PLATFORM_MAPPING_FILE, "w") as f:
-        json.dump(mapping, f, indent=2, sort_keys=True)
+        json.dump(mapping, f, indent=2, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
     print(f"💾 Platform mapping saved to {PLATFORM_MAPPING_FILE}")
 
 
