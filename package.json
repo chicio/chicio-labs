@@ -22,6 +22,7 @@
     }
   },
   "scripts": {
+    "agents:skills": "cd packages/agent-tooling/skills/external && npx --yes --prefix . skills@1.12.2",
     "agents:generate": "npm run generate --workspace=agent-tooling",
     "agents:check": "npm run check --workspace=agent-tooling",
     "agents:test": "npm run test --workspace=agent-tooling",

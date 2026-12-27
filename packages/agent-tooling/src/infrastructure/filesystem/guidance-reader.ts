@@ -1,5 +1,7 @@
+import { isExecutable } from "./is-executable.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { lstatSync } from "node:fs";
 import { parse } from "yaml";
 import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
 
@@ -27,6 +29,67 @@ export function readRules(root: string) {
     return rules;
 }
 
+export const externalSkillsRoot = "packages/agent-tooling/skills/external";
+
+export function readExternalSkills(root: string) {
+    const external = join(root, externalSkillsRoot);
+    const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
+    const installed = join(external, ".agents/skills");
+    const excluded = new Set<string>(JSON.parse(readFileSync(join(external, "exclusions.json"), "utf8")));
+    for (const name of readdirSync(installed)) {
+        if (!name.startsWith(".") && !Object.hasOwn(lock.skills, name)) {
+            throw new Error(`Skill missing from the external lockfile: ${name}`);
+        }
+    }
+    const skills = Object.keys(lock.skills)
+        .sort()
+        .map((name) => {
+            if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) {
+                throw new Error(`Invalid skill name: ${name}`);
+            }
+            const dir = join(installed, name);
+            if (!lstatSync(dir).isDirectory()) {
+                throw new Error(`Expected an installed skill directory: ${name}`);
+            }
+            const body = readFileSync(join(dir, "SKILL.md"), "utf8");
+            const fields = metadata(body);
+            if (fields["disable-model-invocation"] === true) {
+                const config = parse(readFileSync(join(dir, "agents/openai.yaml"), "utf8"));
+                if (config?.policy?.allow_implicit_invocation !== false) {
+                    throw new Error(`Missing explicit invocation policy for ${name}`);
+                }
+            }
+            if (fields.name !== name || !fields.description) {
+                throw new Error(`Invalid skill metadata: ${name}`);
+            }
+            const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
+                .sort()
+                .flatMap((path) => {
+                    const file = join(dir, path);
+                    const info = lstatSync(file);
+                    if (
+                        info.isDirectory() ||
+                        path.endsWith(".DS_Store") ||
+                        excluded.has(name + "/" + path.replaceAll("\\", "/"))
+                    ) {
+                        return [];
+                    }
+                    if (!info.isFile()) {
+                        throw new Error("Unexpected skill entry " + file);
+                    }
+                    return [
+                        {
+                            path: path.replaceAll("\\", "/"),
+                            content: readFileSync(file),
+                            executable: isExecutable(info.mode),
+                        },
+                    ];
+                });
+            return { name, files };
+        });
+    return skills;
+}
+
 export function guidanceReader(root: string): GuidanceReader {
     const base = join(root, "packages/agent-tooling");
     return {
@@ -41,5 +104,6 @@ export function guidanceReader(root: string): GuidanceReader {
                     paths: [],
                 })),
         sharedRules: () => readRules(root),
+        skills: () => readExternalSkills(root),
     };
 }

@@ -29,7 +29,7 @@ export function artifactStore(root: string, owned: readonly string[]): ArtifactS
                     return;
                 }
                 for (const entry of readdirSync(path, { withFileTypes: true })) {
-                    if (entry.name === ".local") {
+                    if (entry.name === ".local" || entry.name === ".DS_Store") {
                         continue;
                     }
                     const relative = directory + "/" + entry.name;

@@ -29,3 +29,36 @@ Edit [rules](rules/) here. The generator keeps Claude's YAML frontmatter at the 
 `.claude/rules/` without rewriting their content. Shared references use repository-root paths. The root AGENTS.md lists each rule's path patterns for clients
 that select guidance from instructions. A rule with no paths applies everywhere. This index relies on the
 client following the guidance. Claude Code still has its native path matching.
+
+### External skills
+
+The external [exclusions](skills/external/exclusions.json) list uses exact paths relative to the installed skills.
+The legacy Vercel archive contains macOS metadata and another copy of the skill. Other ZIP resources are preserved.
+
+Install once in [skills/external](skills/external/). The skills CLI owns its local
+[lockfile](skills/external/skills-lock.json) and `.agents/skills/` tree. Configure the universal target in
+[skills.config.yaml](skills/external/skills.config.yaml). The root script pins the CLI and runs it with
+`--prefix .` inside that directory so npm workspace resolution cannot redirect the install to the repository root.
+
+From the repository root, choose the relevant maintenance command.
+
+```sh
+npm run agents:skills -- list --project
+npm run agents:skills -- add <owner/repo> --skill <name> --project --agent universal
+npm run agents:skills -- check --project
+npm run agents:skills -- update --project
+```
+
+After a change, verify the local installation and regenerate the entry points.
+
+```sh
+npm run agents:skills -- install --frozen-lockfile --dry-run
+npm run agents:generate
+npm run agents:check
+npm run agents:test
+```
+
+Commit the installation, lockfile and both generated trees together. Each file in the install is copied to
+`.agents/skills/` and `.claude/skills/` with its executable bit. Upstream instructions stay unchanged.
+Use the skills CLI to check upstream integrity and agents:check to verify local copies. Remove obsolete
+outputs explicitly after reviewing the inventory. The initial lock was migrated without upstream commit pins.

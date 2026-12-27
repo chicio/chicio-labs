@@ -38,6 +38,12 @@ Registering the workspace in Labs Hub was required by the catalog checks.
 The same shared rules feed a path index and Claude's native rule files. The index is guidance, while Claude
 matches paths at runtime. Keep native rules out of the index. The store checks explicitly owned trees for stale files.
 
+## PR 3 — One installation, two distributions
+
+The prototype linked both clients to one installation. Review favored predictable checkout and plugin behavior
+over smaller diffs. A single distributor copies bytes and executable bits to two destinations. Test with a third
+destination to show that the implementation is independent of the client.
+
 ## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
@@ -74,3 +80,6 @@ policies later. In the filesystem adapter an executable check compares Unix exec
 
 Distribute rules unchanged. Repository-root references in the shared prose work for readers of both the source
 and the generated rule. Claude-only links may use their final destination. Test byte equality.
+
+Read the external installation once before distributing to both clients. Inlining this I/O inside flatMap would
+scan all files twice. Keep the read explicit and separate it from rendering.

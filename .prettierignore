@@ -33,5 +33,7 @@ claude-plugins/*/workflows/
 # prettier rewrite these files makes `npm run lint` fail in that workspace.
 packages/matrix-rain-webgpu/
 
-# Preserve rule wrapping.
+# Rule prose retains the original wrapping. Keep installer-managed skills and their lockfile byte-for-byte intact.
 packages/agent-tooling/rules/
+.agents/skills/
+packages/agent-tooling/skills/external/
