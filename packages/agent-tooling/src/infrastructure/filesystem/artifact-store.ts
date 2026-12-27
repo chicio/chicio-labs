@@ -1,3 +1,4 @@
+import { isExecutable } from "./is-executable.ts";
 import { lstatSync, readFileSync, readdirSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
 import type { ArtifactStore } from "../../application/ports/artifact-store.ts";
@@ -54,7 +55,7 @@ export function artifactStore(root: string, owned: readonly string[]): ArtifactS
                 }
                 return (
                     !readFileSync(file).equals(Buffer.from(content)) ||
-                    (executable !== undefined && Boolean(info.mode & 0o111) !== executable)
+                    (executable !== undefined && isExecutable(info.mode) !== executable)
                 );
             });
         },

@@ -29,7 +29,7 @@ apps/website/src/types/             → TypeScript types and pure configuration 
 
 - **Enforced (`no-next`)**: the design system imports nothing from `next`. What only the host can know (link and image
   implementations, the current path, its assets, tracking callbacks) arrives as props; see
-  [ADR-0001](../../../packages/matrix-design-system/docs/adr/0001-framework-agnostic-with-bindings.md).
+  ADR-0001 (`packages/matrix-design-system/docs/adr/0001-framework-agnostic-with-bindings.md`).
 - **Structural, no rule needed**: it cannot import the website at all. It is a separate package with no path into
   `apps/website`, so there is no `@/` alias to reach for; types it needs are its own.
 - **Enforced (`root-barrel-no-optional-peers`)**: nothing reachable from the root barrel (`src/index.ts`) may need an
