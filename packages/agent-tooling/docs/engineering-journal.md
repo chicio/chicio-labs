@@ -61,3 +61,8 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
+
+## Review decisions
+
+The workflow remains native. Keep the Claude JavaScript runtime, replay and parallelism when extracting shared
+policies later. In the filesystem adapter an executable check compares Unix execute bits for distributed scripts.
