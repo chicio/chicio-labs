@@ -8,6 +8,9 @@ import { guidanceReader } from "../src/infrastructure/filesystem/guidance-reader
 test("only shared rules enter the index and Claude retains path scopes", () => {
     const reader = guidanceReader(join(import.meta.dirname, "../../.."));
     const rules = reader.sharedRules();
+    for (const rule of [...rules, ...reader.nativeRules()]) {
+        assert.equal(claudeRules([rule])[0].content, rule.body);
+    }
     const index = String(agentsMarkdown(reader.template(), rules).content);
     for (const rule of rules) {
         assert.ok(index.includes(rule.name));

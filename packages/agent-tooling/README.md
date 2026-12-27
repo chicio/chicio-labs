@@ -26,7 +26,7 @@ See [ADR-0010](../../docs/adr/0010-provider-agnostic-agent-tooling.md) and the [
 ## Sharing rules and skills
 
 Edit [rules](rules/) here. The generator keeps Claude's YAML frontmatter at the beginning of each copy in
-`.claude/rules/` and adjusts relative links. The root AGENTS.md lists each rule's path patterns for clients
+`.claude/rules/` without rewriting their content. Shared references use repository-root paths. The root AGENTS.md lists each rule's path patterns for clients
 that select guidance from instructions. A rule with no paths applies everywhere. This index relies on the
 client following the guidance. Claude Code still has its native path matching.
 

@@ -52,7 +52,7 @@ Where a component needs framework behaviour it takes it as a prop, with a framew
 - `currentPath` on `Menu`, instead of reading a router
 - site assets, such as `BrandHeader`'s `logo`
 
-**Host Identity is required, never defaulted** ([ADR-0003](../../../packages/matrix-design-system/docs/adr/0003-host-identity-has-no-default.md)):
+**Host Identity is required, never defaulted** (ADR-0003 (`packages/matrix-design-system/docs/adr/0003-host-identity-has-no-default.md`)):
 `BrandHeader` takes `title`, `tagline` and `logoAlt`, `Footer` takes `signature`. The command-palette trigger is not
 identity: `Menu` has an optional `trailing` slot, and the Website fills it with `CommandPaletteTrigger`.
 A component must never hard-code a host's name, tagline, alt text or sign-off, and a new prop of that kind is
@@ -65,7 +65,7 @@ when one exists and every other component straight from `matrix-design-system` (
 prefetch is a design concern; the Binding decides *how*.
 
 Why the design system takes these as props instead of importing a framework:
-[ADR-0001](../../../packages/matrix-design-system/docs/adr/0001-framework-agnostic-with-bindings.md).
+ADR-0001 (`packages/matrix-design-system/docs/adr/0001-framework-agnostic-with-bindings.md`).
 
 Always compose from existing lower-level components before creating new ones. New atoms should be justified — check if an existing atom can be extended first.
 
