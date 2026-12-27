@@ -35,6 +35,7 @@ export function readExternalSkills(root: string) {
     const external = join(root, externalSkillsRoot);
     const lock = JSON.parse(readFileSync(join(external, "skills-lock.json"), "utf8"));
     const installed = join(external, ".agents/skills");
+    const excluded = new Set<string>(JSON.parse(readFileSync(join(external, "exclusions.json"), "utf8")));
     for (const name of readdirSync(installed)) {
         if (!name.startsWith(".") && !Object.hasOwn(lock.skills, name)) {
             throw new Error(`Skill missing from the external lockfile: ${name}`);
@@ -61,7 +62,7 @@ export function readExternalSkills(root: string) {
             if (fields.name !== name || !fields.description) {
                 throw new Error(`Invalid skill metadata: ${name}`);
             }
-            const files = skillFiles(dir, name);
+            const files = skillFiles(dir, name, excluded);
             return { name, files };
         });
     return skills;
@@ -85,7 +86,7 @@ export function guidanceReader(root: string): GuidanceReader {
     };
 }
 
-export function skillFiles(dir: string, name: string) {
+export function skillFiles(dir: string, name: string, excluded: ReadonlySet<string> = new Set()) {
     return readdirSync(dir, { recursive: true, encoding: "utf8" })
         .sort()
         .flatMap((path) => {
@@ -95,7 +96,7 @@ export function skillFiles(dir: string, name: string) {
                 info.isDirectory() ||
                 path.split(/[\\/]/).includes("__pycache__") ||
                 path.endsWith(".DS_Store") ||
-                (path === "Archive.zip" && name === "deploy-to-vercel")
+                excluded.has(name + "/" + path.replaceAll("\\", "/"))
             ) {
                 return [];
             }

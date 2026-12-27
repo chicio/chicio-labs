@@ -89,7 +89,7 @@ npm run format                 # Prettier (4 spaces, 120 columns)
 
 Mutation testing is not one of them: `npm run test:mutation -- --changed <sha>` mutates only the lines a change touched
 and lists the Surviving Mutants (changes no test noticed). It is input to a review, with no threshold, and runs nowhere
-in CI ([ADR-0003](ai-plugins/claude-code/docs/adr/0003-mutation-testing-is-review-input.md)).
+in CI ([ADR-0003](packages/agent-tooling/docs/adr/0003-mutation-testing-is-review-input.md)).
 
 To run something in a single workspace:
 

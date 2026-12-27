@@ -163,8 +163,8 @@ export const glossaryContexts: readonly GlossaryContextDefinition[] = [
     {
         id: "agentic-delivery",
         name: "Agentic Delivery",
-        glossary: "ai-plugins/claude-code/GLOSSARY.md",
-        adrDirectory: "ai-plugins/claude-code/docs/adr",
+        glossary: "packages/agent-tooling/GLOSSARY.md",
+        adrDirectory: "packages/agent-tooling/docs/adr",
     },
 ];
 

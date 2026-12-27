@@ -74,7 +74,7 @@ circular chains.
 - **Enforced (`no-circular`)**: circular dependencies are forbidden.
 
 The component-store rules (one store hook per component, store return shapes, folder composition) are enforced by
-ESLint through `packages/eslint-plugin-chicio`, not by dependency-cruiser; see `packages/agent-tooling/rules/component-architecture.md`.
+ESLint through `packages/eslint-plugin-chicio`, not by dependency-cruiser; see [component-architecture.md](./component-architecture.md).
 
 ## Adding a New Rule
 

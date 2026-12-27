@@ -65,14 +65,79 @@ _Avoid_: per-task review
 The review of all Work Units' changes combined, looking for what no Unit Review can see: the seams between them.
 _Avoid_: final review, global review
 
+### Agents and execution
+
+**Coding Agent**:
+An agent that uses a model and tools to carry out a development task in this repository.
+_Avoid_: model alone, chatbot
+
+**Agent Harness**:
+The software around the model that runs the agent loop, manages context, invokes tools and enforces permissions.
+Claude Code and Codex each provide a harness. A single harness can serve several clients.
+_Avoid_: model provider, user interface
+
+**Agent Client**:
+The interface through which a person or another program interacts with an Agent Harness. The Codex CLI and
+desktop app are two clients of the Codex harness.
+_Avoid_: model provider, harness when referring to the interface
+
+**Model Provider**:
+The service supplying model inference, such as Anthropic or OpenAI. Choosing a model provider and choosing
+the harness that executes a task are separate decisions.
+_Avoid_: client, harness
+
+**Agent Role**:
+A responsibility within a workflow, such as implementing a Work Unit or independently reviewing it.
+_Avoid_: model, agent instance
+
+**Agent Definition**:
+The instructions and runtime settings used to instantiate an Agent Role. A shared role can produce a Claude
+Markdown definition and a Codex TOML definition.
+_Avoid_: running agent, session
+
+**Agent Memory**:
+Notes a harness retains across invocations of an agent. The harness determines how those notes are stored
+and retrieved.
+_Avoid_: glossary, current conversation
+
+### Guidance and distribution
+
+**Shared Instructions**:
+Repository guidance intended for all supported harnesses and published in the root `AGENTS.md`.
+_Avoid_: Claude instructions, Codex instructions
+
+**Rule**:
+Guidance that applies throughout the repository or to files matching a defined scope.
+_Avoid_: hook, automated check
+
+**Skill**:
+A reusable procedure, together with the instructions and resources an agent needs to follow it.
+_Avoid_: agent, plugin
+
+**External Skill**:
+A Skill maintained upstream and installed in the repository at a locked revision or content hash.
+_Avoid_: generated skill, fork
+
+**Project Skill**:
+A Skill maintained in Chicio Labs for its own development or publishing tasks.
+_Avoid_: external skill, public plugin
+
+**Generated Artifact**:
+A file produced from maintained sources by Agent Tooling, such as a rule copy, agent definition or plugin manifest.
+_Avoid_: source template, runtime state
+
+**Marketplace**:
+A catalog that identifies available plugins and tells a client where to find them.
+_Avoid_: plugin manifest, plugin directory
+
 ### Tooling
 
 **Project Plugin**:
-A Claude Code plugin from this repository's marketplace that only works on this repository.
+A plugin from a Chicio Labs Marketplace that only works on this repository.
 _Avoid_: local plugin, private plugin
 
 **Public Plugin**:
-A Claude Code plugin from this repository's marketplace meant to work in any repository.
+A plugin from a Chicio Labs Marketplace meant to work in any repository.
 _Avoid_: generic package, general-purpose plugin, global plugin
 
 **Mod**:

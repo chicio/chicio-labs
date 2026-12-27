@@ -14,9 +14,9 @@ opt-in.
 
 The vocabulary (Human Gate, Approved Plan, Work Unit, Work Unit Graph, Wave, Unit Checks, Full Checks, Unit Review,
 Integration Review, and for Test Strength: Surviving Mutant, Equivalent Mutant, Vacuous Test) is defined in
-`ai-plugins/claude-code/GLOSSARY.md`; why the loop runs this way is
-`ai-plugins/claude-code/docs/adr/0001-parallel-work-units-in-a-workflow.md`, and why mutation testing is review input and not a
-check is `ai-plugins/claude-code/docs/adr/0003-mutation-testing-is-review-input.md`. Use those terms in every prompt and report.
+`packages/agent-tooling/GLOSSARY.md`; why the loop runs this way is
+`packages/agent-tooling/docs/adr/0001-parallel-work-units-in-a-workflow.md`, and why mutation testing is review input and not a
+check is `packages/agent-tooling/docs/adr/0003-mutation-testing-is-review-input.md`. Use those terms in every prompt and report.
 
 **Scope: CODE work only.** Content (MDX blog prose, DSA articles) is out of scope — see the Content firewall in
 Intake.
@@ -238,7 +238,7 @@ does. A fix that surfaces no vocabulary writes nothing. The human decides:
 Mutation testing is **not** a check: it is in neither list, has no threshold, and runs in neither `ci.yml` nor the
 pre-push hook. The implementer runs it on its changed lines and labels the Surviving Mutants, and the reviewer rules on
 the labels, so a Vacuous Test is caught by judgement fed with evidence. Why:
-`ai-plugins/claude-code/docs/adr/0003-mutation-testing-is-review-input.md`.
+`packages/agent-tooling/docs/adr/0003-mutation-testing-is-review-input.md`.
 
 ## Severity model
 

@@ -46,7 +46,7 @@ Interactive platform mapping:
     to filter IGDB searches by platform and to include the console name in Wikimedia
     Commons queries for more precise results.
 
-    The mapping is saved to packages/agent-tooling/data/igdb-platform-mapping.json and reused on
+    The mapping is saved to apps/website/scripts/videogames/igdb-platform-mapping.json and reused on
     subsequent runs. Use --refresh-platforms to force a new interactive mapping.
     If new consoles are found that are not in the saved mapping, the interactive
     prompt runs automatically for those consoles only.
@@ -648,7 +648,7 @@ def interactive_platform_mapping(
     return mapping
 
 
-PLATFORM_MAPPING_FILE = Path("packages/agent-tooling/data/igdb-platform-mapping.json")
+PLATFORM_MAPPING_FILE = Path("apps/website/scripts/videogames/igdb-platform-mapping.json")
 
 
 def load_platform_mapping() -> dict[str, int | None] | None:

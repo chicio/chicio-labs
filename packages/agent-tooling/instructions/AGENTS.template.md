@@ -39,7 +39,7 @@ apps/matrix-rain-showcase/        Astro docs and playground for the rain effect;
 apps/labs-hub/                    the Labs Hub: an Astro site (private) presenting every Lab Project, its
                                   docs generated at build time from READMEs, CHANGELOGs, glossaries and ADRs
                                   elsewhere in the repository; deploys to the root of GitHub Pages
-packages/agent-tooling/           private: generates repository instructions for coding agents
+packages/agent-tooling/           private: Agentic Delivery glossary, ADRs and configuration generator
 packages/labs-catalog/            private: the public facts (name, type, description, links, card image) of every
                                   Lab Project and Standalone Project, read by the Labs Hub and the Website's
                                   About me (ADR-0008)
@@ -48,7 +48,7 @@ packages/eslint-plugin-chicio/    the component-store lint rules, shared by both
 packages/mutation-testing/        private: the shared Stryker config, the className ignorer and the
                                   changed-lines runner behind `npm run test:mutation`
 .claude-plugin/marketplace.json   the chicio-labs Claude Code plugin marketplace (see .claude/rules/workflow-and-plugins.md)
-ai-plugins/claude-code/          the plugins it lists, plus the Agentic Delivery glossary and ADRs
+ai-plugins/claude-code/          the Claude Code plugins it lists
 ai-plugins/codex/                Codex project plugins listed in .agents/plugins/marketplace.json
 .claude/                          Claude Code config: rules, settings, agent memory, third-party skills
 ```
@@ -167,10 +167,9 @@ same PR and run `npm run agents:check`. This checks generated files against sour
 For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
 evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 
-The seven roles in `packages/agent-tooling/agents/` generate Claude plugin agents and Codex project agents.
-Edit a role's instructions and provider metadata there and regenerate both clients. Preserve Claude memory
-directories. Codex roles return learnings to their caller. CodeGraph uses the command in `.mcp.json` and the
-generated section of `.codex/config.toml`. Role availability alone does not start an SDLC workflow.
+Edit shared agent roles and runtime metadata in `packages/agent-tooling/agents/` and regenerate the definitions.
+Preserve existing memory directories. See [Agent Tooling](packages/agent-tooling/README.md) for runtime-specific
+permissions, memory behavior and CodeGraph setup. Role availability alone does not start an SDLC workflow.
 
 ## Project rules
 
@@ -271,4 +270,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Website Content
 
-The local Codex plugin provides `$write-new-videogame`, `$write-new-manga` and `$write-post`. Install from the repository root as described in `packages/agent-tooling/README.md`. Run helpers from that root. Edit shared sources in `packages/agent-tooling/skills/custom/website-content`, then run `npm run agents:generate`.
+Use the Website Content plugin for Posts, Manga and Videogames. Run helpers from the repository root.
+Edit shared skills in `packages/agent-tooling/skills/custom/website-content/` and run `npm run agents:generate`.

@@ -147,7 +147,7 @@ describe("completeness", () => {
             manifest("tools/single", "package.json");
             mkdirSync(path.join(root, "packages/not-a-workspace"), { recursive: true });
             manifest("ai-plugins/claude-code/plug/.claude-plugin", "plugin.json");
-            mkdirSync(path.join(root, "ai-plugins/claude-code/docs"), { recursive: true });
+            mkdirSync(path.join(root, "ai-plugins/claude-code/other-directory"), { recursive: true });
         });
 
         afterEach(() => {

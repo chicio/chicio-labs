@@ -126,3 +126,15 @@ and memory behavior. A pipeline name in a Codex role is descriptive until the la
 
 Ship recursive skill resources with each client. Scripts use one repository mapping for IGDB so regeneration
 cannot overwrite learned platform identifiers. Keep credentials outside both plugins.
+
+## Review before the two-game trial
+
+The [Agentic Delivery glossary](../GLOSSARY.md) and its three ADRs moved together. The domain covers both
+harnesses. Clients expose the harness, which manages execution, while model providers supply inference.
+The [Claude Code overview](https://code.claude.com/docs/en/how-claude-code-works) and
+[Codex platform description](https://developers.openai.com/blog/codex-as-a-platform) informed the distinction.
+We updated the vocabulary manually this time. Future interviews use the existing grill-with-docs process.
+
+Separate CLI parsing from dependency composition. Use sibling links in rules to preserve both discovery paths.
+Keep the legacy Vercel archive exception in external installation metadata. Both editorial plugins now use
+`apps/website/scripts/videogames/igdb-platform-mapping.json` because those identifiers belong to the Website.
