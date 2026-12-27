@@ -74,9 +74,28 @@ Run the generator after edits. It owns the Claude plugin agent files and `.codex
 the CodeGraph stdio command from `.mcp.json` into a marked block in `.codex/config.toml`. Other settings stay
 outside that block. Trust the project and install CodeGraph locally to use that server.
 
+## Website Content
+
+Run these commands once from the checkout root to install the Codex plugin in your profile:
+
+```sh
+codex plugin marketplace add .
+codex plugin add website-content@chicio-labs
+```
+
+Start a fresh session in this repository. Invoke `$write-new-videogame`, `$write-new-manga` or `$write-post`. Claude keeps its existing `/website-content:…` commands. Both plugins depend on this checkout for scripts and writer definitions. Keep each client’s plugin cache in sync with the branch under test.
+
+Edit `skills/custom/website-content` and regenerate both plugin trees with `npm run agents:generate`. Only the Post orchestrator uses provider slots. Native manifests stay with each client. Run helper scripts from the repository root. IGDB credentials come from `apps/website/.env.others` with a root fallback.
+
+Before the knowledge migration, exercise one distinct videogame per client on branches from the same reviewed revision. Compare metadata, console paths, images, gameplay, previews and CI. Record any manual fixes. Keep the two content PRs separate.
+
 ### Prompt slots
 
 Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
 The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
 shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
 Keep shared prose complete. Model selection stays in the client configuration.
+
+Both plugins include the Python helpers beside their SKILL.md. Run from the checkout root so both copies
+share `apps/website/scripts/videogames/igdb-platform-mapping.json`. Review changes to this project data separately.
+The generator never writes the mapping.

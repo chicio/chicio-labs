@@ -46,15 +46,15 @@ Interactive platform mapping:
     to filter IGDB searches by platform and to include the console name in Wikimedia
     Commons queries for more precise results.
 
-    The mapping is saved to scripts/igdb-platform-mapping.json and reused on
+    The mapping is saved to apps/website/scripts/videogames/igdb-platform-mapping.json and reused on
     subsequent runs. Use --refresh-platforms to force a new interactive mapping.
     If new consoles are found that are not in the saved mapping, the interactive
     prompt runs automatically for those consoles only.
     If IGDB credentials are not configured, the mapping phase is skipped.
 
 Usage:
-    uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py --game-folder <path>
-    uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py --all-games
+    uv run --script <skill-directory>/add-game-screenshots.py --game-folder <path>
+    uv run --script <skill-directory>/add-game-screenshots.py --all-games
 
     Required (choose one):
         --game-folder     Path to one game folder, e.g.:
@@ -74,19 +74,19 @@ Usage:
                                             (default: 120)
 
 Examples:
-  uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --game-folder src/content/videogames/console/nintendo-entertainment-system/game/super-mario-bros-3
 
-  uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --game-folder src/content/videogames/console/playstation5/game/astrobot \\
       --max-images 3 \\
       --dry-run
 
-  uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --all-games \\
       --dry-run
 
-  uv run --script claude-plugins/website-content/skills/write-new-videogame/add-game-screenshots.py \\
+  uv run --script <skill-directory>/add-game-screenshots.py \\
       --all-games \\
       --force \\
       --min-delay 45 \\
@@ -117,6 +117,11 @@ import frontmatter
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 USER_AGENT = "chicio-labs game screenshot pipeline"
+
+
+def credentials_path() -> str:
+    website = Path("apps/website/.env.others")
+    return str(website) if website.is_file() else ".env.others"
 
 
 def load_env_file(env_path: str = ".env.others") -> dict[str, str]:
@@ -643,7 +648,7 @@ def interactive_platform_mapping(
     return mapping
 
 
-PLATFORM_MAPPING_FILE = Path(__file__).parent / "igdb-platform-mapping.json"
+PLATFORM_MAPPING_FILE = Path("apps/website/scripts/videogames/igdb-platform-mapping.json")
 
 
 def load_platform_mapping() -> dict[str, int | None] | None:
@@ -664,7 +669,8 @@ def save_platform_mapping(mapping: dict[str, int | None]) -> None:
     """Save platform mapping to JSON file."""
     PLATFORM_MAPPING_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(PLATFORM_MAPPING_FILE, "w") as f:
-        json.dump(mapping, f, indent=2, sort_keys=True)
+        json.dump(mapping, f, indent=2, sort_keys=True, ensure_ascii=False)
+        f.write("\n")
     print(f"💾 Platform mapping saved to {PLATFORM_MAPPING_FILE}")
 
 
@@ -886,7 +892,7 @@ def main() -> int:
         return 1
 
     # Load IGDB credentials from .env.others
-    env_vars = load_env_file(".env.others")
+    env_vars = load_env_file(credentials_path())
     igdb_client_id = env_vars.get("IGDB_CLIENT_ID")
     igdb_client_secret = env_vars.get("IGDB_CLIENT_SECRET")
     igdb_access_token = get_igdb_access_token(igdb_client_id, igdb_client_secret) if igdb_client_id and igdb_client_secret else None

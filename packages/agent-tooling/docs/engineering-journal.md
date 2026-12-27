@@ -52,6 +52,12 @@ to the caller. Verify the Claude outputs against the previous commit and parse e
 Codex inherits permissions. A prompt asking for read-only behavior is not a sandbox. CodeGraph uses the same
 stdio command from both clients. Interactive dispatch and knowledge migration are separate experiments.
 
+## PR 5 — Website Content
+
+The two collection skills share their full text. The Post interview and approval gates are shared too, but dispatch, follow-up and memory handling differ. Codex reports proposed notes until the knowledge migration. Claude retains its writer protocol. Keeping the scripts and mutable IGDB mapping in the checkout avoids writing to a plugin cache.
+
+A clean temporary Codex profile discovered the three skills only after registering the local marketplace and installing the plugin. Claude validated its manifest with a missing-version warning. These checks cover packaging. The paired videogame exercise still needs real content and separate sessions.
+
 ## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
@@ -94,3 +100,6 @@ scan all files twice. Keep the read explicit and separate it from rendering.
 
 Remove the diagnosis sentence fragment and constant instruction slot. Claude keeps its native model selection
 and memory behavior. A pipeline name in a Codex role is descriptive until the later workflow integration.
+
+Ship recursive skill resources with each client. Scripts use one repository mapping for IGDB so regeneration
+cannot overwrite learned platform identifiers. Keep credentials outside both plugins.

@@ -1,0 +1,12 @@
+{
+  "name": "chicio-labs",
+  "interface": { "displayName": "Chicio Labs" },
+  "plugins": [
+    {
+      "name": "website-content",
+      "source": { "source": "local", "path": "./codex-plugins/website-content" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

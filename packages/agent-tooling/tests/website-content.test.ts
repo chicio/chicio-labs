@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync, existsSync } from "node:fs";
+import { websiteContent } from "../src/application/use-cases/website-content.ts";
+import { claudeWebsite } from "../src/infrastructure/adapters/claude-code/website-content.ts";
+import { codexWebsite } from "../src/infrastructure/adapters/codex/website-content.ts";
+
+test("collection scripts are distributed and Post delegation stays native", () => {
+    const outputs = websiteContent(
+        (name) =>
+            readFileSync(new URL("../skills/custom/website-content/" + name + "/SKILL.md", import.meta.url), "utf8"),
+        [claudeWebsite, codexWebsite],
+    );
+    assert.equal(outputs.length, 6);
+    const bodies = new Map(
+        outputs.map((output) => {
+            assert.doesNotMatch(String(output.content), /\{\{\w+\}\}/);
+            return [output.path, String(output.content)] as const;
+        }),
+    );
+    for (const name of ["write-new-manga", "write-new-videogame"]) {
+        const path = "-plugins/website-content/skills/" + name + "/SKILL.md";
+        assert.ok(bodies.has("claude" + path));
+        for (const client of ["claude", "codex"]) {
+            const body = bodies.get(client + path) ?? "";
+            const scripts = [...body.matchAll(/uv run --script (\S+\.py)/g)];
+            assert.equal(scripts.length, name === "write-new-manga" ? 2 : 1);
+            for (const [, script] of scripts) {
+                assert.ok(script.startsWith(client + path.slice(0, -8)));
+                const root = new URL("../../../", import.meta.url);
+                const file = script.split("/").at(-1);
+                assert.deepEqual(
+                    readFileSync(new URL(script, root)),
+                    readFileSync(new URL("../skills/custom/website-content/" + name + "/" + file, import.meta.url)),
+                );
+            }
+            assert.ok(
+                !existsSync(
+                    new URL("../../../" + client + path.slice(0, -8) + "igdb-platform-mapping.json", import.meta.url),
+                ),
+            );
+        }
+    }
+    const post = "-plugins/website-content/skills/write-post/SKILL.md";
+    assert.match(bodies.get("claude" + post) ?? "", /SendMessage/);
+    const codex = bodies.get("codex" + post) ?? "";
+    assert.match(codex, /\$write-post/);
+    assert.doesNotMatch(codex, /SendMessage|website-content:writer|Skill tool/);
+    assert.throws(() => codexWebsite("write-post", "{{unknown}}"), /Unknown/);
+});

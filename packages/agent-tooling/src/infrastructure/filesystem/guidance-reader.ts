@@ -62,29 +62,7 @@ export function readExternalSkills(root: string) {
             if (fields.name !== name || !fields.description) {
                 throw new Error(`Invalid skill metadata: ${name}`);
             }
-            const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
-                .sort()
-                .flatMap((path) => {
-                    const file = join(dir, path);
-                    const info = lstatSync(file);
-                    if (
-                        info.isDirectory() ||
-                        path.endsWith(".DS_Store") ||
-                        excluded.has(name + "/" + path.replaceAll("\\", "/"))
-                    ) {
-                        return [];
-                    }
-                    if (!info.isFile()) {
-                        throw new Error("Unexpected skill entry " + file);
-                    }
-                    return [
-                        {
-                            path: path.replaceAll("\\", "/"),
-                            content: readFileSync(file),
-                            executable: isExecutable(info.mode),
-                        },
-                    ];
-                });
+            const files = skillFiles(dir, name, excluded);
             return { name, files };
         });
     return skills;
@@ -106,4 +84,31 @@ export function guidanceReader(root: string): GuidanceReader {
         sharedRules: () => readRules(root),
         skills: () => readExternalSkills(root),
     };
+}
+
+export function skillFiles(dir: string, name: string, excluded: ReadonlySet<string> = new Set()) {
+    return readdirSync(dir, { recursive: true, encoding: "utf8" })
+        .sort()
+        .flatMap((path) => {
+            const file = join(dir, path);
+            const info = lstatSync(file);
+            if (
+                info.isDirectory() ||
+                path.split(/[\\/]/).includes("__pycache__") ||
+                path.endsWith(".DS_Store") ||
+                excluded.has(name + "/" + path.replaceAll("\\", "/"))
+            ) {
+                return [];
+            }
+            if (!info.isFile()) {
+                throw new Error("Unexpected skill entry " + file);
+            }
+            return [
+                {
+                    path: path.replaceAll("\\", "/"),
+                    content: readFileSync(file),
+                    executable: isExecutable(info.mode),
+                },
+            ];
+        });
 }
