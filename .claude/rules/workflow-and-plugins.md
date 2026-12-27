@@ -1,14 +1,10 @@
-@AGENTS.md
-
-<!-- Generated from packages/agent-tooling/templates/CLAUDE.template.md. Run npm run agents:generate after editing the source. -->
-
 ## Claude Code Plugins
 
 The repository root is a Claude Code plugin marketplace, **`chicio-labs`** (`.claude-plugin/marketplace.json`), listing
 the plugins in `claude-plugins/<name>/`. A **Public Plugin** (`glossary-browser`) works in any repository, carries a
 semver `version` and is released by `release-plugin.yml`; a **Project Plugin** (`chicio-labs-sdlc`,
 `website-content`) only works here and carries no version. Each description says which kind it is. Why plugins, and
-what cannot move into one: [ADR-0002](claude-plugins/docs/adr/0002-claude-tooling-ships-as-plugins.md).
+what cannot move into one: [ADR-0002](../../claude-plugins/docs/adr/0002-claude-tooling-ships-as-plugins.md).
 
 - **This repo loads them in place.** `.claude/settings.json` declares the marketplace with a `directory` source and
   enables all three at project scope, so an edit (or a `git pull`) takes effect after `/reload-plugins`, with no
@@ -40,7 +36,7 @@ Full Checks and an Integration Review. The main thread then opens the PR. The sk
 Its vocabulary is the Agentic Delivery context (`claude-plugins/GLOSSARY.md`), and why it is shaped this way is
 `claude-plugins/docs/adr/0001-parallel-work-units-in-a-workflow.md`. The implementer also mutation-tests its Work Unit's
 changed lines and labels every Surviving Mutant, and the reviewer rules on those labels; it is review input, never a
-check ([ADR-0003](claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
+check ([ADR-0003](../../claude-plugins/docs/adr/0003-mutation-testing-is-review-input.md)).
 
 **When to use what**: full pipeline (`/chicio-labs-sdlc:sdlc`) for non-trivial code features/fixes; call
 `chicio-labs-sdlc:implementer` **directly** as a quick-path escape hatch for trivial, well-specified code

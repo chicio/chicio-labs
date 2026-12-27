@@ -1,4 +1,4 @@
-<!-- Generated from packages/agent-tooling/templates/AGENTS.template.md. Run npm run agents:generate after editing the source. -->
+<!-- Generated from packages/agent-tooling/instructions/AGENTS.template.md. Run npm run agents:generate after editing the source. -->
 
 # Chicio Labs
 
@@ -49,7 +49,7 @@ packages/matrix-component-store/  the published ComponentStore/StateStore/Effect
 packages/eslint-plugin-chicio/    the component-store lint rules, shared by both workspaces
 packages/mutation-testing/        private: the shared Stryker config, the className ignorer and the
                                   changed-lines runner behind `npm run test:mutation`
-.claude-plugin/marketplace.json   the chicio-labs Claude Code plugin marketplace (see CLAUDE.md)
+.claude-plugin/marketplace.json   the chicio-labs Claude Code plugin marketplace (see .claude/rules/workflow-and-plugins.md)
 claude-plugins/                   the plugins it lists, plus the Agentic Delivery glossary and ADRs
 .claude/                          Claude Code config: rules, settings, agent memory, third-party skills
 ```
@@ -78,7 +78,7 @@ To run something in the website only, use `npm run <task> --workspace=website`.
 "require.resolve('turbo/package.json')"` from a workspace that depends on it) and read its `docs/README.md`, then the
 relevant pages under its `docs/`, before changing `turbo.json` or a `turbo` command. Turborepo's own managed version of
 this note is turned off (`"agentGuidance": false` in `turbo.json`): the generator owns the root `AGENTS.md`. Update this guidance in
-`packages/agent-tooling/templates/AGENTS.template.md` and run `npm run agents:generate`.
+`packages/agent-tooling/instructions/AGENTS.template.md` and run `npm run agents:generate`.
 
 **`allowScripts` and `overrides` belong in the ROOT package.json.** npm reads both only from the
 project root; in a workspace it prints `allowScripts in workspace … is ignored` and carries on. The
@@ -161,10 +161,10 @@ npm run release          # Release with conventional changelog
 
 ## Agent tooling
 
-Edit the templates in `packages/agent-tooling/templates/` and regenerate both root files with `npm run agents:generate`.
-For each agent tooling PR, compare both templates with the shipped commands, paths and memory behavior.
+Edit the template in `packages/agent-tooling/instructions/` and regenerate AGENTS.md with `npm run agents:generate`.
+For each agent tooling PR, compare the sources with the shipped commands, paths and memory behavior.
 Keep existing Claude Code workflow invocations and plugin namespaces stable. Update affected instructions in the
-same PR and run `npm run agents:check`. This checks generated files against templates, not the accuracy of the prose.
+same PR and run `npm run agents:check`. This checks generated files against sources, not the accuracy of the prose.
 For each agent tooling PR, update `packages/agent-tooling/docs/engineering-journal.md` with the decision, trade-offs,
 evidence and remaining questions for the eventual blog post. Keep private conversations and credentials out of the notes.
 

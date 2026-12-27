@@ -26,26 +26,14 @@ records the new decision.
   measure reviewer quality or reproduce Claude's replay behavior. Preserve native execution and test shared decisions.
 - Image Peek and Glossary Browser stay native. Packaging another client is only useful where a real task needs it.
 
-## PR 1 — Generating the two entry points
+## PR 1 — One entry point
 
-The initial generator called its shared input `project/instructions.md`. A reader had to open it
-to discover which file it produced. The templates now name their targets directly. The shared body lands in
-`AGENTS.md`. The Claude file begins with one import followed by its own plugin dispatch instructions.
-Changing a shared sentence therefore changes just one generated file.
+The first version imported AGENTS.md from CLAUDE.md. Review identified native AGENTS.md support in Claude Code.
+The shared template generates one root file. An unconditional Claude rule preserves runtime instructions.
+The composition root selects implementations. Domain ports own rendering and application ports own I/O.
+Registering the workspace in Labs Hub was required by the catalog checks.
 
-The [CLI](../src/generate-project-instructions.ts) wires the filesystem adapter into the application.
-The [renderer](../src/domain/project-instructions.ts) accepts strings. The check operation only receives a reader.
-The generation operation also receives a writer. Both calculate changes before any write.
-Dependency Cruiser restricts imports in the domain and application layers.
-
-Reproduce with `npm run agents:generate`, `npm run agents:check` and `npm run agents:test`. The in-memory test
-counts writes across identical runs and a shared edit. Temporary checkouts cover missing and manually edited outputs.
-These checks establish file behavior. Record actual client discovery in fresh sessions separately.
-
-The first push failed before reaching GitHub. Labs Hub discovers every workspace, including private tools.
-Registering Agent Tooling in both the catalog and the Hub made the generator part of the documented workbench.
-
-## Workbench review at the end of PR 6
+## Workbench review at the end of PR 7
 
 The [live Workbench](https://labs.fabrizioduroni.it/#workbench) at the start of the migration labels Chicio Labs SDLC
 and Website Content as Claude Code skills. PR 1 adds Agent Tooling as a generator. Revisit all three descriptions
@@ -62,14 +50,14 @@ after the SDLC and knowledge work lands, before drafting the Post.
 
 ## Evidence to collect before drafting
 
-| Planned PR           | Question to answer with an example                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 · Rules and skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
-| 3 · Agents           | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
-| 4 · Website Content  | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
-| 5 · Knowledge        | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
-| 6 · SDLC             | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
-| 7 · Post             | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
+| Planned PR          | Question to answer with an example                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3 · External skills | Which upstream skill needed an adapter, and did a lockfile update preserve it?                                                                                                   |
+| 4 · Agents          | Show one role rendered for each client. Which permissions can each enforce?                                                                                                      |
+| 5 · Website Content | Add one videogame per client. Record manual corrections, screenshot outcomes and MDX checks. Compare equivalent steps.                                                           |
+| 6 · Knowledge       | Baseline before migration was 188 notes and four indexes. Reconcile migrated, merged and native notes. Demonstrate retrieval in both directions and check for duplicate results. |
+| 7 · SDLC            | Run the same blocked-unit scenario in both clients. Compare review, escalation and resume behavior against the deterministic tests.                                              |
+| 8 · Post            | Give the writer these notes and the merged PRs. Verify every claim against the final code and distinguish client observations from guarantees.                                   |
 
 For each entry include the change or commit, the alternative considered, one concrete example, how it was
 checked and anything still unknown. Record failed experiments as well as successful runs.
