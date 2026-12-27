@@ -85,7 +85,7 @@ codex plugin marketplace add .
 codex plugin add website-content@chicio-labs
 ```
 
-Start a fresh session in this repository. Invoke `$write-new-videogame`, `$write-new-manga` or `$write-post`. Claude keeps its existing `/website-content:…` commands. Both plugins depend on this checkout for project data and writer definitions. Keep each client’s plugin cache in sync with the branch under test.
+Start a fresh session in this repository. Invoke `$write-new-console`, `$write-new-videogame`, `$write-new-manga` or `$write-post`. Claude keeps its existing `/website-content:…` commands. Both plugins depend on this checkout for project data and writer definitions. Keep each client’s plugin cache in sync with the branch under test.
 
 Edit `skills/custom/website-content` and regenerate both plugin trees with `npm run agents:generate`. Collection skills resolve helper paths per client. The Post orchestrator also adapts delegation and memory instructions. Run helper scripts from the repository root. IGDB credentials come from `apps/website/.env.others` with a root fallback.
 
@@ -111,3 +111,10 @@ Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace 
 The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
 shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
 Keep shared prose complete. Model selection stays in the client configuration.
+
+## Collection photos
+
+Edit `skills/custom/resources/prepare-photos.py` once for Games and Consoles. Run
+`uv run --script packages/agent-tooling/tests/collection-photos.py` for the synthetic photo tests.
+Provide a separate cover for Games or logo for Consoles. Use a new entry directory and pass the original
+photo paths in the desired order. No source image is overwritten. Manga retains its incremental shelf workflow.

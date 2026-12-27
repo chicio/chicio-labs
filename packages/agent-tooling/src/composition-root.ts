@@ -47,9 +47,14 @@ export function createAgentTooling(root: string) {
     outputs.push(claudeManifest(website.plugin, website.claude), codexManifest(website.plugin, website.codex));
 
     const websiteSource = resolve(root, "packages/agent-tooling/skills/custom/website-content");
+    const photoResources = skillFiles(resolve(websiteSource, "../resources"), "resources");
+
     const resources = names.map((name) => ({
         name,
-        files: skillFiles(resolve(websiteSource, name), name).filter((file) => file.path !== "SKILL.md"),
+        files: [
+            ...skillFiles(resolve(websiteSource, name), name).filter((file) => file.path !== "SKILL.md"),
+            ...(["write-new-videogame", "write-new-console"].includes(name) ? photoResources : []),
+        ],
     }));
     const websiteDestinations = [
         "ai-plugins/claude-code/website-content/skills",

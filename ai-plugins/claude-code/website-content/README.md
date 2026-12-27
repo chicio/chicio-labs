@@ -14,6 +14,7 @@ repository root, so an edit, or a `git pull`, takes effect after `/reload-plugin
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/website-content:write-post`          | A new Post, or an English Post from an Italian draft: the interview and the outline approval happen in the main thread, the `writer` agent drafts, then review rounds and the PR. Also routes Post reviews, DSA course edits and memory updates to the agent. |
 | `/website-content:write-new-manga`     | Adds a Manga to the collection, or processes the shelf photos of an existing one.                                                                                                                                                                             |
+| `/website-content:write-new-console`   | Adds a Console with a gallery, hardware specifications and model details.                                                                                                                                                                                     |
 | `/website-content:write-new-videogame` | Adds a Game to an existing Console in the Videogames collection.                                                                                                                                                                                              |
 
 ## Agent
@@ -28,5 +29,5 @@ in [`references/`](references/).
 
 - [`uv`](https://docs.astral.sh/uv/): the collection skills run their Python scripts with `uv run --script`, which
   installs their dependencies on the fly.
-- `write-new-videogame` needs `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `.env.others` at the repository root.
+- `write-new-videogame` needs `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in `apps/website/.env.others` (fallback: repository root).
 - `write-new-manga` uses AniList's public GraphQL API, which needs no key.

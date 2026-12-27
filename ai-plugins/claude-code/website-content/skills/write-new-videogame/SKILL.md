@@ -17,21 +17,13 @@ If missing, **stop** and ask the user to add them. Do not proceed without creden
 
 ### 2. Gather Information
 
-Ask the user for all of these:
+Read the supplied assets first. Verify developer, publisher, genre, PEGI and release year for the specific edition
+using official sources. Use the actual box for region and format, and flag mismatched artwork. Ask only for
+missing details, especially acquisition year. Do not infer ownership dates from EXIF or silently default them.
 
-1. **Game title** (e.g., "Elden Ring")
-2. **Console** — must be one of the existing console slugs:
-   - `gameboy` (Game Boy)
-   - `nintendo-ds-lite` (Nintendo DS Lite)
-   - `nintendo-entertainment-system` (Nintendo Entertainment System)
-   - `nintendo-switch` (Nintendo Switch)
-   - `nintendo-wii` (Nintendo Wii)
-   - `playstation-portable` (PlayStation Portable)
-   - `playstation1` (PlayStation 1)
-   - `playstation2` (PlayStation 2)
-   - `playstation3` (PlayStation 3)
-   - `playstation4` (PlayStation 4)
-   - `playstation5` (PlayStation 5)
+1. Game title including edition.
+2. Console — discover existing directories under apps/website/src/content/videogames/console/ and read the
+   matching content.mdx metadata.name. For a missing Console use write-new-console first.
 3. **Developer** (e.g., "FromSoftware")
 4. **Publisher** (e.g., "Bandai Namco Entertainment")
 5. **Genre** — title-cased (e.g., "Action RPG", "Platformer")
@@ -39,13 +31,17 @@ Ask the user for all of these:
 7. **Region** — PAL or NTSC
 8. **Formats** — Physical, Digital, or both
 9. **Release year** (e.g., "2022")
-10. **Acquired year** (default: current year)
+10. **Acquired year**
 
 ### 3. Validate
 
-- **Console exists**: verify `apps/website/src/content/videogames/console/<console>/` directory exists. If not, abort with the list above.
+- **Console exists**: verify `apps/website/src/content/videogames/console/<console>/` directory exists. If missing, stop and list the Console slugs discovered in step 2.
 - **Game does not exist**: verify `apps/website/src/content/videogames/console/<console>/game/<slug>/` does NOT exist. If it does, abort.
-- Derive the **slug** from the title: lowercase, hyphens for spaces, strip special characters (e.g., "Elden Ring" -> `elden-ring`).
+- Use an explicit user slug when supplied. Otherwise derive the **slug** from the title: lowercase, hyphens for spaces, strip special characters (e.g., "Elden Ring" -> `elden-ring`).
+
+- Keep Roman numerals and edition suffixes. Normalize Unicode, collapse separators and require lowercase
+  alphanumeric segments separated by single hyphens. Check for duplicate titles on this Console even if slugs differ.
+  Never derive a slug solely from a branch name.
 
 ### 4. Derive Fields
 
@@ -59,34 +55,22 @@ From the collected inputs, derive:
 | `image` | `/media/content/videogames/console/{console}/game/{slug}/cover.jpg` |
 | `tags` | `[{console-slug}, game, {genre-lowercase}]` |
 | `authors` | `[fabrizio_duroni]` |
-| `metadata.console` | Console display name from mapping (e.g., "PlayStation 5") |
-| own-copy photos | 3 placeholder paths, listed in the MDX body carousel (step 6, never in the frontmatter): `/media/content/videogames/console/{console}/game/{slug}/media/N.jpeg` for N=1,2,3 |
+| `metadata.console` | Console display name from Console metadata (e.g., "PlayStation 5") |
+| own-copy photos | Actual photo paths, listed in the MDX body carousel (step 6, never in the frontmatter): `/media/content/videogames/console/{console}/game/{slug}/media/N.jpeg` for every supplied photo |
 
-**Console slug to display name mapping:**
+### 5. Prepare the photos and cover
 
-| Slug | Display Name |
-|---|---|
-| `gameboy` | Game Boy |
-| `nintendo-ds-lite` | Nintendo DS Lite |
-| `nintendo-entertainment-system` | Nintendo Entertainment System |
-| `nintendo-switch` | Nintendo Switch |
-| `nintendo-wii` | Nintendo Wii |
-| `playstation-portable` | PlayStation Portable |
-| `playstation1` | PlayStation 1 |
-| `playstation2` | PlayStation 2 |
-| `playstation3` | PlayStation 3 |
-| `playstation4` | PlayStation 4 |
-| `playstation5` | PlayStation 5 |
+Set ENTRY to apps/website/src/content/videogames/console/<console>/game/<slug>. Ask for missing artwork or
+photos. Use the supplied cover even if its rating differs, flag that difference and use the physical copy for
+metadata. Do not publish private details visible in the photos. Use a shell array PHOTOS of approved JPEG/PNG
+paths in display order, excluding the cover. Run from the checkout root before creating any media directories.
 
-### 5. Create Directory Structure
-
-```
-apps/website/src/content/videogames/console/<console>/game/<slug>/
-    media/
-        media/
+```bash
+uv run --script ai-plugins/claude-code/website-content/skills/write-new-videogame/prepare-photos.py --kind game --entry "$ENTRY" --cover "$COVER" "${PHOTOS[@]}"
 ```
 
-Create the directories (the co-located source folder MUST be named `media` — the build-time copy script keys off that path segment to mirror it into `public/media/content/`). The `media/gameplay/` folder will be created by the screenshot script.
+This creates media/cover.jpg and media/media/N.jpeg, corrects EXIF orientation, strips metadata and limits
+the long edge to 2048 px. Inspect the results. Adjust the example below to the exact number of files.
 
 ### 6. Create content.mdx
 
@@ -150,17 +134,13 @@ The script:
 
 **If the script fails** (no screenshots found, network error): the entry is still valid. Inform the user the Gameplay section was not added and they can re-run the script later.
 
-### 8. Summary
+### 8. Review and verify
 
-Print what was created and what the user needs to do manually:
+Inspect each downloaded image for the correct game, edition and actual gameplay. Reject unrelated games,
+menus, promotional art or cinematic-only selections. Keep the carousel, source credits and files consistent.
+If nothing usable remains, omit the Gameplay section and report why. Report any platform mapping changes.
 
-**Created:**
-- `apps/website/src/content/videogames/console/<console>/game/<slug>/content.mdx`
-- `apps/website/src/content/videogames/console/<console>/game/<slug>/media/gameplay/` (with screenshots, if script succeeded)
-- `apps/website/src/content/videogames/console/<console>/game/<slug>/media/media/` (empty)
-
-**Manual TODOs:**
-- Add `cover.jpg` to `<slug>/media/` (game box art / cover image)
-- Add 3 photos to `<slug>/media/media/` named `1.jpeg`, `2.jpeg`, `3.jpeg` (photos of the physical game)
-- If more or fewer than 3 media photos: edit the paths in the own-copy `ImageCarousel` at the top of the `content.mdx` body (there is no frontmatter gallery)
-- Run `npm run dev` to verify the page renders at `/videogames/console/<console>/game/<slug>`
+Build the Website, review the intended additions in apps/website/public/filesystem.json and search-index.json
+and commit them with the content. After integrating concurrent changes regenerate both indexes from the combined
+tree. Check the Console grid and Game page on mobile and desktop, both carousels, orientation and image URLs.
+Report sources, acquisition assumptions, image counts and outstanding checks. Only publish a PR when asked.
