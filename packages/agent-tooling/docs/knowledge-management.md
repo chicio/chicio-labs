@@ -82,9 +82,15 @@ Run `npm run --silent knowledge -- search "launch timeout" --owner website --rol
 Use `--file <path>`, `--limit <n>` or `--history` for context. Scores expose their components.
 The local index stores tokens, is disposable and must stay outside Git.
 
-## Legacy probe
+## Evaluation and maintenance
 
-Before migration run `npm run --silent knowledge -- inventory` and `npm run --silent knowledge -- eval`.
-The first lists hashes and coverage gaps. The second reports rank per query, top-five recall, truncated MRR,
-response length and batch time without a model call. Use `legacy-search <terms>` and `legacy-read <source>`
-only for the controlled migration experiment with project notes. Never ingest personal account memories.
+`npm run --silent knowledge -- eval` measures live top-five retrieval using the 18 queries originally
+labelled against Claude project memory. See the [migration report](knowledge-migration-report.md) for the
+source-to-ID map. Reproduce the legacy baseline at the K8 commit. `maintenance` lists stale or changed
+references for human or Curator review. `posts` derives the Writer inventory from current Post frontmatter.
+
+## Candidate recovery
+
+From the same worktree, pipe a JSON array of observations with evidence to `enqueue`. Use `pending`
+to recover interrupted batches. Only `acknowledge <batch-id>` after successful handling.
+See AGENTS.md for delegation, permissions and commit guidance. Do not remove a worktree with pending items.

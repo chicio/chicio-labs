@@ -1,1 +1,1 @@
-4. **Update agent memory** with the new post details (see Memory section below)
+4. Return new editorial observations with the draft.

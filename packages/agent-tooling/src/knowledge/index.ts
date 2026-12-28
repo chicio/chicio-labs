@@ -1,7 +1,7 @@
-import { migrationPreview } from "./migration-command.ts";
+import { evaluateShared } from "./evaluation.ts";
 import { inbox } from "./infrastructure/inbox.ts";
 import { maintenance } from "./infrastructure/maintenance.ts";
-import { legacyCommand } from "./legacy-commands.ts";
+import { posts } from "./infrastructure/posts.ts";
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,8 +12,8 @@ const root = resolve(import.meta.dirname, "../../../..");
 const [command, ...args] = process.argv.slice(2);
 
 function run() {
-    if (command === "migration-preview") {
-        return migrationPreview(root);
+    if (command === "posts") {
+        return posts(root);
     }
     if (command === "enqueue") {
         return inbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
@@ -27,11 +27,8 @@ function run() {
     const db = createKnowledge(root);
     const id = args[0];
     switch (command) {
-        case "inventory":
-        case "legacy-search":
-        case "legacy-read":
         case "eval":
-            return legacyCommand(root, command, args);
+            return evaluateShared(db.notes);
         case "search": {
             const { values, positionals } = parseArgs({
                 args,
@@ -65,7 +62,9 @@ function run() {
             return { id: db.save(fromInput(input, command === "create"), command === "update") };
         }
         default:
-            throw new Error("Expected search, validate, read, related, create or update");
+            throw new Error(
+                "Expected search, validate, read, related, create, update, posts, eval, maintenance, enqueue, pending or acknowledge",
+            );
     }
 }
 

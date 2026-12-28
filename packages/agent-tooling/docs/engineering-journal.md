@@ -275,3 +275,11 @@ Claude Code CLI and Codex both returned the legacy reviewer timeout note first a
 from the migrated corpus. The Claude session also recovered the single-worker retry instruction without
 seeing it in the prompt. The 186 shared files matched the normalized migration output. Keep historical
 Markdown bodies out of formatting rewrites and verify their structure with the knowledge validator.
+
+## K9 · Cut over both harnesses
+
+Keep four Claude memory directories and two runtime entries. The annual Writer catalogs are historical
+evidence. Derive current Post metadata on demand. Bump Website Content for Codex to 1.3.0 so installed
+copies can pick up the revised --memory contract. The 18 queries on the actual migrated corpus retained
+15 hits in the first five results, MRR@5 0.764. Compare the synthetic two-way test in the migration report
+with a future full SDLC run to measure automatic curation and cost separately.

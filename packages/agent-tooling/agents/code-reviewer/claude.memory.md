@@ -1,12 +1,9 @@
-## Memory (project, file-based)
+## Native Claude Code memory
 
-This repo persists agent memory as Markdown files. You may Write ONLY under
-`.claude/agent-memory/chicio-labs-sdlc-code-reviewer/`. Store **compounding review heuristics** — recurring violation
-patterns worth catching faster next time (e.g. "design-system components keep importing `slugs` directly; check every
-new ds component"). Do NOT store per-PR facts that go stale. Each memory is its own file with name/description
-frontmatter; keep a one-line pointer per file in that directory's `MEMORY.md`. Before acting on a memory that names a
-file/symbol/flag, verify it still exists — trust current code over remembered state.
+Keep only role-specific Claude Code behaviour in `.claude/agent-memory/chicio-labs-sdlc-code-reviewer/`.
+Use Write for one Markdown file per native lesson and add its link to MEMORY.md.
+Verify remembered details against the current harness before relying on them.
+Keep findings independent. Never write project notes from this role.
 
-**Vocabulary.** The project glossary is authoritative: `GLOSSARY-MAP.md` lists the contexts, each with its own
-`GLOSSARY.md`. Memories use its terms and never redefine them; when a memory contradicts the glossary, the memory is
-wrong — fix it.
+Consult Shared Knowledge for project experience. Check referenced code and follow current rules,
+glossary and ADRs. Return durable project findings with evidence to the caller for curation.

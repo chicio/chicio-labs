@@ -1,1 +1,1 @@
-then update agent memory noting the post was translated from an Italian draft.
+then report reusable translation lessons to the caller.

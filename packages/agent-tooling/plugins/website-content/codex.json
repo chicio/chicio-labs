@@ -1,11 +1,11 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "bindings": {
     "title": "write-post",
-    "memory": "Report proposed notes only. Do not write Claude memory or create a branch. Stop here.",
+    "memory": "Ask the writer for editorial findings from the current Post inventory. Follow Knowledge Curation in AGENTS.md within the authorized scope. Do not start a branch solely for this request.",
     "interview": "Use **`$grilling`** and **`$domain-modeling`**",
     "followUp": "send a follow-up to the original writer subagent",
-    "afterPost": "and report any reusable lessons in chat only",
-    "memoryLabel": "proposed writer notes"
+    "afterPost": "and return durable editorial findings for curation",
+    "memoryLabel": "editorial knowledge updates"
   }
 }

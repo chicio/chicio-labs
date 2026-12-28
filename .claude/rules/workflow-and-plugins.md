@@ -19,6 +19,7 @@ what cannot move into one: [ADR-0002](../../packages/agent-tooling/docs/adr/0002
   workflow `chicio-labs-sdlc:workflow`. Use the full name in `subagent_type`, `agentType` and `Workflow({ name })`.
 - **A plugin agent's memory lives in `.claude/agent-memory/<plugin>-<agent>/`** (the colon becomes a dash), e.g.
   `chicio-labs-sdlc-implementer`; renaming a plugin or an agent means moving that folder.
+  Reserve it for Claude Code behaviour. Project lessons belong in the Shared Knowledge Base.
 - **Plugin agents ignore `permissionMode`, `mcpServers` and `hooks`.** MCP tools come from the project's `.mcp.json`
   and are granted by listing them under the agent's `tools`.
 - **What stays in `.claude/`**: generated rule copies, settings, agent memory and copies of the shared external

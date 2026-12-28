@@ -21,7 +21,7 @@ repository root, so an edit, or a `git pull`, takes effect after `/reload-plugin
 
 `website-content:writer` (opus) writes and edits content in Fabrizio's editorial voice. For a new Post or a
 translation it is dispatched by `write-post` with an approved brief and never interviews the user itself; call it
-directly for a Post review, a DSA course edit or a memory update. Its memory is in
+directly for a Post review, a DSA course edit or an editorial knowledge update. The --memory path derives the inventory from the Post archive and returns findings for shared curation. Only Claude runtime lessons remain in
 `.claude/agent-memory/website-content-writer/`. The featured-image specification it hands to image generators is
 in [`references/`](references/).
 
