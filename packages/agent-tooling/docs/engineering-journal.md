@@ -229,3 +229,9 @@ Discover actual npm workspaces plus root. The CLI reads a flat docs/knowledge fo
 Validate the prospective graph before writing and reject symlinks. Scope moves remain explicit Git operations.
 The round trip exercises a fresh workspace and an update. Pattern checks catch some secrets, so human
 privacy review remains necessary.
+
+## K4 · Lexical retrieval
+
+BM25 scores token matches with k1=1.2 and b=0.75. Title terms count twice. Context boosts apply to matching
+candidates only. Last verification breaks ties. Rebuild the local postings on any corpus change until
+measurements justify incremental updates. Tests exercise canonical, historical and compact results.
