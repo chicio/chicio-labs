@@ -1,3 +1,4 @@
+import { migrationPreview } from "./migration-command.ts";
 import { inbox } from "./infrastructure/inbox.ts";
 import { maintenance } from "./infrastructure/maintenance.ts";
 import { legacyCommand } from "./legacy-commands.ts";
@@ -11,6 +12,9 @@ const root = resolve(import.meta.dirname, "../../../..");
 const [command, ...args] = process.argv.slice(2);
 
 function run() {
+    if (command === "migration-preview") {
+        return migrationPreview(root);
+    }
     if (command === "enqueue") {
         return inbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
     }
