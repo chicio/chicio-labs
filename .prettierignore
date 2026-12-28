@@ -43,3 +43,6 @@ packages/agent-tooling/skills/custom/
 ai-plugins/codex/*/skills/
 ai-plugins/claude-code/website-content/.claude-plugin/plugin.json
 ai-plugins/codex/website-content/plugin.json
+
+# Local knowledge index and pending candidates.
+packages/agent-tooling/.cache/
