@@ -1,0 +1,9 @@
+{
+  "name": "chicio-labs-knowledge",
+  "description": "Project Plugin, Chicio Labs only. Retrieve, curate and maintain shared project knowledge.",
+  "agents": ["knowledge-curator"],
+  "skills": {
+    "knowledge": {},
+    "knowledge-maintenance": {}
+  }
+}

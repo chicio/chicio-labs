@@ -1,3 +1,4 @@
+import { maintenance } from "./infrastructure/maintenance.ts";
 import { legacyCommand } from "./legacy-commands.ts";
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
@@ -35,6 +36,8 @@ function run() {
                 limit: values.limit === undefined ? undefined : Number(values.limit),
             });
         }
+        case "maintenance":
+            return maintenance(root, db.notes);
         case "validate":
             return { notes: db.notes.length, valid: true };
         case "read":

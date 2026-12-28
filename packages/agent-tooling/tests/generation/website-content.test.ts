@@ -6,7 +6,9 @@ import { join } from "node:path";
 import { renderTemplate } from "../../src/generation/domain/models/plugin-artifacts.ts";
 
 test("collection scripts are distributed and Post delegation stays native", () => {
-    const outputs = plan(join(import.meta.dirname, "../../../..")).outputs.filter((x) => x.path.endsWith("/SKILL.md"));
+    const outputs = plan(join(import.meta.dirname, "../../../..")).outputs.filter(
+        (x) => x.path.includes("/website-content/") && x.path.endsWith("/SKILL.md"),
+    );
     assert.equal(outputs.length, 8);
     const bodies = new Map(
         outputs.map((output) => {
@@ -47,4 +49,18 @@ test("collection scripts are distributed and Post delegation stays native", () =
     assert.match(codex, /\$write-post/);
     assert.doesNotMatch(codex, /SendMessage|website-content:writer|Skill tool/);
     assert.throws(() => renderTemplate("{{unknown}}", {}), /Unknown/);
+});
+
+test("knowledge delegation is scoped to the installed harness", () => {
+    const outputs = plan(join(import.meta.dirname, "../../../..")).outputs;
+    const skills = outputs.filter(
+        (x) => x.path.includes("/chicio-labs-knowledge/skills/") && x.path.endsWith("SKILL.md"),
+    );
+    assert.equal(skills.length, 4);
+    for (const skill of skills) {
+        const text = String(skill.content);
+        assert.doesNotMatch(text, /\{\{/);
+        assert.match(text, /knowledge-curator/);
+        assert.equal(text.includes("chicio-labs-knowledge:knowledge-curator"), skill.path.includes("/claude-code/"));
+    }
 });
