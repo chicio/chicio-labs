@@ -235,3 +235,15 @@ privacy review remains necessary.
 BM25 scores token matches with k1=1.2 and b=0.75. Title terms count twice. Context boosts apply to matching
 candidates only. Last verification breaks ties. Rebuild the local postings on any corpus change until
 measurements justify incremental updates. Tests exercise canonical, historical and compact results.
+
+## K5 · Baseline on the original 188 files
+
+The four indexes identify 186 distinct files. Two reviewer notes are absent and one implementer file has no
+frontmatter. Some historical descriptions contain unquoted colons, so the read-only adapter extracts only
+the name and description lines and retains the original hash. Native writes stay untouched.
+
+The six manually selected targets have one query of each kind. Initial top-five hits were 6/6 literal,
+5/6 English paraphrases and 3/6 Italian questions. Overall Recall@5 was 14/18 and truncated MRR@5 was
+0.713 with no duplicate IDs. Mean JSON length was 2,123 characters, not a token count. The query batch
+took about 4 ms on one run excluding file reads and indexing. This small authored sample favours exact
+terms. Keep the misses and remap targets through the migration report before comparing the new corpus.

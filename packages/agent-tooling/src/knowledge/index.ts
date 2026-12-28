@@ -1,3 +1,4 @@
+import { legacyCommand } from "./legacy-commands.ts";
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -11,6 +12,11 @@ function run() {
     const db = createKnowledge(root);
     const id = args[0];
     switch (command) {
+        case "inventory":
+        case "legacy-search":
+        case "legacy-read":
+        case "eval":
+            return legacyCommand(root, command, args);
         case "search": {
             const { values, positionals } = parseArgs({
                 args,
