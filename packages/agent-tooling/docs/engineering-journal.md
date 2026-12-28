@@ -254,3 +254,10 @@ A second full plugin exercises the declarative generator. Its Curator belongs to
 a Claude plugin agent and Codex project role. Both skills share the CLI. Maintenance flags missing and newer
 committed source references for review without changing notes. Dates have day precision and cannot detect
 same-day changes. Keep review and actual validation distinct.
+
+## K7 · Collect observations without changing the workflow verdict
+
+Optional schema fields preserve findings per unit and integration. A partial-run fixture confirms separation.
+The main thread queues sanitized observations and acknowledges batches after processing. Recovery works
+inside the same worktree after enqueue, not for unreturned results or deleted worktrees. Retain the worktree
+when interrupted. Keep the native writer and role policies during the parallel-read migration gate.

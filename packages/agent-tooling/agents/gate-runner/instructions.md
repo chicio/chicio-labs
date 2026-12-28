@@ -78,3 +78,9 @@ Never report GREEN with a failing check, and never report a check you did not ru
 ### Environment problems
 - <what was unavailable> — re-run `<command>` once <condition>
 ```
+
+## Project findings
+
+Return durable project lessons with sanitized evidence to the caller, including negative results with their
+conditions. Use the optional knowledgeCandidates field when the response schema supports it. Otherwise
+include findings in the permitted report. Never write the shared inbox or shared notes from this role.

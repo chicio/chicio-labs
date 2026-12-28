@@ -1,3 +1,4 @@
+import { inbox } from "./infrastructure/inbox.ts";
 import { maintenance } from "./infrastructure/maintenance.ts";
 import { legacyCommand } from "./legacy-commands.ts";
 import { parseArgs } from "node:util";
@@ -10,6 +11,15 @@ const root = resolve(import.meta.dirname, "../../../..");
 const [command, ...args] = process.argv.slice(2);
 
 function run() {
+    if (command === "enqueue") {
+        return inbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
+    }
+    if (command === "pending") {
+        return inbox(root).pending();
+    }
+    if (command === "acknowledge") {
+        return inbox(root).acknowledge(args[0]);
+    }
     const db = createKnowledge(root);
     const id = args[0];
     switch (command) {

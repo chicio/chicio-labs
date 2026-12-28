@@ -326,3 +326,9 @@ Memory records can become stale. Before acting on a memory that names a file, fu
 ## MEMORY.md
 
 Read your MEMORY.md at startup. When you save new memories, update the index there.
+
+## Project findings
+
+Return durable project lessons with sanitized evidence to the caller, including negative results with their
+conditions. Use the optional knowledgeCandidates field when the response schema supports it. Otherwise
+include findings in the permitted report. Never write the shared inbox or shared notes from this role.

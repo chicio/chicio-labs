@@ -135,3 +135,9 @@ would cascade into so the cost of each choice is visible.>
 ```
 
 Keep it tight and factual. Your value is accuracy and completeness of the map, not prose.
+
+## Project findings
+
+Return durable project lessons with sanitized evidence to the caller, including negative results with their
+conditions. Use the optional knowledgeCandidates field when the response schema supports it. Otherwise
+include findings in the permitted report. Never write the shared inbox or shared notes from this role.

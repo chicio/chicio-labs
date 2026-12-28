@@ -60,9 +60,32 @@ const MUTATION = {
     },
     required: ['status', 'survivors'],
 }
+const CANDIDATES = {
+    type: 'array',
+    description: 'Optional durable project lessons with sanitized evidence. Never include secrets or transcripts.',
+    items: {
+        type: 'object',
+        properties: { observation: { type: 'string' }, evidence: { type: 'string' } },
+        required: ['observation', 'evidence'],
+    },
+}
+
+function collectCandidates(record, result, agentName) {
+    for (const candidate of result?.knowledgeCandidates ?? []) {
+        if (typeof candidate?.observation === 'string' && typeof candidate.evidence === 'string') {
+            record.knowledgeCandidates.push({
+                observation: candidate.observation,
+                evidence: candidate.evidence,
+                origin: { harness: 'claude-code', agent: agentName },
+            })
+        }
+    }
+}
+
 const IMPLEMENT_SCHEMA = {
     type: 'object',
     properties: {
+        knowledgeCandidates: CANDIDATES,
         status: { type: 'string', enum: ['done', 'blocked'] },
         baseSha: { type: 'string', description: 'HEAD of the branch you worked on, recorded before your first commit' },
         summary: { type: 'string' },
@@ -78,6 +101,7 @@ const IMPLEMENT_SCHEMA = {
 const FIX_SCHEMA = {
     type: 'object',
     properties: {
+        knowledgeCandidates: CANDIDATES,
         status: { type: 'string', enum: ['done', 'blocked'] },
         resolutions: {
             type: 'array',
@@ -112,6 +136,7 @@ const FINDING = {
 const REVIEW_SCHEMA = {
     type: 'object',
     properties: {
+        knowledgeCandidates: CANDIDATES,
         verdict: { type: 'string', enum: ['PASS', 'CHANGES_REQUIRED'] },
         blocking: {
             type: 'array',
@@ -138,6 +163,7 @@ const REVIEW_SCHEMA = {
 const GATE_SCHEMA = {
     type: 'object',
     properties: {
+        knowledgeCandidates: CANDIDATES,
         verdict: { type: 'string', enum: ['GREEN', 'RED', 'ENVIRONMENT'] },
         checks: {
             type: 'object',
@@ -156,6 +182,7 @@ const GATE_SCHEMA = {
 const SENTINEL_SCHEMA = {
     type: 'object',
     properties: {
+        knowledgeCandidates: CANDIDATES,
         verdict: { type: 'string', enum: ['PASS', 'FAIL', 'SETUP_ISSUE'] },
         blocking: { type: 'array', items: FINDING },
         nonBlocking: { type: 'array', items: { type: 'string' } },
@@ -278,7 +305,7 @@ function reviewOpen(review, rebutted) {
 async function runUnit(unit, isolated) {
     const header = unitHeader(unit, isolated)
     const label = (step) => `${unit.id}:${step}`
-    const record = { id: unit.id, title: unit.title, status: 'converged', rounds: 0, commits: [], blocking: [], nonBlocking: [] }
+    const record = { knowledgeCandidates: [], id: unit.id, title: unit.title, status: 'converged', rounds: 0, commits: [], blocking: [], nonBlocking: [] }
     const firstRound = isolated
         ? `First create the worktree: \`git worktree add ${worktreeOf(unit)} -b ${branchOf(unit)} ${A.featureBranch}\`, ` +
           'then `npm install` inside it, then record `git rev-parse HEAD` there as baseSha.'
@@ -295,6 +322,7 @@ async function runUnit(unit, isolated) {
             .filter(Boolean).join('\n'),
         { agentType: 'chicio-labs-sdlc:implementer', label: label('implement'), phase: 'Work Units', schema: IMPLEMENT_SCHEMA },
     )
+    collectCandidates(record, impl, 'implementer')
     if (!impl) {
         return { ...record, status: 'failed', note: 'implementer returned nothing' }
     }
@@ -332,6 +360,7 @@ async function runUnit(unit, isolated) {
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:code-reviewer', label: label(`review-r${round}`), phase: 'Work Units', schema: REVIEW_SCHEMA },
         )
+        collectCandidates(record, review, 'code-reviewer')
         if (!review) {
             return { ...record, status: 'failed', note: 'reviewer returned nothing' }
         }
@@ -376,6 +405,7 @@ async function runUnit(unit, isolated) {
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:implementer', label: label(`fix-r${round}`), phase: 'Work Units', schema: FIX_SCHEMA },
         )
+        collectCandidates(record, fix, 'implementer')
         if (!fix) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on a fix round' }
         }
@@ -430,7 +460,7 @@ async function mergeWave(wave, results) {
 }
 
 async function integrate(anyUi) {
-    const record = { status: 'converged', rounds: 0, checks: null, sentinel: null, mutationRounds: [], blocking: [], nonBlocking: [] }
+    const record = { knowledgeCandidates: [], status: 'converged', rounds: 0, checks: null, sentinel: null, mutationRounds: [], blocking: [], nonBlocking: [] }
     const mutationReports = () => {
         const perUnit = A.units.map((u) => `${u.id} (${u.title}):\n${describeMutationRounds(results[u.id].mutationRounds)}`)
         const fixRounds = record.mutationRounds.length
@@ -454,6 +484,7 @@ async function integrate(anyUi) {
             ].join('\n'),
             { agentType: 'chicio-labs-sdlc:gate-runner', label: `full-checks-r${round}`, phase: 'Integration', schema: GATE_SCHEMA },
         )
+        collectCandidates(record, gate, 'gate-runner')
         if (!gate) {
             return { ...record, status: 'failed', note: 'gate-runner returned nothing' }
         }
@@ -493,6 +524,8 @@ async function integrate(anyUi) {
                 )
                 : Promise.resolve(null),
         ])
+        collectCandidates(record, sentinel, 'e2e-sentinel')
+        collectCandidates(record, review, 'code-reviewer')
         if (!review) {
             return { ...record, status: 'failed', note: 'Integration Review returned nothing' }
         }
@@ -540,6 +573,7 @@ async function integrate(anyUi) {
             ].filter(Boolean).join('\n'),
             { agentType: 'chicio-labs-sdlc:implementer', label: `integration-fix-r${round}`, phase: 'Integration', schema: FIX_SCHEMA },
         )
+        collectCandidates(record, fix, 'implementer')
         if (!fix) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on an integration fix round' }
         }
