@@ -46,3 +46,6 @@ ai-plugins/codex/website-content/plugin.json
 
 # Local knowledge index and pending candidates.
 packages/agent-tooling/.cache/
+
+# Preserve Markdown note bodies and serializer-owned YAML during migration.
+**/docs/knowledge/*.md

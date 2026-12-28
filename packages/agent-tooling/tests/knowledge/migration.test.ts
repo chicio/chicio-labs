@@ -13,6 +13,14 @@ test("reconcile the original project snapshot and round trip proposed notes with
     const { notes, plan } = previewMigration(root);
     assert.equal(plan.length, 188);
     assert.equal(notes.length, 186);
+    const shipped = new Map(
+        markdownStore(root)
+            .read()
+            .map((note) => [note.id, note]),
+    );
+    for (const note of notes) {
+        assert.deepEqual(shipped.get(note.id), note);
+    }
     const dir = mkdtempSync(join(tmpdir(), "migration-preview-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     writeFileSync(join(dir, "package.json"), JSON.stringify({ workspaces: ["packages/*"] }));

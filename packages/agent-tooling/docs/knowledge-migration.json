@@ -70,10 +70,11 @@
     "indexed": true,
     "frontmatter": true,
     "outcome": "active",
-    "owner": "website",
+    "owner": "matrix-design-system",
     "target": "01a2bd01-0e72-715f-a3c2-29799cc6711e",
     "type": "pitfall",
-    "topics": ["audio"]
+    "topics": ["audio"],
+    "applies-to": ["website"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/auto-merge-held-list-vs-others-group.md",
@@ -506,7 +507,8 @@
     "owner": "website",
     "target": "01a2bd01-0e72-74f4-8347-f6c79386eae7",
     "type": "pitfall",
-    "topics": ["stryker"]
+    "topics": ["stryker"],
+    "applies-to": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/gesture-wait-latch-second-start-path.md",
@@ -516,7 +518,8 @@
     "outcome": "active",
     "owner": "website",
     "target": "01a2bd01-0e72-7a84-8d1e-ad85ee3fef09",
-    "type": "pitfall"
+    "type": "pitfall",
+    "applies-to": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/gl-default-state-setter-equivalent-mutant.md",
@@ -744,7 +747,7 @@
     "outcome": "stale",
     "owner": "agent-tooling",
     "target": "01a2bd01-0e72-7633-a2c6-5d31260119f5",
-    "reason": "Verify historical paths or tooling before reuse",
+    "reason": "Historical claim superseded by workflow tests or generated AGENTS.md. Verify against the current tree.",
     "type": "pitfall"
   },
   {
@@ -1251,7 +1254,8 @@
     "owner": "website",
     "target": "01a2bd01-0e72-7001-bc2c-e5084747733b",
     "type": "pitfall",
-    "topics": ["e2e", "webgl"]
+    "topics": ["e2e", "webgl"],
+    "applies-to": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/webkit-synthetic-pointermove-after-scroll.md",
@@ -1271,7 +1275,7 @@
     "outcome": "stale",
     "owner": "agent-tooling",
     "target": "01a2bd01-0e72-7ee7-b35a-7c95db129bf2",
-    "reason": "Verify historical paths or tooling before reuse",
+    "reason": "Historical claim superseded by workflow tests or generated AGENTS.md. Verify against the current tree.",
     "type": "pitfall"
   },
   {
@@ -1617,7 +1621,8 @@
     "outcome": "active",
     "owner": "website",
     "target": "01a2bd01-0e72-78c1-ba06-0d231eed456e",
-    "type": "implementation"
+    "type": "implementation",
+    "applies-to": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_matrix_sound_ds.md",
@@ -1627,7 +1632,8 @@
     "outcome": "active",
     "owner": "matrix-design-system",
     "target": "01a2bd01-0e72-75ec-9eaf-a2a7ed16750a",
-    "type": "implementation"
+    "type": "implementation",
+    "applies-to": ["website"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_matrix_sound_website.md",
@@ -1729,7 +1735,8 @@
     "outcome": "active",
     "owner": "matrix-design-system",
     "target": "01a2bd01-0e72-7402-ae46-84d0addd6046",
-    "type": "implementation"
+    "type": "implementation",
+    "applies-to": ["website"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_terminal_navigation.md",

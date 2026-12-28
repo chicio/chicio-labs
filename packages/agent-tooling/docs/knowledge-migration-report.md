@@ -1,11 +1,11 @@
 # Knowledge Migration Report
 
-**Preview only.** The [source map](knowledge-migration.json) records the source path under .claude/agent-memory,
-SHA-256 of the original bytes, index and frontmatter coverage, proposed owner, target UUID and classification.
+**K8 snapshot.** The [source map](knowledge-migration.json) records the source path under .claude/agent-memory,
+SHA-256 of the original bytes, index and frontmatter coverage, owner, target UUID and classification.
 Run `npm run --silent knowledge -- migration-preview` from the root. A missing, changed, repeated or unclassified
 file stops the preview. Neither this command nor the round-trip test writes notes in the checkout.
 
-| Proposed outcome                              | Files |
+| Outcome                                       | Files |
 | --------------------------------------------- | ----: |
 | Active                                        |   170 |
 | Stale pending review                          |     6 |
@@ -20,6 +20,8 @@ catalogs because they include editorial observations that cannot be derived from
 Treat the two search-listbox reports as one result and retain both pieces of evidence.
 
 On the same 18 queries the preview found 15 targets in the first five results versus 14 before, with MRR@5
-0.764 versus 0.713. This comparison checks retrieval on proposed notes, not semantic fidelity or actual
-agent adoption. Review the classification, verify both harnesses on the legacy corpus and recheck source hashes
-before materializing the notes. Do not remove native copies until migrated retrieval has been exercised.
+0.764 versus 0.713. Both harnesses ranked the same reviewer note first for browserType.launch Timeout before and after the
+copy. In a fresh session Claude Code returned the new UUID and the serial retry step. The K8 test compares
+every persisted note to the mapped source, including owner and metadata. This verifies preservation of
+the original text after normalization. It does not certify every historical claim as current. K9 retires
+the legacy adapter and specializes native memory. Use the K8 revision to reproduce the original preview.
