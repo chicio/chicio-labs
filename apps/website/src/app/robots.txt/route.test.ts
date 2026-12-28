@@ -33,7 +33,7 @@ describe("GET /robots.txt", () => {
             const response = GET();
             const text = await response.text();
             expect(text).toContain("Content-Signal:");
-            expect(text).toContain("ai-train=no");
+            expect(text).toContain("ai-train=yes");
         });
     });
 });
