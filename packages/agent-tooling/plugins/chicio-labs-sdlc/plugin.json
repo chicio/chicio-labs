@@ -1,0 +1,5 @@
+{
+  "name": "chicio-labs-sdlc",
+  "agents": ["bug-investigator", "code-reviewer", "e2e-sentinel", "explorer", "gate-runner", "implementer"],
+  "skills": {}
+}

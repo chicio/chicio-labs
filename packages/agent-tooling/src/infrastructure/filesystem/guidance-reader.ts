@@ -5,7 +5,7 @@ import { lstatSync } from "node:fs";
 import { parse } from "yaml";
 import type { GuidanceReader } from "../../application/ports/guidance-reader.ts";
 
-function metadata(body: string) {
+export function metadata(body: string) {
     const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(body);
     if (!match && body.startsWith("---")) {
         throw new Error("Unclosed frontmatter");

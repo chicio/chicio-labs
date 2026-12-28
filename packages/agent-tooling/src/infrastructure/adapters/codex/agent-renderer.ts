@@ -3,16 +3,11 @@ import { bindInstructions } from "../../../domain/models/agent.ts";
 import type { AgentRenderer } from "../../../domain/ports/agent-renderer.ts";
 import type { ReadDefinition } from "../../../application/ports/definition-reader.ts";
 
-export function codexAgent(read: ReadDefinition): AgentRenderer {
+export function codexAgent(read: ReadDefinition, slots: Record<string, string>): AgentRenderer {
     return (agent) => {
         const { name } = agent;
         const { description, fragments } = JSON.parse(read(name, "codex.json"));
-        const bindings: Record<string, string> = {
-            pipeline: "Chicio Labs SDLC",
-            rules: "packages/agent-tooling/rules",
-            sdlc: "",
-            "write-post": "$write-post",
-        };
+        const bindings: Record<string, string> = { ...slots, rules: "packages/agent-tooling/rules" };
         for (const key of Object.keys(fragments)) {
             bindings["runtime:" + key] = fragments[key];
         }

@@ -132,6 +132,11 @@ _Avoid_: plugin manifest, plugin directory
 
 ### Tooling
 
+**Plugin Definition**:
+The shared declaration of the agents, skills and resources that belong to a plugin. Each Agent Harness has
+an adjacent configuration that determines how Agent Tooling distributes them.
+_Avoid_: Marketplace entry, generated manifest
+
 **Project Plugin**:
 A plugin from a Chicio Labs Marketplace that only works on this repository.
 _Avoid_: local plugin, private plugin

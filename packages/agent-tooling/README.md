@@ -105,8 +105,29 @@ The native Claude SDLC plugin keeps its manifest, skill, workflow and tests. Its
 For Website Content edit [shared metadata](plugins/website-content/plugin.json) and the adjacent client files.
 Bump the Codex version when redistributing cached content. Regenerate and commit both manifests and skill trees.
 
+After a version bump, check the version in the checkout used by the local Marketplace. Run
+`codex plugin add website-content@chicio-labs` there and start a fresh session. Generation only writes repository
+files. The installed copy can differ from the checkout.
+
+## Plugin composition
+
+1. Create `plugins/<name>/plugin.json` following [Website Content](plugins/website-content/plugin.json).
+   Declare each agent once across all definitions. Each key in `skills` selects a directory in
+   `skills/custom/<name>/`. Use `{}` for a skill with no shared resources. List filenames from
+   `skills/custom/resources/` under that skill's `resources`. Private helpers stay beside the template.
+2. Add a JSON file for each target Agent Harness. Claude Code takes an author and Codex takes a version.
+   Both accept prompt bindings. The [SDLC definition](plugins/chicio-labs-sdlc/plugin.json) uses
+   `agents-only` for both targets to preserve native files and avoid creating a Codex plugin with no skills.
+3. Add role sources under `agents/`. Claude Code packages roles with the plugin. Codex discovers them in
+   `.codex/agents/`, so installing a plugin elsewhere does not install its project roles.
+4. Run `npm run agents:generate`, register new plugin directories in the Marketplaces and run
+   `npm run agents:check` and `npm run agents:test`. Review and remove obsolete outputs manually when
+   removing a target. Standalone custom skills are outside this model. Upstream skills keep their lockfile.
+
 ## Prompt slots
 
+Use `{{skill:write-post}}` and `{{agent:writer}}` to refer to declared members by name.
+`{{pluginName}}` and `{{skillDirectory}}` resolve to the plugin name and the deployed skill path.
 Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
 The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
 shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.

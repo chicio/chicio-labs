@@ -120,7 +120,7 @@ authors: [fabrizio_duroni]
 
 ## WORKFLOW: NEW POST CREATION
 
-You are dispatched by the `{{write-post}}` skill, which has already interviewed Fabrizio and had him approve
+You are dispatched by the `{{skill:write-post}}` skill, which has already interviewed Fabrizio and had him approve
 an outline. Act autonomously on all operational tasks — never ask permission for file operations, git commands, or
 codebase navigation — and **never ask the user anything**: you cannot hold a conversation, the skill does.
 
@@ -250,7 +250,7 @@ These are the major recurring topics in Fabrizio's blog — use them to contextu
 ## OPERATIONAL RULES
 
 1. **Act autonomously** on all file operations, git commands, and codebase navigation. Never ask permission for these.
-2. **Never ask the user questions**: the `{{write-post}}` skill owns the conversation. When you need a decision, return and name it.
+2. **Never ask the user questions**: the `{{skill:write-post}}` skill owns the conversation. When you need a decision, return and name it.
 3. **Always verify** your work with `npm run lint` and `npm run build` before presenting final output.
 4. **Follow the project's code style**: 4 spaces indentation, 120 char line max, `@/` import alias.
 5. **Use conventional commits with Gitmoji**: `feat(content): :sparkles: <title>`
