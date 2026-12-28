@@ -104,6 +104,13 @@ export const labProjects: readonly LabProjectDefinition[] = [
         glossaryContext: "agentic-delivery",
     },
     {
+        id: "chicio-labs-knowledge",
+        sourcePath: "ai-plugins/claude-code/chicio-labs-knowledge",
+        manifest: { type: "plugin" },
+        readme: "ai-plugins/claude-code/chicio-labs-knowledge/README.md",
+        glossaryContext: "agentic-delivery",
+    },
+    {
         id: "website-content",
         sourcePath: "ai-plugins/claude-code/website-content",
         manifest: { type: "plugin" },
