@@ -222,3 +222,10 @@ Use UUIDv7 for new IDs so parallel work needs no central counter. The scope come
 Derive replacement status from incoming supersedes edges. Redirects must have one destination, and cycles
 in redirects or prerequisites fail validation. Related notes may link both ways. Tests cover each distinction.
 Unknown historical dates remain absent.
+
+## K3 · Distributed storage
+
+Discover actual npm workspaces plus root. The CLI reads a flat docs/knowledge folder per owner.
+Validate the prospective graph before writing and reject symlinks. Scope moves remain explicit Git operations.
+The round trip exercises a fresh workspace and an update. Pattern checks catch some secrets, so human
+privacy review remains necessary.

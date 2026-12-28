@@ -70,3 +70,10 @@ from successful and partial workflows, standalone investigations and editorial w
 link, update or create notes. Local pending material must never ship with generated plugins.
 
 After migration, validate transfer in fresh sessions in both directions. Keep the Claude Dynamic Workflow native.
+
+## Storage
+
+Run `npm run --silent knowledge -- validate`, `read <id>` or `related <id>` from the root. Commands return JSON.
+For `create`, pipe a JSON object with owner (npm name or root), title, summary, type and body through stdin.
+Use `update` with the complete object returned by read. IDs use UUIDv7. Move files manually to change ownership.
+Keep one Markdown file per note directly under docs/knowledge. Review all material for public disclosure.
