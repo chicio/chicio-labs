@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { readFileSync, existsSync } from "node:fs";
 import { plan } from "./plugin-fixture.ts";
 import { join } from "node:path";
-import { renderTemplate } from "../src/domain/models/plugin-artifacts.ts";
+import { renderTemplate } from "../../src/generation/domain/models/plugin-artifacts.ts";
 
 test("collection scripts are distributed and Post delegation stays native", () => {
-    const outputs = plan(join(import.meta.dirname, "../../..")).outputs.filter((x) => x.path.endsWith("/SKILL.md"));
+    const outputs = plan(join(import.meta.dirname, "../../../..")).outputs.filter((x) => x.path.endsWith("/SKILL.md"));
     assert.equal(outputs.length, 8);
     const bodies = new Map(
         outputs.map((output) => {
@@ -23,17 +23,20 @@ test("collection scripts are distributed and Post delegation stays native", () =
             assert.equal(scripts.length, name === "write-new-console" ? 1 : 2);
             for (const [, script] of scripts) {
                 assert.ok(script.startsWith(client + path.slice(0, -8)));
-                const root = new URL("../../../", import.meta.url);
+                const root = new URL("../../../../", import.meta.url);
                 const file = script.split("/").at(-1);
                 const source = file === "prepare-photos.py" ? "resources" : "website-content/" + name;
                 assert.deepEqual(
                     readFileSync(new URL(script, root)),
-                    readFileSync(new URL("../skills/custom/" + source + "/" + file, import.meta.url)),
+                    readFileSync(new URL("../../skills/custom/" + source + "/" + file, import.meta.url)),
                 );
             }
             assert.ok(
                 !existsSync(
-                    new URL("../../../" + client + path.slice(0, -8) + "igdb-platform-mapping.json", import.meta.url),
+                    new URL(
+                        "../../../../" + client + path.slice(0, -8) + "igdb-platform-mapping.json",
+                        import.meta.url,
+                    ),
                 ),
             );
         }

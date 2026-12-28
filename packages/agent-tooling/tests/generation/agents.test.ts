@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { parse } from "smol-toml";
-import { definitions } from "../src/infrastructure/filesystem/definitions.ts";
-import { codeGraphConfig } from "../src/infrastructure/adapters/codex/codegraph-config.ts";
-import { bindInstructions } from "../src/domain/models/agent.ts";
+import { definitions } from "../../src/generation/infrastructure/filesystem/definitions.ts";
+import { codeGraphConfig } from "../../src/generation/infrastructure/adapters/codex/codegraph-config.ts";
+import { bindInstructions } from "../../src/generation/domain/models/agent.ts";
 
-const root = join(import.meta.dirname, "../../..");
+const root = join(import.meta.dirname, "../../../..");
 
 test("all seven roles preserve Claude names and produce independently parseable Codex definitions", () => {
     const { outputs } = plan(root);
