@@ -261,3 +261,17 @@ Optional schema fields preserve findings per unit and integration. A partial-run
 The main thread queues sanitized observations and acknowledges batches after processing. Recovery works
 inside the same worktree after enqueue, not for unreturned results or deleted worktrees. Retain the worktree
 when interrupted. Keep the native writer and role policies during the parallel-read migration gate.
+
+## K8 · Rehearse the migration
+
+Reconcile 188 files against original hashes and exercise 186 proposed Markdown round trips in a temporary
+workspace. One redirect, six stale entries and nine archived catalogs preserve historical evidence.
+The preview recovered one additional target on the same small evaluation set. Actual cross-harness
+discovery and the semantic review are separate gates before retiring native memory.
+
+### K8 · Materialization
+
+Claude Code CLI and Codex both returned the legacy reviewer timeout note first and then the same UUID
+from the migrated corpus. The Claude session also recovered the single-worker retry instruction without
+seeing it in the prompt. The 186 shared files matched the normalized migration output. Keep historical
+Markdown bodies out of formatting rewrites and verify their structure with the knowledge validator.

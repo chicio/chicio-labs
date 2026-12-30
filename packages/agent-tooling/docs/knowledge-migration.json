@@ -1,0 +1,2074 @@
+[
+  {
+    "source": "chicio-labs-sdlc-bug-investigator/ga4-test-traffic-contamination.md",
+    "hash": "0602e183b7fe894c1fdfb82498aba2d38ae581576509257a567886a554cd8fae",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7a1d-84d3-1a29094e3181",
+    "type": "diagnosis",
+    "topics": ["e2e", "ga4"]
+  },
+  {
+    "source": "chicio-labs-sdlc-bug-investigator/repo-wide-format-gate-red-on-every-pr.md",
+    "hash": "2f27efec42165347d8d339e79ba011fbd7f4a2f2f8ed014565537b9a80b57aaa",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "stale",
+    "owner": "root",
+    "target": "01a2bd01-0e72-798e-9c28-95a69ec8e201",
+    "reason": "Verify historical paths or tooling before reuse",
+    "type": "diagnosis",
+    "topics": ["prettier"]
+  },
+  {
+    "source": "chicio-labs-sdlc-bug-investigator/shallow-clone-history.md",
+    "hash": "6b157ca25ce6d81f1af866a4cecaef4b3cc429c094bdde4cca84bf0d5f40b652",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-79b1-9e59-e1442ed1bf88",
+    "type": "diagnosis",
+    "topics": ["git"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/always-mounted-overlay-stale-hook-state.md",
+    "hash": "f0b4e4eebe97e56428c35113e0a27098184629e434a122b13469359516fe7f61",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7480-9298-11537b158e99",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/app-router-params-arrive-percent-encoded.md",
+    "hash": "6854e17b1fb49cce2e0383fc88e2c995f3be44eb3278942c9794db1b2849d76a",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-744f-b0d8-008b6b26afcf",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/audio-context-gesture-probe.md",
+    "hash": "9c1f65c5aca91bf30fe7c5d91d743dca317b6ded62741cc4de15654b71aee795",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7d6a-baed-1662a751b540",
+    "type": "pitfall",
+    "topics": ["audio"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/audio-hook-review-checks.md",
+    "hash": "71a0d3c0d2d76656c5449b1e64124ea3dcd76af073afa833fb5e422f2d0f7008",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-715f-a3c2-29799cc6711e",
+    "type": "pitfall",
+    "topics": ["audio"],
+    "applies-to": ["website"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/auto-merge-held-list-vs-others-group.md",
+    "hash": "1a4421c20fdd3e00419195f7a1548b2f7cc91dc4eee298fd1acf56a323b36c44",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7300-92fe-7c86e7549f6e",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/breaking-ds-unit-typecheck-red-downstream.md",
+    "hash": "4b2d3d0e41b8d757c06e833e1b0b9153877911d93bed30943d2548da6edeb85d",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-7419-8f6f-243eaa35cab3",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/build-cache-off-in-vitest-timing.md",
+    "hash": "f37c53650eea31ebf5811f225b6984a2dee31eef183d1a8869657cdd511915da",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-70ee-a801-785fdf683cbb",
+    "type": "pitfall",
+    "topics": ["vitest"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/chromium-activation-across-full-loads.md",
+    "hash": "f2038e657ff8a0c0ea48528e890cf7bef18468225bebba6955e6903af3564225",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7c6d-8a21-2a720e85f818",
+    "type": "pitfall",
+    "topics": ["playwright", "audio"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/codegraph-index-is-repo-root-not-worktree.md",
+    "hash": "6dc3f6aa56df45499e944fcfbaae06f3ddf13d24976ae3bdc7022e36d5e6f1d0",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7af5-b422-abde807ac3b5",
+    "reason": "Local paths normalized",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/component-moved-into-ds-css-ownership.md",
+    "hash": "757fdde3140c88df5593c3241d28aeb768a019ffa9f8c5c346e9613e30dad6a6",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-76e8-83dc-29117b71f092",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/config-object-mutation-not-branch-coverage.md",
+    "hash": "437c0a1a84756c92811d363258d2efa0c20c8c64b5101abf9600a084e476d400",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7981-9842-2b6cba66c8e1",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/content-conversion-self-oracle-tests.md",
+    "hash": "ff6c05be5fab3ae932d86411a4e8231f9995c154d40bd321a39c58fb0880658c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7c79-bf5b-a8151a269d6a",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/controlled-prop-on-permissive-default-provider.md",
+    "hash": "a0d6e73bbb1f5aceaacb3607ede4a2ec220612615d1f9f3a3ebb368a8b1e0422",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7264-816a-71130a2cad00",
+    "type": "pitfall",
+    "topics": ["stryker"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/corrected-copy-has-hand-wired-siblings.md",
+    "hash": "59481e2a9c71d95d826e556fa51807cb2278a347fa44262cd216897fc98fae8f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-77a6-b077-4c7eea783afd",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/data-redundant-filter-guard-equivalent-mutant.md",
+    "hash": "a95773a758576f397899c73ec63df0d5255b38ffaae76126054be8b577b43f8c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-74f4-9d56-8d54869b811b",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/dedup-helper-falsy-vs-nullish.md",
+    "hash": "96e800225c2a2fdae231069c636eaeaa29d0a057589a83446ab8dacf0bdab1c4",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-77b7-8152-bf0024f0d813",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/deleted-prop-and-collapsing-enum-tests.md",
+    "hash": "b1462b6055012ae870977f14c214897f233d9bd3881aa7cf9e29255ba31fe54b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7b5a-89d3-de06705b4ac3",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/deleted-ui-leaves-stale-mdx-instructions.md",
+    "hash": "eff7d7cd097922dd48e53d3ff292a558de63e0bd99e00430c9f9ca0dd9815a42",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-77d4-8d75-46ef589fa4c9",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/derived-field-fixture-oracle.md",
+    "hash": "f9a5150d284eec86778dc8fef71cc4f90e147b3d7aa78cfd021b4d905b78af38",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7a0a-9c97-d0869e8175a7",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/doc-scale-claim-widens-measured-window.md",
+    "hash": "7816cdd82b9ba397b0088b0c90ee5f6cbf2f4f88b13c6ed80f84e64be7e15764",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7843-9af9-57866af56995",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/ds-deletion-leaves-private-helpers.md",
+    "hash": "b1cbf13c151db55d8c92848bc671ae0b8752dc2834cb5ab8b9cc931a3cc554b2",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-7939-93c1-7ee884ff34b5",
+    "type": "pitfall",
+    "topics": ["audio"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/dynamic-ssr-false-event-drain-latch.md",
+    "hash": "ebcb0546f69f98e09c2a7057b1a5c668ed6b0dcebf783760b5eabd85a03926cc",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-73bb-8e3f-ee983e63bfe4",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-chat-sse-mock-framing.md",
+    "hash": "7fba93691b36b20d933aec2eb0bfb9a847606e285d92ff7ec5974d9a2e91b2f6",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7a1a-ba2f-3c5388ee2a18",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-chrome-assertion-on-a-404-url.md",
+    "hash": "cfccc3afaad56568fe40e8a3d3fd350118963d67d21d4f82418efc9080d2211a",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7e11-a6c3-befb7cb1c5f3",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-command-palette-flake.md",
+    "hash": "6e21fcf8ebc1f1778eef24bbd0a9acf56314602e5ae6b31d0a44e3917689fc0c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7fc5-b4f9-1fba87835018",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-in-worktree-webserver.md",
+    "hash": "9d4b5dbd2f83b50b779957ac04685cb3c8df9b5bf8ee1d09d2bb2fcbd7b2b284",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7a72-9e48-2f4007e413b8",
+    "type": "pitfall",
+    "topics": ["e2e"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-7429-9197-7a0f538e5822"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-launch-timeout-flake.md",
+    "hash": "e3fd0a5677eb75257bbc9be1f5707b76a2dbc40060f07131a91cc2515934b49c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7404-bf42-c882f77bd937",
+    "type": "pitfall",
+    "topics": ["playwright", "e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-lazy-mounted-card-needs-scroll.md",
+    "hash": "04f71ca2c34980c3dcb51a5510b6b806e27da95cb3f25a491f95f0bd64897456",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-78ed-835a-323a28028d81",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-reuse-existing-server-stale-app.md",
+    "hash": "9d7d6b613614d4c053d504720be5f082b1bc49bf2954178d1c0b62ecfbc995d4",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7429-9197-7a0f538e5822",
+    "reason": "Local paths normalized",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-route-glob-subdomain-dead-mock.md",
+    "hash": "5ab0e45c0394cd7518a38c88d3b5be455b004cbb34852a8e093629ee09b34f6f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7bd6-a509-006deb4501ff",
+    "type": "pitfall",
+    "topics": ["playwright", "e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-search-listbox-flake.md",
+    "hash": "cc8589d0e78cc5ea6d54c688bd0926208369eeeab3378fa314d4f41979387387",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-781b-8a36-4ad23acfc924",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/e2e-selector-must-be-feature-unique.md",
+    "hash": "96e055d5dd7fdcbff6ba111657c759444b17069bb733c34289557bd5a38e9916",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7d17-acd6-799e5c23f052",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/early-mounted-autoplay-video-loses-its-head.md",
+    "hash": "87b86f3ccad3b68185368dbe9d46f040f542b13add148ea12f7fa01091a85ab0",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-73a9-bee1-6287659c6e24",
+    "type": "pitfall",
+    "topics": ["audio"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/effect-cleanup-mutant-equivalence.md",
+    "hash": "7cf774db86b2e0879d7c72031606f909638e2583c2ea9662d33038f0d63e041d",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-729c-96e5-023386299526",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/fact-sheet-drift-intent-and-authorship.md",
+    "hash": "5f7c0d3e8da1aa3b2d2938e57e50c33934a75dab930f8ce47145c476a760cdfb",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7a0c-bc06-627f0b209b9a",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/flaky-search-e2e.md",
+    "hash": "43e933008833265acb2feed431441b024425c98974e2fc6eba16ea1128cbfdac",
+    "indexed": false,
+    "frontmatter": true,
+    "outcome": "duplicate",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7c7f-ac5c-6887687c1e18",
+    "type": "pitfall",
+    "topics": ["playwright", "e2e"],
+    "relations": [
+      {
+        "type": "duplicate-of",
+        "target": "01a2bd01-0e72-781b-8a36-4ad23acfc924"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/float-accumulated-rate-cap-boundary.md",
+    "hash": "e887c9ec07c3ab06dabb99bc16685d4963f60200df210be99453ea773e44cd01",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7305-add4-5a69dd482b33",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/focus-after-click-is-engine-specific.md",
+    "hash": "522003a39637f8b31bb1bfcddbfc668ff411951e7dc431472b7e4bc520910232",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7575-a942-67b59f57aa31",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/ga4-raw-data-archive-traps.md",
+    "hash": "77af17051922da33c9606c7a0e280c3a687779bb218fac412629d42a0847198d",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7302-a624-3e0bb389c251",
+    "type": "pitfall",
+    "topics": ["ga4"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-7426-9c53-64d70fefd1c5"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/ga4-reader-not-set-and-contract-literals.md",
+    "hash": "0049f41b04511d43058aa7a20712fe9d7a12d28241cb52984602efdd6da7ab15",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7932-8c00-5fa6124b0058",
+    "type": "pitfall",
+    "topics": ["ga4"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/gate-typecheck-red-quoting-absent-type.md",
+    "hash": "0b33965652e012e703da665b1e9bbec6e7f1f6a56f03ede469dbec9d2490a7cc",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7bce-a527-ef1bc8756bed",
+    "type": "pitfall",
+    "topics": ["git"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/generalized-component-drops-bespoke-item-logic.md",
+    "hash": "4672155b525c066cc22ad5ff07bd97ec121d38e1251833d0320f62b70f8ea211",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7a5d-bb24-4b6747a34b22",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/gesture-gated-start-listener-leak.md",
+    "hash": "a54602c9d2446a6948c1bd0e3f42d48644e301270ceaacc353e1444d7954c7b9",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74f4-8347-f6c79386eae7",
+    "type": "pitfall",
+    "topics": ["stryker"],
+    "applies-to": ["matrix-design-system"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/gesture-wait-latch-second-start-path.md",
+    "hash": "75a9ed3c9728dde5324ac8c0ec3e2559ab3918fd5a3f0b534b5e94f1f280c8da",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7a84-8d1e-ad85ee3fef09",
+    "type": "pitfall",
+    "applies-to": ["matrix-design-system"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/gl-default-state-setter-equivalent-mutant.md",
+    "hash": "4ba41f6530a3c13abbdf0a2cf955820f7916cfe2a25a58dfe7c49a9a741ab095",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7374-b62a-41d77045eaf1",
+    "type": "pitfall",
+    "topics": ["webgl"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/global-overlay-vs-command-palette-shortcut.md",
+    "hash": "39a823ab23b1357e02f0bf2a8f94e15432f10cfb6a7ef0b45eb9deca9c85de71",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-72e0-ac94-24c1cd69e019",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/globals-css-ul-li-bullet-base-rule.md",
+    "hash": "ed31eb9fe18044212ee6335f8625712636554225a82e0c88de0b5031fdd4146c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-79ac-848c-584a6d045fab",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/glossary-avoid-terms-in-new-identifiers.md",
+    "hash": "b480d3d829401d309c53dbc4dd7be6a5783f9a35ed0feef6dc80062fbbdcbdb9",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7ccb-99f4-cfdac7b4b58f",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/hand-written-meta-copy-overclaims.md",
+    "hash": "6dc25be05e53136133b600f26ab36fa3a463720ecab530a98581a09a2f2cf203",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7914-ba76-089df8ea4485",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/hook-and-ci-changes-drift-testing-rule.md",
+    "hash": "6a88c3838860ab3dc1cc752d8f3db2c39264dc21e86c2f03c8ddca8821865c73",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7b3b-9568-28c117866170",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/host-gated-e2e-probe-via-host-resolver-rules.md",
+    "hash": "322ce659119fadf5db79cd93a06b6157c0a8c1462586d8d704116c6753627f7c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-797e-9de4-aa6c13acb12d",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/hrefless-anchor-invisible-to-link-role.md",
+    "hash": "c7f3bc54b6636d51612e108857a950c4d535d3c0b7a546e01768860054a1ddfa",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74a8-b1e8-ba0ad1cd1268",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/keydown-shortcut-filter-swallows-altgr.md",
+    "hash": "cffd7dd7e78b189656758863823a4ac67f1ad890379c3f23c1d97adde4c1c7f1",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7808-813c-6b30a4166dcb",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/knip-does-not-ignore-test-files.md",
+    "hash": "3fe285fbeb8f3e93fce9e24a6c714cf834bf1fb806ce396b3514df3c5f1a52de",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7087-b9fe-88e6e72a64b4",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/legacy-peer-deps-voids-peer-range-guarantees.md",
+    "hash": "afeca9a0246d13af0e8c02dbb6750b20c3dcb873db99dcd8ad639444a2955e62",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7d57-a31d-22781ddc78cc",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/lib-tested-wrapper-hop-and-call-site-literals.md",
+    "hash": "fba531528905ad624cd4eef68ec55ed6d347501ad76f70604bc21152eaf77a93",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7ae8-b67c-eeef84d77b51",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/materia-ui-hand-drawn-in-three-places.md",
+    "hash": "76a3817e2e93a799ef7973b3060e63bbbc6b544b4a76b1ce15ba1f08c9da95e4",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-78b6-99c2-026527d9aa3b",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/mdx-element-override-wrapper-css.md",
+    "hash": "ec735c91cb77c78ea382065781ba8e8201e40056672699b4d94e81b79c7e16ea",
+    "indexed": false,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7f9c-82b0-e0fd2077d284",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/mdx-link-routing-crawl-targets.md",
+    "hash": "cc7926396cb33acd6cdd550dc1b6488c30203b846f59c2bfac09f29f5d9ed76c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7599-bce2-e8eb8947dee4",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/media-toggle-pending-play-and-off-override.md",
+    "hash": "a4b4fbe9156c761ac8aa0de348149694ebe9b3d964a17322a92452c324d4110c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7168-8e81-0c8c685fdd84",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/metadata-adapter-to-passthrough-divergence.md",
+    "hash": "6c1644903b4f33a8ddb96339f17d0e90ce40cb44dfed4205b9727f232a369240",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7d8d-bfd6-143a8ccf32d0",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/mid-run-plan-amendment-misses-sibling-units.md",
+    "hash": "e60b355ac002404560cf145e1a0b88271459e0a8577f48972e7317486250a916",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7c73-b21c-02e4ad108997",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/migration-notes-vs-last-released-api.md",
+    "hash": "30ffc9eda10a5824c445dc7c241e10698b7b8badce0ca0ab54dbcb85df078275",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7914-8828-81409fa9c64c",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/narrowing-a-doc-claim-drops-a-manifest.md",
+    "hash": "d32c3851f65e019b4d291fb78f729b7a87dc86496c74a7d88b9c09ea28c61505",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7312-a7f1-da01ca0c1ef8",
+    "type": "pitfall",
+    "topics": ["git"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/new-collection-section-review-checks.md",
+    "hash": "c66d0584739d168fb38af51d8313875ca2bfb16b692a4cfcefdc5067476d611a",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-72cd-ae79-59a226de2fc5",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/next-build-injects-claude-md-block.md",
+    "hash": "77b44a6589cdcc93caae82a07df7246a8b8498c17745ac3bea4227c8c6a2868b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "stale",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7633-a2c6-5d31260119f5",
+    "reason": "Historical claim superseded by workflow tests or generated AGENTS.md. Verify against the current tree.",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/optional-peer-entry-from-always-mounted-ui.md",
+    "hash": "a4cf079e617ebe9d3e5de2a85fac8a1b8fd07232f0b9c2a94643959e8ebca299",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-7e5c-b72e-798cb04bbad5",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/os-reduced-motion-gate-untested-in-jsdom.md",
+    "hash": "5fcb4d7fe147cf57c2ed8d8eee631d3f4786d4119261dc479cd54e9872b5e93c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7884-9f94-a54195eb9825",
+    "type": "pitfall",
+    "topics": ["vitest"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/overflow-hidden-card-clips-focus-ring.md",
+    "hash": "c793f60a38c4c7504693632d19bfcf7290e68e45120e07b98e0d60cbcfe130bb",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-71fa-881a-b6fe14631b96",
+    "type": "pitfall",
+    "topics": ["playwright"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/paired-variant-swap-mutant.md",
+    "hash": "b1ccaa452f6baea8aed2f64233383ac131c99bd530579480ff7f4cbe47b06028",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-773d-9dec-902c7781d423",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/parallel-units-duplicate-page-title-source.md",
+    "hash": "7a472a5886e1e13a5dc7e669bef0c1481ac6e879dff5b2c806f1455e0eabd70c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-75aa-ad20-1ca78027b96d",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/persisted-once-flag-claimed-before-effect.md",
+    "hash": "8167fdfcf514f0676a0e40bacd50f395fffaeccbd8c2aaf71c8534425b113bdd",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7721-bfe9-e8341b2a399a",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/pre-click-e2e-assertion-after-locator-check.md",
+    "hash": "47c2905d81810d03699eb0992cf3ded3296a3304a08977d6e27bf5e88731d7e1",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7edd-82c6-6a12d87dc60c",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/prior-round-findings-in-workflow-journal.md",
+    "hash": "1ce3cc2c733cba0c306d8f2678de38ed5a4a05869d311be26b890a0e8f8f3f7f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "native",
+    "reason": "Claude journal or native edit hook"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/privacy-copy-vs-real-storage-and-payload.md",
+    "hash": "7feb8526bd7bc74e0686c68a02167976f36c5904c7852da6c7f947ec4bf9ec6f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-763a-8623-3bdbe59170e4",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/prose-fix-inserted-beside-old-paragraph.md",
+    "hash": "9b4641802e33bcceedbb70b65378fc230c6f53449618eb7b28d733d91304af74",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-72a6-9121-5d0b85a9958f",
+    "type": "pitfall",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/prove-e2e-guard-non-vacuous-with-control-page.md",
+    "hash": "d14b4a9dc808541901dcd8ee9b37ae44d9ecc8bed9884d5a20da2ed7232b31b8",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7469-9adb-e495ac064ca5",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/raf-animation-probe-with-playwright-clock.md",
+    "hash": "e06f83427c32c1e09ba60606a01bc21643b3b37339ed8f98029f37e27ec7b2b2",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-71fc-8757-a0c896e41167",
+    "type": "pitfall",
+    "topics": ["playwright", "webgl"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/recharts-legend-text-color.md",
+    "hash": "ed1ba2aa52dd2ba9febbd7406d7b10c48534acc635f4d07271a5cd7de414bbaf",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-759d-9f79-8e9a61006420",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/reference-page-limiter-makeup-gain.md",
+    "hash": "f4a4ade89ab4725d2bc5bbd814cf506289484be58d964e0054d411d791c88eff",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7dc9-97b0-ccef327afdfc",
+    "type": "pitfall",
+    "topics": ["audio"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/registry-reregister-flaps-global-gate.md",
+    "hash": "229a86094cab8b54245c03dd5b48a2b63b080a44b0c2c44097ea981c90405cb3",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-75c9-9043-773a45cc486c",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/relative-metric-pinned-at-its-extreme.md",
+    "hash": "825ec1f7e4202b3a32791f6ca697c3adf4e4463780353a8b40447d6e811a6057",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7396-9130-66fba1445b59",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/rename-sweep-misses-unowned-files.md",
+    "hash": "5ef59e50e5e7346e87a0bc82aee0095bbb87d9b529e88ec1bf99824b62ea7ed8",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7209-9781-592685a22ad5",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/reopen-cycle-resets-and-guarded-listener.md",
+    "hash": "a89b86192cfc60484c3ef8368d4a4556acc4200618dcec98e024b1962da6c1c3",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7901-b22b-f33cadf3f1fb",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/review-static-site-from-its-dist.md",
+    "hash": "bda989e374808ee6f0368e446310368d9001f0c9dc95a19c24b98fc616bcfa3b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7094-8232-f1c0ac31160a",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/run-knip-in-unit-review.md",
+    "hash": "fa067195e8205f856b2bb9882190919086d8a922d94d72704e6d26df47abfe42",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-734c-9cba-797f512108a3",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/run-prettier-check-in-unit-review.md",
+    "hash": "b2e3ceeda9e47b767613a83f4a7032b9c2b69800e0ceb23166ffbc17c7e2c7e7",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-760e-8d45-43c01a162db6",
+    "type": "pitfall",
+    "topics": ["prettier"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/same-wave-e2e-pinned-to-base-behaviour.md",
+    "hash": "aec7513923acb1181e046b97a36f3ca7c16d7b6a893cb71eb3931a73a043727c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-71f2-92cd-6bf7f4c9b673",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/scoped-silence-request-misses-sibling-sounds.md",
+    "hash": "1ca5f2b1582d191a767d1354a95b15edbdd3f612e84c621d38c5a7b479df6f2c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-73e9-ac4d-363723c45081",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/sibling-wu-branch-answers-seam-questions.md",
+    "hash": "70ed9eccbaed223f8bab86ad3103071408e8f429ca662a0cf3ad56534b90b857",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7168-a1ba-c9ad0417ad92",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/silent-drop-endpoint-real-chain-probe.md",
+    "hash": "5b159234a46a07e476f6494038b25cc123aed5db5d649d716414dfb4f7dd4a3b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74b3-a61c-57afa2fbd1f9",
+    "type": "pitfall",
+    "topics": ["vitest", "e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/slot-wrapper-layout-ab-probe.md",
+    "hash": "7e4f1707664c8aa6434ac034c8c4818bb43a01e8c0b0844dd1fa6b746d46591f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-78ab-950a-a59fbef7ad98",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/stale-local-main-diff-range.md",
+    "hash": "56d788ff1be2a7ccbb6fa49ba59e5d383107a743c3c754056fd492c68ea7795b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7a26-9722-f69d9cdb03d6",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/stryker-mutate-glob-and-related-traps.md",
+    "hash": "e2e0cf8e62af23b19b94e2cabac7bc484368b9f76e49c64d5616af187c8e666c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "mutation-testing",
+    "target": "01a2bd01-0e72-7a0b-8013-1bc9ef9b83fa",
+    "type": "pitfall",
+    "topics": ["stryker"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/stryker-sandbox-cwd-vs-fixed-depth.md",
+    "hash": "78df0fc097af2e9b6804ba3459411a34c2d5a40d0b8264127056b63d238815ef",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "mutation-testing",
+    "target": "01a2bd01-0e72-7bd4-935f-1bffcfa095ef",
+    "type": "pitfall",
+    "topics": ["stryker"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/tailwind-dynamic-class-never-generated.md",
+    "hash": "fb8cc1945705fa095b22caa9093517c1a73b1855c8bd5a6169f6385c93461eea",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7e7d-b371-80660c73447e",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/test-fixture-on-a-flagged-content-bug.md",
+    "hash": "1c8e6f4b49368e502ef1e369bc5c00a00abbcb4ee8650b2971192349f01f460a",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7975-b3bf-338cb0d00a24",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/tsc-file-arg-tsconfig-ts5112-false-green.md",
+    "hash": "636bbc14592f3ea403eb1bcbeb912a67de153bb81bf17eb4093ed4edd1a51ea3",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7a65-9178-e9a786ca3268",
+    "type": "pitfall",
+    "topics": ["typescript"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/tsdown-watch-clean-wipes-extra-dist-artifacts.md",
+    "hash": "4a010a140f0f9e5ca01ad827c64e8025017bb53c94ae68b6a3f3b29e6577f98f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7bd3-a89c-810e2c1eb883",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/turbo-affected-head-flag-false-positive.md",
+    "hash": "14221776138e69bc980780428c13fb590710a1984fb973e29c3bc28e682b7de3",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-78db-8ae7-93aa6173da42",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/ui-label-rename-review-checks.md",
+    "hash": "dc594550eab05f5dd0bf88bc98fdf292b12699965781879c9731785df904f041",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74df-b889-32e9ac512c4f",
+    "type": "pitfall",
+    "topics": ["playwright"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/ui-sdk-listbox-roving-stop-equivalent-mutants.md",
+    "hash": "9d120e9aa9db9c7d492e0bf0435941dd880f93f731e9518eed2ae0e5eb50949a",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-74ce-90c5-eacdba7e452e",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/unreproducible-gate-e2e-red-triage.md",
+    "hash": "b101d189c419a250a6f92b23d86f786dd89826d979747ddf374fc5d88ef5fc26",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7042-a716-02e91d605c1a",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/utc-tests-pass-under-ci-utc.md",
+    "hash": "43bcb2ef23fc5cd5bc875b1b1003167179b03f36d5793b5ef2e7508598970da6",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-74b6-8678-cf4be21d3f54",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/verify-embed-titles-against-oembed.md",
+    "hash": "460505e618fa4db695ffc4195e273d11507c95302e79823bdc3305011c2f4fb0",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-72e6-8d2c-bff5c526f5bc",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/verify-enforcement-claims-against-the-failing-ci-job.md",
+    "hash": "6fdb7f79ed1335d4463679bba8cd491dd2fd285d1d96376a1538d2ecb56fe5c8",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7a06-9a41-d18eb12ec168",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/verify-mutation-claims-in-a-shadow-src-tree.md",
+    "hash": "b7246eddee6ef164e0ddec1764f3f1043cf571648a899b2d33aec2bb74117e0c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "mutation-testing",
+    "target": "01a2bd01-0e72-7449-97cd-fd7cb1cddc18",
+    "type": "pitfall",
+    "topics": ["vitest"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/view-transition-css-probe-and-brightness-flash.md",
+    "hash": "e9b21f1c191edb138789c01b1bc3b1e54bc7156dbb6404b515c8397a63bb98e8",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7d5e-9dcd-e9b9f952a2b4",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/view-transition-overlapping-runs-attribute-race.md",
+    "hash": "0623a43fe2bc8b19b78e1c0d6585b866d85dc1ff2f38a7ce4ab6a39065a4fd45",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7030-bb3b-30cb9413f8ac",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/waituntil-promise-must-cover-the-send.md",
+    "hash": "59e6bc41d62c4cc37b2c010f738db4d5f4b8f3b17bf77c33c1724624fd306431",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7fb9-8d98-cc0284b7bd34",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/watchdog-around-browser-callback.md",
+    "hash": "9c2d9c75429044e6bcd1464e1644b0b0a58977b429c839de7b3759d94991cec5",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ff9-95f3-fef3acc1be27",
+    "type": "pitfall",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/web-audio-loudness-like-for-like.md",
+    "hash": "b7a82d10a56bb09030417c7a1f53a284c638b66b6c882bf1148acd54966c3858",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7970-8ffe-7651c8249688",
+    "type": "pitfall",
+    "topics": ["audio"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/web-audio-time-constants-unpinned.md",
+    "hash": "382f1b4dd70f862989ad0482f636ef9b1ac166d2741dbc8c9dc0f016ee2acb66",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-79dc-9322-4fe68d3120d0",
+    "type": "pitfall",
+    "topics": ["stryker", "audio"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-7970-8ffe-7651c8249688"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/webgl-canvas-pipeline-review-checks.md",
+    "hash": "83ba4e158d04ee0fadd539087fe1569424961b8935003a3c988dc9048dff3e29",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7001-bc2c-e5084747733b",
+    "type": "pitfall",
+    "topics": ["e2e", "webgl"],
+    "applies-to": ["matrix-design-system"]
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/webkit-synthetic-pointermove-after-scroll.md",
+    "hash": "6b99b9c461a7269caeb340f88ed2bb2890a9a7689f844f31239eeb4a010265a2",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74f4-9958-17ab33b51e37",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-code-reviewer/workflow-js-stub-harness.md",
+    "hash": "1077b1df1ca952d3b8fd4dc0c25e974b8a73a95e194668d59e6bcaa4b5207f12",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "stale",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7ee7-b35a-7c95db129bf2",
+    "reason": "Historical claim superseded by workflow tests or generated AGENTS.md. Verify against the current tree.",
+    "type": "pitfall"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_content_section_factory.md",
+    "hash": "a7157d29d8b9d4d1d7952cdfbc0ee0fb46c839d716fdca7cda7d5d7362661717",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-70ad-a9a0-34453e7d1130",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_content_system.md",
+    "hash": "21ca75e3ff8d49d0f2ea9fe0d10187c5613356ee19953cc3b9037ad6568f8256",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-77cf-9e49-62243fbbadcd",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_design_system.md",
+    "hash": "c211dae79efb3cca882702bbe3cb214e5e6de3ec6da300a44bcfa8a499a2effb",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-7de7-a2a8-57610e6222d1",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_design_system_purity.md",
+    "hash": "64419a814d5d2f4e762b7acff1c608becb6fd69777690c6c53567ac5b5af326e",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-706f-9da7-d1c0fe02b5dd",
+    "type": "implementation",
+    "relations": [
+      {
+        "type": "extends",
+        "target": "01a2bd01-0e72-7de7-a2a8-57610e6222d1"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_dropdown_menu_a11y.md",
+    "hash": "a7d3bc8127c42dd6b1fc0981478595ee8cb9873b0092369389cc7b4161be8d9e",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7148-9c9b-626f641b578c",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_easter_eggs_konami_spoon.md",
+    "hash": "0ce0310aebaa7fa007c2a8d0cdbb70aae53b7761f5d2083aefc76943247fa1cd",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-70bb-b40a-ed45d8c74877",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_image_colocation.md",
+    "hash": "7cdae30a6efbc52316c7d356d3ef24dc105301cce714d8123e40cb91bab9384c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74d0-9783-d8e190eb8822",
+    "type": "implementation",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_next_config.md",
+    "hash": "516de5a6e71e94701dc8bc546443dc2807ba255ee8fa2672ffa0cd816fa84471",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-73dd-8061-488944d3cce1",
+    "type": "implementation",
+    "topics": ["react", "mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_routes_sections.md",
+    "hash": "80d77368c4c51ef9191a58c7ee7c3e2a994d468c05db0b569376c27d6b0e1990",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ffe-a0ca-01ca0c43bd32",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/arch_typescript_7_split.md",
+    "hash": "3a775c0ff4c52c8c16d5ec7523dadf461f46944412597427c163101c09381f08",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7d83-9ff0-d402d579b9fb",
+    "type": "implementation",
+    "topics": ["typescript"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/design-system_terminal_button.md",
+    "hash": "80ce8c5523f31f3029515a16c772a3df84e0286f83f8b838d81f8dc800c8d0d4",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-7f08-9d35-9a920be6483d",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_analytics_archive.md",
+    "hash": "441ac5b4c0828d822044ea80634ca488aa089e2d9ee06bd37290a1dfcaae2363",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7426-9c53-64d70fefd1c5",
+    "type": "implementation",
+    "topics": ["ga4"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_anonymous_page_views.md",
+    "hash": "7de6653b57f99aef989ceff7150aa469c662d61e400cc67dffd164ad178a7115",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7111-88ad-14ae7bf612da",
+    "type": "implementation",
+    "topics": ["playwright"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_blog_comments.md",
+    "hash": "f31d2e22a5c446ce4ac17baf6c323821ded8807dca3040ef3c54efdf523de0b2",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7651-88ec-741fa8d47084",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_chart_theme.md",
+    "hash": "0a02e99721216ed7bb2126757e2d29a34faad3ffd7001a8a963657e53029f8b6",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7e55-b0a5-a0ee7b8292bb",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_chat_guardrails.md",
+    "hash": "7cef132de5cee00cdad44f90804873cd0495fb80788dac5cd1de9ced66e1a9c7",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-704a-b861-352cba130f05",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_chrome_ai.md",
+    "hash": "34a558d6de95b536df5a2ae138367a32e057464a84f1e753e021ced29662956d",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-70ef-9516-19044730195b",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_command_palette.md",
+    "hash": "88dcadbc9a46b3bcc2e3f37a4c4649c2759baf368ee0b44db97fb1e22a312d55",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-76e2-b60e-a167d485f6bf",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_console_startup_section.md",
+    "hash": "08c54f28acafa799fc00fe49609963a5af9229dd838ab3e3bffef84353616517",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7940-8d2d-5f0de407efcf",
+    "type": "implementation",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_copy_code_button.md",
+    "hash": "147438faa37d13fa0d03e517e955cc8b2fb1a6a38b55766aa04824b657fb6255",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-789a-a8b9-d5c08d4aa10a",
+    "type": "implementation",
+    "topics": ["mdx"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_dsa_section.md",
+    "hash": "aa7a45a0e3df25e9a08ed77bbf09a893ff59e3793be1acd128aea155b95866dc",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-75af-94c9-98c97b0a4152",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_easter_eggs.md",
+    "hash": "af3e4ec4de8d65ce46b662480c9fab51308a9ed53ccd4efe2f661fcbbd4cb787",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7bf3-a8a1-a8d193e2fe2a",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_ff7_simulation_materia_ui.md",
+    "hash": "9bfd68d59c947d598ba7b2bc6e14bb45de81b003dc39650db0907c42dcf66617",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-70a3-a920-2331768515cc",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_ff7_simulation_menu_cursor.md",
+    "hash": "97894fb0b9e5a1d7f49250d2f1ecaa45db3d2b1c5aee9e1a61cf22e4fcfa63f1",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ad1-9ece-eab4c374b0a1",
+    "type": "implementation",
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-70a3-a920-2331768515cc"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_ff7_simulation_readable.md",
+    "hash": "2edd2989f13b725444897d1395600238033a2d72ec6ad7210d49f6eaa43dada2",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-745b-b109-8b2dd5ba403a",
+    "type": "implementation",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_ff7_simulation_y_path_flake.md",
+    "hash": "e29ca4869503d756c609635c911fdedc2d2b0e0e1fd97a26fd19a348517fdae9",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-75f0-8f8e-2093d8580f2d",
+    "type": "implementation",
+    "topics": ["e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_labs_catalog.md",
+    "hash": "0dd44bb7eb481b822af796c64e9e026f8af5f6c6cf016ac8347d6db5fb851155",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "labs-catalog",
+    "target": "01a2bd01-0e72-7496-a006-21246f26b409",
+    "type": "implementation",
+    "applies-to": ["website", "labs-hub"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_labs_hub.md",
+    "hash": "79d7a78b1e005b26c7e5d98c5be7bd5740f2ad86f90eeb1aee232ff5c0c55536",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "labs-hub",
+    "target": "01a2bd01-0e72-7096-b742-20c529da129b",
+    "type": "implementation",
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-7496-a006-21246f26b409"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_markdown_generalization.md",
+    "hash": "a7b802db9953d519f6d8bf06558bb8a2f0e7e828a679f61425d947b02d6d92e6",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7b94-976e-be16a86198bc",
+    "type": "implementation",
+    "topics": ["mdx"],
+    "relations": [
+      {
+        "type": "extends",
+        "target": "01a2bd01-0e72-73be-84d2-921d374ca937"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_markdown_negotiation.md",
+    "hash": "e97d11e35202072bc5d67dd634e9abc5bd7dd064bd1f1acb4ac68795c237f557",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-73be-84d2-921d374ca937",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_matrix_rain_panel.md",
+    "hash": "3c1dd80c9d68888adcc7509ad3833ad998499268bbac8877eee6e5f51d0a86e1",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-78c1-ba06-0d231eed456e",
+    "type": "implementation",
+    "applies-to": ["matrix-design-system"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_matrix_sound_ds.md",
+    "hash": "dd0c97e8743fae583adb46c3565b51184436068e2ee2fce11311e385f95216c1",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-75ec-9eaf-a2a7ed16750a",
+    "type": "implementation",
+    "applies-to": ["website"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_matrix_sound_website.md",
+    "hash": "dfa7ab0f73da9749cf087a86b5db39a26dd9af287f4522a2e65631f75ad1d2de",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7fe5-a48a-cda9e92e1c5b",
+    "type": "implementation",
+    "topics": ["e2e"],
+    "relations": [
+      {
+        "type": "depends-on",
+        "target": "01a2bd01-0e72-75ec-9eaf-a2a7ed16750a"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_mcp_get_sse_timeout_fix.md",
+    "hash": "830e3f5e5cc227d464c69769902a26ef4c3dc0b01ab560150c87f443e35f8953",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ee2-9d96-e3d254fead3f",
+    "type": "implementation",
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-70a6-8c1e-2d532b7c2fb7"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_mcp_server.md",
+    "hash": "14979aeab4ba49d8de9e6bf87dec9651770bbd93f1ad65436efb23f12b4eb572",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-70a6-8c1e-2d532b7c2fb7",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_mdx_to_markdown_sanitizer.md",
+    "hash": "02bbdad990e01db5aa498915bfb0a3ff565722c92f926711092bc6d20805b0bd",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7482-81a6-4f5ceddb4b1d",
+    "type": "implementation",
+    "topics": ["mdx"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-73be-84d2-921d374ca937"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_mermaid_diagrams.md",
+    "hash": "69930a007de79f76397f2fd7cbf3e835ef85bdad7b59b9906c08607a4c5e6347",
+    "indexed": true,
+    "frontmatter": false,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7cbd-977b-bdcad562cb1a",
+    "type": "implementation",
+    "topics": ["mermaid", "mdx"],
+    "summary": "Render Mermaid fenced code blocks in Website MDX with theme-aware diagrams."
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_pwa.md",
+    "hash": "a6b1d6ba62fcba39386f737eb3cb68b3483a634c72b00eda23a3af32f78a457c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-716e-b256-677c6f5be3c9",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_read_next_terminal_window.md",
+    "hash": "934354e7009ba3fe2b91eb2a2a2a185a14cf0d157bd066c12818707c5ce5a8ac",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7f34-97bf-335e0704ec59",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_terminal_list_item.md",
+    "hash": "434941d6b37441922db0c591c7d8cf9397edaf43dba6c911a80fbb6c3154619c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "matrix-design-system",
+    "target": "01a2bd01-0e72-7402-ae46-84d0addd6046",
+    "type": "implementation",
+    "applies-to": ["website"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_terminal_navigation.md",
+    "hash": "a1c1bc5d2aa9bee7f45746973ebce818f2b7da3b1aa8518e399b3029efe91914",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ee2-a5f7-7b12ca8578b9",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_testing_pyramid.md",
+    "hash": "ccb95b69de72e35ffc428243c99b2223ff6d9f4bd73d3f7cd6e8eefe72de78e1",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ba7-a70b-27937fd8c346",
+    "type": "implementation",
+    "topics": ["playwright", "vitest", "e2e"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_threshold.md",
+    "hash": "04931dc5b11271185e2de1fdf725a01c77a1d524fdcf65fab7ca2a10c9f8fe95",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7704-aec2-027fafb8caeb",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_videogames.md",
+    "hash": "ede8252f85ddf929165a79844a497fb2a4e4c2fa1a5159257f9bcf295ef84f23",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-76b7-910d-a601baa256ce",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feature_videogames_content_in_mdx.md",
+    "hash": "b7b4508accf31b3af12623c26d03221fed5e7bbfe7ce51154360ef4d4f3dae92",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-78cd-9f0b-e4f0426bb64f",
+    "type": "implementation",
+    "topics": ["mdx"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-76b7-910d-a601baa256ce"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feedback_prettier_run_from_root.md",
+    "hash": "88f838d5c12abbb4f739a785eebfa51a404471b49cb18691cef54bebe67f276c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-754f-bbeb-0ade98164116",
+    "type": "practice",
+    "topics": ["prettier"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-760e-8d45-43c01a162db6"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feedback_pwa_patterns.md",
+    "hash": "3d6a351ab8cd66c3f1fa4cb4513bbb35d910bb1d16de0faf10a36d1354cae5fd",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-70b5-897a-3566475e66f0",
+    "type": "practice",
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-716e-b256-677c6f5be3c9"
+      }
+    ]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feedback_registry_dep_vitest_mock_externalization.md",
+    "hash": "29bdcc06cfa4f44bb163e1861abc1b7bd7cecade561174cacabbe57a65fc8f9c",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7dbf-b15b-6d8bc22cdfc1",
+    "type": "practice",
+    "topics": ["vitest"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feedback_review_fix_disk_and_reset_soft.md",
+    "hash": "3ec9f86e59de65d80b77227e306978314f10136c4d0e310ebb294a62d069030b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7aa9-a53e-84e8dff39912",
+    "type": "practice",
+    "topics": ["e2e", "git"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feedback_run_format_check_in_unit_checks.md",
+    "hash": "8509db0b2142c4e5649141e35fe99e9d155eb695ca724ab0709b9513173943f5",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "agent-tooling",
+    "target": "01a2bd01-0e72-7702-a417-279b531ea297",
+    "type": "practice",
+    "topics": ["prettier"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/feedback_worktree_git_stash_hazard.md",
+    "hash": "46a3ab45e1b85ee072fe3f810dd9dd2b4585c446f97b43253d6b484bc3473ca4",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7b0d-938e-abdf4e02481b",
+    "type": "practice",
+    "topics": ["git"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/integration_chat.md",
+    "hash": "37fe6f45747a388b8b7152ef3a6727fa14254edcccbeb892fc8c238a2a0157d5",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7c35-af68-51c0fc2d38f9",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/integration_contact_ratelimit.md",
+    "hash": "af4d23e1caabffa9cad95f4f85f366223b6bea68e0c9a2643e3b0c3b7ae3497f",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ddc-a009-d6a1d568c40c",
+    "type": "implementation"
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/project_ci_pipeline.md",
+    "hash": "35db9f180a38ea12f27d249af34adaceac1574a9e32c56d6fda7f9023a455df0",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "stale",
+    "owner": "root",
+    "target": "01a2bd01-0e72-7ed4-a088-63c7b30a87e9",
+    "reason": "Verify historical paths or tooling before reuse",
+    "type": "implementation",
+    "topics": ["e2e", "git"]
+  },
+  {
+    "source": "chicio-labs-sdlc-implementer/project_site_info.md",
+    "hash": "7aeff1fc149bc86765ecd3c5369c75dc40d090f01aa5d923800b32b1c5b483f5",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "stale",
+    "owner": "website",
+    "target": "01a2bd01-0e72-76c9-812e-1f0b56957a43",
+    "reason": "Verify historical paths or tooling before reuse",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2017.md",
+    "hash": "1b622d9bd43d8a5489ef5a8199b2c73b32864fcaf909ef3e9e70a5e42173ebd0",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7e28-b40e-4cf0e53ea1b8",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2018.md",
+    "hash": "fb722a4496bb242d3603fd3e02d084ff42487ded5ce2396dd725e3be4ce4e194",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-76dd-80fb-17109c254751",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2019.md",
+    "hash": "9661dd7d60f9b64aee91a05dce55a2d6458689b95f44e1a8964250aca77e922e",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7f62-a53b-76e039de6f26",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2020.md",
+    "hash": "5c8d9c9a0a1bcb77a4459d1aa9f8be2371d9109ed6d1a06fd982db324fd40a95",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7ce4-96b9-a8f727f182a7",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2021.md",
+    "hash": "539d22ff0460c12c005ba6aead2c702d9b49c0b01164821d93b82336df658a7e",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-71b2-8795-0da8ef74547c",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2022.md",
+    "hash": "afa509991b438dc61396efcfae11d5b9a2564f4053b74a15b578b47d8d269c2e",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7137-920b-f03b5fcd1575",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2023.md",
+    "hash": "257c92f6f4583c6ffd98a460658603fff3bedec92f5a79958254d91edc101209",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7c8b-acf2-f0c2b6a964bc",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2024.md",
+    "hash": "a4ded8f78fab968b5ce0bb79f91dd36eaff8066c4965aa00e8d00845257f4899",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7944-94ff-5596c5ffb00e",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/catalog_2025_2026.md",
+    "hash": "4da8561abc9698e6bfee121a5355e3c18e8827e611eed208cb100526e8885606",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "archived",
+    "owner": "website",
+    "target": "01a2bd01-0e72-74a4-8b7f-2749e8bef299",
+    "reason": "Historical editorial analysis; derive current inventory from Posts",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/codebase_content_structure.md",
+    "hash": "ddd7a2c3ffa1c96a27f1fc1c1bb98d8d38260265142ea7905521fe315614d1ec",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "stale",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7f0b-bf81-4604da4c9be1",
+    "reason": "Verify historical paths or tooling before reuse",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/dsa_editing_conventions.md",
+    "hash": "1df41b5a9903ecb7a5f3e7aacf8a7a0e77d08513d4bd920ec905f8177a8d0d1b",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-755d-9505-ce0217434769",
+    "type": "implementation"
+  },
+  {
+    "source": "website-content-writer/editorial_insights.md",
+    "hash": "fa1e56e4e17e790cea225cd253cecc4ff17419eea428f0274479e73e01da2e66",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7aa4-9631-bac32638114c",
+    "type": "preference"
+  },
+  {
+    "source": "website-content-writer/feedback_term_check_resend.md",
+    "hash": "715877c8b5014c54b498015096078f33de18ccc039fb9b1e6567605ed6cf0ffc",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "native",
+    "reason": "Claude journal or native edit hook"
+  },
+  {
+    "source": "website-content-writer/reference_mermaid_support.md",
+    "hash": "772b070be4ef0d65c48994d306c1158f7ffcc2da61a00b0ccc26a46dc19c6c18",
+    "indexed": true,
+    "frontmatter": true,
+    "outcome": "active",
+    "owner": "website",
+    "target": "01a2bd01-0e72-7f53-b1c1-a806c4a5e9a2",
+    "type": "implementation",
+    "topics": ["mermaid", "mdx"],
+    "relations": [
+      {
+        "type": "related-to",
+        "target": "01a2bd01-0e72-7cbd-977b-bdcad562cb1a"
+      }
+    ]
+  }
+]
