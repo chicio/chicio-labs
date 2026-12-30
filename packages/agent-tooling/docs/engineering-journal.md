@@ -215,3 +215,10 @@ The generator plans a complete inventory of outputs. Applying that ownership mod
 would risk overwriting project history. Move generation intact behind its own composition root and enforce
 module boundaries for both trees. The generator drift check and the original 13 tests verify compatibility.
 Keep configuration local and revisit portability only with a real second consumer.
+
+## K2 · Note identity and relations
+
+Use UUIDv7 for new IDs so parallel work needs no central counter. The scope comes from the path.
+Derive replacement status from incoming supersedes edges. Redirects must have one destination, and cycles
+in redirects or prerequisites fail validation. Related notes may link both ways. Tests cover each distinction.
+Unknown historical dates remain absent.
