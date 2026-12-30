@@ -49,7 +49,7 @@
     "framer-motion": "^15.0.3",
     "gray-matter": "^4.0.3",
     "isbot": "^5.2.6",
-    "katex": "^0.19.1",
+    "katex": "^0.19.2",
     "labs-catalog": "*",
     "matrix-component-store": "^1.0.0",
     "matrix-design-system": "^3.0.0",
