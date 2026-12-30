@@ -67,7 +67,7 @@ jobs:
       - name: Check formatting
         run: npm run format:check
       - name: Verify generated agent instructions
-        run: npm run agents:check && npm run agents:test
+        run: npm run agents:check && npm run agents:test && npm run knowledge -- validate
 
   knip:
     name: Knip
