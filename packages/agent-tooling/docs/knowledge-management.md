@@ -81,3 +81,10 @@ Keep one Markdown file per note directly under docs/knowledge. Review all materi
 Run `npm run --silent knowledge -- search "launch timeout" --owner website --role code-reviewer`.
 Use `--file <path>`, `--limit <n>` or `--history` for context. Scores expose their components.
 The local index stores tokens, is disposable and must stay outside Git.
+
+## Legacy probe
+
+Before migration run `npm run --silent knowledge -- inventory` and `npm run --silent knowledge -- eval`.
+The first lists hashes and coverage gaps. The second reports rank per query, top-five recall, truncated MRR,
+response length and batch time without a model call. Use `legacy-search <terms>` and `legacy-read <source>`
+only for the controlled migration experiment with project notes. Never ingest personal account memories.
