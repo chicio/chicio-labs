@@ -31,6 +31,11 @@
       "name": "website-content",
       "source": "./ai-plugins/claude-code/website-content",
       "description": "Project Plugin, Chicio Labs only. Write Posts in Fabrizio Duroni's voice and add Manga and Games to the collections"
+    },
+    {
+      "name": "chicio-labs-knowledge",
+      "source": "./ai-plugins/claude-code/chicio-labs-knowledge",
+      "description": "Project Plugin, Chicio Labs only. Retrieve, curate and maintain shared project knowledge."
     }
   ]
 }

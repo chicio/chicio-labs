@@ -51,6 +51,7 @@ describe("catalog", () => {
             "glossary-browser",
             "image-peek",
             "chicio-labs-sdlc",
+            "chicio-labs-knowledge",
             "website-content",
             "eslint-plugin-chicio",
             "labs-hub",
@@ -63,6 +64,7 @@ describe("catalog", () => {
 
         expect(withoutImage).toEqual([
             "chicio-labs-sdlc",
+            "chicio-labs-knowledge",
             "website-content",
             "eslint-plugin-chicio",
             "labs-hub",

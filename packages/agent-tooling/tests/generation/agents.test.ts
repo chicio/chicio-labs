@@ -10,7 +10,7 @@ import { bindInstructions } from "../../src/generation/domain/models/agent.ts";
 
 const root = join(import.meta.dirname, "../../../..");
 
-test("all seven roles preserve Claude names and produce independently parseable Codex definitions", () => {
+test("all eight roles preserve Claude names and produce independently parseable Codex definitions", () => {
     const { outputs } = plan(root);
     const { agents } = definitions(root);
     assert.deepEqual(agents.map((a) => a.name).sort(), [
@@ -20,6 +20,7 @@ test("all seven roles preserve Claude names and produce independently parseable 
         "explorer",
         "gate-runner",
         "implementer",
+        "knowledge-curator",
         "writer",
     ]);
     for (const agent of agents) {

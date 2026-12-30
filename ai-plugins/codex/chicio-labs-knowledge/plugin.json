@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "chicio-labs-knowledge",
+  "description": "Project Plugin, Chicio Labs only. Retrieve, curate and maintain shared project knowledge.",
+  "version": "1.0.0",
+  "skills": "./skills/"
+}

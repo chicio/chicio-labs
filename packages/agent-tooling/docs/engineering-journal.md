@@ -247,3 +247,10 @@ The six manually selected targets have one query of each kind. Initial top-five 
 0.713 with no duplicate IDs. Mean JSON length was 2,123 characters, not a token count. The query batch
 took about 4 ms on one run excluding file reads and indexing. This small authored sample favours exact
 terms. Keep the misses and remap targets through the migration report before comparing the new corpus.
+
+## K6 · Installable knowledge tools
+
+A second full plugin exercises the declarative generator. Its Curator belongs to one definition and ships as
+a Claude plugin agent and Codex project role. Both skills share the CLI. Maintenance flags missing and newer
+committed source references for review without changing notes. Dates have day precision and cannot detect
+same-day changes. Keep review and actual validation distinct.

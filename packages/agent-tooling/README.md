@@ -142,3 +142,10 @@ photo paths in the desired order. SVG artwork is rasterized with the checkout's 
 No source image is overwritten. Manga retains its incremental shelf workflow.
 
 See [Knowledge Management](docs/knowledge-management.md) for the architecture and migration plan.
+
+## Knowledge plugin
+
+Install `chicio-labs-knowledge@chicio-labs` from the local marketplace for the active harness. Start a fresh
+session. Claude Code exposes `/chicio-labs-knowledge:knowledge` and `/chicio-labs-knowledge:knowledge-maintenance`.
+Codex exposes `$knowledge` and `$knowledge-maintenance` with a project-scoped knowledge-curator agent.
+The CLI works independently. See [the guide](docs/knowledge-management.md).

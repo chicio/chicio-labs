@@ -130,6 +130,7 @@ describe("content", () => {
             expect(project?.readme?.sourcePath).toBe("packages/mutation-testing/README.md");
             expect(agenticDelivery?.projects.map((covered) => covered.id)).toEqual([
                 "chicio-labs-sdlc",
+                "chicio-labs-knowledge",
                 "mutation-testing",
                 "agent-tooling",
             ]);

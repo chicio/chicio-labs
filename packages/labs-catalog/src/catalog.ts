@@ -112,6 +112,18 @@ export const labProjects: readonly LabProject[] = [
         },
     },
     {
+        id: "chicio-labs-knowledge",
+        sourcePath: "ai-plugins/claude-code/chicio-labs-knowledge",
+        name: "Chicio Labs Knowledge",
+        kind: "workbench",
+        type: "Claude Code and Codex skills",
+        description: "Search, connect and maintain project knowledge across Chicio Labs.",
+        links: {
+            docs: docsUrl("chicio-labs-knowledge"),
+            source: sourceUrl("ai-plugins/claude-code/chicio-labs-knowledge"),
+        },
+    },
+    {
         id: "website-content",
         name: "Website Content",
         kind: "workbench",
