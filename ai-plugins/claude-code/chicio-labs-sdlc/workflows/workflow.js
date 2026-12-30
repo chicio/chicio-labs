@@ -65,7 +65,11 @@ const CANDIDATES = {
     description: 'Optional durable project lessons with sanitized evidence. Never include secrets or transcripts.',
     items: {
         type: 'object',
-        properties: { observation: { type: 'string' }, evidence: { type: 'string' } },
+        additionalProperties: false,
+        properties: {
+            observation: { type: 'string', minLength: 1, maxLength: 8192 },
+            evidence: { type: 'string', minLength: 1, maxLength: 8192 },
+        },
         required: ['observation', 'evidence'],
     },
 }

@@ -23,7 +23,13 @@ test("migration reconciles all original files without leaving project copies in 
         ids.add(db.get(item.target).id);
     }
     assert.equal(ids.size, 186);
-    const result = evaluateShared(db.notes);
+});
+
+test("critical queries retrieve the relevant note in the top five", () => {
+    const result = evaluateShared(createKnowledge(root).notes);
+    for (const query of ["browserType.launch Timeout", "Mermaid diagram support in Posts"]) {
+        assert.equal(result.rows.find((row) => row.query === query)?.recall, 1, query);
+    }
     assert.equal(result.rows.length, 18);
     assert.equal(result.duplicates, 0);
 });

@@ -110,3 +110,14 @@ k1 (1.2) controls frequency saturation. b (0.75) adjusts for length. Title token
 the index. Context bonuses and stale penalties are separate local policies. The composition root maps an
 optional role to preferred note kinds. Unknown roles receive no bonus. The JSON property for additional
 owners is `appliesTo`. Missing or unreadable cache files fall back to rebuilding in memory.
+
+### Workflow handoff
+
+Pipe a complete SDLC result to `npm run --silent knowledge -- enqueue-workflow` before routing it.
+Only candidate fields are persisted. Empty results create no batch. An identical set in the same worktree
+reuses the pending ID regardless of order. Acknowledgement removes its contents and keeps an empty
+local receipt until cache cleanup. A changed set gets a new ID. Review overlaps during curation.
+Standalone enqueue retains independent UUIDs. The main thread must still invoke the command.
+
+Live labels in [retrieval.json](../evals/knowledge/retrieval.json) reference note IDs directly.
+Changing the historical migration report cannot retarget an evaluation.

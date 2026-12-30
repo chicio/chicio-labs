@@ -1,0 +1,72 @@
+[
+  { "query": "browserType.launch Timeout", "expected": ["01a2bd01-0e72-7404-bf42-c882f77bd937"], "group": "literal" },
+  {
+    "query": "Chromium fails to start during parallel E2E tests",
+    "expected": ["01a2bd01-0e72-7404-bf42-c882f77bd937"],
+    "group": "paraphrase"
+  },
+  {
+    "query": "Perché i test Playwright falliscono in parallelo?",
+    "expected": ["01a2bd01-0e72-7404-bf42-c882f77bd937"],
+    "group": "italian"
+  },
+  { "query": "Recharts legend text color", "expected": ["01a2bd01-0e72-759d-9f79-8e9a61006420"], "group": "literal" },
+  {
+    "query": "Chart label color incorrect on dark background",
+    "expected": ["01a2bd01-0e72-759d-9f79-8e9a61006420"],
+    "group": "paraphrase"
+  },
+  {
+    "query": "Come cambio il colore della legenda del grafico?",
+    "expected": ["01a2bd01-0e72-759d-9f79-8e9a61006420"],
+    "group": "italian"
+  },
+  { "query": "Media co-location", "expected": ["01a2bd01-0e72-74d0-9783-d8e190eb8822"], "group": "literal" },
+  {
+    "query": "Copy post assets into the public directory at build time",
+    "expected": ["01a2bd01-0e72-74d0-9783-d8e190eb8822"],
+    "group": "paraphrase"
+  },
+  {
+    "query": "Dove salvo le immagini degli articoli?",
+    "expected": ["01a2bd01-0e72-74d0-9783-d8e190eb8822"],
+    "group": "italian"
+  },
+  {
+    "query": "Mermaid diagram support in Posts",
+    "expected": ["01a2bd01-0e72-7f53-b1c1-a806c4a5e9a2"],
+    "group": "literal"
+  },
+  {
+    "query": "Embed a flowchart in an article without importing components",
+    "expected": ["01a2bd01-0e72-7f53-b1c1-a806c4a5e9a2"],
+    "group": "paraphrase"
+  },
+  {
+    "query": "Come inserire un diagramma Mermaid in un articolo?",
+    "expected": ["01a2bd01-0e72-7f53-b1c1-a806c4a5e9a2"],
+    "group": "italian"
+  },
+  { "query": "shallow clone history", "expected": ["01a2bd01-0e72-79b1-9e59-e1442ed1bf88"], "group": "literal" },
+  {
+    "query": "Missing commits in a truncated checkout",
+    "expected": ["01a2bd01-0e72-79b1-9e59-e1442ed1bf88"],
+    "group": "paraphrase"
+  },
+  {
+    "query": "Perché Git non trova i commit precedenti?",
+    "expected": ["01a2bd01-0e72-79b1-9e59-e1442ed1bf88"],
+    "group": "italian"
+  },
+  { "query": "Mermaid Diagrams in MDX", "expected": ["01a2bd01-0e72-7cbd-977b-bdcad562cb1a"], "group": "literal" },
+  {
+    "query": "Rendering diagrams in MDX content",
+    "expected": ["01a2bd01-0e72-7cbd-977b-bdcad562cb1a"],
+    "group": "paraphrase"
+  },
+  {
+    "query": "Come funziona il rendering Mermaid in MDX?",
+    "expected": ["01a2bd01-0e72-7cbd-977b-bdcad562cb1a"],
+    "group": "italian"
+  }
+]
