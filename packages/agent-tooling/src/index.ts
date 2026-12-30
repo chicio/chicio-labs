@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { workflowContract } from "./generation/infrastructure/adapters/claude-code/workflow-contract.ts";
+import { candidateResponse } from "./knowledge/infrastructure/candidate-response.ts";
 import { resolve } from "node:path";
 import { createAgentTooling } from "./generation/composition-root.ts";
 
@@ -7,7 +10,11 @@ if (process.argv.length !== (check ? 3 : 2)) {
     throw new Error("Expected no arguments or --check");
 }
 
-const tooling = createAgentTooling(resolve(import.meta.dirname, "../../.."));
+const root = resolve(import.meta.dirname, "../../..");
+const workflow = "ai-plugins/claude-code/chicio-labs-sdlc/workflows/workflow.js";
+const tooling = createAgentTooling(root, candidateResponse.instructions, [
+    workflowContract(workflow, readFileSync(resolve(root, workflow), "utf8"), candidateResponse.schema),
+]);
 
 if (check) {
     const changes = tooling.check();

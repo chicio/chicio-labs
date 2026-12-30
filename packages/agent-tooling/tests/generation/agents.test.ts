@@ -1,3 +1,4 @@
+import { candidateResponse } from "../../src/knowledge/infrastructure/candidate-response.ts";
 import { plan } from "./plugin-fixture.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +13,7 @@ const root = join(import.meta.dirname, "../../../..");
 
 test("all eight roles preserve Claude names and produce independently parseable Codex definitions", () => {
     const { outputs } = plan(root);
-    const { agents } = definitions(root);
+    const { agents } = definitions(root, candidateResponse.instructions);
     assert.deepEqual(agents.map((a) => a.name).sort(), [
         "bug-investigator",
         "code-reviewer",
@@ -51,4 +52,25 @@ test("the CodeGraph block is idempotent and preserves other project settings", (
         codegraph: { command: "codegraph", args: ["serve", "--mcp"] },
     });
     assert.throws(() => codeGraphConfig(source, "# BEGIN generated CodeGraph"), /markers/);
+});
+
+test("every reporting role receives the concrete contract in both harnesses", () => {
+    const { outputs } = plan(root);
+    for (const name of [
+        "implementer",
+        "explorer",
+        "writer",
+        "bug-investigator",
+        "code-reviewer",
+        "gate-runner",
+        "e2e-sentinel",
+    ]) {
+        const claude = outputs.find((x) => x.path.endsWith("/agents/" + name + ".md"));
+        const codex = outputs.find((x) => x.path.endsWith("/agents/" + name + ".toml"));
+        assert.ok(String(claude?.content).includes(candidateResponse.instructions), name);
+        assert.ok(
+            String(parse(String(codex?.content)).developer_instructions).includes(candidateResponse.instructions),
+            name,
+        );
+    }
 });

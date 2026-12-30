@@ -14,6 +14,7 @@ test("the five workflow agent schemas match the candidate contract before origin
     );
     const { type, properties, required, additionalProperties } = z.toJSONSchema(candidate.omit({ origin: true }));
     for (const schema of schemas) {
+        assert.ok(schema.required.includes("knowledgeCandidates"));
         const field = schema.properties.knowledgeCandidates;
         assert.equal(field.type, "array");
         assert.deepEqual(JSON.parse(JSON.stringify(field.items)), { type, properties, required, additionalProperties });

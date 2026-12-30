@@ -14,8 +14,9 @@ import { planPlugins } from "./application/use-cases/plan-plugins.ts";
 import { claudePlugins } from "./infrastructure/adapters/claude-code/plugin.ts";
 import { codexPlugins } from "./infrastructure/adapters/codex/plugin.ts";
 import { pluginDefinitions } from "./infrastructure/filesystem/plugin-definition.ts";
+import type { Artifact } from "./domain/models/artifact.ts";
 
-export function createAgentTooling(root: string) {
+export function createAgentTooling(root: string, responseInstructions: string, extraOutputs: readonly Artifact[]) {
     const reader = guidanceReader(root);
 
     const outputs = planGuidance({
@@ -25,7 +26,7 @@ export function createAgentTooling(root: string) {
         skills: [copySkills(".agents/skills"), copySkills(".claude/skills")],
     });
 
-    const roles = definitions(root);
+    const roles = definitions(root, responseInstructions);
     const plugins = planPlugins(pluginDefinitions(root), roles.agents, {
         "claude-code": claudePlugins(roles.read),
         codex: codexPlugins(roles.read),
@@ -33,6 +34,7 @@ export function createAgentTooling(root: string) {
     const config = resolve(root, ".codex/config.toml");
 
     outputs.push(
+        ...extraOutputs,
         ...plugins.outputs,
         codeGraphConfig(
             readFileSync(resolve(root, ".mcp.json"), "utf8"),

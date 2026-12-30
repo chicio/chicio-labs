@@ -60,19 +60,32 @@ const MUTATION = {
     },
     required: ['status', 'survivors'],
 }
+// BEGIN generated candidate schema
 const CANDIDATES = {
-    type: 'array',
-    description: 'Optional durable project lessons with sanitized evidence. Never include secrets or transcripts.',
-    items: {
-        type: 'object',
-        additionalProperties: false,
-        properties: {
-            observation: { type: 'string', minLength: 1, maxLength: 8192 },
-            evidence: { type: 'string', minLength: 1, maxLength: 8192 },
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "observation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+            },
+            "evidence": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+            }
         },
-        required: ['observation', 'evidence'],
+        "required": [
+            "observation",
+            "evidence"
+        ],
+        "additionalProperties": false
     },
+    "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
 }
+// END generated candidate schema
 
 function collectCandidates(record, result, agentName) {
     for (const candidate of result?.knowledgeCandidates ?? []) {
@@ -100,7 +113,7 @@ const IMPLEMENT_SCHEMA = {
         blockers: { type: 'array', items: { type: 'string' }, description: 'why you stopped, e.g. a file you do not own' },
         uncertainties: { type: 'array', items: { type: 'string' } },
     },
-    required: ['status', 'baseSha', 'summary', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
+    required: ['knowledgeCandidates', 'status', 'baseSha', 'summary', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
 }
 const FIX_SCHEMA = {
     type: 'object',
@@ -125,7 +138,7 @@ const FIX_SCHEMA = {
         mutation: MUTATION,
         blockers: { type: 'array', items: { type: 'string' } },
     },
-    required: ['status', 'resolutions', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
+    required: ['knowledgeCandidates', 'status', 'resolutions', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
 }
 const FINDING = {
     type: 'object',
@@ -162,7 +175,7 @@ const REVIEW_SCHEMA = {
             },
         },
     },
-    required: ['verdict', 'blocking', 'nonBlocking', 'rebuttalDecisions'],
+    required: ['knowledgeCandidates', 'verdict', 'blocking', 'nonBlocking', 'rebuttalDecisions'],
 }
 const GATE_SCHEMA = {
     type: 'object',
@@ -181,7 +194,7 @@ const GATE_SCHEMA = {
         failures: { type: 'string', description: 'per failing check: the file/test/rule and a 5–20 line excerpt' },
         environment: { type: 'string' },
     },
-    required: ['verdict', 'checks', 'touchesUi', 'failures', 'environment'],
+    required: ['knowledgeCandidates', 'verdict', 'checks', 'touchesUi', 'failures', 'environment'],
 }
 const SENTINEL_SCHEMA = {
     type: 'object',
@@ -191,7 +204,7 @@ const SENTINEL_SCHEMA = {
         blocking: { type: 'array', items: FINDING },
         nonBlocking: { type: 'array', items: { type: 'string' } },
     },
-    required: ['verdict', 'blocking', 'nonBlocking'],
+    required: ['knowledgeCandidates', 'verdict', 'blocking', 'nonBlocking'],
 }
 const MERGE_SCHEMA = {
     type: 'object',

@@ -121,3 +121,16 @@ Standalone enqueue retains independent UUIDs. The main thread must still invoke 
 
 Live labels in [retrieval.json](../evals/knowledge/retrieval.json) reference note IDs directly.
 Changing the historical migration report cannot retarget an evaluation.
+
+### Response contracts
+
+The [Dynamic Workflow](https://code.claude.com/docs/en/workflows) passes a schema on implementation,
+fix, review, gate and sentinel calls. Each requires `knowledgeCandidates`, including `[]` for no findings.
+The workflow supplies origin. The aggregate importer still accepts records without findings from
+failed or skipped units. Zod trims strings and rejects blank text at ingestion.
+
+Edit the candidate validator in `src/knowledge/infrastructure/schema.ts` and the response projection
+in `src/knowledge/infrastructure/candidate-response.ts`. Run `npm run agents:generate` and
+`npm run agents:check`. Preserve the two generated schema markers in the Claude Code workflow.
+Standalone reports receive an example, with no runtime guarantee. The main thread checks the
+Bug Investigator report before the Human Gate and queues any findings once via standalone enqueue.
