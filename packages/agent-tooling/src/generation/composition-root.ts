@@ -16,7 +16,11 @@ import { codexPlugins } from "./infrastructure/adapters/codex/plugin.ts";
 import { pluginDefinitions } from "./infrastructure/filesystem/plugin-definition.ts";
 import type { Artifact } from "./domain/models/artifact.ts";
 
-export function createAgentTooling(root: string, responseInstructions: string, extraOutputs: readonly Artifact[]) {
+export function createAgentTooling(
+    root: string,
+    sharedAgentBindings: Readonly<Record<string, string>>,
+    extraOutputs: readonly Artifact[],
+) {
     const reader = guidanceReader(root);
 
     const outputs = planGuidance({
@@ -26,11 +30,16 @@ export function createAgentTooling(root: string, responseInstructions: string, e
         skills: [copySkills(".agents/skills"), copySkills(".claude/skills")],
     });
 
-    const roles = definitions(root, responseInstructions);
-    const plugins = planPlugins(pluginDefinitions(root), roles.agents, {
-        "claude-code": claudePlugins(roles.read),
-        codex: codexPlugins(roles.read),
-    });
+    const roles = definitions(root);
+    const plugins = planPlugins(
+        pluginDefinitions(root),
+        roles.agents,
+        {
+            "claude-code": claudePlugins(roles.read),
+            codex: codexPlugins(roles.read),
+        },
+        sharedAgentBindings,
+    );
     const config = resolve(root, ".codex/config.toml");
 
     outputs.push(

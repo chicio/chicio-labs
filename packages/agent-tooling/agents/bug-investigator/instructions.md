@@ -80,5 +80,5 @@ Use the caller's relevant Knowledge Note IDs. When permitted, search with
 
 Return durable project lessons with sanitized evidence to the caller, including negative results with their
 conditions.
-<!-- candidate-response -->
+{{candidateResponse}}
 Never write the shared inbox or shared notes from this role.

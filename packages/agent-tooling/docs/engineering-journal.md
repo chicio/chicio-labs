@@ -312,3 +312,7 @@ is generated. The five response schemas require knowledgeCandidates, allowing an
 Missing or duplicate markers fail generation. Tests check schema parity, required fields and both
 harness outputs. Local workflow tests use simulated responses. Whether a model selects the right
 findings still needs an eval, and standalone dispatch still relies on the caller.
+
+Use the existing `{{candidateResponse}}` binding in role templates. The filesystem reader returns the
+original text and the renderer reports a missing binding by name. Shared agent bindings stay separate
+from skill templates. Only the executable workflow needs paired markers to preserve hand-written code.

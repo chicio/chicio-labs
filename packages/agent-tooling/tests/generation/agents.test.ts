@@ -13,7 +13,7 @@ const root = join(import.meta.dirname, "../../../..");
 
 test("all eight roles preserve Claude names and produce independently parseable Codex definitions", () => {
     const { outputs } = plan(root);
-    const { agents } = definitions(root, candidateResponse.instructions);
+    const { agents } = definitions(root);
     assert.deepEqual(agents.map((a) => a.name).sort(), [
         "bug-investigator",
         "code-reviewer",
@@ -73,4 +73,15 @@ test("every reporting role receives the concrete contract in both harnesses", ()
             name,
         );
     }
+});
+
+test("reading a role preserves the candidate slot and rendering requires its binding", () => {
+    const role = definitions(root).agents.find((agent) => agent.name === "bug-investigator");
+    assert.ok(role);
+    const slot = "{{candidateResponse}}";
+    assert.ok(role.instructions.includes(slot));
+    assert.throws(
+        () => bindInstructions({ ...role, instructions: slot }, {}),
+        /Missing candidateResponse for bug-investigator/,
+    );
 });

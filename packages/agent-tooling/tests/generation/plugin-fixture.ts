@@ -6,9 +6,14 @@ import { pluginDefinitions } from "../../src/generation/infrastructure/filesyste
 import { definitions } from "../../src/generation/infrastructure/filesystem/definitions.ts";
 
 export function plan(root: string) {
-    const roles = definitions(root, candidateResponse.instructions);
-    return planPlugins(pluginDefinitions(root), roles.agents, {
-        "claude-code": claudePlugins(roles.read),
-        codex: codexPlugins(roles.read),
-    });
+    const roles = definitions(root);
+    return planPlugins(
+        pluginDefinitions(root),
+        roles.agents,
+        {
+            "claude-code": claudePlugins(roles.read),
+            codex: codexPlugins(roles.read),
+        },
+        { candidateResponse: candidateResponse.instructions },
+    );
 }
