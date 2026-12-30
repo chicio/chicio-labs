@@ -1,3 +1,4 @@
+import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createKnowledge } from "./composition-root.ts";
@@ -10,6 +11,24 @@ function run() {
     const db = createKnowledge(root);
     const id = args[0];
     switch (command) {
+        case "search": {
+            const { values, positionals } = parseArgs({
+                args,
+                allowPositionals: true,
+                options: {
+                    owner: { type: "string" },
+                    role: { type: "string" },
+                    file: { type: "string" },
+                    history: { type: "boolean" },
+                    limit: { type: "string" },
+                },
+            });
+            return db.search({
+                ...values,
+                text: positionals.join(" "),
+                limit: values.limit === undefined ? undefined : Number(values.limit),
+            });
+        }
         case "validate":
             return { notes: db.notes.length, valid: true };
         case "read":
@@ -23,7 +42,7 @@ function run() {
             return { id: db.save(fromInput(input, command === "create"), command === "update") };
         }
         default:
-            throw new Error("Expected validate, read, related, create or update");
+            throw new Error("Expected search, validate, read, related, create or update");
     }
 }
 

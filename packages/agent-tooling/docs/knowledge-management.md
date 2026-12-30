@@ -77,3 +77,7 @@ Run `npm run --silent knowledge -- validate`, `read <id>` or `related <id>` from
 For `create`, pipe a JSON object with owner (npm name or root), title, summary, type and body through stdin.
 Use `update` with the complete object returned by read. IDs use UUIDv7. Move files manually to change ownership.
 Keep one Markdown file per note directly under docs/knowledge. Review all material for public disclosure.
+
+Run `npm run --silent knowledge -- search "launch timeout" --owner website --role code-reviewer`.
+Use `--file <path>`, `--limit <n>` or `--history` for context. Scores expose their components.
+The local index stores tokens, is disposable and must stay outside Git.
