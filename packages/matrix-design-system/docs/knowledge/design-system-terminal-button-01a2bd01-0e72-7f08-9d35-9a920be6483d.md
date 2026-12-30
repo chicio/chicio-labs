@@ -6,7 +6,7 @@ summary: TerminalButton polymorphic molecule (link mode vs action mode) replaced
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

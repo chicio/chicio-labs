@@ -6,7 +6,7 @@ summary: when a Website component moves into matrix-design-system with a "no vis
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

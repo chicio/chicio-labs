@@ -6,7 +6,7 @@ summary: a plan amendment made during one Work Unit's review loop lands only in 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: How to edit the finished DSA course (Topics, Exercises) consistently; i
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: website-content-writer
   harness: claude-code

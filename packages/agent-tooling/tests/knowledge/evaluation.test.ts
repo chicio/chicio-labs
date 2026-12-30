@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { evaluate } from "../../src/knowledge/application/evaluate.ts";
-import { fromInput } from "../../src/knowledge/infrastructure/markdown.ts";
+import { newKnowledgeNote } from "../../src/knowledge/infrastructure/markdown.ts";
 
 test("evaluation captures hits, misses and missing labels", () => {
     const [a, b] = ["first", "second"].map((title) =>
-        fromInput({ title, owner: "root", summary: "x", body: "x", type: "lesson" }, true),
+        newKnowledgeNote({ title, owner: "root", summary: "x", body: "x", type: "lesson" }),
     );
     const search = (q: string) =>
         new Map(

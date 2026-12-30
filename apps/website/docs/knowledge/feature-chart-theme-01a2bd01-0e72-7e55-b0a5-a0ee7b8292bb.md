@@ -6,7 +6,7 @@ summary: Shared chart-theme module unifying blog-stats and DSA recharts/SVG visu
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

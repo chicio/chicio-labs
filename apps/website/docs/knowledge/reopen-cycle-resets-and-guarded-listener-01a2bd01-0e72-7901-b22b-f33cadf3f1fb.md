@@ -6,7 +6,7 @@ summary: a handoff flag set when an async run resolves (entered, a run token) ne
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

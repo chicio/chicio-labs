@@ -2,7 +2,7 @@ import { migrationPlan } from "./infrastructure/migration.ts";
 import { evaluationCases } from "./infrastructure/evals.ts";
 import { evaluate } from "./application/evaluate.ts";
 import { bm25, buildIndex } from "./infrastructure/bm25.ts";
-import type { Note } from "./domain/note.ts";
+import type { Note } from "./domain/knowledge-note.ts";
 
 export function evaluateShared(notes: Note[]) {
     const targets = new Map(

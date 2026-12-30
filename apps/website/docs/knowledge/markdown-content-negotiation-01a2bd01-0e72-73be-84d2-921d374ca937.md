@@ -6,7 +6,7 @@ summary: "Accept: text/markdown support for AI agent discoverability (level 3), 
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

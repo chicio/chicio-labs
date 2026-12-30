@@ -6,7 +6,7 @@ summary: Pure-logic + store-phase-machine pattern for global keydown easter eggs
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

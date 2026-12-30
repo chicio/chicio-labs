@@ -6,7 +6,7 @@ summary: Newly authored video/iframe accessible names must be checked against th
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

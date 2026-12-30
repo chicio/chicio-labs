@@ -6,7 +6,7 @@ summary: "Matrix sound in the design system through follow-up 5: the Matrix Back
 type: implementation
 status: active
 topics: []
-applies-to:
+appliesTo:
   - website
 origin:
   agent: chicio-labs-sdlc-implementer

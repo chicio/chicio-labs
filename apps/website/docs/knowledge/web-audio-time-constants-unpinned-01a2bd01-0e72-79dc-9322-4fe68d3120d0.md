@@ -8,7 +8,7 @@ status: active
 topics:
   - stryker
   - audio
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

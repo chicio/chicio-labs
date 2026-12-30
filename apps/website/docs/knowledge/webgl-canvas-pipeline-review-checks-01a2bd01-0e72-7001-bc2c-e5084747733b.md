@@ -8,7 +8,7 @@ status: active
 topics:
   - e2e
   - webgl
-applies-to:
+appliesTo:
   - matrix-design-system
 origin:
   agent: chicio-labs-sdlc-code-reviewer

@@ -7,7 +7,7 @@ type: pitfall
 status: active
 topics:
   - stryker
-applies-to:
+appliesTo:
   - matrix-design-system
 origin:
   agent: chicio-labs-sdlc-code-reviewer

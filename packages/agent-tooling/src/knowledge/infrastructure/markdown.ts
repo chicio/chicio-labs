@@ -4,25 +4,29 @@ import { randomUUID, randomUUIDv7 } from "node:crypto";
 import { parse, stringify } from "yaml";
 import { z } from "zod";
 import type { NoteStore } from "../application/library.ts";
-import type { Note } from "../domain/note.ts";
+import type { Note } from "../domain/knowledge-note.ts";
 import { metadata } from "./schema.ts";
 import { checked, workspaceDirectories } from "./workspaces.ts";
 
-export function checkContent(text: string) {
-    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk-)[\w-]{25,}/.test(text)) {
-        throw new Error("Possible secret in note");
-    }
+import { checkContent } from "./sensitive-content.ts";
+
+export function newKnowledgeNote(input: unknown): Note {
+    const fields = z.looseObject({}).parse(input);
+    return fromKnowledgeNote({
+        id: randomUUIDv7(),
+        createdAt: new Date().toISOString().slice(0, 10),
+        schemaVersion: 1,
+        status: "active",
+        ...fields,
+    });
 }
 
-export function fromInput(input: unknown, create: boolean): Note {
+export function fromKnowledgeNote(input: unknown): Note {
     const { owner, body, ...fields } = z
         .looseObject({ owner: z.string().min(1), body: z.string().trim().min(1) })
         .parse(input);
     checkContent(JSON.stringify(input));
-    const defaults = create
-        ? { id: randomUUIDv7(), createdAt: new Date().toISOString().slice(0, 10), schemaVersion: 1, status: "active" }
-        : {};
-    return { ...metadata.parse({ ...defaults, ...fields }), owner, body };
+    return { ...metadata.parse(fields), owner, body };
 }
 
 export function parseNote(raw: string, owner: string) {
@@ -31,26 +35,35 @@ export function parseNote(raw: string, owner: string) {
         throw new Error("Invalid Markdown frontmatter");
     }
     checkContent(raw);
-    return fromInput({ ...metadata.parse(parse(match[1])), owner, body: match[2] }, false);
+    return fromKnowledgeNote({ ...metadata.parse(parse(match[1])), owner, body: match[2] });
 }
 
-export function markdownStore(root: string): NoteStore {
-    const directories = workspaceDirectories(root);
-    const files = new Map<string, string>();
-    function read() {
+export class MarkdownKnowledgeNoteStore implements NoteStore {
+    private readonly directories: Map<string, string>;
+    private readonly files = new Map<string, string>();
+    private readonly root: string;
+    readonly owners: ReadonlySet<string>;
+
+    constructor(root: string) {
+        this.root = root;
+        this.directories = workspaceDirectories(root);
+        this.owners = new Set(this.directories.keys());
+    }
+
+    read() {
         const result: Note[] = [];
-        for (const [owner, path] of directories) {
-            if (!existsSync(checked(root, path))) {
+        for (const [owner, path] of this.directories) {
+            if (!existsSync(checked(this.root, path))) {
                 continue;
             }
             for (const name of readdirSync(path).sort()) {
                 if (!name.endsWith(".md")) {
                     continue;
                 }
-                const file = checked(root, join(path, name));
+                const file = checked(this.root, join(path, name));
                 try {
                     const note = parseNote(readFileSync(file, "utf8"), owner);
-                    files.set(note.id, file);
+                    this.files.set(note.id, file);
                     result.push(note);
                 } catch (error) {
                     throw new Error(file + ": " + String(error));
@@ -60,8 +73,8 @@ export function markdownStore(root: string): NoteStore {
         return result;
     }
 
-    function save({ owner, body, ...fields }: Note, existing?: Note) {
-        const dir = checked(root, directories.get(owner)!);
+    save({ owner, body, ...fields }: Note, existing?: Note) {
+        const dir = checked(this.root, this.directories.get(owner)!);
         if (existing && existing.owner !== owner) {
             throw new Error("Move the Markdown file in Git to change ownership");
         }
@@ -69,7 +82,7 @@ export function markdownStore(root: string): NoteStore {
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .slice(0, 60);
-        const file = checked(root, files.get(fields.id) ?? join(dir, slug + "-" + fields.id + ".md"));
+        const file = checked(this.root, this.files.get(fields.id) ?? join(dir, slug + "-" + fields.id + ".md"));
         const raw = "---\n" + stringify(fields, { lineWidth: 0 }) + "---\n\n" + body.trim() + "\n";
         parseNote(raw, owner);
         mkdirSync(dir, { recursive: true });
@@ -79,7 +92,7 @@ export function markdownStore(root: string): NoteStore {
             renameSync(temp, file);
         } else {
             writeFileSync(file, raw, { flag: "wx" });
+            this.files.set(fields.id, file);
         }
     }
-    return { owners: new Set(directories.keys()), read, save };
 }

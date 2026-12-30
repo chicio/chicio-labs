@@ -6,7 +6,7 @@ summary: 'when a fix deletes a private helper in favour of a shared one ("use se
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

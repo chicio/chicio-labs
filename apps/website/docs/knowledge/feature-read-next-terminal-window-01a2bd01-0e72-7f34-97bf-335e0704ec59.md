@@ -6,7 +6,7 @@ summary: ReadNextTerminalWindow client shell wraps Read Next rows in a command-p
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

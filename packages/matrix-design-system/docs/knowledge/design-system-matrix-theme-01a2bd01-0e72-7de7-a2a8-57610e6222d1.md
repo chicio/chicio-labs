@@ -6,7 +6,7 @@ summary: Atomic design hierarchy, Matrix Theme values, glassmorphism/motion patt
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

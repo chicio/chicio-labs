@@ -6,7 +6,7 @@ summary: next dev/build writes the nextjs-agent-rules block; today it leaves UNT
 type: pitfall
 status: stale
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

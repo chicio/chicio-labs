@@ -1,23 +1,16 @@
-import type { Note } from "./note.ts";
-import type { knowledgeGraph } from "./graph.ts";
+import type { Note, KnowledgeKind } from "./knowledge-note.ts";
+import type { KnowledgeGraph } from "./knowledge-graph.ts";
 
 export interface Query {
     text: string;
     owner?: string;
     file?: string;
-    role?: string;
+    preferredKinds?: readonly KnowledgeKind[];
     history?: boolean;
     limit?: number;
 }
 
 export type LexicalSearch = (text: string) => Map<string, number>;
-
-const preferences: Record<string, string[]> = {
-    "bug-investigator": ["diagnosis"],
-    "code-reviewer": ["pitfall"],
-    implementer: ["implementation", "practice"],
-    writer: ["preference"],
-};
 
 function rank(note: Note, q: Query, score: number) {
     const query = q.text.toLowerCase();
@@ -28,7 +21,7 @@ function rank(note: Note, q: Query, score: number) {
     if (q.owner === note.owner) {
         signals.owner = 2;
     }
-    if (q.owner && note["applies-to"].includes(q.owner)) {
+    if (q.owner && note.appliesTo.includes(q.owner)) {
         signals.applicability = 2;
     }
     if (q.file && note.sources.some((s) => s.type === "file" && s.reference === q.file)) {
@@ -37,7 +30,7 @@ function rank(note: Note, q: Query, score: number) {
     if (note.topics.some((t) => query.includes(t.toLowerCase()))) {
         signals.topic = 2;
     }
-    if (q.role && preferences[q.role]?.includes(note.type)) {
+    if (q.preferredKinds?.includes(note.type)) {
         signals.role = 1;
     }
     if (note.status === "stale") {
@@ -55,7 +48,7 @@ function rank(note: Note, q: Query, score: number) {
     };
 }
 
-export function retrieve(graph: ReturnType<typeof knowledgeGraph>, search: LexicalSearch, q: Query) {
+export function retrieve(graph: KnowledgeGraph, search: LexicalSearch, q: Query) {
     const limit = q.limit ?? 5;
     if (!Number.isInteger(limit) || limit < 1 || !q.text.trim()) {
         throw new Error("Provide a search query and positive limit");

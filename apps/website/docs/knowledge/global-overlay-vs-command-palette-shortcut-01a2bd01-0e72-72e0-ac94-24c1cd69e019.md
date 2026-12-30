@@ -6,7 +6,7 @@ summary: full-screen overlays that portal outside the app root (Terminal, Simula
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

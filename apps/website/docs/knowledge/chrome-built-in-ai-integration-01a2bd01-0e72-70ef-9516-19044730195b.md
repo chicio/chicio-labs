@@ -6,7 +6,7 @@ summary: Post pages use the Chrome AI Summarizer API via the chrome-ai-features-
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: play/pause toggles over HTMLMediaElement.play() — a click during the 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

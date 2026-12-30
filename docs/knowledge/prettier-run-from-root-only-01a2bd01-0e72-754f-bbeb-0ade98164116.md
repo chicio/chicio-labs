@@ -7,7 +7,7 @@ type: practice
 status: active
 topics:
   - prettier
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: Resend email integration with honeypot spam protection and Upstash Redi
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

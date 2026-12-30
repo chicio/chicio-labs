@@ -6,7 +6,7 @@ summary: "Cookie-policy or privacy copy naming a storage key or listing recorded
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

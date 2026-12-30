@@ -6,7 +6,7 @@ summary: When a plan bounds content prose with a fact sheet, drift shows up as i
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

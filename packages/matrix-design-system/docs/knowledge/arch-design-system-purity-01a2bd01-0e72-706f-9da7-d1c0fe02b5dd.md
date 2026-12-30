@@ -6,7 +6,7 @@ summary: Design-system is now FULLY pure — type-only @/types, no config-const 
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

@@ -1,6 +1,7 @@
 export const kinds = ["implementation", "lesson", "pitfall", "diagnosis", "practice", "preference"] as const;
 export const relations = ["related-to", "extends", "depends-on", "supersedes", "duplicate-of"] as const;
 export const states = ["active", "stale", "archived"] as const;
+export type KnowledgeKind = (typeof kinds)[number];
 export type Relation = { type: (typeof relations)[number]; target: string };
 export type Origin = { harness?: string; model?: string; agent?: string };
 export interface Metadata {
@@ -8,10 +9,10 @@ export interface Metadata {
     id: string;
     title: string;
     summary: string;
-    type: (typeof kinds)[number];
+    type: KnowledgeKind;
     status: (typeof states)[number];
     topics: string[];
-    "applies-to": string[];
+    appliesTo: string[];
     relations: Relation[];
     createdAt?: string;
     lastVerifiedAt?: string;

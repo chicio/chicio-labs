@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import type { Note } from "../domain/note.ts";
+import type { Note } from "../domain/knowledge-note.ts";
 import { checked } from "./workspaces.ts";
 
 export function maintenance(root: string, notes: Note[]) {

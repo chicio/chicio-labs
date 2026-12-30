@@ -1,6 +1,6 @@
-import type { Note } from "../domain/note.ts";
-import { knowledgeGraph } from "../domain/graph.ts";
-import { retrieve, type LexicalSearch } from "../domain/retrieval.ts";
+import type { Note } from "../domain/knowledge-note.ts";
+import { KnowledgeGraph } from "../domain/knowledge-graph.ts";
+import { retrieve, type LexicalSearch } from "../domain/knowledge-retrieval.ts";
 
 export interface Evaluation {
     group: string;
@@ -9,9 +9,9 @@ export interface Evaluation {
 }
 
 export function evaluate(notes: Note[], search: LexicalSearch, cases: Evaluation[]) {
-    const graph = knowledgeGraph(
+    const graph = new KnowledgeGraph(
         notes,
-        new Set(notes.map((note) => note.owner).concat(notes.flatMap((note) => note["applies-to"]))),
+        new Set(notes.map((note) => note.owner).concat(notes.flatMap((note) => note.appliesTo))),
     );
     if (!cases.length) {
         throw new Error("Empty evaluation");

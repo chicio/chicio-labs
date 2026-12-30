@@ -7,7 +7,7 @@ type: pitfall
 status: active
 topics:
   - ga4
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

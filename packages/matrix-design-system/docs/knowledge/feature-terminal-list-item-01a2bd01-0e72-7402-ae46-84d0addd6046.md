@@ -6,7 +6,7 @@ summary: Shared Presentational Component molecule for a Terminal Chrome "> title
 type: implementation
 status: active
 topics: []
-applies-to:
+appliesTo:
   - website
 origin:
   agent: chicio-labs-sdlc-implementer

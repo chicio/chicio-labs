@@ -6,7 +6,7 @@ summary: when a fix replaces a hardcoded section description (terminal manifest,
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

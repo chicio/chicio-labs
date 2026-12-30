@@ -6,7 +6,7 @@ summary: when a hardcoded list component (Menu, Footer, …) is rewritten to tak
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

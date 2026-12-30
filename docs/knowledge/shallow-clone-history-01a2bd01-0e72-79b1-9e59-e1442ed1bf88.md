@@ -7,7 +7,7 @@ type: diagnosis
 status: active
 topics:
   - git
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-bug-investigator
   harness: claude-code

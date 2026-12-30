@@ -8,7 +8,7 @@ status: active
 topics:
   - e2e
   - ga4
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-bug-investigator
   harness: claude-code

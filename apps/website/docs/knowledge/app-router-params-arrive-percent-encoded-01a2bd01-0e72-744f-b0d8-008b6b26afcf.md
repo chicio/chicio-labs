@@ -6,7 +6,7 @@ summary: in Next 16 App Router pages, dynamic params reach the page still percen
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

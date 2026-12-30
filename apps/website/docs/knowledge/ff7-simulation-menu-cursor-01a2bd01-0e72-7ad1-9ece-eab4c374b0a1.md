@@ -6,7 +6,7 @@ summary: materia-ui/ui-sdk listbox quirks hit by the always-visible Simulation m
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: Public MCP server at /api/mcp exposing portfolio content via 10 tools, 
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

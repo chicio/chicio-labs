@@ -6,7 +6,7 @@ summary: When a diff moves a flex child into a slot wrapper (classes split betwe
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

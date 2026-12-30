@@ -6,7 +6,7 @@ summary: Filesystem-as-database content loading with dynamic slug patterns, inge
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

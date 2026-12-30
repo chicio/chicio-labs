@@ -6,7 +6,7 @@ summary: Matrix Rain live control panel — command-palette-triggered drawer for
 type: implementation
 status: active
 topics: []
-applies-to:
+appliesTo:
   - matrix-design-system
 origin:
   agent: chicio-labs-sdlc-implementer

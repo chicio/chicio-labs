@@ -6,7 +6,7 @@ summary: '"uses UTC at a month edge" tests with `...Z` instants only kill a getM
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code
