@@ -291,3 +291,11 @@ searches the updated note. The library publishes a new graph after successful pe
 closure for precomputed corpus statistics and test its numeric score. Move role names to the composition
 root, including a regression for the unknown role constructor. Rename appliesTo before the first merge
 of schema v1. The original migration report retains its source hashes. See governance issue #1014.
+
+## K11 — Candidate handoff and independent retrieval labels
+
+The main thread invokes enqueue-workflow with the native result. Only the extraction, validation and
+local queue are deterministic. No workflow side effects or new permissions are required. A fingerprint
+covers the complete normalized batch including origin. A changed batch can repeat an earlier observation,
+so the Curator still checks for semantic duplicates. Test partial results, retries and acknowledgement.
+Freeze the 18 queries with Knowledge Note IDs and guard two critical hits while tracking broader quality.

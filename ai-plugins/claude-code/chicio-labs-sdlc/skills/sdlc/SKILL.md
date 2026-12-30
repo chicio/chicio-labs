@@ -164,7 +164,10 @@ a later entry with `supersedes` (the implementer restating it under a new label)
 carries the same list for its own fix rounds. A Stryker `error` is not a stuck state: carry it to Stage 5 and tell
 Fabrizio.
 
-Before routing any result, collect `knowledgeCandidates` from every unit and integration, including partial runs.
+Before routing any result, pipe the complete workflow JSON, including partial runs, to
+`npm run --silent knowledge -- enqueue-workflow` via stdin in the pipeline worktree. This collects
+`knowledgeCandidates` from units and integration. Never enqueue those by hand as well. If ingestion
+fails, preserve the result for retry and report the error. Keep the workflow verdict unchanged.
 Follow the AGENTS.md Knowledge Curation protocol in the pipeline worktree. Only the main thread queues them.
 For a stopped diagnosis, collect the investigator's candidates before leaving the Human Gate.
 On convergence, curate the batch before pushing. If unavailable, report the pending IDs and worktree path
