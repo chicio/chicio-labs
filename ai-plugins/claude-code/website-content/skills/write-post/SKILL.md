@@ -1,6 +1,6 @@
 ---
 name: write-post
-description: Write a new Post, or turn an Italian draft into one, for the Website — interview and outline approval in the main thread, drafting by website-content:writer, review rounds, then the PR. Also routes Post reviews, DSA course edits and writer memory updates to the agent.
+description: Write a new Post, or turn an Italian draft into one, for the Website — interview and outline approval in the main thread, drafting by website-content:writer, review rounds, then the PR. Also routes Post reviews, DSA course edits and editorial knowledge updates to the agent.
 disable-model-invocation: false
 ---
 
@@ -26,7 +26,7 @@ Pick the mode from the arguments or the request:
 | **Translate** | `--translate`, or an Italian draft is given | Gap interview → translate → review rounds → publish |
 | **Review** | `--review`, "review my post about…" | Dispatch the agent's review workflow; relay its findings; apply only on request |
 | **DSA edit** | `--dsa`, a correction to a Topic or Exercise | Agree the change here, then dispatch; the agent follows its `dsa_editing_conventions.md` |
-| **Memory** | `--memory`, "update the writer memory" | Dispatch the agent's memory-update workflow |
+| **Memory** | `--memory`, "update the writer memory" | Ask the writer for editorial findings from the current Post inventory. Follow Knowledge Curation in AGENTS.md within the authorized scope. Do not start a branch solely for this request. |
 
 Create a todo list with one item per stage of the selected mode.
 
@@ -76,7 +76,7 @@ flagged spot must be settled here.
 ## Stage 5 — Publish
 
 Once Fabrizio says the Post is ready, tell the agent to publish: commit `feat(content): :sparkles: <title>`, push, open
-the PR, and update its memory with the new Post. If `domain-modeling` wrote to `GLOSSARY.md` in Stage 1, commit that
+the PR, and return durable editorial findings for curation. If `domain-modeling` wrote to `GLOSSARY.md` in Stage 1, commit that
 first as a separate `docs(content): :memo:` commit. Relay the PR link.
 
 **Never merge.** Merging is Fabrizio's call.

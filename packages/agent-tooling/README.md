@@ -70,7 +70,7 @@ outputs explicitly after reviewing the inventory. The initial lock was migrated 
 Each folder in [agents](agents/) holds a shared Markdown prompt, original Claude frontmatter and Codex role
 metadata. Runtime slots select Claude-specific fragments or Codex text. Keep the Claude plugin and role names
 stable so native memory resolves. Codex roles inherit permissions and return learnings to their caller.
-The writer can consult the existing DSA conventions read-only pending the knowledge migration.
+The writer reads DSA conventions by shared note ID. Native memories hold only harness behaviour.
 
 Run the generator after edits. It owns the Claude plugin agent files and `.codex/agents/*.toml`. It also mirrors
 the CodeGraph stdio command from `.mcp.json` into a marked block in `.codex/config.toml`. Other settings stay
@@ -89,7 +89,9 @@ Start a fresh session in this repository. Invoke `$write-new-console`, `$write-n
 
 Edit `skills/custom/website-content` and regenerate both plugin trees with `npm run agents:generate`. Collection skills resolve helper paths per client. The Post orchestrator also adapts delegation and memory instructions. Run helper scripts from the repository root. IGDB credentials come from `apps/website/.env.others` with a root fallback.
 
-Before the knowledge migration, exercise one distinct videogame per client on branches from the same reviewed revision. Compare metadata, console paths, images, gameplay, previews and CI. Record any manual fixes. Keep the two content PRs separate.
+Website Content 1.3.0 changes the Writer workflow. Refresh an existing Codex installation using the command above.
+The --memory path uses `npm run --silent knowledge -- posts` to derive current metadata and proposes durable
+editorial lessons for curation. The command no longer creates annual catalogs in Claude memory.
 
 Both plugins include the Python helpers beside their SKILL.md. Run from the checkout root so both copies
 share `apps/website/scripts/videogames/igdb-platform-mapping.json`. Review changes to this project data separately.

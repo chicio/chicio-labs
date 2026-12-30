@@ -55,7 +55,7 @@ or the Full Checks.
 Each is addressed as `chicio-labs-sdlc:<agent>`. The `implementer` can also be called directly for a trivial,
 well-specified change that does not need the pipeline.
 
-- **Memory**: `implementer`, `code-reviewer` and `bug-investigator` keep project memory in
+- **Memory**: `implementer`, `code-reviewer` and `bug-investigator` keep only native Claude Code lessons in
   `.claude/agent-memory/chicio-labs-sdlc-<agent>/`. Renaming the plugin or an agent means moving that folder.
 - **Permissions**: plugin agents ignore `permissionMode`, so the agents that edit files follow the session's
   permission mode; the pipeline is meant to run in auto mode.
