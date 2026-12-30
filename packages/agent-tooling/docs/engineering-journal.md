@@ -299,3 +299,20 @@ local queue are deterministic. No workflow side effects or new permissions are r
 covers the complete normalized batch including origin. A changed batch can repeat an earlier observation,
 so the Curator still checks for semantic duplicates. Test partial results, retries and acknowledgement.
 Freeze the 18 queries with Knowledge Note IDs and guard two critical hits while tracking broader quality.
+
+## K12 — Response contracts belong to invocations
+
+The Bug Investigator runs before the Dynamic Workflow. Its report needs a concrete example and a
+main-thread check before the Human Gate, even when the diagnosis ends there. Seven reporting roles
+now receive the example in both harnesses. The Curator consumes findings and stays outside this loop.
+
+Derive the example and JSON Schema from the inbox validator without origin. The entry point composes
+generation and knowledge across the package boundary. Only a marked region of the native workflow
+is generated. The five response schemas require knowledgeCandidates, allowing an empty array.
+Missing or duplicate markers fail generation. Tests check schema parity, required fields and both
+harness outputs. Local workflow tests use simulated responses. Whether a model selects the right
+findings still needs an eval, and standalone dispatch still relies on the caller.
+
+Use the existing `{{candidateResponse}}` binding in role templates. The filesystem reader returns the
+original text and the renderer reports a missing binding by name. Shared agent bindings stay separate
+from skill templates. Only the executable workflow needs paired markers to preserve hand-written code.

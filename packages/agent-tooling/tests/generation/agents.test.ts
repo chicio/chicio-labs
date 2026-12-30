@@ -1,3 +1,4 @@
+import { candidateResponse } from "../../src/knowledge/infrastructure/candidate-response.ts";
 import { plan } from "./plugin-fixture.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -51,4 +52,36 @@ test("the CodeGraph block is idempotent and preserves other project settings", (
         codegraph: { command: "codegraph", args: ["serve", "--mcp"] },
     });
     assert.throws(() => codeGraphConfig(source, "# BEGIN generated CodeGraph"), /markers/);
+});
+
+test("every reporting role receives the concrete contract in both harnesses", () => {
+    const { outputs } = plan(root);
+    for (const name of [
+        "implementer",
+        "explorer",
+        "writer",
+        "bug-investigator",
+        "code-reviewer",
+        "gate-runner",
+        "e2e-sentinel",
+    ]) {
+        const claude = outputs.find((x) => x.path.endsWith("/agents/" + name + ".md"));
+        const codex = outputs.find((x) => x.path.endsWith("/agents/" + name + ".toml"));
+        assert.ok(String(claude?.content).includes(candidateResponse.instructions), name);
+        assert.ok(
+            String(parse(String(codex?.content)).developer_instructions).includes(candidateResponse.instructions),
+            name,
+        );
+    }
+});
+
+test("reading a role preserves the candidate slot and rendering requires its binding", () => {
+    const role = definitions(root).agents.find((agent) => agent.name === "bug-investigator");
+    assert.ok(role);
+    const slot = "{{candidateResponse}}";
+    assert.ok(role.instructions.includes(slot));
+    assert.throws(
+        () => bindInstructions({ ...role, instructions: slot }, {}),
+        /Missing candidateResponse for bug-investigator/,
+    );
 });

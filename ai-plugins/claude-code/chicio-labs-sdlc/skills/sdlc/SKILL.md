@@ -169,7 +169,7 @@ Before routing any result, pipe the complete workflow JSON, including partial ru
 `knowledgeCandidates` from units and integration. Never enqueue those by hand as well. If ingestion
 fails, preserve the result for retry and report the error. Keep the workflow verdict unchanged.
 Follow the AGENTS.md Knowledge Curation protocol in the pipeline worktree. Only the main thread queues them.
-For a stopped diagnosis, collect the investigator's candidates before leaving the Human Gate.
+Investigation findings were already handled before the Human Gate.
 On convergence, curate the batch before pushing. If unavailable, report the pending IDs and worktree path
 and preserve that worktree until recovery. Never change the workflow verdict because curation failed.
 
@@ -221,7 +221,9 @@ Stages 1–2 are replaced; Stages 3–5 are identical to feature mode, with `mod
 ### Stage 1' — Investigate
 Dispatch **`chicio-labs-sdlc:bug-investigator`** (opus) with the pasted stack trace / error + the description. It returns
 a structured root-cause report (offending code, introducing commit, root cause, blast radius, fix direction + the
-failing-test shape). It writes its findings to memory **regardless** of what happens next. Save the report to a
+failing-test shape). Request the knowledgeCandidates JSON object at the end of the report. This dispatch has no
+workflow schema. Check the report for durable findings even when the object is absent. Queue a nonempty
+array via standalone `enqueue` once before the Human Gate, regardless of the decision. Save the report to a
 scratchpad file; it is the workflow's `explorationFile`.
 
 ### Stage 2' — Confirm root cause 🚪 **[INTERACTIVE] — THE HUMAN GATE**
@@ -232,8 +234,7 @@ does. A fix that surfaces no vocabulary writes nothing. The human decides:
 - **Proceed** → the report becomes the Approved Plan, saved to `plan.md`, with a **single Work Unit** owning
   everything the fix touches. The implementer writes the failing test first, then the fix — strict red-green. A "fix"
   that genuinely needs several Work Units is a feature: rerun in feature mode.
-- **Decline** → investigate-only. Stop the pipeline cleanly. (The investigator already persisted its memory, so the
-  diagnosis is not lost.)
+- **Decline** → investigate-only. Stop the pipeline cleanly. Preserve pending batch IDs for recovery.
 
 ## Mechanical checks
 

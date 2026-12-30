@@ -8,6 +8,7 @@ export function planPlugins(
     plugins: readonly PluginDefinition[],
     agents: readonly Agent[],
     adapters: Record<string, PluginAdapter>,
+    sharedAgentBindings: Readonly<Record<string, string>>,
 ) {
     const remaining = new Map(agents.map((agent) => [agent.name, agent]));
     const outputs: Artifact[] = [];
@@ -31,7 +32,7 @@ export function planPlugins(
             const adapter = adapters[client];
             const target = adapter.configure(identity, config);
             const bindings = pluginBindings(plugin, target);
-            const render = adapter.renderAgent(identity.name, bindings);
+            const render = adapter.renderAgent(identity.name, { ...bindings, ...sharedAgentBindings });
             owned.add(target.agentDirectory);
             outputs.push(...roles.map(render));
             const artifacts = pluginArtifacts(plugin, target, bindings);
