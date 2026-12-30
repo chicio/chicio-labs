@@ -6,7 +6,7 @@ summary: When a diff moves a send under NextFetchEvent.waitUntil or next/server 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

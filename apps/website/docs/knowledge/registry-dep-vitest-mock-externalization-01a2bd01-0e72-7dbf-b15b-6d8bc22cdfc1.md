@@ -7,7 +7,7 @@ type: practice
 status: active
 topics:
   - vitest
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

@@ -7,7 +7,7 @@ type: pitfall
 status: active
 topics:
   - audio
-applies-to:
+appliesTo:
   - website
 origin:
   agent: chicio-labs-sdlc-code-reviewer

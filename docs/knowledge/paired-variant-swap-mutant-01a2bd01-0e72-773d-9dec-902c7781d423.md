@@ -6,7 +6,7 @@ summary: Presentational components that map two slots onto two visual variants (
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

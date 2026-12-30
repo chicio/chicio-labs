@@ -6,7 +6,7 @@ summary: a package added to dependabot-auto-merge.yml's never-merge list but lef
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

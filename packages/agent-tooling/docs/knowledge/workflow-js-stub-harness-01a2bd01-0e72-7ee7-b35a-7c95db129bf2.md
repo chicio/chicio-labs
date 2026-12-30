@@ -6,7 +6,7 @@ summary: claude-plugins/chicio-labs-sdlc/workflows/workflow.js has no tests; pro
 type: pitfall
 status: stale
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

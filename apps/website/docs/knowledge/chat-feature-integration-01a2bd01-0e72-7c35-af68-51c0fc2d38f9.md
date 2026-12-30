@@ -6,7 +6,7 @@ summary: Groq LLM + Knowledge Base (Upstash Vector) retrieval architecture for t
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

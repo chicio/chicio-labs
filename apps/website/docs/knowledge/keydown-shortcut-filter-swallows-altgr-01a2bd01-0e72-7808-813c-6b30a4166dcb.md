@@ -6,7 +6,7 @@ summary: "A keydown filter that treats `ctrlKey || metaKey` + a one-character ke
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: GET /api/mcp SSE stream caused 300s Vercel timeouts; fixed by returning
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

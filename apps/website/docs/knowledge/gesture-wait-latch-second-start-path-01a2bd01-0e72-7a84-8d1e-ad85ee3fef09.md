@@ -6,7 +6,7 @@ summary: a player that waits on activation listeners while it has no engine must
 type: pitfall
 status: active
 topics: []
-applies-to:
+appliesTo:
   - matrix-design-system
 origin:
   agent: chicio-labs-sdlc-code-reviewer

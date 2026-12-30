@@ -8,7 +8,7 @@ status: active
 topics:
   - mermaid
   - mdx
-applies-to: []
+appliesTo: []
 origin:
   agent: website-content-writer
   harness: claude-code

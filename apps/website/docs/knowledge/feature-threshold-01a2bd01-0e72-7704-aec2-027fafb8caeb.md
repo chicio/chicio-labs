@@ -6,7 +6,7 @@ summary: The Threshold is now a View Transition (runThreshold + data-threshold a
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

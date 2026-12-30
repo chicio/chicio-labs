@@ -6,7 +6,7 @@ summary: View Transition CSS (::view-transition-old/new) can be probed port-free
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

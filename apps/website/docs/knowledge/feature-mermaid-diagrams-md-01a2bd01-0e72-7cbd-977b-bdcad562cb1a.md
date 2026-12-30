@@ -8,7 +8,7 @@ status: active
 topics:
   - mermaid
   - mdx
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

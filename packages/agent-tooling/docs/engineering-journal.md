@@ -283,3 +283,11 @@ evidence. Derive current Post metadata on demand. Bump Website Content for Codex
 copies can pick up the revised --memory contract. The 18 queries on the actual migrated corpus retained
 15 hits in the first five results, MRR@5 0.764. Compare the synthetic two-way test in the migration report
 with a future full SDLC run to measure automatic curation and cost separately.
+
+## K10 · Make state and ranking dependencies explicit
+
+A CLI invocation masked an old snapshot after writes. A same-instance test now creates, renames, reads and
+searches the updated note. The library publishes a new graph after successful persistence. Retain the BM25
+closure for precomputed corpus statistics and test its numeric score. Move role names to the composition
+root, including a regression for the unknown role constructor. Rename appliesTo before the first merge
+of schema v1. The original migration report retains its source hashes. See governance issue #1014.

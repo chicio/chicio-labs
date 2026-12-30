@@ -15,7 +15,7 @@ const entry = z.discriminatedUnion("outcome", [
         target: z.uuidv7(),
         type: z.string(),
         topics: z.array(z.string()).optional(),
-        "applies-to": z.array(z.string()).optional(),
+        appliesTo: z.array(z.string()).optional(),
         relations: z.array(z.object({ type: z.string(), target: z.string() })).optional(),
         summary: z.string().optional(),
     }),

@@ -6,7 +6,7 @@ summary: Implementers name new helpers/files after the UI heading they render ("
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

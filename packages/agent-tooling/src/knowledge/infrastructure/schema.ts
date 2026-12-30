@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { kinds, relations, states, type Metadata } from "../domain/note.ts";
+import { kinds, relations, states, type Metadata } from "../domain/knowledge-note.ts";
 
 const text = z.string().trim().min(1);
 const list = z
@@ -16,7 +16,7 @@ export const metadata: z.ZodType<Metadata> = z.strictObject({
     type: z.enum(kinds),
     status: z.enum(states),
     topics: list,
-    "applies-to": list,
+    appliesTo: list,
     origin: origin.optional(),
     createdAt: z.iso.date().optional(),
     lastVerifiedAt: z.iso.date().optional(),

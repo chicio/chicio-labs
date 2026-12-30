@@ -6,7 +6,7 @@ summary: a View Transition scoped by an attribute on <html> loses its styling wh
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

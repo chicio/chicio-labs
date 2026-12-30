@@ -6,7 +6,7 @@ summary: the prompt's "main...feat/x" range can resolve against a stale LOCAL ma
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

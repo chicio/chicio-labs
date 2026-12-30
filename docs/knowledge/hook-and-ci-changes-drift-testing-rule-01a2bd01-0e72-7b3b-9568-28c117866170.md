@@ -6,7 +6,7 @@ summary: .claude/rules/testing.md quotes .husky/pre-push verbatim and draws the 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

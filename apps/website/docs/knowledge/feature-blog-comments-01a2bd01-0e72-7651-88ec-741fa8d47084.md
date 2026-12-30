@@ -6,7 +6,7 @@ summary: Blog comment system — giscus live widget + static legacy Disqus archi
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

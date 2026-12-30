@@ -6,7 +6,7 @@ summary: Route map and page-scoped component organization for the website (verif
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

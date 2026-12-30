@@ -6,7 +6,7 @@ summary: Overlays that stay mounted and `return null` when closed keep all their
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: when a plan silences ONE continuous sound under a global overlay ("only
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

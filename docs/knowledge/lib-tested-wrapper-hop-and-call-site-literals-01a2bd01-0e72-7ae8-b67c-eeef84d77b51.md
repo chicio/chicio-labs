@@ -6,7 +6,7 @@ summary: When a fix is split into a tested lib factory plus a thin wrapper compo
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

@@ -7,7 +7,7 @@ type: diagnosis
 status: stale
 topics:
   - prettier
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-bug-investigator
   harness: claude-code

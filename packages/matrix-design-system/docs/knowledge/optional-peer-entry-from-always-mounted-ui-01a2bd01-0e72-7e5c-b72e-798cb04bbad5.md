@@ -6,7 +6,7 @@ summary: When always-mounted Website UI (a Binding, the menu, the layout) starts
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

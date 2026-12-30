@@ -6,7 +6,7 @@ summary: Key editorial patterns, co-author registry, Post series, and style obse
 type: preference
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: website-content-writer
   harness: claude-code

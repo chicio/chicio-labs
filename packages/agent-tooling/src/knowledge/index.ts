@@ -1,12 +1,12 @@
 import { evaluateShared } from "./evaluation.ts";
-import { inbox } from "./infrastructure/inbox.ts";
+import { FileSystemKnowledgeInbox } from "./infrastructure/inbox.ts";
 import { maintenance } from "./infrastructure/maintenance.ts";
 import { posts } from "./infrastructure/posts.ts";
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createKnowledge } from "./composition-root.ts";
-import { fromInput } from "./infrastructure/markdown.ts";
+import { createKnowledge, preferredKinds } from "./composition-root.ts";
+import { fromKnowledgeNote, newKnowledgeNote } from "./infrastructure/markdown.ts";
 
 const root = resolve(import.meta.dirname, "../../../..");
 const [command, ...args] = process.argv.slice(2);
@@ -16,13 +16,13 @@ function run() {
         return posts(root);
     }
     if (command === "enqueue") {
-        return inbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
+        return new FileSystemKnowledgeInbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
     }
     if (command === "pending") {
-        return inbox(root).pending();
+        return new FileSystemKnowledgeInbox(root).pending();
     }
     if (command === "acknowledge") {
-        return inbox(root).acknowledge(args[0]);
+        return new FileSystemKnowledgeInbox(root).acknowledge(args[0]);
     }
     const db = createKnowledge(root);
     const id = args[0];
@@ -42,7 +42,10 @@ function run() {
                 },
             });
             return db.search({
-                ...values,
+                owner: values.owner,
+                file: values.file,
+                history: values.history,
+                preferredKinds: preferredKinds(values.role),
                 text: positionals.join(" "),
                 limit: values.limit === undefined ? undefined : Number(values.limit),
             });
@@ -59,7 +62,9 @@ function run() {
         case "create":
         case "update": {
             const input = JSON.parse(readFileSync(0, "utf8"));
-            return { id: db.save(fromInput(input, command === "create"), command === "update") };
+            return {
+                id: command === "create" ? db.create(newKnowledgeNote(input)) : db.update(fromKnowledgeNote(input)),
+            };
         }
         default:
             throw new Error(

@@ -8,7 +8,7 @@ status: active
 topics:
   - vitest
   - e2e
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

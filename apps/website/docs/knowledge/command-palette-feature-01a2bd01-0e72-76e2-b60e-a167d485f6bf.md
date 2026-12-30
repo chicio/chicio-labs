@@ -6,7 +6,7 @@ summary: ⌘K command palette with search, quick actions, Easter Egg entry point
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

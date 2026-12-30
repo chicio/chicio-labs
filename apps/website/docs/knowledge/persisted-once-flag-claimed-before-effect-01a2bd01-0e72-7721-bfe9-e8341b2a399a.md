@@ -6,7 +6,7 @@ summary: a "once per tab/visit" flag persisted (sessionStorage/localStorage) whe
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

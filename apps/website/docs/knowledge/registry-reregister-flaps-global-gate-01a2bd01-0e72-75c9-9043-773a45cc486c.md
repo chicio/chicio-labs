@@ -6,7 +6,7 @@ summary: a hook that registers in a module-level registry with settings in its e
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

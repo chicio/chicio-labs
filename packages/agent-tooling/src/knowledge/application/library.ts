@@ -1,6 +1,6 @@
-import { knowledgeGraph } from "../domain/graph.ts";
-import type { Note } from "../domain/note.ts";
-import { changeStatus } from "../domain/note.ts";
+import { KnowledgeGraph } from "../domain/knowledge-graph.ts";
+import { changeStatus, type Note } from "../domain/knowledge-note.ts";
+import { retrieve, type Query, type LexicalSearch } from "../domain/knowledge-retrieval.ts";
 
 export interface NoteStore {
     owners: ReadonlySet<string>;
@@ -8,28 +8,58 @@ export interface NoteStore {
     save(note: Note, existing?: Note): void;
 }
 
-export function library(store: NoteStore) {
-    const notes = store.read();
-    const graph = knowledgeGraph(notes, store.owners);
-    function get(id: string) {
-        const note = graph.lookup(id);
+export class KnowledgeLibrary {
+    private readonly store: NoteStore;
+    private readonly index: (notes: Note[]) => LexicalSearch;
+    private current: Note[];
+    private currentGraph: KnowledgeGraph;
+
+    constructor(store: NoteStore, index: (notes: Note[]) => LexicalSearch) {
+        this.store = store;
+        this.index = index;
+        this.current = store.read();
+        this.currentGraph = new KnowledgeGraph(this.current, store.owners);
+    }
+
+    get notes() {
+        return this.current;
+    }
+
+    get graph() {
+        return this.currentGraph;
+    }
+
+    get(id: string) {
+        const note = this.graph.lookup(id);
         if (!note) {
             throw new Error("Unknown note " + id);
         }
         return note;
     }
 
-    function save(note: Note, update: boolean) {
-        const current = graph.lookup(note.id);
-        if (update !== Boolean(current)) {
-            throw new Error("Expected " + (update ? "existing" : "new") + " ID");
+    search(query: Query) {
+        return retrieve(this.graph, this.index(this.notes), query);
+    }
+
+    create(note: Note) {
+        if (this.graph.lookup(note.id)) {
+            throw new Error("Expected new ID");
         }
-        if (current) {
-            changeStatus(current, note.status);
-        }
-        knowledgeGraph([...notes.filter((x) => x.id !== note.id), note], store.owners);
-        store.save(note, current);
+        return this.persist(note);
+    }
+
+    update(note: Note) {
+        const existing = this.get(note.id);
+        changeStatus(existing, note.status);
+        return this.persist(note, existing);
+    }
+
+    private persist(note: Note, existing?: Note) {
+        const next = [...this.notes.filter((x) => x.id !== note.id), note];
+        const graph = new KnowledgeGraph(next, this.store.owners);
+        this.store.save(note, existing);
+        this.current = next;
+        this.currentGraph = graph;
         return note.id;
     }
-    return { notes, graph, get, save };
 }

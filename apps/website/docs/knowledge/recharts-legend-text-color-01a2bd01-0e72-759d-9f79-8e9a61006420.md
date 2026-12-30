@@ -6,7 +6,7 @@ summary: recharts Legend text color must be set via labelStyle (or a per-item fo
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

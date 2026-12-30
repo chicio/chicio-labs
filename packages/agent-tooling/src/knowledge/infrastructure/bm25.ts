@@ -1,5 +1,5 @@
-import type { Note } from "../domain/note.ts";
-import type { LexicalSearch } from "../domain/retrieval.ts";
+import type { Note } from "../domain/knowledge-note.ts";
+import type { LexicalSearch } from "../domain/knowledge-retrieval.ts";
 
 export function tokens(text: string) {
     return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -29,6 +29,7 @@ export function buildIndex(notes: readonly Note[]): Index {
     return { lengths, postings: Object.fromEntries(postings) };
 }
 
+// See docs/knowledge-management.md for the BM25 formula and Lucene IDF variant.
 export function bm25({ lengths, postings }: Index): LexicalSearch {
     const sizes = Object.values(lengths);
     const count = sizes.length;

@@ -6,7 +6,7 @@ summary: Console and Game Collections with rich metadata, view switching, and ga
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

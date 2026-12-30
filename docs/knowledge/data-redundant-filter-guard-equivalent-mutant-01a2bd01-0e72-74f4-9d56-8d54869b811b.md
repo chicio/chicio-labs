@@ -6,7 +6,7 @@ summary: A list filter with two conditions where today's data makes one redundan
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

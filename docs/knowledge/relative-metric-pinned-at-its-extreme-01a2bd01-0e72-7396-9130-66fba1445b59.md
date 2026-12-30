@@ -6,7 +6,7 @@ summary: A value normalised against the collection's min/max (EXP vs earliest ye
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

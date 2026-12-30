@@ -6,7 +6,7 @@ summary: consumer tests that mock a derived field (Tag slug, URL, slug text) mus
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

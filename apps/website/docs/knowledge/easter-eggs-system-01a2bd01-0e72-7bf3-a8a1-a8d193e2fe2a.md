@@ -6,7 +6,7 @@ summary: Six Easter Eggs sharing one video overlay, each fired by its own Trigge
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

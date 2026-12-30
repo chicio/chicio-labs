@@ -6,7 +6,7 @@ summary: Confirmed patterns from the PWA feature session — store hooks, consen
 type: practice
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

@@ -6,7 +6,7 @@ summary: New <ul>/<li> (m-4, pl-4, green ▸) AND new <p>/<h*>/<a>/<time> markup
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

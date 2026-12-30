@@ -94,3 +94,19 @@ references for human or Curator review. `posts` derives the Writer inventory fro
 From the same worktree, pipe a JSON array of observations with evidence to `enqueue`. Use `pending`
 to recover interrupted batches. Only `acknowledge <batch-id>` after successful handling.
 See AGENTS.md for delegation, permissions and commit guidance. Do not remove a worktree with pending items.
+
+## BM25 and contextual ranking
+
+For each distinct matching query term, let N be the note count, df the number of matching notes,
+tf its frequency in this note, dl the indexed token count and avgdl the mean token count.
+We sum the following contributions using the [Lucene IDF variant](https://lucene.apache.org/core/9_12_1/core/org/apache/lucene/search/similarities/BM25Similarity.html).
+
+```text
+idf = ln(1 + (N - df + 0.5) / (df + 0.5))
+score = idf × tf × (k1 + 1) / (tf + k1 × (1 - b + b × dl / avgdl))
+```
+
+k1 (1.2) controls frequency saturation. b (0.75) adjusts for length. Title tokens count twice when building
+the index. Context bonuses and stale penalties are separate local policies. The composition root maps an
+optional role to preferred note kinds. Unknown roles receive no bonus. The JSON property for additional
+owners is `appliesTo`. Missing or unreadable cache files fall back to rebuilding in memory.

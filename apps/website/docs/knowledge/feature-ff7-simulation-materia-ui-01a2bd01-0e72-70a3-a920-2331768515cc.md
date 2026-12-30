@@ -6,7 +6,7 @@ summary: "WU4 of the FF7 Simulation: how materia-ui is wired (lazy host, portal,
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

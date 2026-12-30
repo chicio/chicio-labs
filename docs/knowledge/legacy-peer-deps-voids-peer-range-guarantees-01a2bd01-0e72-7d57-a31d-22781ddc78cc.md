@@ -6,7 +6,7 @@ summary: The root .npmrc sets legacy-peer-deps = true, so npm ci never fails on 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

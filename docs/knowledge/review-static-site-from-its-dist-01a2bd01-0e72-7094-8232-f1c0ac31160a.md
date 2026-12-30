@@ -6,7 +6,7 @@ summary: For apps/labs-hub (or any Astro static workspace) review the implemente
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

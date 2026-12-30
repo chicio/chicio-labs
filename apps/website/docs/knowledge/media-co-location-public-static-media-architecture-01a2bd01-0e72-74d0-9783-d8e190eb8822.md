@@ -7,7 +7,7 @@ type: implementation
 status: active
 topics:
   - mdx
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

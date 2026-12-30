@@ -7,7 +7,7 @@ type: practice
 status: active
 topics:
   - git
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

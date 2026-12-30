@@ -6,7 +6,7 @@ summary: knip.json has no `ignore` key and lists test files under `project`, so 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

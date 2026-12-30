@@ -6,7 +6,7 @@ summary: Actual Post file structure in the codebase, correcting the system promp
 type: implementation
 status: stale
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: website-content-writer
   harness: claude-code

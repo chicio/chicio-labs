@@ -6,7 +6,7 @@ summary: materia-ui Command = @ui-sdk Listbox; a non-empty, enabled list always 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

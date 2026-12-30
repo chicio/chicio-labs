@@ -6,7 +6,7 @@ summary: createSection() generic content ingestion factory (apps/website/src/lib
 type: implementation
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

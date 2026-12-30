@@ -6,7 +6,7 @@ summary: A "Migrating from N.x" section written on a feature branch tends to des
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

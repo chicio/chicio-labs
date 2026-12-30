@@ -6,7 +6,7 @@ summary: an `<a>` with an undefined href has no ARIA link role, so "absent prop 
 type: pitfall
 status: active
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code

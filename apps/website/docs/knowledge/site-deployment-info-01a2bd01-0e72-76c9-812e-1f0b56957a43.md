@@ -6,7 +6,7 @@ summary: Production domain and key deployment details for fabrizioduroni.it
 type: implementation
 status: stale
 topics: []
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code

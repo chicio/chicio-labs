@@ -74,7 +74,7 @@
     "target": "01a2bd01-0e72-715f-a3c2-29799cc6711e",
     "type": "pitfall",
     "topics": ["audio"],
-    "applies-to": ["website"]
+    "appliesTo": ["website"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/auto-merge-held-list-vs-others-group.md",
@@ -508,7 +508,7 @@
     "target": "01a2bd01-0e72-74f4-8347-f6c79386eae7",
     "type": "pitfall",
     "topics": ["stryker"],
-    "applies-to": ["matrix-design-system"]
+    "appliesTo": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/gesture-wait-latch-second-start-path.md",
@@ -519,7 +519,7 @@
     "owner": "website",
     "target": "01a2bd01-0e72-7a84-8d1e-ad85ee3fef09",
     "type": "pitfall",
-    "applies-to": ["matrix-design-system"]
+    "appliesTo": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/gl-default-state-setter-equivalent-mutant.md",
@@ -1255,7 +1255,7 @@
     "target": "01a2bd01-0e72-7001-bc2c-e5084747733b",
     "type": "pitfall",
     "topics": ["e2e", "webgl"],
-    "applies-to": ["matrix-design-system"]
+    "appliesTo": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-code-reviewer/webkit-synthetic-pointermove-after-scroll.md",
@@ -1568,7 +1568,7 @@
     "owner": "labs-catalog",
     "target": "01a2bd01-0e72-7496-a006-21246f26b409",
     "type": "implementation",
-    "applies-to": ["website", "labs-hub"]
+    "appliesTo": ["website", "labs-hub"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_labs_hub.md",
@@ -1622,7 +1622,7 @@
     "owner": "website",
     "target": "01a2bd01-0e72-78c1-ba06-0d231eed456e",
     "type": "implementation",
-    "applies-to": ["matrix-design-system"]
+    "appliesTo": ["matrix-design-system"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_matrix_sound_ds.md",
@@ -1633,7 +1633,7 @@
     "owner": "matrix-design-system",
     "target": "01a2bd01-0e72-75ec-9eaf-a2a7ed16750a",
     "type": "implementation",
-    "applies-to": ["website"]
+    "appliesTo": ["website"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_matrix_sound_website.md",
@@ -1736,7 +1736,7 @@
     "owner": "matrix-design-system",
     "target": "01a2bd01-0e72-7402-ae46-84d0addd6046",
     "type": "implementation",
-    "applies-to": ["website"]
+    "appliesTo": ["website"]
   },
   {
     "source": "chicio-labs-sdlc-implementer/feature_terminal_navigation.md",

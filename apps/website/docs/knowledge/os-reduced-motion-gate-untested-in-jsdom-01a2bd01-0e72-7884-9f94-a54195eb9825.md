@@ -7,7 +7,7 @@ type: pitfall
 status: active
 topics:
   - vitest
-applies-to: []
+appliesTo: []
 origin:
   agent: chicio-labs-sdlc-code-reviewer
   harness: claude-code
