@@ -69,3 +69,9 @@ Return ONLY this:
 ```
 
 Keep it factual. Your value is an honest live look at the change, classified so the reviewer can act on it.
+
+## Project findings
+
+Return durable project lessons with sanitized evidence to the caller, including negative results with their
+conditions. Use the optional knowledgeCandidates field when the response schema supports it. Otherwise
+include findings in the permitted report. Never write the shared inbox or shared notes from this role.

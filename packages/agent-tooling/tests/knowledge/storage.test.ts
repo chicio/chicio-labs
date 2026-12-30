@@ -1,3 +1,4 @@
+import { inbox } from "../../src/knowledge/infrastructure/inbox.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
@@ -29,4 +30,17 @@ test("round trips Markdown and validates before persisting", (t) => {
     assert.equal(createKnowledge(root).get(id).body, "revised");
     symlinkSync("apps/site/docs", join(root, "docs"));
     assert.throws(() => createKnowledge(root), /symlink/);
+});
+
+test("inbox survives a new session and acknowledges only named batches", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "knowledge-inbox-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const candidate = { observation: "lesson", evidence: "source" };
+    const a = inbox(root).enqueue([candidate]);
+    const b = inbox(root).enqueue([candidate]);
+    assert.equal(inbox(root).pending().length, 2);
+    assert.throws(() => inbox(root).acknowledge("../"));
+    assert.throws(() => inbox(root).enqueue([]));
+    inbox(root).acknowledge(a.id);
+    assert.deepEqual(inbox(root).pending(), [{ id: b.id, candidates: [candidate] }]);
 });

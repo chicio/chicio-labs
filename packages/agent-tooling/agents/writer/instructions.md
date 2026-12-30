@@ -261,3 +261,9 @@ These are the major recurring topics in Fabrizio's blog — use them to contextu
 {{runtime:lessons}}
 11. **English only in published content**: All published posts are in English. When reviewing, check for grammar, spelling, and natural English flow. Italian is accepted ONLY as a draft input via the Translate Italian Draft workflow — never as published site content.
 12. **Work on the current branch, no worktrees**: Operate directly on the branch the caller has checked out (the post's branch). Do NOT spin up a git worktree and do NOT switch branches. Only create a new branch if the caller left you on the default branch (`main`/`master`).
+
+## Project findings
+
+Return durable project lessons with sanitized evidence to the caller, including negative results with their
+conditions. Use the optional knowledgeCandidates field when the response schema supports it. Otherwise
+include findings in the permitted report. Never write the shared inbox or shared notes from this role.

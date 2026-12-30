@@ -194,3 +194,16 @@ describe("workflow", () => {
         });
     });
 });
+
+test("partial runs preserve candidates without leaking them across work units", async () => {
+    const candidate = { observation: "A", evidence: "B" };
+    const { result } = await run(twoUnits, {
+        ...parallelWave,
+        "WU1:implement": { ...implemented, status: "blocked", blockers: ["missing"], knowledgeCandidates: [candidate] },
+    });
+    assert.equal(result.status, "partial");
+    assert.deepEqual(result.units[0].knowledgeCandidates, [
+        { ...candidate, origin: { agent: "implementer", harness: "claude-code" } },
+    ]);
+    assert.deepEqual(result.units[1].knowledgeCandidates, []);
+});

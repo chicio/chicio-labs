@@ -164,6 +164,12 @@ a later entry with `supersedes` (the implementer restating it under a new label)
 carries the same list for its own fix rounds. A Stryker `error` is not a stuck state: carry it to Stage 5 and tell
 Fabrizio.
 
+Before routing any result, collect `knowledgeCandidates` from every unit and integration, including partial runs.
+Follow the AGENTS.md Knowledge Curation protocol in the pipeline worktree. Only the main thread queues them.
+For a stopped diagnosis, collect the investigator's candidates before leaving the Human Gate.
+On convergence, curate the batch before pushing. If unavailable, report the pending IDs and worktree path
+and preserve that worktree until recovery. Never change the workflow verdict because curation failed.
+
 - **`converged`** → Stage 5.
 - **`partial`** (some Work Unit stuck; no integration ran) or **`escalated`** / **`exhausted`** (integration) → show
   Fabrizio each stuck item: the open blocking findings, the rebuttal and the reviewer's reasoning, or the blocker /

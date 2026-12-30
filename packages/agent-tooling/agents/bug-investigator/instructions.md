@@ -71,3 +71,9 @@ violates it, as a literal example test, so the exact bug stays pinned either way
 ```
 
 {{runtime:memory}}
+
+## Project findings
+
+Return durable project lessons with sanitized evidence to the caller, including negative results with their
+conditions. Use the optional knowledgeCandidates field when the response schema supports it. Otherwise
+include findings in the permitted report. Never write the shared inbox or shared notes from this role.
