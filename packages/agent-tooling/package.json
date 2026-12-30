@@ -6,7 +6,7 @@
   "scripts": {
     "generate": "node src/index.ts",
     "check": "node src/index.ts --check",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test tests/*/*.test.ts",
     "test:run": "npm test",
     "typecheck": "tsc --noEmit",
     "validate-architecture": "depcruise src --config .dependency-cruiser.cjs"

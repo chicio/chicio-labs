@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const root = join(import.meta.dirname, "../../..");
+const root = join(import.meta.dirname, "../../../..");
 
 const read = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8"));
 

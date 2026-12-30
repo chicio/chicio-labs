@@ -19,7 +19,7 @@ flowchart TD
     CompositionRoot --> Filesystem
 ```
 
-[CLI](src/index.ts) handles arguments and exit status. The [composition root](src/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
+[CLI](src/index.ts) handles arguments and exit status. The [composition root](src/generation/composition-root.ts) selects capabilities. Domain ports define how guidance becomes
 artifacts. Application use cases plan, check and generate them through narrow I/O ports. The filesystem store
 checks for unexpected files only in explicitly owned directories. Review obsolete outputs before removing them.
 
@@ -140,3 +140,5 @@ Edit `skills/custom/resources/prepare-photos.py` once for Games and Consoles. Ru
 Provide a separate cover for Games or logo for Consoles. Use a new entry directory and pass the original
 photo paths in the desired order. SVG artwork is rasterized with the checkout's `sharp`, so run `npm install` first.
 No source image is overwritten. Manga retains its incremental shelf workflow.
+
+See [Knowledge Management](docs/knowledge-management.md) for the architecture and migration plan.

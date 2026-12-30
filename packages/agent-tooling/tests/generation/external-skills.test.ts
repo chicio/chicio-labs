@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { lstatSync, readFileSync } from "node:fs";
-import { readExternalSkills } from "../src/infrastructure/filesystem/guidance-reader.ts";
-import { copySkills } from "../src/infrastructure/adapters/shared/skill-distributor.ts";
+import { readExternalSkills } from "../../src/generation/infrastructure/filesystem/guidance-reader.ts";
+import { copySkills } from "../../src/generation/infrastructure/adapters/shared/skill-distributor.ts";
 
 test("every installed file is distributed byte for byte without links", () => {
-    const root = join(import.meta.dirname, "../../..");
+    const root = join(import.meta.dirname, "../../../..");
     const skills = readExternalSkills(root);
     assert.ok(skills.length);
     for (const client of [".agents", ".claude"]) {

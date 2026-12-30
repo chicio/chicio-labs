@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { createAgentTooling } from "./composition-root.ts";
+import { createAgentTooling } from "./generation/composition-root.ts";
 
 const check = process.argv[2] === "--check";
 

@@ -100,6 +100,60 @@ Notes a harness retains across invocations of an agent. The harness determines h
 and retrieved.
 _Avoid_: glossary, current conversation
 
+### Project knowledge
+
+**Shared Knowledge Base**:
+The collection of Knowledge Notes that people and agents can consult and maintain across Agent Harnesses.
+_Avoid_: Agent Memory, conversation history
+
+**Knowledge Candidate**:
+An observation submitted for evaluation. It may lead to a new Knowledge Note, enrich an existing one or
+be discarded.
+_Avoid_: draft note, Agent Memory
+
+**Knowledge Note**:
+A self-contained account of a reusable lesson or of how and why a feature works as it does. A Knowledge Note
+keeps its identity as it evolves and can refer to other notes and their sources.
+_Avoid_: session summary, changelog entry
+
+**Knowledge Note Owner**:
+The Lab Project responsible for the behaviour a Knowledge Note describes. Chicio Labs owns notes about
+the repository as a whole. Ownership can change without changing the note's identity.
+_Avoid_: author, originating agent
+
+**Knowledge Relation**:
+A link between Knowledge Notes that expresses a connection, a prerequisite, an extension, a replacement
+or a duplicate of a canonical note.
+_Avoid_: source citation, shared topic
+
+**Knowledge Applicability**:
+The Lab Projects where a Knowledge Note is relevant. The note can apply beyond its owner's scope.
+_Avoid_: ownership, duplication
+
+**Knowledge Provenance**:
+The origin of a finding, the conditions under which it was observed and the evidence supporting it.
+_Avoid_: ownership, conversation history
+
+**Knowledge Retrieval**:
+Finding and selecting Knowledge Notes relevant to a question or task. Historical retrieval also considers
+knowledge that has been archived or superseded.
+_Avoid_: code navigation, Agent Memory
+
+**Knowledge Curation**:
+The evaluation of Knowledge Candidates together with existing Knowledge Notes to decide which findings
+to retain, combine, connect or discard.
+_Avoid_: automatic logging, conversation capture
+
+**Knowledge Curator**:
+The Agent Role that evaluates Knowledge Candidates against existing Knowledge Notes and decides what to add,
+revise or connect.
+_Avoid_: note author, index
+
+**Knowledge Migration Report**:
+An account of what happened to each original Agent Memory entry during migration, including which
+Knowledge Notes preserve its findings and why any material stayed native or was excluded.
+_Avoid_: search index, migration log
+
 ### Guidance and distribution
 
 **Shared Instructions**:

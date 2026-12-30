@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateGuidance } from "../src/application/use-cases/generate-guidance.ts";
-import { checkGuidance } from "../src/application/use-cases/check-guidance.ts";
-import { artifactStore } from "../src/infrastructure/filesystem/artifact-store.ts";
+import { generateGuidance } from "../../src/generation/application/use-cases/generate-guidance.ts";
+import { checkGuidance } from "../../src/generation/application/use-cases/check-guidance.ts";
+import { artifactStore } from "../../src/generation/infrastructure/filesystem/artifact-store.ts";
 
 test("check is read only and generation writes only drift", (t) => {
     const root = mkdtempSync(join(tmpdir(), "guidance-"));

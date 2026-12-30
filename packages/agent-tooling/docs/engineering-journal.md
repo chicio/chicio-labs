@@ -208,3 +208,10 @@ Website Content also exposed a distinction between the checkout, installed cache
 The older checkout and session pointed at 1.1.0. After updating main and installing from the local Marketplace,
 the cached 1.2.0 skills matched the generated tree byte for byte. Keep installation separate from generation
 so CI and branch switches cannot change a developer's profile.
+
+## K1 · Separate generation from project knowledge
+
+The generator plans a complete inventory of outputs. Applying that ownership model to accumulated notes
+would risk overwriting project history. Move generation intact behind its own composition root and enforce
+module boundaries for both trees. The generator drift check and the original 13 tests verify compatibility.
+Keep configuration local and revisit portability only with a real second consumer.
