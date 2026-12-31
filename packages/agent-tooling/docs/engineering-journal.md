@@ -360,3 +360,10 @@ Extract five response shapes from the saved script. Keep the merge response loca
 The shared projection derives required check keys from configuration and accepts an explicit unavailable
 outcome. Policy fragments reference responsibilities. A fixture changes a check and review budget to
 verify both projections. The adapters start consuming them in S3 and S4.
+
+## S3 — Native Claude Code execution
+
+Generate policy text, role references, budgets and response schemas. Keep the saved script, Work Unit
+scheduling, merge schema, rebuttal history and replay native. Explicit exceptions retain the failed evidence
+and propagate to the final verdict. Missing required checks and Live QA no longer imply success. Tests use
+scripted agent replies, so actual scheduling and model behavior still need a live trial.

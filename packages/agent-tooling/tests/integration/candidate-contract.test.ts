@@ -8,7 +8,10 @@ import { candidate } from "../../src/knowledge/infrastructure/schema.ts";
 test("the five workflow agent schemas match the candidate contract before origin enrichment", () => {
     const file = new URL("../../../../ai-plugins/claude-code/chicio-labs-sdlc/workflows/workflow.js", import.meta.url);
     const source = readFileSync(file, "utf8");
-    const declarations = source.slice(source.indexOf("const CHECK ="), source.indexOf("const MERGE_SCHEMA ="));
+    const declarations = source.slice(
+        source.indexOf("const DELIVERY ="),
+        source.indexOf("// END generated delivery contracts"),
+    );
     const schemas = runInNewContext(
         declarations + "\n;[IMPLEMENT_SCHEMA,FIX_SCHEMA,REVIEW_SCHEMA,GATE_SCHEMA,SENTINEL_SCHEMA]",
     );

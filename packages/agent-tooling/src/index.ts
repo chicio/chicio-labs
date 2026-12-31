@@ -1,6 +1,6 @@
 import { readDelivery } from "./generation/infrastructure/filesystem/delivery.ts";
-import { readFileSync } from "node:fs";
-import { workflowContract } from "./generation/infrastructure/adapters/claude-code/workflow-contract.ts";
+import { deliveryContracts } from "./generation/infrastructure/adapters/shared/delivery-contracts.ts";
+import { claudeDelivery } from "./generation/infrastructure/adapters/claude-code/delivery.ts";
 import { candidateResponse } from "./integration/candidate-response.ts";
 import { resolve } from "node:path";
 import { createAgentTooling } from "./generation/composition-root.ts";
@@ -13,10 +13,12 @@ if (process.argv.length !== (check ? 3 : 2)) {
 
 const root = resolve(import.meta.dirname, "../../..");
 const delivery = readDelivery(root);
-const workflow = `ai-plugins/claude-code/${delivery.plugin}/workflows/workflow.js`;
-const tooling = createAgentTooling(root, { candidateResponse: candidateResponse.instructions }, [
-    workflowContract(workflow, readFileSync(resolve(root, workflow), "utf8"), candidateResponse.schema),
-]);
+const contracts = deliveryContracts(delivery, candidateResponse.schema);
+const tooling = createAgentTooling(
+    root,
+    { candidateResponse: candidateResponse.instructions },
+    claudeDelivery(root, delivery, contracts),
+);
 
 if (check) {
     const changes = tooling.check();
