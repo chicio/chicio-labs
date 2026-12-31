@@ -1,0 +1,21 @@
+{
+  "plugin": "chicio-labs-sdlc",
+  "roles": {
+    "exploration": "explorer",
+    "diagnosis": "bug-investigator",
+    "implementation": "implementer",
+    "unitReview": "code-reviewer",
+    "integrationReview": "code-reviewer",
+    "validation": "gate-runner",
+    "visualReview": "e2e-sentinel"
+  },
+  "limits": { "unitRounds": 2, "integrationRounds": 2, "parallelUnits": 3 },
+  "unitChecks": {
+    "lint": "lint",
+    "validateArchitecture": "validate-architecture",
+    "typecheck": "typecheck",
+    "testRun": "test:run"
+  },
+  "integrationChecks": { "knip": "knip", "build": "build" },
+  "uiChecks": { "testE2e": "test:e2e" }
+}
