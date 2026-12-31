@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "chicio-labs-sdlc",
+  "description": "Project Plugin for Chicio Labs. Plan, implement, independently review and verify changes before opening a pull request.",
+  "version": "1.0.0",
+  "skills": "./skills/"
+}

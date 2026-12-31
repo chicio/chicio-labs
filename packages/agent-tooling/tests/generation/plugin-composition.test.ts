@@ -47,6 +47,8 @@ test("a new Project Plugin needs only sources and configuration", (t) => {
         assert.ok(files.get(dir + "/SKILL.md")?.endsWith("example " + command + " " + dir));
         assert.equal(files.get(dir + "/a.py"), "print(1)");
     }
+    write(manifest, { ...plugin, skills: { demo: { targets: ["unknown"] } } });
+    assert.throws(() => plan(root), /Unknown skill target/);
     write(manifest, { ...plugin, agents: ["helper", "helper"] });
     assert.throws(() => plan(root), /repeated agent/);
     write(manifest, { ...plugin, skills: {} });

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { deliveryPolicies } from "../../src/generation/infrastructure/filesystem/delivery-policies.ts";
 import { deliveryContracts } from "../../src/generation/infrastructure/adapters/shared/delivery-contracts.ts";
 import { test } from "node:test";
@@ -41,4 +42,16 @@ test("policy text and response contracts track configured roles, rounds and chec
             assert.ok(Object.hasOwn(contract.properties, field), field);
         }
     }
+});
+
+test("the Codex skill resolves all bindings and ships with response references", () => {
+    const directory = resolve(import.meta.dirname, "../../../../ai-plugins/codex/chicio-labs-sdlc/skills/sdlc");
+    const skill = readFileSync(resolve(directory, "SKILL.md"), "utf8");
+    assert.doesNotMatch(skill, /\{\{|chicio-labs-sdlc:|sdlc-spike|Workflow\(/);
+    assert.ok(skill.includes("./references/responses.json"));
+    for (const role of roles) {
+        assert.ok(skill.includes(role), role);
+    }
+    const contracts = JSON.parse(readFileSync(resolve(directory, "references/responses.json"), "utf8"));
+    assert.deepEqual(Object.keys(contracts), ["implementation", "fix", "review", "validation", "visualReview"]);
 });

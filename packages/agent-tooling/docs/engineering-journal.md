@@ -367,3 +367,15 @@ Generate policy text, role references, budgets and response schemas. Keep the sa
 scheduling, merge schema, rebuttal history and replay native. Explicit exceptions retain the failed evidence
 and propagate to the final verdict. Missing required checks and Live QA no longer imply success. Tests use
 scripted agent replies, so actual scheduling and model behavior still need a live trial.
+
+## S4 — Codex skill
+
+Replace the worktree-specific experiment with a project plugin using the existing Codex roles.
+The skill runs the review loop in prose and links to the same five response schemas as Claude Code.
+The schema reference guides the caller. It cannot force structured output from a standalone subagent.
+Skill targets give Codex its orchestration without replacing the Claude release checklist. The marketplace
+entry makes installation available. It does not update an existing client cache.
+
+In a disposable CODEX_HOME, the local marketplace installed 1.0.0 byte-for-byte, and skills/list
+returned chicio-labs-sdlc:sdlc enabled. Use that qualified name in instructions. This verifies
+discovery separately from the earlier live experiment with the personal spike skill.
