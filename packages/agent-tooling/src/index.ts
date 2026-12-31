@@ -1,4 +1,5 @@
 import { codexDeliveryBindings, codexResponses } from "./generation/infrastructure/adapters/codex/delivery.ts";
+import { checkBindings } from "./generation/infrastructure/filesystem/delivery-policies.ts";
 import { readDelivery } from "./generation/infrastructure/filesystem/delivery.ts";
 import { deliveryContracts } from "./generation/infrastructure/adapters/shared/delivery-contracts.ts";
 import { claudeDelivery } from "./generation/infrastructure/adapters/claude-code/delivery.ts";
@@ -17,7 +18,7 @@ const delivery = readDelivery(root);
 const contracts = deliveryContracts(delivery, candidateResponse.schema);
 const tooling = createAgentTooling(
     root,
-    { candidateResponse: candidateResponse.instructions },
+    { ...checkBindings(delivery), candidateResponse: candidateResponse.instructions },
     [...claudeDelivery(root, delivery, contracts), codexResponses(delivery, contracts)],
     codexDeliveryBindings(root, delivery),
 );

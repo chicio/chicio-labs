@@ -379,3 +379,16 @@ entry makes installation available. It does not update an existing client cache.
 In a disposable CODEX_HOME, the local marketplace installed 1.0.0 byte-for-byte, and skills/list
 returned chicio-labs-sdlc:sdlc enabled. Use that qualified name in instructions. This verifies
 discovery separately from the earlier live experiment with the personal spike skill.
+
+## S5 — Verify the shipped process
+
+Compare the five actual Codex reference objects to the declarations embedded in the native script and
+compare the two policy sections after removing role qualification. Generate check instructions for the
+implementer and gate runner from the same configuration. Exercise acceptance propagation, unavailable
+checks and missing reviewers with simulated replies. Keep three small live scenarios for later human
+observation. Schema equality does not prove that an agent ran the checks or reviewed independently.
+
+The Claude manifest validator found the native workflow and both skills. It warns that this Project
+Plugin omits a release version by design. During the stacked PR checks a Labs Hub content test exceeded
+its five-second limit and a design-system timing assertion failed on separate runs. Treat these signals
+separately from contract tests and report retries.

@@ -31,7 +31,9 @@ Non-trivial **code** changes can be run through an orchestrated, multi-agent SDL
 `/chicio-labs-sdlc:sdlc` skill. The main thread explores and hosts the one Human Gate, where the plan is
 approved together with its Work Unit Graph. Then the saved workflow `ai-plugins/claude-code/chicio-labs-sdlc/workflows/workflow.js`
 builds it Wave by Wave, parallel Work Units each in their own worktree, with bounded implement⇄review loops, the
-Full Checks and an Integration Review. The main thread then opens the PR. The skill documents every stage, both modes
+Full Checks and an Integration Review. A Human Escalation resolves exceptional blockers.
+Publish only on convergence or documented eligible exceptions. Preserve the native workflow outside its
+generated contracts and edit the SDLC skill template under `packages/agent-tooling/providers/claude-code/sdlc/`. The skill documents every stage, both modes
 (feature and `--fix`), the agent roster and the checks; it loads on invocation, so that detail is not repeated here.
 Its vocabulary is the Agentic Delivery context (`packages/agent-tooling/GLOSSARY.md`), and why it is shaped this way is
 `packages/agent-tooling/docs/adr/0001-parallel-work-units-in-a-workflow.md`. The implementer also mutation-tests its Work Unit's

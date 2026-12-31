@@ -24,17 +24,13 @@ log and then grep or `tail` the log; never pull a whole log into your context or
 
 Run each as its own Bash call from the repository root (no `&&` chains).
 
-1. `npm run lint`
-2. `npm run validate-architecture`
-3. `npm run knip`
-4. `npm run typecheck` from a **clean state**: first `rm -f next-env.d.ts` and `rm -rf .next` inside `apps/website`,
-   because stale build output supplies ambient types that a fresh CI checkout does not have.
-5. `npm run test:run`
-6. `npm run build`, with dummy values for the secrets the build reads when no `.env.*` file exists in this worktree
+- Run the Unit Checks ({{unitCommands}}) from a clean state. Stale Website build output can
+  supply ambient types that a fresh CI checkout lacks.
+- Run the integration commands ({{integrationCommands}}). Run the build with dummy values for the secrets the build reads when no `.env.*` file exists in this worktree
    (they are gitignored and live only in the main clone): `RESEND_API_KEY=dummy UPSTASH_VECTOR_REST_URL=https://dummy
    UPSTASH_VECTOR_REST_TOKEN=dummy UPSTASH_REDIS_REST_URL=https://dummy UPSTASH_REDIS_REST_TOKEN=dummy`. Never copy
    real secrets into a worktree.
-7. `npm run test:e2e`, **only** when the diff touches UI, routes or flows; otherwise record it as skipped with the
+- Run {{uiCommands}} **only** when the diff touches UI, routes or flows; otherwise record it as skipped with the
    reason. Before running it, check `lsof -nP -iTCP:3000 -sTCP:LISTEN`. Playwright reuses whatever already listens on
    3000, so if another process holds it, **do not kill it** (it belongs to another session) and do not trust a run
    against it: serve this worktree with `npx next start -p 3200` from `apps/website` (Bash `run_in_background`, wait
@@ -44,7 +40,7 @@ Run each as its own Bash call from the repository root (no `&&` chains).
 
 ## Classifying the outcome
 
-- **GREEN**: every check that ran passed.
+- **GREEN**: every applicable check completed and passed.
 - **RED**: at least one check failed on the code. For each, name the check and the failing file, test or rule, and
   quote the 5–20 lines of the log that show why: enough for the implementer to act without opening the log.
 - **ENVIRONMENT**: the only failures are infrastructural (no network for a dependency, a port you could not free,
@@ -54,19 +50,16 @@ Run each as its own Bash call from the repository root (no `&&` chains).
 
 Never report GREEN with a failing check, and never report a check you did not run.
 
-## Verdict (exact output)
+## Verdict
+
+When provided a response contract, follow that schema. Report unavailable mandatory checks as
+`unavailable`. Reserve `skipped` for inapplicable checks. Otherwise use this report:
 
 ```
 ## Full Checks: GREEN | RED | ENVIRONMENT  —  round <N>
 
 ### Checks
-- lint: pass | fail
-- validate-architecture: pass | fail
-- knip: pass | fail
-- typecheck (clean state): pass | fail
-- test:run: pass | fail
-- build: pass | fail
-- test:e2e: pass | fail | skipped (<reason>)
+{{checkReport}}
 - Logs: /tmp/sdlc-checks/<branch-slug>/r<N>/
 
 ### Failures (RED only)

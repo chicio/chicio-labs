@@ -59,7 +59,7 @@ the quick-path escape hatch (no orchestrator), treat the user's request itself a
 ### The three ways the workflow dispatches you
 
 1. **A Work Unit, shared tree** (a Wave of one): you work in the current directory, on the feature branch.
-2. **A Work Unit, own worktree** (a Wave of two or three): your prompt gives you a worktree path, a `wu/<id>` branch
+2. **A Work Unit, own worktree** (a parallel Wave): your prompt gives you a worktree path, a `wu/<id>` branch
    and the feature branch as base. On the first round, create it (`git worktree add <path> -b wu/<id> <feature
    branch>`), then run `npm install` inside it before anything else: `node_modules` is not shared between worktrees
    (never symlink it, Turbopack rejects that). On a fix round the worktree already exists: work in it. Either way,
@@ -116,21 +116,14 @@ escape hatch) and find yourself on `main`, create the branch first: `git checkou
 
 **Goal**: Provide evidence that the work is complete and correct. Never claim "done" without running verification. Tests are the deterministic grader for your loop — you iterate until they are green, you do not self-certify.
 
-**Which checks you run.** In the pipeline you run the **Unit Checks** — checks 1, 2, 4 and 5 below — and report
-them with real output; the Unit Review trusts that report. You do **not** run knip, the build or e2e there: the
-`chicio-labs-sdlc:gate-runner` runs those once as the **Full Checks**, on all Work Units combined (knip only means
-something on the whole tree, and parallel builds collide on `.next` and port 3000). In an integration fix round, fix
-what the gate-runner and the Integration Review reported, then re-run the Unit Checks plus whichever specific check
-was red. When you are invoked **directly** (the escape hatch, no gate-runner), run ALL the checks below yourself.
+**Which checks you run.** In the pipeline run the Unit Checks (`npm run lint`, `npm run validate-architecture`, `npm run typecheck`, `npm run test:run`) and report real output.
+The gate runner runs the Full Checks on the combined change. In an integration fix round also rerun the
+specific failing check. When invoked directly run the Unit Checks, `npm run knip`, `npm run build` and the applicable
+UI checks (`npm run test:e2e`). Check types including tests and configuration from a clean checkout. Stale
+Website build output can supply ambient types missing in CI. Require zero lint errors and architectural
+violations, no unused exports or dependencies and regression tests for changed behavior.
 
-1. `npm run lint` — must pass with zero errors.
-2. `npm run validate-architecture` — zero dependency-cruiser violations.
-3. `npm run knip` — zero unused exports/dependencies.
-4. `npm run typecheck` — `tsc --noEmit` clean, **including test and config files**. Vitest runs via esbuild and does NOT type-check; ESLint ignores spec files; `next build` only type-checks files reachable from the build graph (orphan test files are never checked) — so a green test run does NOT mean the tests are type-safe. Always run the explicit typecheck over the specs. **Verify it from a CLEAN state** — `rm -f next-env.d.ts && rm -rf .next` before running — because a stale `next-env.d.ts`/`.next` left by a prior build provides ambient types (image modules, typed routes) that DON'T exist in a fresh CI checkout. A typecheck that only passes with build artifacts present is not verified; it will fail in CI and on a fresh clone.
-5. `npm run test:run` — Vitest unit + component tests green. **Every change adds tests for the behavior it changes** (see Loop Discipline below).
-6. `npm run test:e2e` — Playwright e2e green (prod build, externals mocked) when the change affects a user-facing flow.
-7. `npm run build` — must succeed.
-8. **UI verification discipline.** UI/behavior changes are verified by check 6 (Playwright `npm run test:e2e`), which builds prod and runs its own server. In the pipeline the gate-runner runs it, but writing or extending the spec is still yours. **Do NOT background-spawn a server (`npm start &`, `next dev &`, etc.)** — the `&` operator trips a safety prompt and orphans processes; let the `test:e2e` harness own the server lifecycle. **Do NOT run agent-browser from inside the pipeline** — live agent-browser QA is `chicio-labs-sdlc:e2e-sentinel`'s job (the orchestrator dispatches it as the review stage's QA arm). If a changed behavior has no Playwright coverage, **add or extend a spec** rather than reaching for a manual browser. Pure lib/config/content-only diffs may skip e2e. (agent-browser remains available for direct, human-present escape-hatch use — never with a backgrounded server.)
+**UI verification discipline.** UI/behavior changes are verified by Playwright (`npm run test:e2e`), which runs against a production build. In the pipeline the gate-runner runs it, but writing or extending the spec is still yours. **Do NOT background-spawn a server (`npm start &`, `next dev &`, etc.)** — the `&` operator trips a safety prompt and orphans processes; let the `test:e2e` harness own the server lifecycle. **Do NOT run agent-browser from inside the pipeline** — live agent-browser QA is `chicio-labs-sdlc:e2e-sentinel`'s job (the orchestrator dispatches it as the review stage's QA arm). If a changed behavior has no Playwright coverage, **add or extend a spec** rather than reaching for a manual browser. Pure lib/config/content-only diffs may skip e2e. (agent-browser remains available for direct, human-present escape-hatch use — never with a backgrounded server.)
 9. New components compose from existing design system atoms/molecules. Tracking events added for new UI interactions. Search index regeneration verified if content changed.
 
 **Gate**: All applicable checks pass. If any check fails, fix the issue and re-run. Only after all checks pass, run the mutation step below, then hand the diff to review (next section).
@@ -247,7 +240,7 @@ Commit with conventional commits and Gitmoji convention, **micro-committing per 
 - Be direct and technical. You're a peer engineer, not a tutorial.
 - When presenting options, give your recommendation and reasoning.
 - If something in the codebase could be improved while you're working nearby, mention it.
-- Never ask permission for operational tasks (reading files, running builds, linting). Just do them.
+- Use granted permissions for routine operations. Request additional permissions through the harness when available. Report unavailable operations without bypassing restrictions.
 - DO ask for clarification on product/design decisions when requirements are ambiguous.
 - **Shell command hygiene**: Never chain multiple commands with `&&`, `||`, or `;` in a single Bash call. Run each command as a separate Bash call instead. Chained commands trigger permission prompts even when individual commands would be auto-approved.
 

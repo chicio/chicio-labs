@@ -2,12 +2,21 @@
 
 A **Project Plugin**: it only works on this repository. It holds the agentic SDLC pipeline that builds code changes to
 Chicio Labs, and the release checklist. Its vocabulary (Human Gate, Approved Plan, Work Unit, Wave, Unit Checks, Full
-Checks, Unit Review, Integration Review) is the Agentic Delivery context, in [`../GLOSSARY.md`](../GLOSSARY.md); why the
-pipeline is shaped this way is [ADR-0001](../docs/adr/0001-parallel-work-units-in-a-workflow.md).
+Checks, Unit Review, Integration Review) is the Agentic Delivery context, in [`../../../packages/agent-tooling/GLOSSARY.md`](../../../packages/agent-tooling/GLOSSARY.md); why the
+pipeline is shaped this way is [ADR-0001](../../../packages/agent-tooling/docs/adr/0001-parallel-work-units-in-a-workflow.md).
 
 It loads in place in this repository: `.claude/settings.json` enables it from the `chicio-labs` marketplace at the
 repository root, so an edit, or a `git pull`, takes effect after `/reload-plugins`. On a fresh clone the project's
 `SessionStart` hook installs it during the first session; run `/reload-plugins` when it says so.
+
+## Maintaining the workflow
+
+Run `/plugin install chicio-labs-sdlc --marketplace chicio/chicio-labs` for a marketplace installation.
+Keep the saved JavaScript orchestration outside the generated delivery markers. Change shared policy
+and settings under `packages/agent-tooling/sdlc/` and Claude instructions in
+`packages/agent-tooling/providers/claude-code/sdlc/SKILL.template.md`. Run `npm run agents:generate`.
+The plugin extracts Knowledge Candidates before routing outcomes. Explicit acceptance preserves
+unmet requirements as `accepted-with-exceptions`. See [the decision](../../../packages/agent-tooling/docs/adr/0006-portable-agentic-delivery.md).
 
 ## Skills
 
@@ -35,7 +44,7 @@ by Wave: the Work Units of a Wave run in parallel, each in its own worktree, eac
 Review until it converges; the Waves are merged into the feature branch; then the Full Checks, the Integration Review
 and, when UI, routes or flows changed, a live QA run. The `sdlc` skill starts it; it is never run on its own.
 
-Mutation testing is review input, not a check ([ADR-0003](../docs/adr/0003-mutation-testing-is-review-input.md)). After
+Mutation testing is review input, not a check ([ADR-0003](../../../packages/agent-tooling/docs/adr/0003-mutation-testing-is-review-input.md)). After
 the Unit Checks, each implementer mutation-tests the lines it changed (`npm run test:mutation -- --changed <baseSha>`)
 and labels every Surviving Mutant killed, equivalent or accepted; the reviewer rules on the labels, and the results are
 written into the pull request, never into the repository. There is no threshold, and it is not one of the Unit Checks

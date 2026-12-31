@@ -257,3 +257,48 @@ test("human acceptance preserves the failed checks and the exception", async () 
     assert.equal(result.integration.checks.checks.build, "fail");
     assert.match(result.integration.acceptedByHuman, /Owner/);
 });
+
+test("accepting a unit propagates exceptions through integration and dependency scheduling", async () => {
+    const { result } = await run(
+        [unit("WU1"), { ...unit("WU2"), dependsOn: ["WU1"] }],
+        {
+            "WU1:implement": implemented,
+            "WU1:review-r1": review("CHANGES_REQUIRED", [finding("B1")]),
+            "WU2:implement": implemented,
+            "WU2:review-r1": review("PASS", []),
+            "full-checks-r1": green,
+            "integration-review-r1": review("PASS", []),
+        },
+        {
+            maxUnitRounds: 1,
+            resolutions: { WU1: { action: "accept", note: "Owner accepts documented residual risk" } },
+        },
+    );
+    assert.equal(result.status, "accepted-with-exceptions");
+    assert.equal(result.units[0].blocking[0].id, "B1");
+    assert.equal(result.units[1].status, "converged");
+    assert.equal(result.integration.status, "converged");
+});
+
+test("missing independent review cannot be accepted by a resolution", async () => {
+    const { result } = await run(
+        [unit("WU1")],
+        {
+            "WU1:implement": implemented,
+            "full-checks-r1": green,
+            "integration-review-r1": null,
+        },
+        { resolutions: { integration: { action: "accept", note: "no reviewer" } } },
+    );
+    assert.equal(result.status, "failed");
+});
+
+test("a missing mandatory check blocks dependents without another review round", async () => {
+    const { result, labels } = await run([unit("WU1"), { ...unit("WU2"), dependsOn: ["WU1"] }], {
+        "WU1:implement": { ...implemented, unitChecks: { ...unitChecks, lint: "unavailable" } },
+    });
+    assert.equal(result.status, "partial");
+    assert.equal(result.units[0].status, "blocked");
+    assert.equal(result.units[1].status, "skipped");
+    assert.deepEqual(labels, ["WU1:implement"]);
+});

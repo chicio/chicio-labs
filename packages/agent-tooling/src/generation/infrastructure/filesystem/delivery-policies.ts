@@ -31,3 +31,20 @@ export function deliveryPolicies(root: string, delivery: Delivery, qualify: (rol
     );
     return policies.join("\n\n");
 }
+
+export function checkBindings(delivery: Delivery) {
+    const all = { ...delivery.unitChecks, ...delivery.integrationChecks, ...delivery.uiChecks };
+    const report = Object.keys(all).map(
+        (key) =>
+            "- " +
+            key +
+            ": pass | fail | unavailable" +
+            (Object.hasOwn(delivery.uiChecks, key) ? " | skipped (not applicable)" : ""),
+    );
+    return {
+        unitCommands: commands(delivery.unitChecks),
+        integrationCommands: commands(delivery.integrationChecks),
+        uiCommands: commands(delivery.uiChecks),
+        checkReport: report.join("\n"),
+    };
+}
