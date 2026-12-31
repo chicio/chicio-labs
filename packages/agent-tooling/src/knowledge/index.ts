@@ -1,3 +1,4 @@
+import { workflowCandidates } from "./infrastructure/workflow-candidates.ts";
 import { evaluateShared } from "./evaluation.ts";
 import { FileSystemKnowledgeInbox } from "./infrastructure/inbox.ts";
 import { maintenance } from "./infrastructure/maintenance.ts";
@@ -15,8 +16,9 @@ function run() {
     if (command === "posts") {
         return posts(root);
     }
-    if (command === "enqueue-workflow") {
-        return new FileSystemKnowledgeInbox(root).enqueueWorkflow(JSON.parse(readFileSync(0, "utf8")));
+    if (command === "collect" || command === "enqueue-workflow") {
+        const input = JSON.parse(readFileSync(0, "utf8"));
+        return new FileSystemKnowledgeInbox(root).collect(command === "collect" ? input : workflowCandidates(input));
     }
     if (command === "enqueue") {
         return new FileSystemKnowledgeInbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
@@ -71,7 +73,7 @@ function run() {
         }
         default:
             throw new Error(
-                "Expected search, validate, read, related, create, update, posts, eval, maintenance, enqueue, enqueue-workflow, pending or acknowledge",
+                "Expected search, validate, read, related, create, update, posts, eval, maintenance, collect, enqueue, enqueue-workflow, pending or acknowledge",
             );
     }
 }

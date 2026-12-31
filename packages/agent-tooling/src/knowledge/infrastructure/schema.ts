@@ -32,9 +32,3 @@ export const candidate = z.strictObject({
     evidence: candidateText,
     origin: origin.optional(),
 });
-const record = z.object({ knowledgeCandidates: z.array(candidate).optional() });
-export const workflowResult = z.object({
-    status: z.enum(["partial", "converged", "escalated", "exhausted"]),
-    units: z.array(record),
-    integration: record.nullable(),
-});
