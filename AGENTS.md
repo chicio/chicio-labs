@@ -189,8 +189,6 @@ and pipe JSON through stdin in the same worktree.
 
 - For retryable delivery from any source, pipe an array of `{observation, evidence, origin?}` to
   `npm run --silent knowledge -- collect`. Identical sets share a batch and its acknowledgement.
-- For SDLC workflows, pipe the complete result once to `npm run --silent knowledge -- enqueue-workflow`
-  before routing the verdict. This adapter calls the same collection logic. Never queue those candidates separately.
 - For independent standalone submissions, pipe a nonempty array of the same shape to
   `npm run --silent knowledge -- enqueue`. Each invocation creates a distinct batch.
 

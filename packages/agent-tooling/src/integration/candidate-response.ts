@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { candidate } from "./schema.ts";
+import { candidate } from "../knowledge/infrastructure/schema.ts";
 
 const finding = candidate.omit({ origin: true });
 const example = finding.parse({ observation: "Observed behavior", evidence: "File or test supporting it" });

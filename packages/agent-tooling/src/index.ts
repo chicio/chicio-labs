@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { workflowContract } from "./generation/infrastructure/adapters/claude-code/workflow-contract.ts";
-import { candidateResponse } from "./knowledge/infrastructure/candidate-response.ts";
+import { candidateResponse } from "./integration/candidate-response.ts";
 import { resolve } from "node:path";
 import { createAgentTooling } from "./generation/composition-root.ts";
 

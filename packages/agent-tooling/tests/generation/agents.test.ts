@@ -1,4 +1,4 @@
-import { candidateResponse } from "../../src/knowledge/infrastructure/candidate-response.ts";
+import { candidateResponse } from "../../src/integration/candidate-response.ts";
 import { plan } from "./plugin-fixture.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";

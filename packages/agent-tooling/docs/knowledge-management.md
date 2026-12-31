@@ -101,14 +101,8 @@ printf '%s' '[{"observation":"The check stopped early","evidence":"Missing fixtu
     npm run --silent knowledge -- collect
 ```
 
-For SDLC, pipe the complete workflow result to `npm run --silent knowledge -- enqueue-workflow`
-before routing the verdict. The adapter extracts `knowledgeCandidates` from each entry in `units`
-and from `integration` when present. The result must include a `units` array and an `integration`
-object or `null`. Only the candidates reach the inbox. The adapter ignores status, including new
-outcomes. Submit the result once and retry the same input if delivery fails.
-
-Both paths validate the full batch before writing. Empty arrays create no batch. The same set of
-normalized candidates, including origin, shares a pending ID across both commands regardless of order
+Producers extract their own arrays before calling `collect`. It validates the full batch before writing.
+Empty arrays create no batch. The same set of normalized candidates, including origin, shares a pending ID regardless of order
 or duplicates. Acknowledgement removes the contents and keeps an empty local receipt until cache
 cleanup. A changed set gets a new ID. Review overlaps during curation.
 
@@ -140,11 +134,11 @@ Changing the historical migration report cannot retarget an evaluation.
 
 The [Dynamic Workflow](https://code.claude.com/docs/en/workflows) passes a schema on implementation,
 fix, review, gate and sentinel calls. Each requires `knowledgeCandidates`, including `[]` for no findings.
-The workflow supplies origin. The aggregate importer still accepts records without findings from
+The workflow supplies origin. The plugin extractor still accepts records without findings from
 failed or skipped units. Zod trims strings and rejects blank text at ingestion.
 
 Edit the candidate validator in `src/knowledge/infrastructure/schema.ts` and the response projection
-in `src/knowledge/infrastructure/candidate-response.ts`. Run `npm run agents:generate` and
+in `src/integration/candidate-response.ts`. Run `npm run agents:generate` and
 `npm run agents:check`. Preserve the two generated schema markers in the Claude Code workflow.
 Standalone reports receive an example, with no runtime guarantee. The main thread checks the
 Bug Investigator report before the Human Gate and queues any findings once via standalone enqueue.
