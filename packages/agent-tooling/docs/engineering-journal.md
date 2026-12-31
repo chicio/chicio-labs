@@ -353,3 +353,10 @@ Map responsibilities to registered roles and check keys to real npm scripts. Rej
 nonpositive limits, conflicting keys and stale script names during generation. The trial needed a Permission
 Request for local execution. It also exposed a missing environment and showed why an exception cannot
 replace an actual check. Keep these separate from planned approval and from review budgets.
+
+## S2 — Share review, planning and delivery contracts
+
+Extract five response shapes from the saved script. Keep the merge response local to Claude Code.
+The shared projection derives required check keys from configuration and accepts an explicit unavailable
+outcome. Policy fragments reference responsibilities. A fixture changes a check and review budget to
+verify both projections. The adapters start consuming them in S3 and S4.

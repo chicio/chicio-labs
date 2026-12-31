@@ -1,3 +1,5 @@
+import { deliveryPolicies } from "../../src/generation/infrastructure/filesystem/delivery-policies.ts";
+import { deliveryContracts } from "../../src/generation/infrastructure/adapters/shared/delivery-contracts.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -21,4 +23,22 @@ test("reject incomplete roles, invalid limits and shell expressions", () => {
     assert.throws(() => deliverySchema.parse({ ...delivery, roles: {} }));
     assert.throws(() => deliverySchema.parse({ ...delivery, limits: { ...delivery.limits, unitRounds: 0 } }));
     assert.throws(() => deliverySchema.parse({ ...delivery, unitChecks: { lint: "lint && echo" } }));
+});
+
+test("policy text and response contracts track configured roles, rounds and check IDs", () => {
+    const changed = { ...delivery, limits: { ...delivery.limits, unitRounds: 4 }, unitChecks: { compile: "compile" } };
+    const text = deliveryPolicies(resolve(import.meta.dirname, "../../../.."), changed, (role) => "project:" + role);
+    assert.ok(text.includes("project:" + delivery.roles.unitReview));
+    assert.match(text, /4 Unit Review/);
+    assert.match(text, /npm run compile/);
+    assert.doesNotMatch(text, /\{\{/);
+    const contracts = deliveryContracts(changed, { type: "array" });
+    assert.deepEqual(contracts.implementation.properties.unitChecks.required, ["compile"]);
+    assert.ok(contracts.validation.properties.checks.required.includes("compile"));
+    for (const contract of Object.values(contracts)) {
+        assert.ok(contract.required.includes("knowledgeCandidates"));
+        for (const field of contract.required) {
+            assert.ok(Object.hasOwn(contract.properties, field), field);
+        }
+    }
 });
