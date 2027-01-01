@@ -392,3 +392,27 @@ The Claude manifest validator found the native workflow and both skills. It warn
 Plugin omits a release version by design. During the stacked PR checks a Labs Hub content test exceeded
 its five-second limit and a design-system timing assertion failed on separate runs. Treat these signals
 separately from contract tests and report retries.
+
+### S2 review — isolate policy rendering
+
+A memory-only test substitutes a reviewer and mutation script. Mutation stays outside check verdicts.
+The filesystem reader owns ordering and the caller supplies the directory. Separate response schemas
+describe the five reports. Keep npm until another runner needs support.
+
+### S3 review — native workflow inputs
+
+Read templates and the saved workflow at composition time. The native prompts, reviewer permissions
+and agent instructions follow the configured mutation script. Cross-role handoffs use responsibility
+names so changing the reviewer does not redirect an implementation to a stale agent. Self-invocation
+examples remain specific to each role. Verify the generated workflow with its native simulation tests.
+
+### S4 review — keep invocation local
+
+One read supplies both renderers. Codex receives the same mutation command as Claude Code.
+AGENTS.md delegates explicit requests to the installed plugin. Keep invocation syntax in the
+plugin documentation and check discovery again after installation.
+
+### S5 review — verify the mutation command across artifacts
+
+Check both skills, implementation and review instructions and Claude permissions against the
+configured script. These checks cover generated text. Live permission prompts still need observation.

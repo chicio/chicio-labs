@@ -27,6 +27,9 @@ const DELIVERY = {
         "integrationRounds": 2,
         "parallelUnits": 3
     },
+    "mutation": {
+        "script": "test:mutation"
+    },
     "unitChecks": {
         "lint": "lint",
         "validateArchitecture": "validate-architecture",
@@ -937,7 +940,7 @@ async function runUnit(unit, isolated) {
           'then `npm install` inside it, then record `git rev-parse HEAD` there as baseSha.'
         : 'Record `git rev-parse HEAD` as baseSha before your first commit.'
     const mutationStep = 'After the Unit Checks, mutation-test your changed lines: ' +
-        '`npm run test:mutation -- --changed <baseSha>` (not a check). Label every Surviving Mutant killed, equivalent ' +
+        '`npm run ' + DELIVERY.mutation.script + ' -- --changed <baseSha>` (not a check). Label every Surviving Mutant killed, equivalent ' +
         'or accepted, with a reason, and report it as `mutation`.'
     const fixMode = A.mode === 'fix'
         ? 'This is a bug fix: strict red-green. Write the failing regression test first, confirm it fails, then fix.'
@@ -984,7 +987,7 @@ async function runUnit(unit, isolated) {
                 checks.uncertainties.length ? `Implementer's uncertainties: ${checks.uncertainties.join('; ')}` : '',
                 `Unit Checks as reported: ${JSON.stringify(checks.unitChecks)}\n${checks.output}`,
                 `${describeMutationRounds(record.mutationRounds)}\nRule on each label (see your severity model); re-run a disputed file ` +
-                    'with `npm run test:mutation -- <path>:<start>-<end>`.',
+                    'with `npm run ' + DELIVERY.mutation.script + ' -- <path>:<start>-<end>`.',
                 rebuttals.length
                     ? `The implementer rebutted these findings; decide withdraw or reassert for each:\n` +
                       rebuttals.map((r) => `${r.id}: ${r.note}`).join('\n')
@@ -1033,7 +1036,7 @@ async function runUnit(unit, isolated) {
                 'Resolve each blocking finding by id as fixed (and re-run the Unit Checks) or rebutted (written ' +
                     'technical justification; you may rebut a finding only once):',
                 listFindings(open.blocking),
-                'Then mutation-test the lines this round changed: `npm run test:mutation -- --changed <HEAD before this ' +
+                'Then mutation-test the lines this round changed: `npm run ' + DELIVERY.mutation.script + ' -- --changed <HEAD before this ' +
                     'round>`, label every Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
                 `Reports so far (every round is kept):\n${describeMutationRounds(record.mutationRounds)}`,
                 RESTATE,
@@ -1217,7 +1220,7 @@ async function integrate(anyUi) {
                       listFindings(blocking)
                     : '',
                 'Then re-run the Unit Checks plus whichever specific check was red, and mutation-test the lines this ' +
-                    'round changed (`npm run test:mutation -- --changed <HEAD before this round>`), labelling every ' +
+                    'round changed (`npm run ' + DELIVERY.mutation.script + ' -- --changed <HEAD before this round>`), labelling every ' +
                     'Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
                 `Reports so far (every round is kept):\n${mutationReports()}`,
                 RESTATE,

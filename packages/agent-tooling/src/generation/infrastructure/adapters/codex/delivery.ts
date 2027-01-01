@@ -1,15 +1,16 @@
 import type { Delivery } from "../../../domain/sdlc/delivery.ts";
-import type { DeliveryContracts } from "../shared/delivery-contracts.ts";
-import { deliveryPolicies } from "../../filesystem/delivery-policies.ts";
+import type { DeliveryContracts } from "../shared/delivery-response-contracts.ts";
+import { deliveryPolicies, mutationCommand } from "../shared/delivery-policies.ts";
 
-export function codexDeliveryBindings(root: string, delivery: Delivery) {
+export function codexDeliveryBindings(policies: readonly string[], delivery: Delivery) {
     return new Map([
         [
             delivery.plugin,
             {
                 ...delivery.roles,
+                mutationCommand: mutationCommand(delivery),
                 parallelUnits: String(delivery.limits.parallelUnits),
-                deliveryPolicies: deliveryPolicies(root, delivery, (role) => role),
+                deliveryPolicies: deliveryPolicies(policies, delivery, (role) => role),
             },
         ],
     ]);

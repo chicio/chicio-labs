@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 import { readDelivery } from "../../src/generation/infrastructure/filesystem/delivery.ts";
 
 const root = resolve(import.meta.dirname, "../../../..");
-const delivery = readDelivery(root);
+const delivery = readDelivery(root, resolve(import.meta.dirname, "../.."));
 const claude = resolve(root, "ai-plugins/claude-code", delivery.plugin);
 const codex = resolve(root, "ai-plugins/codex", delivery.plugin);
 
@@ -75,4 +75,18 @@ test("both harnesses tell the implementation and validation roles which commands
             }
         }
     }
+});
+
+test("mutation evidence follows the project script across skills, agents and Claude permissions", () => {
+    const command = "npm run " + delivery.mutation.script;
+    for (const directory of [claude, codex]) {
+        assert.ok(readFileSync(resolve(directory, "skills/sdlc/SKILL.md"), "utf8").includes(command + " -- --changed"));
+    }
+    for (const role of [delivery.roles.implementation, delivery.roles.unitReview]) {
+        for (const path of [resolve(claude, "agents", role + ".md"), resolve(root, ".codex/agents", role + ".toml")]) {
+            assert.ok(readFileSync(path, "utf8").includes(command), path);
+        }
+    }
+    const reviewer = readFileSync(resolve(claude, "agents", delivery.roles.unitReview + ".md"), "utf8");
+    assert.ok(reviewer.includes("Bash(" + command + ":*)"));
 });

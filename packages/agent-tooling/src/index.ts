@@ -1,7 +1,9 @@
 import { codexDeliveryBindings, codexResponses } from "./generation/infrastructure/adapters/codex/delivery.ts";
-import { checkBindings } from "./generation/infrastructure/filesystem/delivery-policies.ts";
+import { readFileSync } from "node:fs";
+import { readDeliveryPolicies } from "./generation/infrastructure/filesystem/delivery-policies.ts";
+import { mutationCommand, checkBindings } from "./generation/infrastructure/adapters/shared/delivery-policies.ts";
 import { readDelivery } from "./generation/infrastructure/filesystem/delivery.ts";
-import { deliveryContracts } from "./generation/infrastructure/adapters/shared/delivery-contracts.ts";
+import { deliveryContracts } from "./generation/infrastructure/adapters/shared/delivery-response-contracts.ts";
 import { claudeDelivery } from "./generation/infrastructure/adapters/claude-code/delivery.ts";
 import { candidateResponse } from "./integration/candidate-response.ts";
 import { resolve } from "node:path";
@@ -14,13 +16,26 @@ if (process.argv.length !== (check ? 3 : 2)) {
 }
 
 const root = resolve(import.meta.dirname, "../../..");
-const delivery = readDelivery(root);
+const base = resolve(import.meta.dirname, "..");
+const delivery = readDelivery(root, base);
+const policies = readDeliveryPolicies(resolve(base, "sdlc/policies"));
+const workflow = "ai-plugins/claude-code/" + delivery.plugin + "/workflows/workflow.js";
+const sources = {
+    policies,
+    template: readFileSync(resolve(base, "providers/claude-code/sdlc/SKILL.template.md"), "utf8"),
+    workflow,
+    source: readFileSync(resolve(root, workflow), "utf8"),
+};
 const contracts = deliveryContracts(delivery, candidateResponse.schema);
 const tooling = createAgentTooling(
     root,
-    { ...checkBindings(delivery), candidateResponse: candidateResponse.instructions },
-    [...claudeDelivery(root, delivery, contracts), codexResponses(delivery, contracts)],
-    codexDeliveryBindings(root, delivery),
+    {
+        ...checkBindings(delivery),
+        mutationCommand: mutationCommand(delivery),
+        candidateResponse: candidateResponse.instructions,
+    },
+    [...claudeDelivery(sources, delivery, contracts), codexResponses(delivery, contracts)],
+    codexDeliveryBindings(policies, delivery),
 );
 
 if (check) {

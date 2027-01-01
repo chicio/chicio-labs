@@ -113,7 +113,8 @@ The plugins live in `ai-plugins/claude-code/` and `ai-plugins/codex/`. Maintain
 against actual plugin directories and names. The Claude public mods retain their own release metadata.
 The Claude SDLC plugin keeps its native workflow. Edit the orchestration outside the generated delivery
 contract markers. Edit the skill in `providers/claude-code/sdlc/SKILL.template.md`, policies in `sdlc/policies`
-and settings in `sdlc/configuration.json`. Regenerate and review both skill and script.
+and settings in `sdlc/configuration.json`. The `mutation.script` entry names a root npm script that accepts
+`--changed <baseSha>` and file ranges. Its report informs review and stays outside check verdicts. Regenerate and review both skill and script.
 
 For Website Content edit [shared metadata](plugins/website-content/plugin.json) and the adjacent client files.
 Bump the Codex version when redistributing cached content. Regenerate and commit both manifests and skill trees.

@@ -1,6 +1,6 @@
 import type { Artifact } from "../../../domain/models/artifact.ts";
 import type { Delivery } from "../../../domain/sdlc/delivery.ts";
-import type { DeliveryContracts } from "../shared/delivery-contracts.ts";
+import type { DeliveryContracts } from "../shared/delivery-response-contracts.ts";
 
 const start = "// BEGIN generated delivery contracts";
 const end = "// END generated delivery contracts";

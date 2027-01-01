@@ -147,7 +147,7 @@ Keep the returned **run id** and **script path**: a resume needs both. What the 
   feature branch) and runs `npm install` in it; after the Wave a merge agent merges the converged branches into
   `feat/<slug>` and removes their worktrees.
 - **Per Work Unit:** `{{implementation}}` builds it and passes the Unit Checks, then mutation-tests its
-  changed lines (`npm run test:mutation -- --changed <baseSha>`) and labels every Surviving Mutant killed, equivalent or
+  changed lines (`{{mutationCommand}} -- --changed <baseSha>`) and labels every Surviving Mutant killed, equivalent or
   accepted, with a reason; `{{unitReview}}` runs the Unit Review and rules on those labels; blocking
   findings loop back, **at most {{unitRounds}} rounds**. With a single Work Unit there is no separate Unit Review: the Integration
   Review is its review, and it rules on the labels. Each round's report is kept, so a fix round never replaces the
