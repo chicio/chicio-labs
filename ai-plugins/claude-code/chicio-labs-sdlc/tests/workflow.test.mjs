@@ -74,6 +74,7 @@ const review = (verdict, blocking, rebuttalDecisions = []) => ({
     rebuttalDecisions,
 });
 const green = {
+    incompleteTasks: [],
     verdict: "GREEN",
     checks: {
         lint: "pass",
@@ -238,6 +239,27 @@ test("required checks cannot be skipped by returning GREEN", async () => {
         "full-checks-r1": { ...green, checks: { ...green.checks, build: "skipped" } },
     });
     assert.equal(result.status, "environment");
+});
+
+test("incomplete evidence cannot converge or hide a confirmed failure", async () => {
+    for (const gate of [
+        { ...green, incompleteTasks: undefined },
+        { ...green, incompleteTasks: ["build website interrupted"] },
+        {
+            ...green,
+            verdict: "RED",
+            checks: { ...green.checks, build: "fail" },
+            incompleteTasks: ["build website interrupted"],
+        },
+    ]) {
+        const { result } = await run([unit("WU1")], {
+            "WU1:implement": implemented,
+            "full-checks-r1": gate,
+        });
+        assert.equal(result.status, "environment");
+        assert.equal(result.integration.checks.checks.build, gate.checks.build);
+        assert.equal(result.integration.checks.verdict, gate.verdict);
+    }
 });
 
 test("human acceptance preserves the failed checks and the exception", async () => {

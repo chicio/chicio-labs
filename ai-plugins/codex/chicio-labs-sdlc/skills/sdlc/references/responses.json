@@ -644,6 +644,13 @@
       },
       "environment": {
         "type": "string"
+      },
+      "incompleteTasks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Unfinished tasks with check ID, scope, cause and retry command. Empty only for complete evidence."
       }
     },
     "required": [
@@ -652,7 +659,8 @@
       "checks",
       "touchesUi",
       "failures",
-      "environment"
+      "environment",
+      "incompleteTasks"
     ]
   },
   "visualReview": {

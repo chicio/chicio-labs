@@ -10,6 +10,9 @@ blocks delivery. No mutation score threshold.
 Have {{validation}} verify the combined revision. Require {{integrationReview}} to assess integration
 risks. Request {{visualReview}} for UI changes. Rerun affected checks after changes. Record the revision,
 evidence and outcomes. Only an inapplicable check can be skipped. Missing results are Unavailable.
+Require an explicit `incompleteTasks` list in the validation report. Missing or nonempty lists
+prevent convergence. Report failed and unfinished tasks separately and verify gaps before claiming
+that an exception covers every remaining issue.
 When another session supplies evidence, confirm the revision and all uncommitted file hashes before reuse.
 Resolve blocking findings by ID through a fix or one reasoned rebuttal and independent re-review.
 Default budgets are {{unitRounds}} Unit Review rounds and {{integrationRounds}} integration rounds.

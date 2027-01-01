@@ -172,8 +172,22 @@ export function deliveryContracts(delivery: Delivery, candidates: object) {
             touchesUi: { type: "boolean" },
             failures: { type: "string", description: "per failing check: the file/test/rule and a 5–20 line excerpt" },
             environment: { type: "string" },
+            incompleteTasks: {
+                type: "array",
+                items: { type: "string" },
+                description:
+                    "Unfinished tasks with check ID, scope, cause and retry command. Empty only for complete evidence.",
+            },
         },
-        required: ["knowledgeCandidates", "verdict", "checks", "touchesUi", "failures", "environment"],
+        required: [
+            "knowledgeCandidates",
+            "verdict",
+            "checks",
+            "touchesUi",
+            "failures",
+            "environment",
+            "incompleteTasks",
+        ],
     };
     const visualReview = {
         type: "object",
