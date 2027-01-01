@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { z } from "zod";
 import { checked } from "./workspaces.ts";
 import { uniqueCandidates, type KnowledgeCandidate } from "../domain/knowledge-candidate.ts";
-import { candidate, workflowResult } from "./schema.ts";
+import { candidate } from "./schema.ts";
 import { checkContent } from "./sensitive-content.ts";
 
-const batch = z.array(candidate).min(1);
+const collection = z.array(candidate);
+const batch = collection.min(1);
 const fingerprint = z.string().regex(/^[a-f0-9]{64}$/);
 const batchId = z.union([z.uuidv7(), fingerprint]);
 
@@ -28,11 +29,8 @@ export class FileSystemKnowledgeInbox {
         return this.save(batch.parse(input), randomUUIDv7());
     }
 
-    enqueueWorkflow(input: unknown) {
-        const { units, integration } = workflowResult.parse(input);
-        const candidates = uniqueCandidates(
-            [...units, integration].flatMap((record) => record?.knowledgeCandidates ?? []),
-        );
+    collect(input: unknown) {
+        const candidates = uniqueCandidates(collection.parse(input));
         if (!candidates.length) {
             return { count: 0 };
         }

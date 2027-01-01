@@ -89,11 +89,27 @@ labelled against Claude project memory. See the [migration report](knowledge-mig
 source-to-ID map. Reproduce the legacy baseline at the K8 commit. `maintenance` lists stale or changed
 references for human or Curator review. `posts` derives the Writer inventory from current Post frontmatter.
 
-## Candidate recovery
+## Candidate collection and recovery
 
-From the same worktree, pipe a JSON array of observations with evidence to `enqueue`. Use `pending`
-to recover interrupted batches. Only `acknowledge <batch-id>` after successful handling.
-See AGENTS.md for delegation, permissions and commit guidance. Do not remove a worktree with pending items.
+The main thread submits Knowledge Candidates in the worktree where it will recover them. Collection
+is independent of the activity's outcome. For retryable delivery from any source, pipe a JSON array
+to `npm run --silent knowledge -- collect`. Each candidate requires `observation` and `evidence`.
+Optional `origin` can include `agent`, `model` and `harness`.
+
+```sh
+printf '%s' '[{"observation":"The check stopped early","evidence":"Missing fixture in test output"}]' |
+    npm run --silent knowledge -- collect
+```
+
+Producers extract their own arrays before calling `collect`. It validates the full batch before writing.
+Empty arrays create no batch. The same set of normalized candidates, including origin, shares a pending ID regardless of order
+or duplicates. Acknowledgement removes the contents and keeps an empty local receipt until cache
+cleanup. A changed set gets a new ID. Review overlaps during curation.
+
+For independent standalone submissions, pipe a nonempty array to `npm run --silent knowledge -- enqueue`.
+Each invocation creates a new UUID even for identical input. Use `pending` to recover interrupted batches.
+Only run `acknowledge <batch-id>` after successful handling. See AGENTS.md for delegation, permissions
+and commit guidance. Do not remove a worktree with pending items.
 
 ## BM25 and contextual ranking
 
@@ -111,14 +127,6 @@ the index. Context bonuses and stale penalties are separate local policies. The 
 optional role to preferred note kinds. Unknown roles receive no bonus. The JSON property for additional
 owners is `appliesTo`. Missing or unreadable cache files fall back to rebuilding in memory.
 
-### Workflow handoff
-
-Pipe a complete SDLC result to `npm run --silent knowledge -- enqueue-workflow` before routing it.
-Only candidate fields are persisted. Empty results create no batch. An identical set in the same worktree
-reuses the pending ID regardless of order. Acknowledgement removes its contents and keeps an empty
-local receipt until cache cleanup. A changed set gets a new ID. Review overlaps during curation.
-Standalone enqueue retains independent UUIDs. The main thread must still invoke the command.
-
 Live labels in [retrieval.json](../evals/knowledge/retrieval.json) reference note IDs directly.
 Changing the historical migration report cannot retarget an evaluation.
 
@@ -126,11 +134,11 @@ Changing the historical migration report cannot retarget an evaluation.
 
 The [Dynamic Workflow](https://code.claude.com/docs/en/workflows) passes a schema on implementation,
 fix, review, gate and sentinel calls. Each requires `knowledgeCandidates`, including `[]` for no findings.
-The workflow supplies origin. The aggregate importer still accepts records without findings from
+The workflow supplies origin. The plugin extractor still accepts records without findings from
 failed or skipped units. Zod trims strings and rejects blank text at ingestion.
 
 Edit the candidate validator in `src/knowledge/infrastructure/schema.ts` and the response projection
-in `src/knowledge/infrastructure/candidate-response.ts`. Run `npm run agents:generate` and
+in `src/integration/candidate-response.ts`. Run `npm run agents:generate` and
 `npm run agents:check`. Preserve the two generated schema markers in the Claude Code workflow.
 Standalone reports receive an example, with no runtime guarantee. The main thread checks the
 Bug Investigator report before the Human Gate and queues any findings once via standalone enqueue.

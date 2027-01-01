@@ -15,8 +15,8 @@ function run() {
     if (command === "posts") {
         return posts(root);
     }
-    if (command === "enqueue-workflow") {
-        return new FileSystemKnowledgeInbox(root).enqueueWorkflow(JSON.parse(readFileSync(0, "utf8")));
+    if (command === "collect") {
+        return new FileSystemKnowledgeInbox(root).collect(JSON.parse(readFileSync(0, "utf8")));
     }
     if (command === "enqueue") {
         return new FileSystemKnowledgeInbox(root).enqueue(JSON.parse(readFileSync(0, "utf8")));
@@ -71,7 +71,7 @@ function run() {
         }
         default:
             throw new Error(
-                "Expected search, validate, read, related, create, update, posts, eval, maintenance, enqueue, enqueue-workflow, pending or acknowledge",
+                "Expected search, validate, read, related, create, update, posts, eval, maintenance, collect, enqueue, pending or acknowledge",
             );
     }
 }

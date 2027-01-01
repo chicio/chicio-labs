@@ -1,4 +1,4 @@
-import { candidateResponse } from "../../src/knowledge/infrastructure/candidate-response.ts";
+import { candidateResponse } from "../../src/integration/candidate-response.ts";
 import { planPlugins } from "../../src/generation/application/use-cases/plan-plugins.ts";
 import { claudePlugins } from "../../src/generation/infrastructure/adapters/claude-code/plugin.ts";
 import { codexPlugins } from "../../src/generation/infrastructure/adapters/codex/plugin.ts";

@@ -164,10 +164,16 @@ a later entry with `supersedes` (the implementer restating it under a new label)
 carries the same list for its own fix rounds. A Stryker `error` is not a stuck state: carry it to Stage 5 and tell
 Fabrizio.
 
-Before routing any result, pipe the complete workflow JSON, including partial runs, to
-`npm run --silent knowledge -- enqueue-workflow` via stdin in the pipeline worktree. This collects
-`knowledgeCandidates` from units and integration. Never enqueue those by hand as well. If ingestion
-fails, preserve the result for retry and report the error. Keep the workflow verdict unchanged.
+Before routing any outcome, including partial runs and errors, submit the complete result via stdin
+from the pipeline worktree with pipefail enabled:
+
+```bash
+set -o pipefail
+node ai-plugins/claude-code/chicio-labs-sdlc/scripts/extract-knowledge-candidates.mjs | npm run --silent knowledge -- collect
+```
+
+Retry the same result on failure. Preserve the result locally and report ingestion errors without
+changing the workflow verdict. Never queue the same candidates separately.
 Follow the AGENTS.md Knowledge Curation protocol in the pipeline worktree. Only the main thread queues them.
 Investigation findings were already handled before the Human Gate.
 On convergence, curate the batch before pushing. If unavailable, report the pending IDs and worktree path

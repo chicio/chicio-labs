@@ -316,3 +316,26 @@ findings still needs an eval, and standalone dispatch still relies on the caller
 Use the existing `{{candidateResponse}}` binding in role templates. The filesystem reader returns the
 original text and the renderer reports a missing binding by name. Shared agent bindings stay separate
 from skill templates. Only the executable workflow needs paired markers to preserve hand-written code.
+
+## S0 — Collect Knowledge Candidates independently of the outcome
+
+The SDLC workflow returns the integration status directly. Its former inbox validator allowed only
+partial, converged, escalated and exhausted. An integration ending in failed, blocked or environment
+could therefore discard findings from completed Work Units before extraction.
+
+Keep workflow structure in the Claude Code SDLC plugin. It extracts candidates before verdict routing and passes
+them to the same collection method as `collect`. This lets any producer supply an array without
+inventing a workflow result. The inbox validates every candidate and retains the existing sorted
+fingerprint and local receipts. Identical sets from different sources share an acknowledgement when
+their origin fields also match. Standalone `enqueue` keeps separate UUIDs for independent submissions.
+
+The storage tests pin an existing fingerprint and exercise a real CLI retry through a failed workflow
+followed by acknowledgement and replay. A changed set still creates another batch, so the Knowledge
+Curator handles partial overlap. Recovery still depends on the caller submitting findings and keeping
+the worktree cache. Whether partial overlaps warrant finer tracking remains open.
+
+The Codex skill spike needed two rounds for implementation and one for guidance. An external session
+verified the blocked checks against matching hashes, supplied the build environment and published the PR.
+The first review missed coupling in the Knowledge CLI despite passing tests. Move extraction and its
+tests to the producer and retire enqueue-workflow. Keep cross-boundary tests in the integration suite.
+The trial covered a real review loop, not parallel writes or a fully autonomous release.
