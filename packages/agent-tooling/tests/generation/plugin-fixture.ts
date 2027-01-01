@@ -14,6 +14,6 @@ export function plan(root: string) {
             "claude-code": claudePlugins(roles.read),
             codex: codexPlugins(roles.read),
         },
-        { candidateResponse: candidateResponse.instructions },
+        { mutationCommand: "npm run test:mutation", candidateResponse: candidateResponse.instructions },
     );
 }

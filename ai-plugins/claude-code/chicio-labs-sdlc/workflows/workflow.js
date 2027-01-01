@@ -10,82 +10,796 @@ export const meta = {
 }
 
 const A = typeof args === 'string' ? JSON.parse(args) : args
-const MAX_WAVE = 3
-const maxUnitRounds = A.maxUnitRounds || 2
-const maxIntegrationRounds = A.maxIntegrationRounds || 2
-const resolutions = A.resolutions || {}
-
-const CHECK = { type: 'string', enum: ['pass', 'fail', 'skipped'] }
-const UNIT_CHECKS = {
-    type: 'object',
-    properties: { lint: CHECK, validateArchitecture: CHECK, typecheck: CHECK, testRun: CHECK },
-    required: ['lint', 'validateArchitecture', 'typecheck', 'testRun'],
-}
-const SURVIVOR = {
-    type: 'object',
-    properties: {
-        id: { type: 'string', description: "the runner's id for the Surviving Mutant: M1, M2, …" },
-        file: { type: 'string' },
-        line: { type: 'integer' },
-        mutator: { type: 'string' },
-        replacement: { type: 'string' },
-        outcome: {
-            type: 'string',
-            enum: ['survived', 'no coverage', 'timeout'],
-            description: "the runner's suffix: none is survived, ' (no coverage)' is no coverage, ' (timeout)' is " +
-                'timeout (labelled like any other; killed with no new test when the mutant makes the code loop forever)',
-        },
-        label: {
-            type: 'string',
-            enum: ['killed', 'equivalent', 'accepted'],
-            description: 'killed: a new test kills it, confirmed by re-running; equivalent: no observable behaviour ' +
-                'changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies',
-        },
-        reason: { type: 'string', description: 'the test that kills it, or why it is equivalent or accepted' },
-        supersedes: {
-            type: 'string',
-            description: 'only when this entry restates a Surviving Mutant from an earlier round under a new label: ' +
-                'that round and id, e.g. "implement M2"',
-        },
+// BEGIN generated delivery contracts
+const DELIVERY = {
+    "plugin": "chicio-labs-sdlc",
+    "roles": {
+        "exploration": "explorer",
+        "diagnosis": "bug-investigator",
+        "implementation": "implementer",
+        "unitReview": "code-reviewer",
+        "integrationReview": "code-reviewer",
+        "validation": "gate-runner",
+        "visualReview": "e2e-sentinel"
     },
-    required: ['id', 'file', 'line', 'mutator', 'label', 'reason'],
-}
-const MUTATION = {
-    type: 'object',
-    description: 'the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check',
-    properties: {
-        status: { type: 'string', enum: ['ran', 'skipped', 'error'], description: 'error is never reported as skipped' },
-        reason: { type: 'string', description: "the runner's reason for skipped or error; empty after a run" },
-        survivors: { type: 'array', items: SURVIVOR, description: 'every Surviving Mutant, labelled' },
+    "limits": {
+        "unitRounds": 2,
+        "integrationRounds": 2,
+        "parallelUnits": 3
     },
-    required: ['status', 'survivors'],
+    "mutation": {
+        "script": "test:mutation"
+    },
+    "unitChecks": {
+        "lint": "lint",
+        "validateArchitecture": "validate-architecture",
+        "typecheck": "typecheck",
+        "testRun": "test:run"
+    },
+    "integrationChecks": {
+        "knip": "knip",
+        "build": "build"
+    },
+    "uiChecks": {
+        "testE2e": "test:e2e"
+    }
 }
-// BEGIN generated candidate schema
-const CANDIDATES = {
-    "type": "array",
-    "items": {
-        "type": "object",
-        "properties": {
-            "observation": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 8192
+const IMPLEMENT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "knowledgeCandidates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "observation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    }
+                },
+                "required": [
+                    "observation",
+                    "evidence"
+                ],
+                "additionalProperties": false
             },
-            "evidence": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 8192
+            "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+        },
+        "status": {
+            "type": "string",
+            "enum": [
+                "done",
+                "blocked"
+            ]
+        },
+        "baseSha": {
+            "type": "string",
+            "description": "HEAD of the branch you worked on, recorded before your first commit"
+        },
+        "summary": {
+            "type": "string"
+        },
+        "commits": {
+            "type": "array",
+            "items": {
+                "type": "string"
             }
         },
-        "required": [
-            "observation",
-            "evidence"
-        ],
-        "additionalProperties": false
+        "unitChecks": {
+            "type": "object",
+            "properties": {
+                "lint": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "validateArchitecture": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "typecheck": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "testRun": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                }
+            },
+            "required": [
+                "lint",
+                "validateArchitecture",
+                "typecheck",
+                "testRun"
+            ]
+        },
+        "checksOutput": {
+            "type": "string",
+            "description": "the tail of each check run, real output"
+        },
+        "mutation": {
+            "type": "object",
+            "description": "the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "ran",
+                        "skipped",
+                        "error"
+                    ],
+                    "description": "error is never reported as skipped"
+                },
+                "reason": {
+                    "type": "string",
+                    "description": "the runner's reason for skipped or error; empty after a run"
+                },
+                "survivors": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "the runner's id for the Surviving Mutant: M1, M2, …"
+                            },
+                            "file": {
+                                "type": "string"
+                            },
+                            "line": {
+                                "type": "integer"
+                            },
+                            "mutator": {
+                                "type": "string"
+                            },
+                            "replacement": {
+                                "type": "string"
+                            },
+                            "outcome": {
+                                "type": "string",
+                                "enum": [
+                                    "survived",
+                                    "no coverage",
+                                    "timeout"
+                                ],
+                                "description": "the runner's suffix: none is survived, ' (no coverage)' is no coverage, ' (timeout)' is timeout (labelled like any other; killed with no new test when the mutant makes the code loop forever)"
+                            },
+                            "label": {
+                                "type": "string",
+                                "enum": [
+                                    "killed",
+                                    "equivalent",
+                                    "accepted"
+                                ],
+                                "description": "killed: a new test kills it, confirmed by re-running; equivalent: no observable behaviour changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies"
+                            },
+                            "reason": {
+                                "type": "string",
+                                "description": "the test that kills it, or why it is equivalent or accepted"
+                            },
+                            "supersedes": {
+                                "type": "string",
+                                "description": "only when this entry restates a Surviving Mutant from an earlier round under a new label: that round and id, e.g. \"implement M2\""
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "file",
+                            "line",
+                            "mutator",
+                            "label",
+                            "reason"
+                        ]
+                    },
+                    "description": "every Surviving Mutant, labelled"
+                }
+            },
+            "required": [
+                "status",
+                "survivors"
+            ]
+        },
+        "blockers": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "description": "why you stopped, e.g. a file you do not own"
+        },
+        "uncertainties": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
     },
-    "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+    "required": [
+        "knowledgeCandidates",
+        "status",
+        "baseSha",
+        "summary",
+        "commits",
+        "unitChecks",
+        "checksOutput",
+        "mutation",
+        "blockers"
+    ]
 }
-// END generated candidate schema
+const FIX_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "knowledgeCandidates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "observation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    }
+                },
+                "required": [
+                    "observation",
+                    "evidence"
+                ],
+                "additionalProperties": false
+            },
+            "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+        },
+        "status": {
+            "type": "string",
+            "enum": [
+                "done",
+                "blocked"
+            ]
+        },
+        "resolutions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "outcome": {
+                        "type": "string",
+                        "enum": [
+                            "fixed",
+                            "rebutted"
+                        ]
+                    },
+                    "note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "outcome",
+                    "note"
+                ]
+            }
+        },
+        "commits": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "unitChecks": {
+            "type": "object",
+            "properties": {
+                "lint": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "validateArchitecture": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "typecheck": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "testRun": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                }
+            },
+            "required": [
+                "lint",
+                "validateArchitecture",
+                "typecheck",
+                "testRun"
+            ]
+        },
+        "checksOutput": {
+            "type": "string"
+        },
+        "mutation": {
+            "type": "object",
+            "description": "the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "ran",
+                        "skipped",
+                        "error"
+                    ],
+                    "description": "error is never reported as skipped"
+                },
+                "reason": {
+                    "type": "string",
+                    "description": "the runner's reason for skipped or error; empty after a run"
+                },
+                "survivors": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "description": "the runner's id for the Surviving Mutant: M1, M2, …"
+                            },
+                            "file": {
+                                "type": "string"
+                            },
+                            "line": {
+                                "type": "integer"
+                            },
+                            "mutator": {
+                                "type": "string"
+                            },
+                            "replacement": {
+                                "type": "string"
+                            },
+                            "outcome": {
+                                "type": "string",
+                                "enum": [
+                                    "survived",
+                                    "no coverage",
+                                    "timeout"
+                                ],
+                                "description": "the runner's suffix: none is survived, ' (no coverage)' is no coverage, ' (timeout)' is timeout (labelled like any other; killed with no new test when the mutant makes the code loop forever)"
+                            },
+                            "label": {
+                                "type": "string",
+                                "enum": [
+                                    "killed",
+                                    "equivalent",
+                                    "accepted"
+                                ],
+                                "description": "killed: a new test kills it, confirmed by re-running; equivalent: no observable behaviour changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies"
+                            },
+                            "reason": {
+                                "type": "string",
+                                "description": "the test that kills it, or why it is equivalent or accepted"
+                            },
+                            "supersedes": {
+                                "type": "string",
+                                "description": "only when this entry restates a Surviving Mutant from an earlier round under a new label: that round and id, e.g. \"implement M2\""
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "file",
+                            "line",
+                            "mutator",
+                            "label",
+                            "reason"
+                        ]
+                    },
+                    "description": "every Surviving Mutant, labelled"
+                }
+            },
+            "required": [
+                "status",
+                "survivors"
+            ]
+        },
+        "blockers": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "required": [
+        "knowledgeCandidates",
+        "status",
+        "resolutions",
+        "commits",
+        "unitChecks",
+        "checksOutput",
+        "mutation",
+        "blockers"
+    ]
+}
+const REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "knowledgeCandidates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "observation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    }
+                },
+                "required": [
+                    "observation",
+                    "evidence"
+                ],
+                "additionalProperties": false
+            },
+            "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+        },
+        "verdict": {
+            "type": "string",
+            "enum": [
+                "PASS",
+                "CHANGES_REQUIRED"
+            ]
+        },
+        "blocking": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "B1, B2, …; keep the same id for the same finding across rounds"
+                    },
+                    "file": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "summary",
+                    "direction"
+                ]
+            },
+            "description": "only the findings still open after this round: empty on a PASS. A finding fixed or withdrawn is not listed here; put its ruling in nonBlocking if it is worth keeping"
+        },
+        "nonBlocking": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "rebuttalDecisions": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "decision": {
+                        "type": "string",
+                        "enum": [
+                            "withdraw",
+                            "reassert"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "decision",
+                    "reason"
+                ]
+            }
+        }
+    },
+    "required": [
+        "knowledgeCandidates",
+        "verdict",
+        "blocking",
+        "nonBlocking",
+        "rebuttalDecisions"
+    ]
+}
+const GATE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "knowledgeCandidates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "observation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    }
+                },
+                "required": [
+                    "observation",
+                    "evidence"
+                ],
+                "additionalProperties": false
+            },
+            "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+        },
+        "verdict": {
+            "type": "string",
+            "enum": [
+                "GREEN",
+                "RED",
+                "ENVIRONMENT"
+            ]
+        },
+        "checks": {
+            "type": "object",
+            "properties": {
+                "lint": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "validateArchitecture": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "typecheck": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "testRun": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "knip": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "build": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                },
+                "testE2e": {
+                    "type": "string",
+                    "enum": [
+                        "pass",
+                        "fail",
+                        "skipped",
+                        "unavailable"
+                    ]
+                }
+            },
+            "required": [
+                "lint",
+                "validateArchitecture",
+                "typecheck",
+                "testRun",
+                "knip",
+                "build",
+                "testE2e"
+            ]
+        },
+        "touchesUi": {
+            "type": "boolean"
+        },
+        "failures": {
+            "type": "string",
+            "description": "per failing check: the file/test/rule and a 5–20 line excerpt"
+        },
+        "environment": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "knowledgeCandidates",
+        "verdict",
+        "checks",
+        "touchesUi",
+        "failures",
+        "environment"
+    ]
+}
+const SENTINEL_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "knowledgeCandidates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "observation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 8192
+                    }
+                },
+                "required": [
+                    "observation",
+                    "evidence"
+                ],
+                "additionalProperties": false
+            },
+            "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+        },
+        "verdict": {
+            "type": "string",
+            "enum": [
+                "PASS",
+                "FAIL",
+                "SETUP_ISSUE"
+            ]
+        },
+        "blocking": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "B1, B2, …; keep the same id for the same finding across rounds"
+                    },
+                    "file": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "direction": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "summary",
+                    "direction"
+                ]
+            }
+        },
+        "nonBlocking": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "required": [
+        "knowledgeCandidates",
+        "verdict",
+        "blocking",
+        "nonBlocking"
+    ]
+}
+// END generated delivery contracts
+
+const MAX_WAVE = DELIVERY.limits.parallelUnits
+const maxUnitRounds = A.maxUnitRounds ?? DELIVERY.limits.unitRounds
+const maxIntegrationRounds = A.maxIntegrationRounds ?? DELIVERY.limits.integrationRounds
+if (![maxUnitRounds, maxIntegrationRounds].every(n => Number.isSafeInteger(n) && n > 0)) {
+    throw new Error('Review budgets must be positive integers')
+}
+const resolutions = A.resolutions || {}
+
+function agentType(responsibility) {
+    return DELIVERY.plugin + ':' + DELIVERY.roles[responsibility]
+}
+
+function missingChecks(keys, outcomes) {
+    return keys.some(key => !outcomes?.[key] || ['skipped', 'unavailable'].includes(outcomes[key]))
+}
+
+function completed(result) {
+    return result.status === 'converged' || result.status === 'accepted-with-exceptions'
+}
+
+function accepted(decision) {
+    return decision?.action === 'accept' && decision.note?.trim()
+}
 
 function collectCandidates(record, result, agentName) {
     for (const candidate of result?.knowledgeCandidates ?? []) {
@@ -99,113 +813,6 @@ function collectCandidates(record, result, agentName) {
     }
 }
 
-const IMPLEMENT_SCHEMA = {
-    type: 'object',
-    properties: {
-        knowledgeCandidates: CANDIDATES,
-        status: { type: 'string', enum: ['done', 'blocked'] },
-        baseSha: { type: 'string', description: 'HEAD of the branch you worked on, recorded before your first commit' },
-        summary: { type: 'string' },
-        commits: { type: 'array', items: { type: 'string' } },
-        unitChecks: UNIT_CHECKS,
-        checksOutput: { type: 'string', description: 'the tail of each check run, real output' },
-        mutation: MUTATION,
-        blockers: { type: 'array', items: { type: 'string' }, description: 'why you stopped, e.g. a file you do not own' },
-        uncertainties: { type: 'array', items: { type: 'string' } },
-    },
-    required: ['knowledgeCandidates', 'status', 'baseSha', 'summary', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
-}
-const FIX_SCHEMA = {
-    type: 'object',
-    properties: {
-        knowledgeCandidates: CANDIDATES,
-        status: { type: 'string', enum: ['done', 'blocked'] },
-        resolutions: {
-            type: 'array',
-            items: {
-                type: 'object',
-                properties: {
-                    id: { type: 'string' },
-                    outcome: { type: 'string', enum: ['fixed', 'rebutted'] },
-                    note: { type: 'string' },
-                },
-                required: ['id', 'outcome', 'note'],
-            },
-        },
-        commits: { type: 'array', items: { type: 'string' } },
-        unitChecks: UNIT_CHECKS,
-        checksOutput: { type: 'string' },
-        mutation: MUTATION,
-        blockers: { type: 'array', items: { type: 'string' } },
-    },
-    required: ['knowledgeCandidates', 'status', 'resolutions', 'commits', 'unitChecks', 'checksOutput', 'mutation', 'blockers'],
-}
-const FINDING = {
-    type: 'object',
-    properties: {
-        id: { type: 'string', description: 'B1, B2, …; keep the same id for the same finding across rounds' },
-        file: { type: 'string' },
-        summary: { type: 'string' },
-        direction: { type: 'string' },
-    },
-    required: ['id', 'summary', 'direction'],
-}
-const REVIEW_SCHEMA = {
-    type: 'object',
-    properties: {
-        knowledgeCandidates: CANDIDATES,
-        verdict: { type: 'string', enum: ['PASS', 'CHANGES_REQUIRED'] },
-        blocking: {
-            type: 'array',
-            items: FINDING,
-            description: 'only the findings still open after this round: empty on a PASS. A finding fixed or withdrawn ' +
-                'is not listed here; put its ruling in nonBlocking if it is worth keeping',
-        },
-        nonBlocking: { type: 'array', items: { type: 'string' } },
-        rebuttalDecisions: {
-            type: 'array',
-            items: {
-                type: 'object',
-                properties: {
-                    id: { type: 'string' },
-                    decision: { type: 'string', enum: ['withdraw', 'reassert'] },
-                    reason: { type: 'string' },
-                },
-                required: ['id', 'decision', 'reason'],
-            },
-        },
-    },
-    required: ['knowledgeCandidates', 'verdict', 'blocking', 'nonBlocking', 'rebuttalDecisions'],
-}
-const GATE_SCHEMA = {
-    type: 'object',
-    properties: {
-        knowledgeCandidates: CANDIDATES,
-        verdict: { type: 'string', enum: ['GREEN', 'RED', 'ENVIRONMENT'] },
-        checks: {
-            type: 'object',
-            properties: {
-                lint: CHECK, validateArchitecture: CHECK, knip: CHECK, typecheck: CHECK,
-                testRun: CHECK, build: CHECK, testE2e: CHECK,
-            },
-            required: ['lint', 'validateArchitecture', 'knip', 'typecheck', 'testRun', 'build', 'testE2e'],
-        },
-        touchesUi: { type: 'boolean' },
-        failures: { type: 'string', description: 'per failing check: the file/test/rule and a 5–20 line excerpt' },
-        environment: { type: 'string' },
-    },
-    required: ['knowledgeCandidates', 'verdict', 'checks', 'touchesUi', 'failures', 'environment'],
-}
-const SENTINEL_SCHEMA = {
-    type: 'object',
-    properties: {
-        knowledgeCandidates: CANDIDATES,
-        verdict: { type: 'string', enum: ['PASS', 'FAIL', 'SETUP_ISSUE'] },
-        blocking: { type: 'array', items: FINDING },
-        nonBlocking: { type: 'array', items: { type: 'string' } },
-    },
-    required: ['knowledgeCandidates', 'verdict', 'blocking', 'nonBlocking'],
-}
 const MERGE_SCHEMA = {
     type: 'object',
     properties: {
@@ -228,6 +835,10 @@ const MERGE_SCHEMA = {
 }
 
 function waves(units) {
+    const ids = new Set(units.map(u => u.id))
+    if (!units.length || ids.size !== units.length || units.some(u => typeof u.id !== 'string' || !u.id.trim() || u.id === 'integration')) {
+        throw new Error('Expected nonempty Work Unit Graph with unique identifiers distinct from integration')
+    }
     const done = new Set()
     const left = units.slice()
     const result = []
@@ -253,6 +864,7 @@ const context = [
     A.explorationFile ? `Exploration report: ${A.explorationFile}` : '',
     A.docs && A.docs.length ? `Glossary / ADRs agreed for this change (use their terms): ${A.docs.join(', ')}` : '',
     `Repository (the pipeline worktree): ${A.repoRoot}`,
+    `Unit Check commands: ${JSON.stringify(DELIVERY.unitChecks)}. Full Checks also include ${JSON.stringify(DELIVERY.integrationChecks)} and for UI, routes or flows ${JSON.stringify(DELIVERY.uiChecks)}. Use npm run for each command. Report unavailable checks explicitly.`,
     `Feature branch: ${A.featureBranch} · base: ${A.baseBranch || 'main'} · mode: ${A.mode || 'feature'}`,
 ].filter(Boolean).join('\n')
 
@@ -328,7 +940,7 @@ async function runUnit(unit, isolated) {
           'then `npm install` inside it, then record `git rev-parse HEAD` there as baseSha.'
         : 'Record `git rev-parse HEAD` as baseSha before your first commit.'
     const mutationStep = 'After the Unit Checks, mutation-test your changed lines: ' +
-        '`npm run test:mutation -- --changed <baseSha>` (not a check). Label every Surviving Mutant killed, equivalent ' +
+        '`npm run ' + DELIVERY.mutation.script + ' -- --changed <baseSha>` (not a check). Label every Surviving Mutant killed, equivalent ' +
         'or accepted, with a reason, and report it as `mutation`.'
     const fixMode = A.mode === 'fix'
         ? 'This is a bug fix: strict red-green. Write the failing regression test first, confirm it fails, then fix.'
@@ -337,9 +949,9 @@ async function runUnit(unit, isolated) {
     const impl = await agent(
         [header, '', firstRound, fixMode, 'Implement this Work Unit, micro-commit per logical step, and pass the Unit Checks.', mutationStep]
             .filter(Boolean).join('\n'),
-        { agentType: 'chicio-labs-sdlc:implementer', label: label('implement'), phase: 'Work Units', schema: IMPLEMENT_SCHEMA },
+        { agentType: agentType('implementation'), label: label('implement'), phase: 'Work Units', schema: IMPLEMENT_SCHEMA },
     )
-    collectCandidates(record, impl, 'implementer')
+    collectCandidates(record, impl, DELIVERY.roles.implementation)
     if (!impl) {
         return { ...record, status: 'failed', note: 'implementer returned nothing' }
     }
@@ -347,6 +959,9 @@ async function runUnit(unit, isolated) {
     record.mutationRounds = [{ round: 'implement', ...impl.mutation }]
     if (impl.status === 'blocked') {
         return { ...record, status: 'blocked', blockers: impl.blockers }
+    }
+    if (missingChecks(Object.keys(DELIVERY.unitChecks), impl.unitChecks)) {
+        return { ...record, status: 'blocked', blockers: ['Unit Checks unavailable'] }
     }
     if (A.units.length === 1) {
         return { ...record, note: 'single Work Unit: the Integration Review is its review' }
@@ -359,6 +974,9 @@ async function runUnit(unit, isolated) {
 
     for (let round = 1; ; round++) {
         record.rounds = round
+        if (missingChecks(Object.keys(DELIVERY.unitChecks), checks.unitChecks)) {
+            return { ...record, status: 'blocked', blockers: ['Unit Checks unavailable'] }
+        }
         const review = await agent(
             [
                 header,
@@ -369,35 +987,38 @@ async function runUnit(unit, isolated) {
                 checks.uncertainties.length ? `Implementer's uncertainties: ${checks.uncertainties.join('; ')}` : '',
                 `Unit Checks as reported: ${JSON.stringify(checks.unitChecks)}\n${checks.output}`,
                 `${describeMutationRounds(record.mutationRounds)}\nRule on each label (see your severity model); re-run a disputed file ` +
-                    'with `npm run test:mutation -- <path>:<start>-<end>`.',
+                    'with `npm run ' + DELIVERY.mutation.script + ' -- <path>:<start>-<end>`.',
                 rebuttals.length
                     ? `The implementer rebutted these findings; decide withdraw or reassert for each:\n` +
                       rebuttals.map((r) => `${r.id}: ${r.note}`).join('\n')
                     : '',
             ].filter(Boolean).join('\n'),
-            { agentType: 'chicio-labs-sdlc:code-reviewer', label: label(`review-r${round}`), phase: 'Work Units', schema: REVIEW_SCHEMA },
+            { agentType: agentType('unitReview'), label: label(`review-r${round}`), phase: 'Work Units', schema: REVIEW_SCHEMA },
         )
-        collectCandidates(record, review, 'code-reviewer')
+        collectCandidates(record, review, DELIVERY.roles.unitReview)
         if (!review) {
             return { ...record, status: 'failed', note: 'reviewer returned nothing' }
         }
         record.nonBlocking = review.nonBlocking
         const open = reviewOpen(review, rebuttals.map((r) => r.id))
+        if (review.verdict !== 'PASS' && !open.blocking.length && !review.rebuttalDecisions?.length) {
+            return { ...record, status: 'failed', note: 'Review requested changes without findings' }
+        }
         record.blocking = open.blocking
 
-        const decision = resolutions[unit.id]
+        const decision = Object.prototype.hasOwnProperty.call(resolutions, unit.id) ? resolutions[unit.id] : undefined
         if (open.reasserted.length && !(decision && decision.action === 'continue' && !extraRound)) {
-            if (decision && decision.action === 'accept') {
-                return { ...record, status: 'converged', acceptedByHuman: decision.note }
+            if (accepted(decision)) {
+                return { ...record, status: 'accepted-with-exceptions', acceptedByHuman: decision.note }
             }
             return { ...record, status: 'escalated', escalation: { findings: open.blocking, rebuttals, reviewer: open.reasserted } }
         }
-        if (!open.blocking.length) {
+        if (!open.blocking.length && Object.keys(DELIVERY.unitChecks).every(key => checks.unitChecks?.[key] === 'pass')) {
             return record
         }
         if (round >= maxUnitRounds && !(decision && decision.action === 'continue' && !extraRound)) {
-            if (decision && decision.action === 'accept') {
-                return { ...record, status: 'converged', acceptedByHuman: decision.note }
+            if (accepted(decision)) {
+                return { ...record, status: 'accepted-with-exceptions', acceptedByHuman: decision.note }
             }
             return { ...record, status: 'exhausted' }
         }
@@ -415,14 +1036,14 @@ async function runUnit(unit, isolated) {
                 'Resolve each blocking finding by id as fixed (and re-run the Unit Checks) or rebutted (written ' +
                     'technical justification; you may rebut a finding only once):',
                 listFindings(open.blocking),
-                'Then mutation-test the lines this round changed: `npm run test:mutation -- --changed <HEAD before this ' +
+                'Then mutation-test the lines this round changed: `npm run ' + DELIVERY.mutation.script + ' -- --changed <HEAD before this ' +
                     'round>`, label every Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
                 `Reports so far (every round is kept):\n${describeMutationRounds(record.mutationRounds)}`,
                 RESTATE,
             ].filter(Boolean).join('\n'),
-            { agentType: 'chicio-labs-sdlc:implementer', label: label(`fix-r${round}`), phase: 'Work Units', schema: FIX_SCHEMA },
+            { agentType: agentType('implementation'), label: label(`fix-r${round}`), phase: 'Work Units', schema: FIX_SCHEMA },
         )
-        collectCandidates(record, fix, 'implementer')
+        collectCandidates(record, fix, DELIVERY.roles.implementation)
         if (!fix) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on a fix round' }
         }
@@ -437,7 +1058,7 @@ async function runUnit(unit, isolated) {
 }
 
 async function mergeWave(wave, results) {
-    const ready = wave.filter((u) => results[u.id].status === 'converged')
+    const ready = wave.filter((u) => completed(results[u.id]))
     if (!ready.length) {
         return
     }
@@ -471,6 +1092,11 @@ async function mergeWave(wave, results) {
         })
         return
     }
+    for (const unit of ready) {
+        if (!merge.merged.includes(unit.id)) {
+            results[unit.id] = { ...results[unit.id], status: 'merge-conflict', note: 'Merge not confirmed' }
+        }
+    }
     merge.conflicts.forEach((c) => {
         results[c.id] = { ...results[c.id], status: 'merge-conflict', conflict: c }
     })
@@ -499,14 +1125,18 @@ async function integrate(anyUi) {
                     `${A.baseBranch || 'main'}. The plan ${anyUi ? 'does' : 'does not'} expect UI/route/flow changes; ` +
                     'confirm from the diff and set touchesUi.',
             ].join('\n'),
-            { agentType: 'chicio-labs-sdlc:gate-runner', label: `full-checks-r${round}`, phase: 'Integration', schema: GATE_SCHEMA },
+            { agentType: agentType('validation'), label: `full-checks-r${round}`, phase: 'Integration', schema: GATE_SCHEMA },
         )
-        collectCandidates(record, gate, 'gate-runner')
+        collectCandidates(record, gate, DELIVERY.roles.validation)
         if (!gate) {
             return { ...record, status: 'failed', note: 'gate-runner returned nothing' }
         }
         record.checks = gate
-        if (gate.verdict === 'ENVIRONMENT') {
+        const needsUi = anyUi || gate.touchesUi
+        const mandatory = [...Object.keys(DELIVERY.unitChecks), ...Object.keys(DELIVERY.integrationChecks)]
+        if (needsUi) mandatory.push(...Object.keys(DELIVERY.uiChecks))
+        const unavailable = missingChecks(mandatory, gate.checks)
+        if (gate.verdict === 'ENVIRONMENT' || unavailable) {
             return { ...record, status: 'environment' }
         }
 
@@ -517,7 +1147,7 @@ async function integrate(anyUi) {
                     '',
                     `Integration Review, round ${round}. Diff range: ${A.baseBranch || 'main'}...${A.featureBranch}. ` +
                         'All Work Units are merged; judge the seams between them and the whole against the Approved Plan.',
-                    `Full Checks (from chicio-labs-sdlc:gate-runner): ${gate.verdict} ${JSON.stringify(gate.checks)}`,
+                    `Full Checks (from ${agentType('validation')}): ${gate.verdict} ${JSON.stringify(gate.checks)}`,
                     gate.failures ? `Failures:\n${gate.failures}` : '',
                     'Mutation reports (Surviving Mutants labelled by the implementers; not part of the Full Checks):\n' +
                         mutationReports(),
@@ -526,9 +1156,9 @@ async function integrate(anyUi) {
                           rebuttals.map((r) => `${r.id}: ${r.note}`).join('\n')
                         : '',
                 ].filter(Boolean).join('\n'),
-                { agentType: 'chicio-labs-sdlc:code-reviewer', label: `integration-review-r${round}`, phase: 'Integration', schema: REVIEW_SCHEMA },
+                { agentType: agentType('integrationReview'), label: `integration-review-r${round}`, phase: 'Integration', schema: REVIEW_SCHEMA },
             ),
-            () => gate.touchesUi
+            () => needsUi
                 ? agent(
                     [
                         context,
@@ -537,33 +1167,40 @@ async function integrate(anyUi) {
                             'in the Approved Plan; derive anything missing from the diff against the base branch. ' +
                             'Give each blocking finding an id S1, S2, ….',
                     ].join('\n'),
-                    { agentType: 'chicio-labs-sdlc:e2e-sentinel', label: `live-qa-r${round}`, phase: 'Integration', schema: SENTINEL_SCHEMA },
+                    { agentType: agentType('visualReview'), label: `live-qa-r${round}`, phase: 'Integration', schema: SENTINEL_SCHEMA },
                 )
                 : Promise.resolve(null),
         ])
-        collectCandidates(record, sentinel, 'e2e-sentinel')
-        collectCandidates(record, review, 'code-reviewer')
+        collectCandidates(record, sentinel, DELIVERY.roles.visualReview)
+        collectCandidates(record, review, DELIVERY.roles.integrationReview)
         if (!review) {
             return { ...record, status: 'failed', note: 'Integration Review returned nothing' }
         }
         record.sentinel = sentinel
         const open = reviewOpen(review, rebuttals.map((r) => r.id))
+        if (review.verdict !== 'PASS' && !open.blocking.length && !review.rebuttalDecisions?.length) {
+            return { ...record, status: 'failed', note: 'Review requested changes without findings' }
+        }
+        if (needsUi && (!sentinel || sentinel.verdict === 'SETUP_ISSUE')) {
+            return { ...record, status: 'environment', note: 'Required Live QA unavailable' }
+        }
         const blocking = open.blocking.concat(sentinel ? sentinel.blocking : [])
         record.blocking = blocking
         record.nonBlocking = review.nonBlocking.concat(sentinel ? sentinel.nonBlocking : [])
 
         if (open.reasserted.length && !(decision && decision.action === 'continue' && !extraRound)) {
-            if (decision && decision.action === 'accept') {
-                return { ...record, status: 'converged', acceptedByHuman: decision.note }
+            if (accepted(decision)) {
+                return { ...record, status: 'accepted-with-exceptions', acceptedByHuman: decision.note }
             }
             return { ...record, status: 'escalated', escalation: { findings: blocking, rebuttals, reviewer: open.reasserted } }
         }
-        if (gate.verdict === 'GREEN' && !blocking.length) {
+        if (gate.verdict === 'GREEN' && mandatory.every(key => gate.checks[key] === 'pass') &&
+            (!needsUi || sentinel.verdict === 'PASS') && !blocking.length) {
             return record
         }
         if (round >= maxIntegrationRounds && !(decision && decision.action === 'continue' && !extraRound)) {
-            if (decision && decision.action === 'accept') {
-                return { ...record, status: 'converged', acceptedByHuman: decision.note }
+            if (accepted(decision)) {
+                return { ...record, status: 'accepted-with-exceptions', acceptedByHuman: decision.note }
             }
             return { ...record, status: 'exhausted' }
         }
@@ -583,14 +1220,14 @@ async function integrate(anyUi) {
                       listFindings(blocking)
                     : '',
                 'Then re-run the Unit Checks plus whichever specific check was red, and mutation-test the lines this ' +
-                    'round changed (`npm run test:mutation -- --changed <HEAD before this round>`), labelling every ' +
+                    'round changed (`npm run ' + DELIVERY.mutation.script + ' -- --changed <HEAD before this round>`), labelling every ' +
                     'Surviving Mutant killed, equivalent or accepted, and report it as `mutation`.',
                 `Reports so far (every round is kept):\n${mutationReports()}`,
                 RESTATE,
             ].filter(Boolean).join('\n'),
-            { agentType: 'chicio-labs-sdlc:implementer', label: `integration-fix-r${round}`, phase: 'Integration', schema: FIX_SCHEMA },
+            { agentType: agentType('implementation'), label: `integration-fix-r${round}`, phase: 'Integration', schema: FIX_SCHEMA },
         )
-        collectCandidates(record, fix, 'implementer')
+        collectCandidates(record, fix, DELIVERY.roles.implementation)
         if (!fix) {
             return { ...record, status: 'failed', note: 'implementer returned nothing on an integration fix round' }
         }
@@ -605,13 +1242,13 @@ async function integrate(anyUi) {
 const plan = waves(A.units)
 log(`Work Unit Graph: ${plan.map((w, i) => `Wave ${i + 1} [${w.map((u) => u.id).join(', ')}]`).join(' → ')}`)
 
-const results = {}
+const results = Object.create(null)
 for (let i = 0; i < plan.length; i++) {
     const wave = plan[i]
     const isolated = wave.length > 1
     const runnable = []
     wave.forEach((u) => {
-        const stuck = (u.dependsOn || []).filter((d) => results[d].status !== 'converged')
+        const stuck = (u.dependsOn || []).filter((d) => !completed(results[d]))
         if (stuck.length) {
             results[u.id] = { id: u.id, title: u.title, status: 'skipped', note: `depends on stuck ${stuck.join(', ')}` }
         } else {
@@ -631,11 +1268,13 @@ for (let i = 0; i < plan.length; i++) {
 }
 
 const units = A.units.map((u) => results[u.id])
-const stuck = units.filter((u) => u.status !== 'converged')
+const stuck = units.filter((u) => !completed(u))
 if (stuck.length) {
     log(`Not integrating: ${stuck.map((u) => `${u.id} ${u.status}`).join(', ')}`)
     return { status: 'partial', units, integration: null }
 }
 
 const integration = await integrate(A.units.some((u) => u.touchesUi))
-return { status: integration.status, units, integration }
+const exception = units.some(u => u.status === 'accepted-with-exceptions')
+const status = exception && integration.status === 'converged' ? 'accepted-with-exceptions' : integration.status
+return { status, units, integration }

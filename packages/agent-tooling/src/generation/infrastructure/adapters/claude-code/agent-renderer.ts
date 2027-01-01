@@ -1,3 +1,4 @@
+import { renderTemplate } from "../../../domain/models/plugin-artifacts.ts";
 import { parse } from "yaml";
 import { bindInstructions } from "../../../domain/models/agent.ts";
 import type { AgentRenderer } from "../../../domain/ports/agent-renderer.ts";
@@ -6,7 +7,7 @@ import type { ReadDefinition } from "../../../application/ports/definition-reade
 export function claudeAgent(read: ReadDefinition, plugin: string, slots: Record<string, string>): AgentRenderer {
     return (agent) => {
         const { name, instructions } = agent;
-        const header = read(name, "claude.frontmatter.yaml");
+        const header = renderTemplate(read(name, "claude.frontmatter.yaml"), slots);
         if (parse(header).name !== name) {
             throw new Error("Claude role name differs from " + name);
         }

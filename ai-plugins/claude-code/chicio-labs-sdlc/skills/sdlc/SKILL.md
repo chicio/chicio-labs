@@ -27,6 +27,56 @@ tool in stage prompts. When **you** (the orchestrator) need a quick code fact be
 sanity-checking a finding, sizing a change, drawing Work Unit boundaries — use `codegraph_explore` yourself instead of
 a grep/read loop.
 
+## Delivery policies
+
+### Planning and permissions
+
+Confirm the repository, branch, pending changes, available roles, dependencies, check prerequisites and
+Git permissions. Report missing environment keys by name only. Request native permissions for an operation
+when available. A Permission Request never authorizes a policy exception or consumes a review round.
+
+Use chicio-labs-sdlc:explorer for features and chicio-labs-sdlc:bug-investigator for fixes. Retrieve relevant Knowledge Notes and
+check them against the current source. Agree on intent, acceptance criteria, risk and architecture at the
+Human Gate before implementation. Stop for explicit approval. A declined diagnosis ends the run.
+Plan a nonempty Work Unit Graph with unique IDs, owned files and dependencies. Reject unknown dependencies,
+cycles and concurrent writes to the same files. Reorganize the graph within the Approved Plan as needed.
+Escalate changes to scope, architecture or acceptance criteria. Recheck all affected units after amendments.
+
+### Independent review and checks
+
+Use chicio-labs-sdlc:implementer for implementation and fixes. Run Unit Checks on each Work Unit and require an
+independent chicio-labs-sdlc:code-reviewer assessment with the Approved Plan, actual diff, tests and mutation evidence.
+With one Work Unit the independent Integration Review can cover both scopes if it explicitly evaluates both.
+Keep reviewers separate from authors, with fresh context. Require tests for specified behavior. Label
+Surviving Mutants per ADR-0003 and preserve prior rounds. A surviving specified behavior or a Vacuous Test
+blocks delivery. No mutation score threshold.
+
+Have chicio-labs-sdlc:gate-runner verify the combined revision. Require chicio-labs-sdlc:code-reviewer to assess integration
+risks. Request chicio-labs-sdlc:e2e-sentinel for UI changes. Rerun affected checks after changes. Record the revision,
+evidence and outcomes. Only an inapplicable check can be skipped. Missing results are Unavailable.
+When another session supplies evidence, confirm the revision and all uncommitted file hashes before reuse.
+Resolve blocking findings by ID through a fix or one reasoned rebuttal and independent re-review.
+Default budgets are 2 Unit Review rounds and 2 integration rounds.
+
+### Decisions and delivery
+
+Escalate disputed findings, missing prerequisites and exhausted rounds with evidence. Ask for direction
+to continue, replan, or accept a documented eligible exception. Preserve work and report Blocked when
+a decision is pending, or Failed for unsuccessful execution. Resume using verified evidence only.
+
+Reserve Converged for satisfied requirements. For Accepted with Exceptions name the approver, decision,
+reason and original outcomes in the PR. Exceptions may cover acknowledged risks, verified pre-existing
+failures or unavailable environment checks. Never waive missing independent review, ignored requirements,
+critical introduced vulnerabilities or fabricated evidence. Never turn a failed check into a pass.
+Open a PR only when authorized and the change is Converged or explicitly Accepted with Exceptions.
+Never merge. Preserve candidate findings even after failure. Pending curation does not change the verdict.
+
+### Required commands
+
+- Unit Checks include `npm run lint`, `npm run validate-architecture`, `npm run typecheck`, `npm run test:run`.
+- Full Checks include Unit Checks plus `npm run knip`, `npm run build`.
+- For changes to UI, routes or flows also run `npm run test:e2e`.
+
 ## Invocation
 
 ```
@@ -42,10 +92,10 @@ Create a todo list with one item per stage of the selected mode, and work them i
 
 ## Human gate (read before you start)
 
-The pipeline has **exactly one** Human Gate: the brainstorm at Stage 2 in feature mode, or the confirm-root-cause at
+The pipeline has **exactly one** planned Human Gate: the brainstorm at Stage 2 in feature mode, or the confirm-root-cause at
 Stage 2' in fix mode. That step is marked **[INTERACTIVE]** — keep all interaction inside it. The workflow cannot ask
 anything: when it hits something only Fabrizio can decide, it stops and returns, and you bring the decision back to
-him (§ Stage 4). That is a report, not a second gate.
+him (§ Stage 4). That is a Human Escalation.
 
 Stage 5 opens the PR **automatically** once the workflow converges. The plan is where human judgement is
 load-bearing; a pull request is already a reviewable, closable proposal. The pipeline never merges.
@@ -55,7 +105,7 @@ load-bearing; a pull request is already a reviewable, closable proposal. The pip
 1. **Parse** the description and flags. Decide mode: fix if `--fix` or a pasted trace/error is present, else feature.
 2. **Content firewall.** If the task is purely content — adding/editing MDX blog posts, DSA articles, or prose — STOP
    and redirect: Posts and DSA course edits → `/website-content:write-post`.
-   This pipeline is for code. (A change that is *both* code and content stays here for the code part.)
+   This pipeline is for code. (A change that is _both_ code and content stays here for the code part.)
 3. **Isolation (default ON).** Unless `--in-place` was passed, `EnterWorktree` now — the whole pipeline runs in its
    own isolated worktree on its own `feat/<slug>` branch (the **pipeline worktree**). If the session is already inside
    a worktree, `EnterWorktree` refuses to nest: create one by hand off freshly fetched `origin/main` under
@@ -66,16 +116,19 @@ load-bearing; a pull request is already a reviewable, closable proposal. The pip
 ## Feature mode
 
 ### Stage 1 — Explore
+
 Dispatch **`chicio-labs-sdlc:explorer`** (sonnet, read-only) with the description. It returns the structured exploration
 report (files by layer, reusable design-system surface, registration points, test surface, property candidates,
 decisions to resolve). Save it to a scratchpad file (`exploration.md`); it feeds Stage 2 and the workflow.
 
 ### Stage 2 — Brainstorm 🚪 **[INTERACTIVE] — THE HUMAN GATE**
+
 Run **grill-with-docs** in the main thread, fed the exploration report + the description (+ any §10 "decisions to
 resolve" the explorer surfaced, and the §8 property candidates worth a test). `grill-with-docs` is
 `disable-model-invocation`, so do what it does: invoke the Skill tool twice, for **`grilling`** and
 **`domain-modeling`**. Interview the user until the approach is nailed and an **Approved Plan** exists, while writing the glossary (`GLOSSARY.md`) and any ADRs (`docs/adr/`) as terms and decisions
 settle.
+
 - The repo has several contexts: read `GLOSSARY-MAP.md` first and write each term to the `GLOSSARY.md` of the context it
   belongs to, never to a root `GLOSSARY.md`. ADRs go in that context's `docs/adr/`, or in the root `docs/adr/` when the
   decision spans contexts.
@@ -87,6 +140,7 @@ settle.
 
 **The Work Unit Graph.** Before closing the gate, split the plan into Work Units and put the graph to Fabrizio as part
 of the plan he approves:
+
 - A Work Unit is a slice that can be implemented and tested on its own. Give each an id (`WU1`, …), a one-line title,
   the files it **owns** (globs), the Work Units it **depends on**, whether it touches rendered UI, routes or
   flows, and **the properties its tests must hold** (from the explorer's property candidates: round-trip,
@@ -99,11 +153,11 @@ of the plan he approves:
 - Most changes are a single Work Unit. Split only where parallel work genuinely exists; don't invent units.
 - Show it as a Wave table in the terminal:
 
-  ```
-  Wave 1  WU1  registry entry + lib fn      owns apps/website/src/lib/content/**            deps —
-          WU2  new design-system molecule   owns packages/matrix-design-system/src/molecules/x/**  deps —
-  Wave 2  WU3  page wiring + e2e            owns apps/website/src/components/content/y/**, apps/website/src/app/y/**  deps WU1, WU2
-  ```
+    ```
+    Wave 1  WU1  registry entry + lib fn      owns apps/website/src/lib/content/**            deps —
+            WU2  new design-system molecule   owns packages/matrix-design-system/src/molecules/x/**  deps —
+    Wave 2  WU3  page wiring + e2e            owns apps/website/src/components/content/y/**, apps/website/src/app/y/**  deps WU1, WU2
+    ```
 
 - **Plan handoff:** always write the Approved Plan, Work Unit Graph included, to a scratchpad plan file (`plan.md`).
   The workflow and every agent read it from there, and a resume must see the same file.
@@ -112,6 +166,7 @@ of the plan he approves:
 - **Do not proceed to Stage 3 until the user has approved the plan and its Work Unit Graph.**
 
 ### Stage 3 — Run the workflow
+
 Call the Workflow tool with the saved workflow and the plan as `args` (an object, not a JSON string):
 
 ```
@@ -133,7 +188,7 @@ Workflow({
 
 Keep the returned **run id** and **script path**: a resume needs both. What the workflow does, so you can explain it:
 
-- It orders the Work Units into Waves. A **Wave of one** runs in the pipeline worktree. In a **Wave of two or three**,
+- It orders the Work Units into Waves. A **Wave of one** runs in the pipeline worktree. In a **Wave of multiple units**,
   each implementer creates its own worktree (`.claude/worktrees/<slug>-<id>`, branch `wu/<slug>/<id>`, off the
   feature branch) and runs `npm install` in it; after the Wave a merge agent merges the converged branches into
   `feat/<slug>` and removes their worktrees.
@@ -155,6 +210,7 @@ Keep the returned **run id** and **script path**: a resume needs both. What the 
   the others: its dependents are skipped, and integration does not run.
 
 ### Stage 4 — Act on the result
+
 The workflow returns
 `{ status, units: [{ id, status, rounds, commits, blocking, nonBlocking, mutationRounds, ... }], integration }`, where
 `mutationRounds` keeps every round's report, in order: `[{ round, status: ran | skipped | error, reason, survivors:
@@ -176,35 +232,40 @@ Retry the same result on failure. Preserve the result locally and report ingesti
 changing the workflow verdict. Never queue the same candidates separately.
 Follow the AGENTS.md Knowledge Curation protocol in the pipeline worktree. Only the main thread queues them.
 Investigation findings were already handled before the Human Gate.
-On convergence, curate the batch before pushing. If unavailable, report the pending IDs and worktree path
+Before publication, curate the batch before pushing. If unavailable, report the pending IDs and worktree path
 and preserve that worktree until recovery. Never change the workflow verdict because curation failed.
 
 - **`converged`** → Stage 5.
+- **`accepted-with-exceptions`** → verify the eligible exceptions and identify the approver, reason,
+  affected findings and original check outcomes in Stage 5. Stop if evidence is missing.
 - **`partial`** (some Work Unit stuck; no integration ran) or **`escalated`** / **`exhausted`** (integration) → show
   Fabrizio each stuck item: the open blocking findings, the rebuttal and the reviewer's reasoning, or the blocker /
   conflict. For each, he decides:
-  - **continue** — one more fix + review round, with his direction passed to the implementer;
-  - **accept** — take the Work Unit (or integration) as it is, overriding the open findings;
-  - **replan** — the Work Unit Graph was wrong (a missing owner, a conflict): fix `plan.md` and the `units`.
+    - **continue** — one more fix + review round, with his direction passed to the implementer;
+    - **accept** — take the Work Unit (or integration) as it is, only for eligible findings with explicit reasons;
+    - **replan** — the Work Unit Graph was wrong (a missing owner, a conflict): fix `plan.md` and the `units`.
 
-  Then resume: `Workflow({ scriptPath, resumeFromRunId, args })` with the same args plus
-  `resolutions: { "<WU id>" | "integration": { action: "continue" | "accept", note: "<his words>" } }` (and the
-  corrected plan for a replan). Every agent call whose prompt is unchanged replays from cache, so finished Work Units
-  cost nothing again.
+    Then resume: `Workflow({ scriptPath, resumeFromRunId, args })` with the same args plus
+    `resolutions: { "<WU id>" | "integration": { action: "continue" | "accept", note: "<his words>" } }` (and the
+    corrected plan for a replan). Every agent call whose prompt is unchanged replays from cache, so finished Work Units
+    cost nothing again.
+
 - **`environment`** → the Full Checks could not run for infrastructural reasons; report what the gate-runner said and
   re-run once it is fixed. **`blocked`** / **`failed`** → report and stop.
 
-Never open a PR on anything but `converged`, unless Fabrizio explicitly says to.
+Only publish Converged or explicitly Accepted with Exceptions changes. Never merge.
 
 ### Stage 5 — Pull request (automatic, no gate)
-1. Commit what the run left in the pipeline worktree that the PR needs, then push the feature branch:
-   - **Agent memory**: everything new or changed under `.claude/agent-memory/` (a `chore(ai): :brain:` commit). The
-     agents write it as they work and never commit it themselves; it is how the pipeline learns across runs.
-   - **Prebuild output**: `apps/website/public/search-index.json` and `apps/website/public/filesystem.json`, which the
-     build regenerates from the content (a `chore(content): :card_file_box:` commit). They are tracked, so leaving them
-     out keeps `main` stale.
 
-   Leave out the untracked `apps/website/AGENTS.md` / `CLAUDE.md` that `next dev`/`next build` writes: tool artifacts.
+1. Commit what the run left in the pipeline worktree that the PR needs, then push the feature branch:
+    - **Agent memory**: everything new or changed under `.claude/agent-memory/` (a `chore(ai): :brain:` commit). The
+      agents write it as they work and never commit it themselves; only harness-specific behavior belongs there.
+    - **Prebuild output**: `apps/website/public/search-index.json` and `apps/website/public/filesystem.json`, which the
+      build regenerates from the content (a `chore(content): :card_file_box:` commit). They are tracked, so leaving them
+      out keeps `main` stale.
+
+    Leave out the untracked `apps/website/AGENTS.md` / `CLAUDE.md` that `next dev`/`next build` writes: tool artifacts.
+
 2. Open the PR with `gh pr create` to `main`, conventional-commit + Gitmoji title, using the PR template below, with
    the Work Unit Graph as a Mermaid diagram and one line per Work Unit.
 3. Write the **Mutation testing** section of the PR from the whole `mutationRounds` history of each Work Unit (and of
@@ -225,6 +286,7 @@ on the PR itself if they disagree — that is what makes the missing gate safe.
 Stages 1–2 are replaced; Stages 3–5 are identical to feature mode, with `mode: "fix"`.
 
 ### Stage 1' — Investigate
+
 Dispatch **`chicio-labs-sdlc:bug-investigator`** (opus) with the pasted stack trace / error + the description. It returns
 a structured root-cause report (offending code, introducing commit, root cause, blast radius, fix direction + the
 failing-test shape). Request the knowledgeCandidates JSON object at the end of the report. This dispatch has no
@@ -233,10 +295,12 @@ array via standalone `enqueue` once before the Human Gate, regardless of the dec
 scratchpad file; it is the workflow's `explorationFile`.
 
 ### Stage 2' — Confirm root cause 🚪 **[INTERACTIVE] — THE HUMAN GATE**
+
 Present the root-cause report, with **`domain-modeling`** loaded (Skill tool) for the discussion. Bugs regularly
 expose a misunderstood concept, and some fixes encode a decision: write each term to the relevant `GLOSSARY.md` as it
 resolves, offer an ADR only when all three of its criteria hold, and handle the docs exactly as Stage 2's docs handoff
 does. A fix that surfaces no vocabulary writes nothing. The human decides:
+
 - **Proceed** → the report becomes the Approved Plan, saved to `plan.md`, with a **single Work Unit** owning
   everything the fix touches. The implementer writes the failing test first, then the fix — strict red-green. A "fix"
   that genuinely needs several Work Units is a feature: rerun in feature mode.
@@ -244,12 +308,8 @@ does. A fix that surfaces no vocabulary writes nothing. The human decides:
 
 ## Mechanical checks
 
-- **Unit Checks** — run by the implementer for its Work Unit, trusted by the Unit Review: `npm run lint`,
-  `npm run validate-architecture`, `npm run typecheck` (clean state: `rm -f next-env.d.ts`, `rm -rf .next`),
-  `npm run test:run`.
-- **Full Checks** — run once per integration round by `chicio-labs-sdlc:gate-runner`, on every Work Unit combined:
-  the Unit Checks plus `npm run knip`, `npm run build`, and `npm run test:e2e` when UI, routes or flows changed. The
-  Integration Review reads its verdict instead of re-running anything.
+Use the required commands in Delivery policies. The implementer runs Unit Checks. The gate runner
+runs Full Checks on each integrated revision. Reviewers verify the evidence.
 
 Mutation testing is **not** a check: it is in neither list, has no threshold, and runs in neither `ci.yml` nor the
 pre-push hook. The implementer runs it on its changed lines and labels the Surviving Mutants, and the reviewer rules on
@@ -270,7 +330,7 @@ the labels, so a Vacuous Test is caught by judgement fed with evidence. Why:
 
 - **Pipeline worktree (default):** `EnterWorktree` at Intake; the workflow, the gate-runner and the e2e-sentinel all
   run there; `ExitWorktree` at the end. It prevents collisions with other sessions and stray uncommitted changes.
-- **Work Unit worktrees:** only for a Wave of two or three, created by the implementer itself off the feature branch
+- **Work Unit worktrees:** only for a Wave of multiple units, created by the implementer itself off the feature branch
   (the Workflow tool's own `isolation: 'worktree'` branches off `main` and gives every fix round a fresh tree, so it is
   not used). Parallel implementers cannot share one tree: each wipes `.next`, needs port 3000, and commits on the same
   index.
@@ -279,7 +339,7 @@ the labels, so a Vacuous Test is caught by judgement fed with evidence. Why:
 
 ## PR template
 
-~~~bash
+````bash
 gh pr create --title "<type>(<scope>): :<gitmoji>: <short description>" --body "$(cat <<'EOF'
 <short description>
 
@@ -329,6 +389,7 @@ Mutation testing is reported above, not counted here: it is not a check.
 - [X] All new and existing tests passed :white_check_mark:.
 EOF
 )"
-~~~
+````
+
 Set the title prefix (`feat`/`fix`/`refactor`/…), the Gitmoji, and the checked "Types of changes" box to match the
 change. For a single Work Unit, drop the Mermaid diagram and keep the one line.

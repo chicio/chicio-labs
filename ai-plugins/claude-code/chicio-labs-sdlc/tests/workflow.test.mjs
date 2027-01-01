@@ -16,7 +16,7 @@ const script = new AsyncFunction(
  * Runs the workflow as the Workflow tool would, with every agent answered from `answers` by its label. A label with no
  * answer fails the run, so a test names every agent call it expects.
  */
-async function run(units, answers) {
+async function run(units, answers, options = {}) {
     const calls = [];
     const agent = async (prompt, opts) => {
         calls.push({ label: opts.label, prompt });
@@ -34,6 +34,7 @@ async function run(units, answers) {
         baseBranch: "main",
         planFile: "/scratch/plan.md",
         units,
+        ...options,
     };
     const result = await script(args, agent, parallel, () => {});
 
@@ -206,4 +207,53 @@ test("partial runs preserve candidates without leaking them across work units", 
         { ...candidate, origin: { agent: "implementer", harness: "claude-code" } },
     ]);
     assert.deepEqual(result.units[1].knowledgeCandidates, []);
+});
+
+test("invalid graphs stop before dispatch", async () => {
+    for (const graph of [
+        [],
+        [unit("WU1"), unit("WU1")],
+        [{ ...unit("WU1"), dependsOn: ["WU1"] }],
+        [{ ...unit("WU1"), dependsOn: ["missing"] }],
+    ]) {
+        await assert.rejects(run(graph, {}), /Work Unit Graph/);
+    }
+});
+
+test("a missing or unavailable UI assessment prevents convergence", async () => {
+    for (const sentinel of [null, { verdict: "SETUP_ISSUE", blocking: [], nonBlocking: [] }]) {
+        const { result } = await run([{ ...unit("WU1"), touchesUi: true }], {
+            "WU1:implement": implemented,
+            "full-checks-r1": { ...green, checks: { ...green.checks, testE2e: "pass" } },
+            "integration-review-r1": review("PASS", []),
+            "live-qa-r1": sentinel,
+        });
+        assert.equal(result.status, "environment");
+    }
+});
+
+test("required checks cannot be skipped by returning GREEN", async () => {
+    const { result } = await run([unit("WU1")], {
+        "WU1:implement": implemented,
+        "full-checks-r1": { ...green, checks: { ...green.checks, build: "skipped" } },
+    });
+    assert.equal(result.status, "environment");
+});
+
+test("human acceptance preserves the failed checks and the exception", async () => {
+    const { result } = await run(
+        [unit("WU1")],
+        {
+            "WU1:implement": implemented,
+            "full-checks-r1": { ...green, verdict: "RED", checks: { ...green.checks, build: "fail" } },
+            "integration-review-r1": review("PASS", []),
+        },
+        {
+            maxIntegrationRounds: 1,
+            resolutions: { integration: { action: "accept", note: "Owner verified pre-existing build failure" } },
+        },
+    );
+    assert.equal(result.status, "accepted-with-exceptions");
+    assert.equal(result.integration.checks.checks.build, "fail");
+    assert.match(result.integration.acceptedByHuman, /Owner/);
 });
