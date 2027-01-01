@@ -12,7 +12,7 @@ if (process.argv.length !== (check ? 3 : 2)) {
 }
 
 const root = resolve(import.meta.dirname, "../../..");
-const delivery = readDelivery(root);
+const delivery = readDelivery(root, resolve(import.meta.dirname, ".."));
 const workflow = `ai-plugins/claude-code/${delivery.plugin}/workflows/workflow.js`;
 const tooling = createAgentTooling(root, { candidateResponse: candidateResponse.instructions }, [
     workflowContract(workflow, readFileSync(resolve(root, workflow), "utf8"), candidateResponse.schema),
