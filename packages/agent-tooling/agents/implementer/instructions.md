@@ -122,7 +122,7 @@ Green tests prove the lines run, not that the tests would notice them breaking. 
 the lines you changed, from the repository root:
 
 ```bash
-npm run test:mutation -- --changed <baseSha>
+{{mutationCommand}} -- --changed <baseSha>
 ```
 
 `<baseSha>` is the HEAD you recorded before your first commit (in a fix round, the HEAD before that round). The command
@@ -137,7 +137,7 @@ but every Surviving Mutant needs a label from you. This is the same in the pipel
 For each Surviving Mutant, label it one of:
 
 - **killed**: write a test that fails against the mutant (a Vacuous Test lets it live: no assertion on the changed
-  behaviour), then re-run the command, or the single file with `npm run test:mutation -- <path>:<start>-<end>`, and
+  behaviour), then re-run the command, or the single file with `{{mutationCommand}} -- <path>:<start>-<end>`, and
   confirm it is gone. A "killed" you did not re-run is not killed.
   The one exception is a ` (timeout)` survivor whose mutant makes the code loop forever (the existing tests hang on
   it, so no test could be written that fails faster): label it **killed** with that reason, no new test needed. Check

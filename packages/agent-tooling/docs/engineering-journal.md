@@ -379,3 +379,22 @@ entry makes installation available. It does not update an existing client cache.
 In a disposable CODEX_HOME, the local marketplace installed 1.0.0 byte-for-byte, and skills/list
 returned chicio-labs-sdlc:sdlc enabled. Use that qualified name in instructions. This verifies
 discovery separately from the earlier live experiment with the personal spike skill.
+
+### S2 review — isolate policy rendering
+
+A memory-only test substitutes a reviewer and mutation script. Mutation stays outside check verdicts.
+The filesystem reader owns ordering and the caller supplies the directory. Separate response schemas
+describe the five reports. Keep npm until another runner needs support.
+
+### S3 review — native workflow inputs
+
+Read templates and the saved workflow at composition time. The native prompts, reviewer permissions
+and agent instructions follow the configured mutation script. Cross-role handoffs use responsibility
+names so changing the reviewer does not redirect an implementation to a stale agent. Self-invocation
+examples remain specific to each role. Verify the generated workflow with its native simulation tests.
+
+### S4 review — keep invocation local
+
+One read supplies both renderers. Codex receives the same mutation command as Claude Code.
+AGENTS.md delegates explicit requests to the installed plugin. Keep invocation syntax in the
+plugin documentation and check discovery again after installation.

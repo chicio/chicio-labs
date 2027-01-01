@@ -1,28 +1,27 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Delivery } from "../../../domain/sdlc/delivery.ts";
-import type { DeliveryContracts } from "../shared/delivery-contracts.ts";
+import type { DeliveryContracts } from "../shared/delivery-response-contracts.ts";
 import { renderTemplate } from "../../../domain/models/plugin-artifacts.ts";
-import { deliveryPolicies } from "../../filesystem/delivery-policies.ts";
+import { deliveryPolicies, mutationCommand } from "../shared/delivery-policies.ts";
 import { workflowContract } from "./workflow-contract.ts";
 
-export function claudeDelivery(root: string, delivery: Delivery, contracts: DeliveryContracts) {
+export function claudeDelivery(
+    sources: { template: string; workflow: string; source: string; policies: readonly string[] },
+    delivery: Delivery,
+    contracts: DeliveryContracts,
+) {
     const directory = "ai-plugins/claude-code/" + delivery.plugin;
-    const workflow = directory + "/workflows/workflow.js";
-    const template = readFileSync(
-        join(root, "packages/agent-tooling/providers/claude-code/sdlc/SKILL.template.md"),
-        "utf8",
-    );
+    const { template, workflow, source, policies } = sources;
     const qualify = (name: string) => delivery.plugin + ":" + name;
     const limits = Object.fromEntries(Object.entries(delivery.limits).map(([key, value]) => [key, String(value)]));
     const roles = Object.fromEntries(Object.entries(delivery.roles).map(([key, value]) => [key, qualify(value)]));
     const content = renderTemplate(template, {
         ...limits,
+        mutationCommand: mutationCommand(delivery),
         ...roles,
-        deliveryPolicies: deliveryPolicies(root, delivery, qualify),
+        deliveryPolicies: deliveryPolicies(policies, delivery, qualify),
     });
     return [
-        workflowContract(workflow, readFileSync(join(root, workflow), "utf8"), delivery, contracts),
+        workflowContract(workflow, source, delivery, contracts),
         { path: directory + "/skills/sdlc/SKILL.md", content },
     ];
 }

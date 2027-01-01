@@ -12,6 +12,7 @@ export interface Delivery {
     plugin: string;
     roles: Record<(typeof responsibilities)[number], string>;
     limits: { unitRounds: number; integrationRounds: number; parallelUnits: number };
+    mutation: { script: string };
     unitChecks: Record<string, string>;
     integrationChecks: Record<string, string>;
     uiChecks: Record<string, string>;
@@ -34,5 +35,8 @@ export function validateDelivery(delivery: Delivery, agents: readonly string[], 
             }
             ids.add(id);
         }
+    }
+    if (!scripts.includes(delivery.mutation.script)) {
+        throw new Error("Unknown mutation command " + delivery.mutation.script);
     }
 }

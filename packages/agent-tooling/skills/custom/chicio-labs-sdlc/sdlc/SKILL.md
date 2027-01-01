@@ -44,7 +44,7 @@ blocker or conflict. Never silently omit a unit.
 Delegate each unit to {{implementation}} with the plan and exploration paths, base SHA, branch,
 absolute worktree, owned files and expected tests. Ask for the implementation report and scoped
 commits. For fixes start with a failing regression test. Run Unit Checks and, where applicable,
-`npm run test:mutation -- --changed <base-sha>`. Track each round's survivors, dispositions and
+`{{mutationCommand}} -- --changed <base-sha>`. Track each round's survivors, dispositions and
 replacements. Distinguish skipped from runner errors. Never invent passing checks.
 
 Delegate a fresh {{unitReview}} for Unit Review with the diff range, plan, test and mutation evidence.

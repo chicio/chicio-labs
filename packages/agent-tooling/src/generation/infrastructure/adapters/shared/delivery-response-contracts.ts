@@ -1,3 +1,4 @@
+import { mutationCommand } from "./delivery-policies.ts";
 import type { Delivery } from "../../../domain/sdlc/delivery.ts";
 
 function checkSchema(checks: Record<string, string>) {
@@ -43,7 +44,7 @@ export function deliveryContracts(delivery: Delivery, candidates: object) {
     const mutation = {
         type: "object",
         description:
-            "the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check",
+            "the report of `" + mutationCommand(delivery) + " -- --changed <baseSha>` over the lines you changed; not a check",
         properties: {
             status: {
                 type: "string",

@@ -10,6 +10,7 @@
     "visualReview": "e2e-sentinel"
   },
   "limits": { "unitRounds": 2, "integrationRounds": 2, "parallelUnits": 3 },
+  "mutation": { "script": "test:mutation" },
   "unitChecks": {
     "lint": "lint",
     "validateArchitecture": "validate-architecture",
