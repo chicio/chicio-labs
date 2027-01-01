@@ -113,7 +113,8 @@ The plugins live in `ai-plugins/claude-code/` and `ai-plugins/codex/`. Maintain
 against actual plugin directories and names. The Claude public mods retain their own release metadata.
 The Claude SDLC plugin keeps its native workflow. Edit the orchestration outside the generated delivery
 contract markers. Edit the skill in `providers/claude-code/sdlc/SKILL.template.md`, policies in `sdlc/policies`
-and settings in `sdlc/configuration.json`. Regenerate and review both skill and script.
+and settings in `sdlc/configuration.json`. The `mutation.script` entry names a root npm script that accepts
+`--changed <baseSha>` and file ranges. Its report informs review and stays outside check verdicts. Regenerate and review both skill and script.
 
 For Website Content edit [shared metadata](plugins/website-content/plugin.json) and the adjacent client files.
 Bump the Codex version when redistributing cached content. Regenerate and commit both manifests and skill trees.
@@ -163,3 +164,12 @@ Install `chicio-labs-knowledge@chicio-labs` from the local marketplace for the a
 session. Claude Code exposes `/chicio-labs-knowledge:knowledge` and `/chicio-labs-knowledge:knowledge-maintenance`.
 Codex exposes `$knowledge` and `$knowledge-maintenance` with a project-scoped knowledge-curator agent.
 The CLI works independently. See [the guide](docs/knowledge-management.md).
+
+## Verifying delivery
+
+Run `npm run agents:check`, `npm run agents:test` and
+`node --test ai-plugins/claude-code/chicio-labs-sdlc/tests/*.test.mjs` from the repository root.
+Verify native workflow changes with `claude plugin validate ./ai-plugins/claude-code/chicio-labs-sdlc`.
+Contract tests compare the shipped policies and response schemas. These tests run without model calls.
+For live behavior use the [manual scenarios](evals/sdlc/README.md) and record the evidence separately.
+See [ADR-0006](docs/adr/0006-portable-agentic-delivery.md) for what each harness owns.

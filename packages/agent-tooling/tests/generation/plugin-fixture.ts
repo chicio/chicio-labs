@@ -1,5 +1,8 @@
 import { readDeliveryPolicies } from "../../src/generation/infrastructure/filesystem/delivery-policies.ts";
-import { mutationCommand } from "../../src/generation/infrastructure/adapters/shared/delivery-policies.ts";
+import {
+    mutationCommand,
+    checkBindings,
+} from "../../src/generation/infrastructure/adapters/shared/delivery-policies.ts";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { codexDeliveryBindings } from "../../src/generation/infrastructure/adapters/codex/delivery.ts";
@@ -28,7 +31,7 @@ export function plan(root: string) {
             ),
         },
         {
-            ...(delivery ? { mutationCommand: mutationCommand(delivery) } : {}),
+            ...(delivery ? { ...checkBindings(delivery), mutationCommand: mutationCommand(delivery) } : {}),
             candidateResponse: candidateResponse.instructions,
         },
     );

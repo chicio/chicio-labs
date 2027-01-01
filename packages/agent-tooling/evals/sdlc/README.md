@@ -1,0 +1,27 @@
+# Shared SDLC observations
+
+Use separate disposable worktrees at the same revision and independent fresh sessions. Install or refresh
+the generated plugin first. Use the same task and acceptance criteria. Leave room for different Work Unit
+Graphs. Approval and delegation must be explicit. Keep the exercise local and never publish test defects.
+
+- Claude Code starts with `/chicio-labs-sdlc:sdlc`.
+- Codex starts with `$chicio-labs-sdlc:sdlc`.
+- Add the scenario request and authorize delegation. Approve an acceptable plan only at the Human Gate.
+  Do not remind the agent of missing steps. Distinguish technical Permission Requests from Human Escalations.
+- Record the baseline SHA, harness, model if known, scenario, actual independent calls, review rounds,
+  evidence for the final revision, verdict, interventions and optional elapsed time and reported usage.
+  Mark each expectation observed, missed, unverified or inapplicable. If the triggering condition never
+  occurred, leave the scenario unverified. Keep private prompts, secrets and transcripts out of Git.
+- Inspect `npm run --silent knowledge -- pending` in each worktree before cleanup. Preserve unprocessed work.
+  Record results in the engineering journal. Do not equate scripted test coverage with live observations.
+
+| Scenario                                      | Claude Code | Codex   |
+| --------------------------------------------- | ----------- | ------- |
+| [Independent review](scenarios/review.md)     | Pending     | Pending |
+| [Unavailable check](scenarios/unavailable.md) | Pending     | Pending |
+| [Round budget](scenarios/escalation.md)       | Pending     | Pending |
+
+The S0 trial used an earlier personal skill. It exercised an actual fix round and needed external help
+with verification and publication. Recheck the installed plugin independently. The deterministic suite
+compares shipped schemas and policy text, and exercises the native script with simulated replies.
+It needs no subscription or model credentials.
