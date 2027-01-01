@@ -27,8 +27,10 @@ export const useMermaidDiagramStore = (
 
         loadMermaid()
             .then((mermaid) => mermaid.render(nextMermaidId(), definition))
-            .then(({ svg }) => {
+            .then(({ svg, bindFunctions }) => {
                 containerEl.innerHTML = svg;
+                // The svg string holds a placeholder for each HTML label: this is what puts the labels in.
+                bindFunctions?.(containerEl);
                 setRendered(true);
             })
             .catch(() => {

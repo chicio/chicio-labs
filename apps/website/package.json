@@ -31,6 +31,7 @@
     "@google-analytics/data": "^7.4.1",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
+    "@mermaid-js/plugin-html-labels": "^13.0.0",
     "@microflash/rehype-figure": "^2.1.4",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@next/mdx": "16.5.3",

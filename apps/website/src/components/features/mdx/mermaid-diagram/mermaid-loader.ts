@@ -7,11 +7,13 @@ export const nextMermaidId = (): string => `mermaid-${++renderCounter}`;
 
 export const loadMermaid = (): Promise<Mermaid> => {
     if (!instance) {
-        instance = import("mermaid").then(({ default: mermaid }) => {
+        instance = Promise.all([import("mermaid"), import("@mermaid-js/plugin-html-labels")]).then(async (modules) => {
+            const [{ default: mermaid }, { htmlLabels }] = modules;
             mermaid.initialize({
                 startOnLoad: false,
                 theme: "base",
                 themeVariables: {
+                    fontFamily: '"trebuchet ms", verdana, arial, sans-serif',
                     primaryColor: "#002a00",
                     primaryTextColor: "#E8FFE8",
                     primaryBorderColor: "#00FF41",
@@ -23,16 +25,14 @@ export const loadMermaid = (): Promise<Mermaid> => {
                     nodeBorder: "#00FF41",
                     clusterBkg: "#052e05",
                     clusterBorder: "#00CC33",
-                    titleColor: "#E8FFE8",
+                    titleColor: "#00FF41",
                     edgeLabelBackground: "#001100",
                     attributeBackgroundColorEven: "#002a00",
                     attributeBackgroundColorOdd: "#003300",
                 },
-                themeCSS: ".cluster-label .nodeLabel { font-weight: 700; font-size: 1.15em; color: #00FF41; }",
-                flowchart: {
-                    htmlLabels: true,
-                },
             });
+            // Mermaid 13 draws labels as SVG text and prints most HTML tags as written: the Posts' labels need the plugin.
+            await mermaid.registerPlugins([htmlLabels]);
             return mermaid;
         });
     }
