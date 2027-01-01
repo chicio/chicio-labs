@@ -1,0 +1,733 @@
+{
+  "implementation": {
+    "type": "object",
+    "properties": {
+      "knowledgeCandidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "observation",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "blocked"
+        ]
+      },
+      "baseSha": {
+        "type": "string",
+        "description": "HEAD of the branch you worked on, recorded before your first commit"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "commits": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "unitChecks": {
+        "type": "object",
+        "properties": {
+          "lint": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "validateArchitecture": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "typecheck": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "testRun": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "lint",
+          "validateArchitecture",
+          "typecheck",
+          "testRun"
+        ]
+      },
+      "checksOutput": {
+        "type": "string",
+        "description": "the tail of each check run, real output"
+      },
+      "mutation": {
+        "type": "object",
+        "description": "the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ran",
+              "skipped",
+              "error"
+            ],
+            "description": "error is never reported as skipped"
+          },
+          "reason": {
+            "type": "string",
+            "description": "the runner's reason for skipped or error; empty after a run"
+          },
+          "survivors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the runner's id for the Surviving Mutant: M1, M2, …"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                },
+                "mutator": {
+                  "type": "string"
+                },
+                "replacement": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "survived",
+                    "no coverage",
+                    "timeout"
+                  ],
+                  "description": "the runner's suffix: none is survived, ' (no coverage)' is no coverage, ' (timeout)' is timeout (labelled like any other; killed with no new test when the mutant makes the code loop forever)"
+                },
+                "label": {
+                  "type": "string",
+                  "enum": [
+                    "killed",
+                    "equivalent",
+                    "accepted"
+                  ],
+                  "description": "killed: a new test kills it, confirmed by re-running; equivalent: no observable behaviour changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "the test that kills it, or why it is equivalent or accepted"
+                },
+                "supersedes": {
+                  "type": "string",
+                  "description": "only when this entry restates a Surviving Mutant from an earlier round under a new label: that round and id, e.g. \"implement M2\""
+                }
+              },
+              "required": [
+                "id",
+                "file",
+                "line",
+                "mutator",
+                "label",
+                "reason"
+              ]
+            },
+            "description": "every Surviving Mutant, labelled"
+          }
+        },
+        "required": [
+          "status",
+          "survivors"
+        ]
+      },
+      "blockers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "why you stopped, e.g. a file you do not own"
+      },
+      "uncertainties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "knowledgeCandidates",
+      "status",
+      "baseSha",
+      "summary",
+      "commits",
+      "unitChecks",
+      "checksOutput",
+      "mutation",
+      "blockers"
+    ]
+  },
+  "fix": {
+    "type": "object",
+    "properties": {
+      "knowledgeCandidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "observation",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "done",
+          "blocked"
+        ]
+      },
+      "resolutions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "fixed",
+                "rebutted"
+              ]
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "outcome",
+            "note"
+          ]
+        }
+      },
+      "commits": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "unitChecks": {
+        "type": "object",
+        "properties": {
+          "lint": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "validateArchitecture": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "typecheck": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "testRun": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "lint",
+          "validateArchitecture",
+          "typecheck",
+          "testRun"
+        ]
+      },
+      "checksOutput": {
+        "type": "string"
+      },
+      "mutation": {
+        "type": "object",
+        "description": "the report of `npm run test:mutation -- --changed <baseSha>` over the lines you changed; not a check",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ran",
+              "skipped",
+              "error"
+            ],
+            "description": "error is never reported as skipped"
+          },
+          "reason": {
+            "type": "string",
+            "description": "the runner's reason for skipped or error; empty after a run"
+          },
+          "survivors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "the runner's id for the Surviving Mutant: M1, M2, …"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                },
+                "mutator": {
+                  "type": "string"
+                },
+                "replacement": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "survived",
+                    "no coverage",
+                    "timeout"
+                  ],
+                  "description": "the runner's suffix: none is survived, ' (no coverage)' is no coverage, ' (timeout)' is timeout (labelled like any other; killed with no new test when the mutant makes the code loop forever)"
+                },
+                "label": {
+                  "type": "string",
+                  "enum": [
+                    "killed",
+                    "equivalent",
+                    "accepted"
+                  ],
+                  "description": "killed: a new test kills it, confirmed by re-running; equivalent: no observable behaviour changes; accepted: behaviour not worth a test, never on behaviour the Approved Plan specifies"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "the test that kills it, or why it is equivalent or accepted"
+                },
+                "supersedes": {
+                  "type": "string",
+                  "description": "only when this entry restates a Surviving Mutant from an earlier round under a new label: that round and id, e.g. \"implement M2\""
+                }
+              },
+              "required": [
+                "id",
+                "file",
+                "line",
+                "mutator",
+                "label",
+                "reason"
+              ]
+            },
+            "description": "every Surviving Mutant, labelled"
+          }
+        },
+        "required": [
+          "status",
+          "survivors"
+        ]
+      },
+      "blockers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "knowledgeCandidates",
+      "status",
+      "resolutions",
+      "commits",
+      "unitChecks",
+      "checksOutput",
+      "mutation",
+      "blockers"
+    ]
+  },
+  "review": {
+    "type": "object",
+    "properties": {
+      "knowledgeCandidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "observation",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "CHANGES_REQUIRED"
+        ]
+      },
+      "blocking": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "B1, B2, …; keep the same id for the same finding across rounds"
+            },
+            "file": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "direction": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "summary",
+            "direction"
+          ]
+        },
+        "description": "only the findings still open after this round: empty on a PASS. A finding fixed or withdrawn is not listed here; put its ruling in nonBlocking if it is worth keeping"
+      },
+      "nonBlocking": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "rebuttalDecisions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "decision": {
+              "type": "string",
+              "enum": [
+                "withdraw",
+                "reassert"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "decision",
+            "reason"
+          ]
+        }
+      }
+    },
+    "required": [
+      "knowledgeCandidates",
+      "verdict",
+      "blocking",
+      "nonBlocking",
+      "rebuttalDecisions"
+    ]
+  },
+  "validation": {
+    "type": "object",
+    "properties": {
+      "knowledgeCandidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "observation",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "GREEN",
+          "RED",
+          "ENVIRONMENT"
+        ]
+      },
+      "checks": {
+        "type": "object",
+        "properties": {
+          "lint": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "validateArchitecture": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "typecheck": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "testRun": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "knip": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "build": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          },
+          "testE2e": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "lint",
+          "validateArchitecture",
+          "typecheck",
+          "testRun",
+          "knip",
+          "build",
+          "testE2e"
+        ]
+      },
+      "touchesUi": {
+        "type": "boolean"
+      },
+      "failures": {
+        "type": "string",
+        "description": "per failing check: the file/test/rule and a 5–20 line excerpt"
+      },
+      "environment": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "knowledgeCandidates",
+      "verdict",
+      "checks",
+      "touchesUi",
+      "failures",
+      "environment"
+    ]
+  },
+  "visualReview": {
+    "type": "object",
+    "properties": {
+      "knowledgeCandidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "observation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          },
+          "required": [
+            "observation",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Sanitized durable findings. Return [] when there are none. Never include secrets or transcripts."
+      },
+      "verdict": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "FAIL",
+          "SETUP_ISSUE"
+        ]
+      },
+      "blocking": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "B1, B2, …; keep the same id for the same finding across rounds"
+            },
+            "file": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "direction": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "summary",
+            "direction"
+          ]
+        }
+      },
+      "nonBlocking": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "knowledgeCandidates",
+      "verdict",
+      "blocking",
+      "nonBlocking"
+    ]
+  }
+}

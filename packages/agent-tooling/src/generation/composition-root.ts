@@ -20,6 +20,7 @@ export function createAgentTooling(
     root: string,
     sharedAgentBindings: Readonly<Record<string, string>>,
     extraOutputs: readonly Artifact[],
+    codexBindings: ReadonlyMap<string, Record<string, string>>,
 ) {
     const reader = guidanceReader(root);
 
@@ -36,7 +37,7 @@ export function createAgentTooling(
         roles.agents,
         {
             "claude-code": claudePlugins(roles.read),
-            codex: codexPlugins(roles.read),
+            codex: codexPlugins(roles.read, codexBindings),
         },
         sharedAgentBindings,
     );

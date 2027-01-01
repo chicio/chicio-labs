@@ -1,3 +1,4 @@
+import { codexDeliveryBindings, codexResponses } from "./generation/infrastructure/adapters/codex/delivery.ts";
 import { readFileSync } from "node:fs";
 import { readDeliveryPolicies } from "./generation/infrastructure/filesystem/delivery-policies.ts";
 import { mutationCommand } from "./generation/infrastructure/adapters/shared/delivery-policies.ts";
@@ -29,7 +30,8 @@ const contracts = deliveryContracts(delivery, candidateResponse.schema);
 const tooling = createAgentTooling(
     root,
     { mutationCommand: mutationCommand(delivery), candidateResponse: candidateResponse.instructions },
-    claudeDelivery(sources, delivery, contracts),
+    [...claudeDelivery(sources, delivery, contracts), codexResponses(delivery, contracts)],
+    codexDeliveryBindings(policies, delivery),
 );
 
 if (check) {

@@ -31,11 +31,15 @@ export function planPlugins(
             }
             const adapter = adapters[client];
             const target = adapter.configure(identity, config);
-            const bindings = pluginBindings(plugin, target);
+            const selected = {
+                ...plugin,
+                skills: plugin.skills.filter((skill) => !skill.targets || skill.targets.includes(client)),
+            };
+            const bindings = pluginBindings(selected, target);
             const render = adapter.renderAgent(identity.name, { ...bindings, ...sharedAgentBindings });
             owned.add(target.agentDirectory);
             outputs.push(...roles.map(render));
-            const artifacts = pluginArtifacts(plugin, target, bindings);
+            const artifacts = pluginArtifacts(selected, target, bindings);
             outputs.push(...artifacts.outputs);
             for (const directory of artifacts.owned) {
                 owned.add(directory);

@@ -1,1 +1,7 @@
-{ "mode": "agents-only", "bindings": { "pipeline": "Chicio Labs SDLC", "sdlc": "" } }
+{
+  "bindings": {
+    "pipeline": "Chicio Labs SDLC",
+    "sdlc": ""
+  },
+  "version": "1.0.0"
+}

@@ -169,7 +169,8 @@ evidence and remaining questions for the eventual blog post. Keep private conver
 
 Edit shared agent roles and runtime metadata in `packages/agent-tooling/agents/` and regenerate the definitions.
 Preserve existing memory directories. See [Agent Tooling](packages/agent-tooling/README.md) for runtime-specific
-permissions, memory behavior and CodeGraph setup. Role availability alone does not start an SDLC workflow.
+permissions, memory behavior and CodeGraph setup. For explicit SDLC requests, use the installed `chicio-labs-sdlc` plugin.
+Role availability alone does not start an SDLC workflow.
 
 ## Knowledge Curation
 

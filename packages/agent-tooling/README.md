@@ -97,6 +97,15 @@ Both plugins include the Python helpers beside their SKILL.md. Run from the chec
 share `apps/website/scripts/videogames/igdb-platform-mapping.json`. Review changes to this project data separately.
 The generator never writes the mapping.
 
+## SDLC
+
+Run `codex plugin marketplace add .` once for a local marketplace, then
+`codex plugin add chicio-labs-sdlc@chicio-labs` and start a fresh session in this repository.
+Select `$chicio-labs-sdlc:sdlc` and describe the change. Explicitly authorize delegation and any
+intended publication. The Codex skill uses separate reviewer sessions and a response reference.
+The caller must inspect the evidence. Edit `skills/custom/chicio-labs-sdlc/sdlc/SKILL.md` and
+regenerate before refreshing the plugin cache.
+
 ## Plugin distribution
 
 The plugins live in `ai-plugins/claude-code/` and `ai-plugins/codex/`. Maintain
@@ -121,7 +130,8 @@ files. The installed copy can differ from the checkout.
    `skills/custom/resources/` under that skill's `resources`. Private helpers stay beside the template.
 2. Add a JSON file for each target Agent Harness. Claude Code takes an author and Codex takes a version.
    Both accept prompt bindings. The [SDLC definition](plugins/chicio-labs-sdlc/plugin.json) uses
-   `agents-only` for both targets to preserve native files and avoid creating a Codex plugin with no skills.
+   `agents-only` for Claude Code to preserve native files. The SDLC skill declares `"targets": ["codex"]`
+   for the Codex plugin. Without a target list the skill goes to all configured harnesses.
 3. Add role sources under `agents/`. Claude Code packages roles with the plugin. Codex discovers them in
    `.codex/agents/`, so installing a plugin elsewhere does not install its project roles.
 4. Run `npm run agents:generate`, register new plugin directories in the Marketplaces and run
@@ -133,7 +143,7 @@ files. The installed copy can differ from the checkout.
 Use `{{skill:write-post}}` and `{{agent:writer}}` to refer to declared members by name.
 `{{pluginName}}` and `{{skillDirectory}}` resolve to the plugin name and the deployed skill path.
 Use `{{pipeline}}` for the process name and `{{sdlc}}` for the Claude namespace prefix (empty for Codex).
-The Codex pipeline label describes the process. It does not install a workflow. `{{rules}}` selects the native or
+Invoke `$chicio-labs-sdlc:sdlc` from the installed chicio-labs-sdlc plugin to start the Codex process. `{{rules}}` selects the native or
 shared rule tree. `{{runtime:memory}}` inserts client instructions from a Claude Markdown fragment or Codex metadata.
 Keep shared prose complete. Model selection stays in the client configuration.
 

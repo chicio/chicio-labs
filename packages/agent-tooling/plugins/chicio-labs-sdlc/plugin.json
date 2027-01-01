@@ -1,5 +1,10 @@
 {
   "name": "chicio-labs-sdlc",
   "agents": ["bug-investigator", "code-reviewer", "e2e-sentinel", "explorer", "gate-runner", "implementer"],
-  "skills": {}
+  "skills": {
+    "sdlc": {
+      "targets": ["codex"]
+    }
+  },
+  "description": "Project Plugin for Chicio Labs. Plan, implement, independently review and verify changes before opening a pull request."
 }

@@ -11,7 +11,10 @@ const definition = z.strictObject({
     agents: z.array(slug),
     skills: z.record(
         slug,
-        z.strictObject({ resources: z.array(z.string().regex(/^[\w-]+(?:\.[\w-]+)*$/)).default([]) }),
+        z.strictObject({
+            targets: z.array(slug).min(1).optional(),
+            resources: z.array(z.string().regex(/^[\w-]+(?:\.[\w-]+)*$/)).default([]),
+        }),
     ),
 });
 
@@ -77,7 +80,12 @@ export function pluginDefinitions(root: string): PluginDefinition[] {
                 }
                 files.push(resource);
             }
-            return { name: skill, files };
+            for (const client of options.targets ?? []) {
+                if (!Object.hasOwn(targets, client)) {
+                    throw new Error("Unknown skill target " + client);
+                }
+            }
+            return { name: skill, files, targets: options.targets };
         });
         if (unassigned.size) {
             throw new Error("Unregistered skills: " + [...unassigned].join(", "));
