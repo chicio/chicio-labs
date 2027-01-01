@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { workflowContract } from "../../src/generation/infrastructure/adapters/claude-code/workflow-contract.ts";
 import { resolve } from "node:path";
 import { readDelivery } from "../../src/generation/infrastructure/filesystem/delivery.ts";
-import { deliveryContracts } from "../../src/generation/infrastructure/adapters/shared/delivery-contracts.ts";
+import { deliveryContracts } from "../../src/generation/infrastructure/adapters/shared/delivery-response-contracts.ts";
 
-const delivery = readDelivery(resolve(import.meta.dirname, "../../../.."));
+const delivery = readDelivery(resolve(import.meta.dirname, "../../../.."), resolve(import.meta.dirname, "../.."));
 
 test("replace only the schema region, reject missing, reversed or duplicate markers", () => {
     const start = "// BEGIN generated delivery contracts";

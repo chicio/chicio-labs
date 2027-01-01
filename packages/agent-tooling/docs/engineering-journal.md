@@ -367,3 +367,16 @@ Generate policy text, role references, budgets and response schemas. Keep the sa
 scheduling, merge schema, rebuttal history and replay native. Explicit exceptions retain the failed evidence
 and propagate to the final verdict. Missing required checks and Live QA no longer imply success. Tests use
 scripted agent replies, so actual scheduling and model behavior still need a live trial.
+
+### S2 review — isolate policy rendering
+
+A memory-only test substitutes a reviewer and mutation script. Mutation stays outside check verdicts.
+The filesystem reader owns ordering and the caller supplies the directory. Separate response schemas
+describe the five reports. Keep npm until another runner needs support.
+
+### S3 review — native workflow inputs
+
+Read templates and the saved workflow at composition time. The native prompts, reviewer permissions
+and agent instructions follow the configured mutation script. Cross-role handoffs use responsibility
+names so changing the reviewer does not redirect an implementation to a stale agent. Self-invocation
+examples remain specific to each role. Verify the generated workflow with its native simulation tests.
