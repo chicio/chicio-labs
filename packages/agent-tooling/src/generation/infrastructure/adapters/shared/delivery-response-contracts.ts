@@ -44,7 +44,9 @@ export function deliveryContracts(delivery: Delivery, candidates: object) {
     const mutation = {
         type: "object",
         description:
-            "the report of `" + mutationCommand(delivery) + " -- --changed <baseSha>` over the lines you changed; not a check",
+            "the report of `" +
+            mutationCommand(delivery) +
+            " -- --changed <baseSha>` over the lines you changed; not a check",
         properties: {
             status: {
                 type: "string",
