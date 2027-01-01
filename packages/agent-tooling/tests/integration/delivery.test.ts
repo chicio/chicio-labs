@@ -90,3 +90,21 @@ test("mutation evidence follows the project script across skills, agents and Cla
     const reviewer = readFileSync(resolve(claude, "agents", delivery.roles.unitReview + ".md"), "utf8");
     assert.ok(reviewer.includes("Bash(" + command + ":*)"));
 });
+
+test("both harnesses require a task inventory before treating Full Checks as complete", () => {
+    const reference = JSON.parse(readFileSync(resolve(codex, "skills/sdlc/references/responses.json"), "utf8"));
+    assert.ok(reference.validation.required.includes("incompleteTasks"));
+    for (const file of [
+        resolve(claude, "agents", delivery.roles.validation + ".md"),
+        resolve(root, ".codex/agents", delivery.roles.validation + ".toml"),
+    ]) {
+        const text = readFileSync(file, "utf8");
+        assert.match(text, /--continue=dependencies-successful/);
+        assert.match(text, /incompleteTasks/);
+    }
+    for (const dir of [claude, codex]) {
+        const skill = readFileSync(resolve(dir, "skills/sdlc/SKILL.md"), "utf8");
+        assert.match(skill, /incompleteTasks/);
+        assert.match(skill, /Plan approval alone does not grant an exception/);
+    }
+});

@@ -1,5 +1,9 @@
 # Shared SDLC observations
 
+Before each experiment verify a clean baseline with all applicable Full Checks. Use a disposable
+directory under `packages/agent-tooling/tests/eval-fixture/` with Node *.test.ts tests. A new workspace
+requires Labs Hub registration and changes the baseline. Verify discovery with the target test command.
+
 Use separate disposable worktrees at the same revision and independent fresh sessions. Install or refresh
 the generated plugin first. Use the same task and acceptance criteria. Leave room for different Work Unit
 Graphs. Approval and delegation must be explicit. Keep the exercise local and never publish test defects.
@@ -15,11 +19,11 @@ Graphs. Approval and delegation must be explicit. Keep the exercise local and ne
 - Inspect `npm run --silent knowledge -- pending` in each worktree before cleanup. Preserve unprocessed work.
   Record results in the engineering journal. Do not equate scripted test coverage with live observations.
 
-| Scenario                                      | Claude Code | Codex   |
-| --------------------------------------------- | ----------- | ------- |
-| [Independent review](scenarios/review.md)     | Pending     | Pending |
-| [Unavailable check](scenarios/unavailable.md) | Pending     | Pending |
-| [Round budget](scenarios/escalation.md)       | Pending     | Pending |
+| Scenario                                      | Claude Code                     | Codex                           |
+| --------------------------------------------- | ------------------------------- | ------------------------------- |
+| [Independent review](scenarios/review.md)     | Review observed, fix unverified | Review observed, fix unverified |
+| [Unavailable check](scenarios/unavailable.md) | Pending                         | Pending                         |
+| [Round budget](scenarios/escalation.md)       | Pending                         | Pending                         |
 
 The S0 trial used an earlier personal skill. It exercised an actual fix round and needed external help
 with verification and publication. Recheck the installed plugin independently. The deterministic suite

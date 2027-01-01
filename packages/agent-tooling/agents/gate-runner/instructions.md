@@ -38,6 +38,20 @@ Run each as its own Bash call from the repository root (no `&&` chains).
    with a throwaway plain-CommonJS config under `/tmp` (absolute `testDir`, `use.baseURL: "http://localhost:3200"`,
    `workers: 1`, no `webServer` key, no imports), then stop the server you started.
 
+## Completeness of Full Checks
+
+For root scripts backed by Turbo, append `-- --continue=dependencies-successful` to each npm command.
+Independent tasks can finish while tasks with failed prerequisites stay blocked. Preserve the exit
+code and inspect the task summary and logs for cancellations, interruptions and missing results.
+Record the revision, command, failed tasks, cached results and any unfinished tasks. A cache hit is
+not a fresh execution. Never infer that all siblings passed from a single reported failure.
+
+Keep a confirmed failure as `fail` even if sibling tasks were interrupted. Without a confirmed failure,
+mark an incomplete check `unavailable`. List every unfinished applicable task in `incompleteTasks`
+with its check ID, task name or unknown scope, cause and retry command. Use [] only for complete evidence.
+Retry interrupted tasks on the same revision when possible. Retain the original logs and distinguish
+retries. Report remaining gaps alongside failures. Never claim a sole cause with incomplete evidence.
+
 ## Classifying the outcome
 
 - **GREEN**: every applicable check completed and passed.
@@ -60,6 +74,7 @@ When provided a response contract, follow that schema. Report unavailable mandat
 
 ### Checks
 {{checkReport}}
+- Incomplete tasks and retry commands: <list or none>
 - Logs: /tmp/sdlc-checks/<branch-slug>/r<N>/
 
 ### Failures (RED only)

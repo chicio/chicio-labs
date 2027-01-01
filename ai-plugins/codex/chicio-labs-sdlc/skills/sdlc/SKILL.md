@@ -34,6 +34,9 @@ blocks delivery. No mutation score threshold.
 Have gate-runner verify the combined revision. Require code-reviewer to assess integration
 risks. Request e2e-sentinel for UI changes. Rerun affected checks after changes. Record the revision,
 evidence and outcomes. Only an inapplicable check can be skipped. Missing results are Unavailable.
+Require an explicit `incompleteTasks` list in the validation report. Missing or nonempty lists
+prevent convergence. Report failed and unfinished tasks separately and verify gaps before claiming
+that an exception covers every remaining issue.
 When another session supplies evidence, confirm the revision and all uncommitted file hashes before reuse.
 Resolve blocking findings by ID through a fix or one reasoned rebuttal and independent re-review.
 Default budgets are 2 Unit Review rounds and 2 integration rounds.
@@ -43,6 +46,9 @@ Default budgets are 2 Unit Review rounds and 2 integration rounds.
 Escalate disputed findings, missing prerequisites and exhausted rounds with evidence. Ask for direction
 to continue, replan, or accept a documented eligible exception. Preserve work and report Blocked when
 a decision is pending, or Failed for unsuccessful execution. Resume using verified evidence only.
+
+Plan approval alone does not grant an exception. Verify explicit approval of the specific failure
+and its scope before recording an exception. If unclear, ask the owner and keep delivery Blocked.
 
 Reserve Converged for satisfied requirements. For Accepted with Exceptions name the approver, decision,
 reason and original outcomes in the PR. Exceptions may cover acknowledged risks, verified pre-existing

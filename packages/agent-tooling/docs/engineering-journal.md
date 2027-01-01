@@ -416,3 +416,33 @@ plugin documentation and check discovery again after installation.
 
 Check both skills, implementation and review instructions and Claude permissions against the
 configured script. These checks cover generated text. Live permission prompts still need observation.
+
+### E1 — independent review and incomplete evidence
+
+Both local sessions took about five minutes. Model and token usage were unavailable. The owner
+reported only plan approvals. Both harnesses reported Accepted with Exceptions. An explicit waiver
+could not be independently confirmed. The Codex plan did not mention one. Treat authorization as
+unverified and require explicit scope before accepting a failure.
+
+Both started at the same disposable baseline with an unregistered workspace. Labs Hub rejected it
+during tests and build. This setup error predates the implementation. It does not establish E2 or E3.
+Both produced the same Set-based helper. Codex passed three tests and reported one combined review.
+Claude Code passed seven and reported two integration rounds, including a no-change fix attempt.
+Independent review was reported in both sessions. No controlled ordering defect reached review.
+Afterwards both suites caught sorting in temporary copies and both missed trimming whitespace.
+These probes establish test sensitivity only. Live defect detection and re-review remain unverified.
+
+Four of eight candidates described existing Labs Hub registration knowledge. One described transient
+run results, one concerned cache reuse and two concerned cancellation of sibling tasks. The Codex
+build log showed seven of nine successful tasks and one reported failure. A lone failure cannot
+establish that every other task passed. Keep cache hits visible and retry missing work selectively.
+
+Full Checks now request Turbo's dependencies-successful continuation mode. Unaffected tasks can finish,
+while failed prerequisites block dependents. Keep the failed verdict alongside an explicit list of
+unfinished tasks. Claude checks this field in the saved workflow. Codex relies on the shared policy
+and response reference. Simulation tests exercise missing evidence and mixed outcomes. A dishonest
+empty list still requires log review. Refresh the Codex plugin before repeating the live exercise.
+
+The replacement local baseline uses a disposable test directory inside Agent Tooling. All six
+non-UI checks passed with cache reuse and dummy build credentials. A temporary Node test confirmed
+discovery. Recheck the baseline at the revision used for the next pair of sessions.

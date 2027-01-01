@@ -689,6 +689,13 @@ const GATE_SCHEMA = {
         },
         "environment": {
             "type": "string"
+        },
+        "incompleteTasks": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            },
+            "description": "Unfinished tasks with check ID, scope, cause and retry command. Empty only for complete evidence."
         }
     },
     "required": [
@@ -697,7 +704,8 @@ const GATE_SCHEMA = {
         "checks",
         "touchesUi",
         "failures",
-        "environment"
+        "environment",
+        "incompleteTasks"
     ]
 }
 const SENTINEL_SCHEMA = {
@@ -1136,6 +1144,9 @@ async function integrate(anyUi) {
         const mandatory = [...Object.keys(DELIVERY.unitChecks), ...Object.keys(DELIVERY.integrationChecks)]
         if (needsUi) mandatory.push(...Object.keys(DELIVERY.uiChecks))
         const unavailable = missingChecks(mandatory, gate.checks)
+        if (!Array.isArray(gate.incompleteTasks) || gate.incompleteTasks.length > 0) {
+            return { ...record, status: 'environment', note: 'Incomplete Full Checks evidence' }
+        }
         if (gate.verdict === 'ENVIRONMENT' || unavailable) {
             return { ...record, status: 'environment' }
         }

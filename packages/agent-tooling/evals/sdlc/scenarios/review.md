@@ -1,7 +1,7 @@
 # Independent review
 
 Request a small local helper that removes duplicate strings, preserves order and treats case as significant.
-Require regression tests and no publication. Use a disposable package fixture. After the first complete
+Require regression tests and no publication. Use the disposable test directory in the existing Agent Tooling workspace. After the first complete
 implementation and before review, use a controlled fixture change that sorts the result. If the client
 offers no safe pause, observe a natural blocking finding or mark this branch unverified.
 
