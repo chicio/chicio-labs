@@ -40,6 +40,18 @@ describe("MermaidDiagram", () => {
                 expect(screen.queryByText("Rendering diagram...")).toBeNull();
             });
         });
+
+        it("mounts the HTML labels into the container that already holds the svg", async () => {
+            const bindFunctions = vi.fn((element: Element) => {
+                element.querySelector("svg")?.append("User message");
+            });
+            const mockRender = vi.fn().mockResolvedValue({ svg: "<svg></svg>", bindFunctions });
+            mockLoadMermaid.mockResolvedValue({ render: mockRender } as unknown as Mermaid);
+            render(<MermaidDiagram definition="graph TD; A-->B" />);
+            await vi.waitFor(() => {
+                expect(screen.getByLabelText("Mermaid diagram")).toHaveTextContent("User message");
+            });
+        });
     });
 
     describe("container aria", () => {
