@@ -360,3 +360,9 @@ Extract five response shapes from the saved script. Keep the merge response loca
 The shared projection derives required check keys from configuration and accepts an explicit unavailable
 outcome. Policy fragments reference responsibilities. A fixture changes a check and review budget to
 verify both projections. The adapters start consuming them in S3 and S4.
+
+### S2 review — isolate policy rendering
+
+A memory-only test substitutes a reviewer and mutation script. Mutation stays outside check verdicts.
+The filesystem reader owns ordering and the caller supplies the directory. Separate response schemas
+describe the five reports. Keep npm until another runner needs support.
