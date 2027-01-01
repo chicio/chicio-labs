@@ -1,3 +1,4 @@
+import { readDelivery } from "./generation/infrastructure/filesystem/delivery.ts";
 import { readFileSync } from "node:fs";
 import { workflowContract } from "./generation/infrastructure/adapters/claude-code/workflow-contract.ts";
 import { candidateResponse } from "./integration/candidate-response.ts";
@@ -11,7 +12,8 @@ if (process.argv.length !== (check ? 3 : 2)) {
 }
 
 const root = resolve(import.meta.dirname, "../../..");
-const workflow = "ai-plugins/claude-code/chicio-labs-sdlc/workflows/workflow.js";
+const delivery = readDelivery(root);
+const workflow = `ai-plugins/claude-code/${delivery.plugin}/workflows/workflow.js`;
 const tooling = createAgentTooling(root, { candidateResponse: candidateResponse.instructions }, [
     workflowContract(workflow, readFileSync(resolve(root, workflow), "utf8"), candidateResponse.schema),
 ]);

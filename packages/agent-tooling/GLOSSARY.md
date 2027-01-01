@@ -5,15 +5,50 @@ work it moves through them, and the plugins that ship the agents' tooling.
 
 ## Language
 
+### Delivery
+
+**Delivery Policy**:
+A rule governing how a change is delivered or which conditions it must satisfy, regardless of who performs the work.
+_Avoid_: preference, hint
+
+**Delivery Evidence**:
+An observation or record used to assess whether a Delivery Policy was followed.
+_Avoid_: proof of compliance
+
+**Converged**:
+The change satisfies all applicable delivery requirements without an exception.
+_Avoid_: accepted with exceptions
+
+**Accepted with Exceptions**:
+An authorized person has explicitly accepted a change with documented unmet requirements.
+_Avoid_: converged, all checks passed
+
+**Blocked**:
+Delivery cannot proceed until a specific impediment is resolved or a decision is made.
+_Avoid_: failed
+
+**Failed**:
+An attempted execution ended unsuccessfully without reaching a delivery decision.
+_Avoid_: blocked
+
 ### Planning
 
+**Permission Request**:
+A request to authorize a specific operation in the current environment. It grants no exception to a Delivery Policy.
+_Avoid_: Human Escalation, Human Gate
+
 **Human Gate**:
-The single point in a pipeline run where Fabrizio decides: approving the plan in feature mode, or confirming the root
-cause in fix mode.
+The single planned decision before implementation begins. The person responsible for the change approves the
+plan in feature mode or confirms the root cause in fix mode.
 _Avoid_: checkpoint, approval step
 
+**Human Escalation**:
+An exceptional request for a human decision when delivery cannot proceed autonomously under the agreed rules.
+_Avoid_: second Human Gate, additional approval step
+
 **Approved Plan**:
-The plan Fabrizio accepted at the Human Gate, including its Work Unit Graph; nothing after the gate reopens it.
+The agreed intent, scope, architectural decisions and acceptance criteria for a change. Revising how the work
+is divided preserves approval as long as those commitments remain unchanged.
 _Avoid_: spec, design
 
 **Work Unit**:
@@ -22,7 +57,7 @@ the Work Units it depends on.
 _Avoid_: task, slice, lane, chunk
 
 **Work Unit Graph**:
-The Work Units of an Approved Plan together with their dependencies.
+The current division of an Approved Plan into Work Units and the dependencies between them.
 _Avoid_: task list, DAG
 
 **Wave**:
@@ -31,12 +66,23 @@ _Avoid_: batch, phase
 
 ### Checks
 
+**Automated Check**:
+A repeatable automated verification whose result provides Delivery Evidence. A Delivery Policy determines
+how the result affects acceptance.
+_Avoid_: Human Gate
+
+**Check Outcome**:
+Passed and Failed describe the result of a completed check. Not Applicable means the change does not require
+the check, while Unavailable means a required check could not be completed.
+_Avoid_: skipped without a reason
+
 **Unit Checks**:
 The fast mechanical checks a single Work Unit must pass: lint, architecture validation, typecheck and unit tests.
 _Avoid_: gates, pre-checks
 
 **Full Checks**:
-Every mechanical check, including the build and the end-to-end suite, run once on all Work Units combined.
+The complete set of required mechanical checks on the combined change, including the build and end-to-end
+suite. Their results must apply to the version proposed for delivery.
 _Avoid_: CI, the gate suite
 
 ### Test Strength
@@ -57,12 +103,17 @@ _Avoid_: weak test, meaningless test, self-oracle
 
 ### Review
 
+**Independent Review**:
+An assessment by a separate reviewer with an independent context and access to the Approved Plan, the change
+and its Delivery Evidence. The reviewer forms its own judgement.
+_Avoid_: self-review
+
 **Unit Review**:
-The review of a single Work Unit's changes, looping with its implementer until it converges.
+The Independent Review of a single Work Unit's changes, looping with its implementer until it converges.
 _Avoid_: per-task review
 
 **Integration Review**:
-The review of all Work Units' changes combined, looking for what no Unit Review can see: the seams between them.
+The Independent Review of all Work Units' changes combined, looking for what no Unit Review can see: the seams between them.
 _Avoid_: final review, global review
 
 ### Agents and execution
@@ -107,8 +158,7 @@ The collection of Knowledge Notes that people and agents can consult and maintai
 _Avoid_: Agent Memory, conversation history
 
 **Knowledge Candidate**:
-An observation submitted for evaluation. It may lead to a new Knowledge Note, enrich an existing one or
-be discarded.
+An observation submitted for evaluation regardless of how the work ended. It may lead to a new Knowledge Note, enrich an existing one or be discarded.
 _Avoid_: draft note, Agent Memory
 
 **Knowledge Note**:

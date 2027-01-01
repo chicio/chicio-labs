@@ -339,3 +339,17 @@ verified the blocked checks against matching hashes, supplied the build environm
 The first review missed coupling in the Knowledge CLI despite passing tests. Move extraction and its
 tests to the producer and retire enqueue-workflow. Keep cross-boundary tests in the integration suite.
 The trial covered a real review loop, not parallel writes or a fully autonomous release.
+Explore the Shared Knowledge Base as a futuristic 3D space of memories. Aim for a striking first
+impression and let the reader follow connections from one memory to the next without losing their
+sense of place. One interaction to prototype is a camera journey from the whole graph to a single
+readable note, with its closest connections still visible.
+
+Keep the rendering choice open. Compare TypeGPU, already used in Matrix Rain, and Three.js using
+the same scene and the same navigation task. This is a design brief for the future SDLC trial.
+
+## S1 — Delivery configuration
+
+Map responsibilities to registered roles and check keys to real npm scripts. Reject incomplete assignments,
+nonpositive limits, conflicting keys and stale script names during generation. The trial needed a Permission
+Request for local execution. It also exposed a missing environment and showed why an exception cannot
+replace an actual check. Keep these separate from planned approval and from review budgets.
