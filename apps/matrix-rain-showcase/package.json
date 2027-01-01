@@ -20,7 +20,7 @@
     "@typegpu/react": "^0.12.4",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "astro-mermaid": "^2.2.2",
     "cookie": "2.0.2",
     "mermaid": "^12.4.0",
@@ -32,7 +32,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@webgpu/types": "^0.1.74",
-    "katex": "^0.19.3",
+    "katex": "^0.19.4",
     "rehype-external-links": "^3.0.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
