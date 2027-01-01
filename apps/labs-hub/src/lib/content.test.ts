@@ -78,7 +78,7 @@ describe("content", () => {
 
         beforeAll(async () => {
             content = await loadHubContentFrom(findRepoRoot());
-        });
+        }, 30_000);
 
         it("presents every registered Lab Project, in the catalog's order", () => {
             expect(content.projects.map((project) => project.id)).toEqual(
@@ -228,7 +228,8 @@ describe("content", () => {
     });
 
     describe("loadHubContent", () => {
-        it("reads the repository once and hands the same content to every page", async () => {
+        // It renders every document of the repository, which outgrew the default 5 seconds on a CI runner.
+        it("reads the repository once and hands the same content to every page", { timeout: 30_000 }, async () => {
             expect(await loadHubContent()).toBe(await loadHubContent());
         });
     });
