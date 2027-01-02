@@ -56,6 +56,7 @@ describe("catalog", () => {
             "eslint-plugin-chicio",
             "labs-hub",
             "labs-catalog",
+            "knowledge-browser",
             "mutation-testing",
             "agent-tooling",
         ]);
@@ -69,6 +70,7 @@ describe("catalog", () => {
             "eslint-plugin-chicio",
             "labs-hub",
             "labs-catalog",
+            "knowledge-browser",
             "mutation-testing",
             "agent-tooling",
         ]);
