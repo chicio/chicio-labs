@@ -40,6 +40,9 @@ export async function render(
         return hit ? spheres.findIndex((ball) => ball === hit.object) : -1;
     }
     function hover(event: PointerEvent) {
+        if (event.pointerType === "touch") {
+            return;
+        }
         const i = pick(event);
         highlight(i);
         canvas.style.cursor = i < 0 ? "default" : "pointer";
@@ -59,9 +62,14 @@ export async function render(
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const samples: number[] = [];
     const target = new T.Vector3();
-    const backend = renderer.backend.constructor.name;
-    canvas.dataset.renderer = backend;
+    const backend = "isWebGPUBackend" in renderer.backend ? "WebGPU" : "WebGL 2";
     function draw(now: number) {
+        if (bench && document.hidden) {
+            samples.length = 0;
+            frame = 0;
+            request = requestAnimationFrame(draw);
+            return;
+        }
         const elapsed = Math.min(100, now - last);
         const time = bench ? frame / 60 : reduced.matches ? 0 : now / 1000;
         const distance = framingDistance(camera.aspect);
@@ -89,6 +97,9 @@ export async function render(
         const { x, y } = position(active);
         focus.position.set(x, y, 0.23);
         renderer.render(scene, camera);
+        if (frame === 0) {
+            canvas.dataset.renderer = backend;
+        }
         frame++;
         last = now;
         request = requestAnimationFrame(draw);

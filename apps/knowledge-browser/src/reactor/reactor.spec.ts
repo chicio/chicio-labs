@@ -20,7 +20,10 @@ test("picks Website at noon and records the rendered scene", async ({ page }, in
     await page.goto("/");
     const canvas = page.locator("canvas");
     await expect(canvas).toHaveAttribute("data-renderer", /.+/, { timeout: 15000 });
+    await info.attach("reactor", { body: await page.screenshot(), contentType: "image/png" });
     await page.mouse.click(640, 138);
     await expect(page.locator("output")).toHaveText("Website");
-    await info.attach("reactor", { body: await page.screenshot(), contentType: "image/png" });
+    await page.mouse.move(0, 0);
+    await expect(page.getByRole("button", { name: "Back to reactor" })).toBeVisible();
+    await expect(page.locator("output")).toHaveText("Website");
 });
