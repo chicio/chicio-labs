@@ -9,6 +9,10 @@ Build a memorable, futuristic way to explore the Shared Knowledge Base in Chicio
 Knowledge Note as a memory. Make the three-dimensional space useful for orientation and discovery.
 A developer should leave with a specific answer, a source and a path back to the starting point.
 
+During grilling, ask the owner which ideas from [Fabrizio Duroni’s thesis](https://www.fabrizioduroni.it/tesi-fabrizio-duroni-770157.pdf)
+should inform the computer graphics exploration. Confirm the relevant sections and their intended
+effect with the owner before choosing techniques or a renderer.
+
 ## A first journey to explore
 
 Start from an actual troubleshooting question such as “Why does a new worktree show paths from a

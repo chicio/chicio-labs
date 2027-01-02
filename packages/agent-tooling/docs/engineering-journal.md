@@ -505,3 +505,11 @@ and corrections during the [Knowledge Browser field test](knowledge-browser-brie
 
 E2 and E3 curation extended the existing index and cache notes. Existing coverage guidance and the
 expected analytics fallback needed no new notes. Keep the ordering example with this evaluation.
+
+### Planning parity before the Knowledge Browser
+
+The Codex skill left project skill selection discretionary while Claude Code explicitly loaded both
+planning skills. The shared policy now specifies the required skills per mode, incremental glossary
+updates, ADR criteria and explicit approval. Harness templates express the local invocation syntax.
+A single SDLC request should suffice. This adds interview overhead for small features. Tests check
+the shipped instructions. Observe actual skill use during the fresh Knowledge Browser session.

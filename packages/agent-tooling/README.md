@@ -102,7 +102,9 @@ The generator never writes the mapping.
 Run `codex plugin marketplace add .` once for a local marketplace, then
 `codex plugin add chicio-labs-sdlc@chicio-labs` and start a fresh session in this repository.
 Select `$chicio-labs-sdlc:sdlc` and describe the change. Explicitly authorize delegation and any
-intended publication. The Codex skill uses separate reviewer sessions and a response reference.
+intended publication. A single SDLC request covers planning. Features use both `grilling` and
+`domain-modeling` after exploration. Fixes use `domain-modeling` to discuss the diagnosis.
+Both paths require approval before implementation. The Codex skill uses separate reviewer sessions and a response reference.
 The caller must inspect the evidence. Edit `skills/custom/chicio-labs-sdlc/sdlc/SKILL.md` and
 regenerate before refreshing the plugin cache.
 
