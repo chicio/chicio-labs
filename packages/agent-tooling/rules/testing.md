@@ -218,12 +218,20 @@ There is a SINGLE `apps/website/tsconfig.json`, used by the editor, `next build`
 ## CI Shape
 
 ```
-lint           -+
-knip           -+
-validate-arch  -+- typecheck -+- test -> build -> e2e
-                              -+
+lint                  ┐
+format                │
+knip                  │
+validate-architecture ├──> build ──> e2e
+typecheck             │
+test                  │
+verify-packages       │
+plugins               ┘
 ```
 
+All eight jobs on the left run in parallel. Build requires all eight to pass.
+
+- **format** runs Prettier, `agents:check`, `agents:test` and Knowledge validation.
+- **plugins** validates the Claude Code marketplace and plugins and runs their applicable tests.
 - **typecheck** job: `npm run typecheck` — covers `apps/website/src/**`, `**/*.test.*`, `apps/website/e2e/**`, and config files. Zero errors required.
 - **test** job: `npm run test:coverage` — prints coverage summary and **gates on thresholds** (the per-workspace floors above). Coverage below the floor fails CI.
 - **e2e** job: runs after build, Playwright browsers cached, report uploaded as artifact; no third-party secrets needed (externals are mocked)

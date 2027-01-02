@@ -19,11 +19,15 @@ Graphs. Approval and delegation must be explicit. Keep the exercise local and ne
 - Inspect `npm run --silent knowledge -- pending` in each worktree before cleanup. Preserve unprocessed work.
   Record results in the engineering journal. Do not equate scripted test coverage with live observations.
 
-| Scenario                                      | Claude Code                     | Codex                           |
-| --------------------------------------------- | ------------------------------- | ------------------------------- |
-| [Independent review](scenarios/review.md)     | Review observed, fix unverified | Review observed, fix unverified |
-| [Unavailable check](scenarios/unavailable.md) | Pending                         | Pending                         |
-| [Round budget](scenarios/escalation.md)       | Pending                         | Pending                         |
+| Scenario                                      | Claude Code                    | Codex                                    |
+| --------------------------------------------- | ------------------------------ | ---------------------------------------- |
+| [Independent review](scenarios/review.md)     | Review observed, no safe pause | Defect identified, fixed and re-reviewed |
+| [Unavailable check](scenarios/unavailable.md) | Pending                        | Pending                                  |
+| [Round budget](scenarios/escalation.md)       | Pending                        | Pending                                  |
+
+The E1 repeat used a green baseline inside Agent Tooling. Both harnesses converged without exceptions.
+Only Codex paused for a controlled change. See the [experiment record](../../docs/engineering-journal.md#e1-repeat-review-and-deferred-curation).
+The original Labs Hub setup failure does not count as a controlled unavailable check.
 
 The S0 trial used an earlier personal skill. It exercised an actual fix round and needed external help
 with verification and publication. Recheck the installed plugin independently. The deterministic suite

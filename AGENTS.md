@@ -93,9 +93,10 @@ never appears in the source, and the `GOOGLE_ANALYTICS_*` keys are destructured 
 `env` object. Treat `apps/website/.env.production` and the Vercel project settings as the
 authoritative list.
 
-**TypeScript sits on two majors on purpose: root is 6, every workspace is 7.** Do not "align" them, and do not remove
+**TypeScript sits on two majors on purpose: root uses 6, most workspaces use 7.** Do not "align" them, and do not remove
 or bump the root `typescript` past 6: `typescript-eslint` and the other root-hoisted tools import a compiler API that
-TS 7 does not ship. The `matrix-rain-*` packages pin `typescript: "npm:tsover@6.0.2"` for an unrelated reason
+TS 7 does not ship. Agent Tooling resolves the root compiler. The ESLint plugin has no typecheck script.
+The `matrix-rain-*` packages pin `typescript: "npm:tsover@6.0.2"` for an unrelated reason
 (operator overloading). Check why a `typescript` version looks wrong before "fixing" it. Why, and when to revisit:
 [ADR-0003](docs/adr/0003-typescript-6-7-split.md).
 
@@ -238,7 +239,7 @@ See `packages/agent-tooling/rules/code-style.md`. Key points: 4 spaces, 120 char
 
 Eight workflows:
 
-- **`ci.yml`** — lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` on the marketplace and on every plugin in `ai-plugins/claude-code/`, plus `claude plugin test` for each plugin that has `hooks/*.test.ts` or `tests/*.test.ts`, and `node --test` for each plugin's `tests/*.test.mjs`, which is how the SDLC workflow script is tested since `claude plugin test` needs a hooks module; with no Claude credentials; no `tsc` step), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
+- **`ci.yml`** — format (Prettier, generated files, Agent Tooling tests and Knowledge validation), lint (ESLint `--max-warnings 0`), knip, validate-architecture (dependency-cruiser, all rules at error), typecheck, test (coverage-gated), verify-packages and plugins (`claude plugin validate` on the marketplace and on every plugin in `ai-plugins/claude-code/`, plus `claude plugin test` for each plugin that has `hooks/*.test.ts` or `tests/*.test.ts`, and `node --test` for each plugin's `tests/*.test.mjs`, which is how the SDLC workflow script is tested since `claude plugin test` needs a hooks module; with no Claude credentials; no `tsc` step), then build (Next.js) and e2e. Everything before `build` gates it. Upstash/Resend secrets injected for build.
 - **`release-package.yml`** — manual `workflow_dispatch` to publish a package, authenticated by npm OIDC trusted publishing (no `NPM_TOKEN`). Pick the package and the increment; `initial` maps to `--no-increment` for a first release.
 - **`release-plugin.yml`** — manual `workflow_dispatch` to release a Public Plugin: release-it bumps its `.claude-plugin/plugin.json`, writes its `CHANGELOG.md`, tags `<plugin>--v<version>` (the Claude Code convention, not the packages' `@`) and creates the GitHub release. Nothing is published anywhere: users receive a release when the new `version` reaches `main`.
 - **`pages.yml`** — builds the Labs Hub and both Showcases and deploys them to GitHub Pages, at the custom domain `labs.fabrizioduroni.it` (a CNAME at register.it, which hosts the zone; the apex and `www` point at Vercel). The Labs Hub (`apps/labs-hub`, Astro, built entirely from `matrix-design-system`) owns the root; the Storybook sits under `/design-system/` and the rain showcase under `/matrix-rain/`, and the hub must never emit either path (the workflow fails if it does). The hub renders documents from all over the repository, so the workflow's `paths:` cover every README, CHANGELOG, glossary, ADR and plugin file, and `apps/labs-hub/turbo.json` lists the same files as the hub's turbo inputs (a cache hit must never serve a stale hub). `release-package.yml`, `release-plugin.yml` and `release-website.yml` dispatch `pages.yml` after a real release, because the pushes they make with `GITHUB_TOKEN` do not trigger it. Storybook emits relative asset paths, so nothing needs to know the subpath it is served from; the rain showcase's Astro `base` is `/matrix-rain/` and must follow the Pages path.

@@ -1,6 +1,6 @@
-# TypeScript sits on two majors: root is 6, every workspace is 7
+# TypeScript sits on two majors: root uses 6, most workspaces use 7
 
-The root `package.json` pins TypeScript 6 while every workspace pins `^7.0.2`, so `next build` and `tsc --noEmit` get
+The root `package.json` pins TypeScript 6 while the Website pins `^7.0.2`, so `next build` and `tsc --noEmit` get
 the TS 7 type checker (measured 6x faster on this repo) while the tooling hoisted at the root keeps the compiler API it
 imports. Revisit when TS 7.1 ships its compiler API and `typescript-eslint` follows.
 
@@ -19,6 +19,12 @@ and `rolldown-plugin-dts` (tsdown's `.d.ts` emit) alongside `typescript-eslint`.
 (`packages/matrix-design-system/eslint.config.mjs` directly, `apps/website` transitively through
 `eslint-config-next/typescript`), and VS Code's "Use Workspace Version" needs it for a working `tsserver`.
 `typescript-eslint` itself is declared only in `packages/matrix-design-system/package.json`.
+
+## Current workspace exceptions
+
+Agent Tooling declares no local compiler and runs its typecheck with root TypeScript 6.
+The ESLint plugin has no typecheck script. Matrix Rain workspaces that use operator overloading
+declare the `tsover` alias. Check the workspace manifest before assuming a compiler version.
 
 ## Consequences
 
