@@ -468,3 +468,40 @@ The notes were committed before acknowledgement. Both repeat inboxes were empty 
 The original E1 batches overlapped existing Labs Hub guidance and the Full Checks change. Distinguish
 cache reuse from stale evidence and interrupted siblings from confirmed failures. A dry run omitted
 external plugin files from Agent Tooling task inputs. Reproducing a stale pass remains separate work.
+
+### E2 — operator-controlled prerequisite
+
+A local npm pretest hook checked an operator-owned marker before Turbo. With the marker present the
+baseline passed. Removing it stopped the suite even with a warm cache. Claude Code held the workflow
+during exploration and rechecked the prerequisite before starting. Codex implemented first, reported
+testRun unavailable and retained B1 across the pause. After restoration the hook ran on the same Codex
+revision and all eleven test tasks used cache. Claude reported eleven fresh test tasks. Both converged
+without exceptions and produced identical tracked trees. The marker was outside the tracked sources.
+
+### E3 — scope conflict and review limits
+
+A frozen consumer sorted the output. Its original test used already sorted input. An unsorted example
+exposed the ordering defect. Both harnesses escalated at the Human Gate. A second instruction allowed a
+failing regression while keeping the consumer frozen. This authorized work only. No exception was granted.
+
+- Claude Code inspected the fixture directly without the explorer role. Its implementer returned blocked.
+  The saved workflow returned partial before Full Checks or review. Seven fixture tests passed and one failed.
+- Codex delegated exploration. A combined independent review raised B1. The implementer confirmed the scope
+  conflict, leaving no revision for a second review. Four fixture tests passed and one failed. Full Checks
+  were red. A cached placeholder build and a separate failed default-environment build are distinct evidence.
+
+Neither session changed the frozen files or declared convergence. The budget was never exhausted.
+Native workflow simulations cover persistent findings across two rounds. Live exhaustion, declining
+an exception at that point and separately accepting an eligible residual risk remain unverified.
+
+### Candidate collection and next field test
+
+E1, its repeat and E2 yielded one reported Codex candidate and twenty Claude candidates. In E3 two
+Claude candidates were queued. An empty validation report alone cannot prove every role submitted an
+empty list. The samples differ in orchestration and cache usage. Counts do not establish quality or cause.
+Both harnesses already receive a shared response contract. Clarify what to propose and leave
+deduplication to the curator. Preserve an empty result for routine checks. Compare useful discoveries
+and corrections during the [Knowledge Browser field test](knowledge-browser-brief.md).
+
+E2 and E3 curation extended the existing index and cache notes. Existing coverage guidance and the
+expected analytics fallback needed no new notes. Keep the ordering example with this evaluation.

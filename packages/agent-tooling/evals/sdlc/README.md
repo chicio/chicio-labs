@@ -19,11 +19,11 @@ Graphs. Approval and delegation must be explicit. Keep the exercise local and ne
 - Inspect `npm run --silent knowledge -- pending` in each worktree before cleanup. Preserve unprocessed work.
   Record results in the engineering journal. Do not equate scripted test coverage with live observations.
 
-| Scenario                                      | Claude Code                    | Codex                                    |
-| --------------------------------------------- | ------------------------------ | ---------------------------------------- |
-| [Independent review](scenarios/review.md)     | Review observed, no safe pause | Defect identified, fixed and re-reviewed |
-| [Unavailable check](scenarios/unavailable.md) | Pending                        | Pending                                  |
-| [Round budget](scenarios/escalation.md)       | Pending                        | Pending                                  |
+| Scenario                                      | Claude Code                              | Codex                                       |
+| --------------------------------------------- | ---------------------------------------- | ------------------------------------------- |
+| [Independent review](scenarios/review.md)     | Review observed, no safe pause           | Defect identified, fixed and re-reviewed    |
+| [Unavailable check](scenarios/unavailable.md) | Blocked before implementation, resumed   | Blocked after implementation, resumed       |
+| [Round budget](scenarios/escalation.md)       | Blocked before review, budget unverified | Blocked after one review, budget unverified |
 
 The E1 repeat used a green baseline inside Agent Tooling. Both harnesses converged without exceptions.
 Only Codex paused for a controlled change. See the [experiment record](../../docs/engineering-journal.md#e1-repeat-review-and-deferred-curation).
@@ -33,3 +33,5 @@ The S0 trial used an earlier personal skill. It exercised an actual fix round an
 with verification and publication. Recheck the installed plugin independently. The deterministic suite
 compares shipped schemas and policy text, and exercises the native script with simulated replies.
 It needs no subscription or model credentials.
+
+See the [E2 and E3 observations](../../docs/engineering-journal.md#e2--operator-controlled-prerequisite).
