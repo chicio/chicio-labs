@@ -108,3 +108,21 @@ test("both harnesses require a task inventory before treating Full Checks as com
         assert.match(skill, /Plan approval alone does not grant an exception/);
     }
 });
+
+test("planning selects the required skills in each mode before implementation", () => {
+    const skill = (dir: string) => readFileSync(resolve(dir, "skills/sdlc/SKILL.md"), "utf8");
+    const native = skill(claude);
+    const generated = skill(codex);
+    for (const text of [native, generated]) {
+        assert.match(text, /Features require both `grilling` and `domain-modeling`/);
+        assert.match(text, /Fixes require `domain-modeling`/);
+        assert.ok(text.includes("GLOSSARY-MAP.md") && text.includes("GLOSSARY.md"));
+        assert.ok(text.includes("Offer an ADR only") && text.includes("docs/adr/"));
+        assert.ok(text.includes("Stop for explicit approval before implementation"));
+    }
+    const discovery = generated.slice(generated.indexOf("## 1. Intake"), generated.indexOf("## 2. Implement"));
+    assert.match(discovery, /Feature mode:.*\$grilling.*\$domain-modeling/);
+    assert.match(discovery, /Fix mode:.*\$domain-modeling/);
+    assert.match(native, /Invoke the Skill tool twice, for .*grilling.*domain-modeling/);
+    assert.match(native, /root-cause report\. Invoke .*domain-modeling.*Skill tool/);
+});

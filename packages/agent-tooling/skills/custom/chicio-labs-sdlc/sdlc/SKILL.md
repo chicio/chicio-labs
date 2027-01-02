@@ -24,8 +24,12 @@ and check the local index and build environment before dispatch. Never print or 
 
 Delegate discovery to {{exploration}} or diagnosis to {{diagnosis}}. Provide absolute paths, scope,
 relevant note IDs and the request. Save the report in the ignored packages/agent-tooling/.cache/sdlc/
-directory for this run. Discuss decisions and update vocabulary with the project skills where appropriate.
-Present the Work Unit Graph and acceptance criteria. For a fix confirm the root cause and regression test.
+directory for this run. Invoke the installed project skills in the main thread before presenting the plan.
+
+- Feature mode: load and use both `$grilling` and `$domain-modeling` together during the interview.
+- Fix mode: load and use `$domain-modeling` when discussing the diagnosis.
+
+Follow the shared planning policy above. Include any glossary or ADR changes in the plan handoff.
 Wait at the Human Gate. Preserve findings even if declined. Once approved, save the Approved Plan
 beside the report and record the starting SHA.
 

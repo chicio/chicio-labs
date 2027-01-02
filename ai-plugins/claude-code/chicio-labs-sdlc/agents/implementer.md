@@ -262,6 +262,8 @@ Use the caller's relevant Knowledge Note IDs. When permitted, search with
 
 Return durable project lessons with sanitized evidence to the caller, including negative results with their
 conditions.
+Propose evidence-backed tooling surprises, reproducible negative results, coverage gaps or corrections to existing notes.
+Include the conditions and evidence. Leave deduplication to the curator. Omit routine run summaries.
 Include this field in your response when the requested format allows it:
 `{"knowledgeCandidates":[{"observation":"Observed behavior","evidence":"File or test supporting it"}]}`.
 Use nonblank strings of at most 8192 characters each. Omit origin. Return `{"knowledgeCandidates":[]}` for no findings.

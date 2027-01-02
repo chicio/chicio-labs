@@ -36,8 +36,22 @@ Git permissions. Report missing environment keys by name only. Request native pe
 when available. A Permission Request never authorizes a policy exception or consumes a review round.
 
 Use chicio-labs-sdlc:explorer for features and chicio-labs-sdlc:bug-investigator for fixes. Retrieve relevant Knowledge Notes and
-check them against the current source. Agree on intent, acceptance criteria, risk and architecture at the
-Human Gate before implementation. Stop for explicit approval. A declined diagnosis ends the run.
+check them against the current source. Lead planning in the main thread after discovery.
+
+- Features require both `grilling` and `domain-modeling`. Use the exploration report to interview the
+  owner in rounds and resolve open design decisions together. Wait for answers between rounds.
+- Fixes require `domain-modeling` during diagnosis review. Confirm the root cause and regression test
+  with the owner. A declined diagnosis ends the run.
+- If a required skill is unavailable, report it and stop before implementation.
+
+Read `GLOSSARY-MAP.md` before editing. As terms settle, update the relevant context's `GLOSSARY.md`.
+Offer an ADR only for a hard-to-reverse trade-off that would surprise a future reader without context.
+Record agreed ADRs in that context's `docs/adr/` or the root `docs/adr/` for cross-context decisions.
+Respect file permissions and ask before expanding scope. Verify documentation changes before closing
+the gate. If no terms or decisions qualify, say so. Capture remaining decisions in the plan.
+
+Present intent, acceptance criteria, risks, architecture and the Work Unit Graph at the Human Gate.
+Stop for explicit approval before implementation. Only an approved proposal becomes the Approved Plan.
 Plan a nonempty Work Unit Graph with unique IDs, owned files and dependencies. Reject unknown dependencies,
 cycles and concurrent writes to the same files. Reorganize the graph within the Approved Plan as needed.
 Escalate changes to scope, architecture or acceptance criteria. Recheck all affected units after amendments.
@@ -129,20 +143,10 @@ decisions to resolve). Save it to a scratchpad file (`exploration.md`); it feeds
 
 ### Stage 2 — Brainstorm 🚪 **[INTERACTIVE] — THE HUMAN GATE**
 
-Run **grill-with-docs** in the main thread, fed the exploration report + the description (+ any §10 "decisions to
-resolve" the explorer surfaced, and the §8 property candidates worth a test). `grill-with-docs` is
-`disable-model-invocation`, so do what it does: invoke the Skill tool twice, for **`grilling`** and
-**`domain-modeling`**. Interview the user until the approach is nailed and an **Approved Plan** exists, while writing the glossary (`GLOSSARY.md`) and any ADRs (`docs/adr/`) as terms and decisions
-settle.
-
-- The repo has several contexts: read `GLOSSARY-MAP.md` first and write each term to the `GLOSSARY.md` of the context it
-  belongs to, never to a root `GLOSSARY.md`. ADRs go in that context's `docs/adr/`, or in the root `docs/adr/` when the
-  decision spans contexts.
-- Load **both** skills. With only `grilling` loaded you get a good interview and no paper trail, which is the most
-  reported failure of grill-with-docs, and it is known to drop the file writes when run as a step inside a pipeline
-  like this one. Write each resolved term to `GLOSSARY.md` the moment it resolves, and check the working tree before
-  closing the gate. A session with no new vocabulary and no ADR is legitimate: say so, don't invent entries.
-- Everything decided that is neither a term nor an ADR lives only in the conversation, so it goes into the plan.
+Follow the shared planning policy in the main thread. Use the description and exploration report,
+including §10 open decisions and §8 property candidates. The `grill-with-docs` wrapper disables model
+invocation. Invoke the Skill tool twice, for **`grilling`** and **`domain-modeling`**.
+Keep both active during the interview and verify the resulting documentation in the working tree.
 
 **The Work Unit Graph.** Before closing the gate, split the plan into Work Units and put the graph to Fabrizio as part
 of the plan he approves:
@@ -302,10 +306,8 @@ scratchpad file; it is the workflow's `explorationFile`.
 
 ### Stage 2' — Confirm root cause 🚪 **[INTERACTIVE] — THE HUMAN GATE**
 
-Present the root-cause report, with **`domain-modeling`** loaded (Skill tool) for the discussion. Bugs regularly
-expose a misunderstood concept, and some fixes encode a decision: write each term to the relevant `GLOSSARY.md` as it
-resolves, offer an ADR only when all three of its criteria hold, and handle the docs exactly as Stage 2's docs handoff
-does. A fix that surfaces no vocabulary writes nothing. The human decides:
+Present the root-cause report. Invoke **`domain-modeling`** with the Skill tool for the discussion.
+Follow the shared planning policy and Stage 2's docs handoff. The human decides:
 
 - **Proceed** → the report becomes the Approved Plan, saved to `plan.md`, with a **single Work Unit** owning
   everything the fix touches. The implementer writes the failing test first, then the fix — strict red-green. A "fix"

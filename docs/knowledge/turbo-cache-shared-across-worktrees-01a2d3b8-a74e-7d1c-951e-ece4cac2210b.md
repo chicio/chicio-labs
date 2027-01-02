@@ -47,3 +47,7 @@ Turborepo does not hash.
 reruns the dependency builds and overwrites the shared cache entries. Use a separate log file so the first log
 survives. Restored build outputs are not rewritten either: Turborepo's documentation warns that an output containing
 an absolute path can point to another checkout, and that setting `cacheDir` gives each worktree its own cache.
+
+For a single invocation that already passes Turbo flags through npm, use
+`TURBO_FORCE=true npm run test:run -- --continue=dependencies-successful` to force execution.
+Inspect the task summary to verify zero cache hits. Keep this override local to the command.
