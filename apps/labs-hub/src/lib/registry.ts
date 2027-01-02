@@ -134,6 +134,13 @@ export const labProjects: readonly LabProjectDefinition[] = [
         readme: "packages/labs-catalog/README.md",
     },
     {
+        id: "knowledge-browser",
+        sourcePath: "apps/knowledge-browser",
+        manifest: { type: "package" },
+        readme: "apps/knowledge-browser/README.md",
+        glossaryContext: "agentic-delivery",
+    },
+    {
         id: "mutation-testing",
         sourcePath: "packages/mutation-testing",
         manifest: { type: "package" },

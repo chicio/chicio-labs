@@ -174,6 +174,18 @@ export const labProjects: readonly LabProject[] = [
         },
     },
     {
+        id: "knowledge-browser",
+        name: "Knowledge Browser",
+        kind: "workbench",
+        type: "Web app",
+        sourcePath: "apps/knowledge-browser",
+        description: "A local 3D prototype for exploring the Shared Knowledge Base through a reactor of glass spheres.",
+        links: {
+            docs: docsUrl("knowledge-browser"),
+            source: sourceUrl("apps/knowledge-browser"),
+        },
+    },
+    {
         id: "mutation-testing",
         name: "Mutation Testing",
         kind: "workbench",

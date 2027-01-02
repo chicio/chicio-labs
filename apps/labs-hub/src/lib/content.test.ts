@@ -118,6 +118,15 @@ describe("content", () => {
             expect(eslintPlugin?.description).not.toBe("");
         });
 
+        it("presents the local Knowledge Browser with its workspace version and usage instructions", () => {
+            const browser = content.projects.find((project) => project.id === "knowledge-browser");
+            const manifest = readRepoJson<{ version: string }>(findRepoRoot(), "apps/knowledge-browser/package.json");
+
+            expect(browser?.version).toBe(manifest.version);
+            expect(browser?.readme?.sourcePath).toBe("apps/knowledge-browser/README.md");
+            expect(browser?.showcase).toBeUndefined();
+        });
+
         it("presents a private workspace package with its version, its README and its glossary context", () => {
             const project = content.projects.find((candidate) => candidate.id === "mutation-testing");
             const manifest = readRepoJson<{ version: string }>(
@@ -131,6 +140,7 @@ describe("content", () => {
             expect(agenticDelivery?.projects.map((covered) => covered.id)).toEqual([
                 "chicio-labs-sdlc",
                 "chicio-labs-knowledge",
+                "knowledge-browser",
                 "mutation-testing",
                 "agent-tooling",
             ]);
