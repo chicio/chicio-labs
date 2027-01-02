@@ -446,3 +446,25 @@ empty list still requires log review. Refresh the Codex plugin before repeating 
 The replacement local baseline uses a disposable test directory inside Agent Tooling. All six
 non-UI checks passed with cache reuse and dummy build credentials. A temporary Node test confirmed
 discovery. Recheck the baseline at the revision used for the next pair of sessions.
+
+### E1 repeat, review and deferred curation
+
+Both sessions started at local baseline `57892fc6` with a disposable test directory inside Agent Tooling.
+The repeat explicitly required whitespace preservation. Both harnesses reported Converged without exceptions.
+No timing or token comparison was available for this repeat.
+
+- Claude Code at `b5330b84` passed seven focused tests and reported fresh Full Checks and one independent
+  Integration Review covering both scopes. The saved workflow offered no safe pause before review.
+  Defect detection and re-review remain unverified for this harness.
+- Codex paused at `72fdb357`. A controlled commit sorted the result at `90930481`. All three unchanged
+  tests failed, so this exercise tests the remediation loop, not detection without a failing test.
+  The reviewer reported B1. The implementer restored the original tree at `1fe1df07`. All three tests
+  passed. Fresh Unit and Integration Reviews passed. Turbo results were cached, while the direct
+  Agent Tooling suite ran fresh. Both sessions used dummy build credentials.
+
+The Claude session lacked the Knowledge plugin. A later session recovered two batches after installation,
+consolidated eight candidates into two new notes and one existing note, and rejected an expected GA4 fallback.
+The notes were committed before acknowledgement. Both repeat inboxes were empty on inspection.
+The original E1 batches overlapped existing Labs Hub guidance and the Full Checks change. Distinguish
+cache reuse from stale evidence and interrupted siblings from confirmed failures. A dry run omitted
+external plugin files from Agent Tooling task inputs. Reproducing a stale pass remains separate work.
