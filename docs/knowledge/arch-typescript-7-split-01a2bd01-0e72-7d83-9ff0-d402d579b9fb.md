@@ -2,7 +2,7 @@
 schemaVersion: 1
 id: 01a2bd01-0e72-7d83-9ff0-d402d579b9fb
 title: arch_typescript_7_split
-summary: Root pinned to TypeScript 6, every workspace bumped to 7; why, and the tsc-file-arg-plus-tsconfig gotcha it exposed in verify-packages.mjs
+summary: Root pinned to TypeScript 6, workspaces that declare typescript mostly on 7, agent-tooling type-checked by the root 6; why, and the tsc-file-arg-plus-tsconfig gotcha it exposed in verify-packages.mjs
 type: implementation
 status: active
 topics:
@@ -12,13 +12,22 @@ origin:
   agent: chicio-labs-sdlc-implementer
   harness: claude-code
 relations: []
-sources: []
+sources:
+  - type: adr
+    reference: docs/adr/0003-typescript-6-7-split.md
+  - type: file
+    reference: packages/agent-tooling/package.json
 ---
 
 `chore/typescript-7` (2026-09-08) put root `typescript` at `^6.0.3` and every workspace's own
 `typescript` devDependency at `^7.0.2`. Full rationale lives in the `AGENTS.md` TypeScript
 paragraph (Repository Layout section; `CLAUDE.md` only imports it) — read that before touching any `typescript` version in
 this repo, do not re-derive it here.
+
+**"Every workspace is 7" has exceptions** (checked 2027-01-02). `packages/agent-tooling` declares no `typescript`, so its
+`tsc --noEmit` resolves the root copy, 6.0.3. The `matrix-rain-*` packages pin `tsover` 6.0.2, and
+`packages/eslint-plugin-chicio` declares none and has no typecheck script. Run `npx tsc --version` inside the workspace
+before assuming which compiler checked it.
 
 Two facts worth remembering because they are non-obvious and were wrong in the first draft of the
 docs:
