@@ -54,7 +54,7 @@ failing test. Locally, the pre-push hook runs them through `test:run`.
 configuration change. A file directly in `tests/`, one nested deeper, or a `.test.mjs` file is ignored without any
 warning, so check that a new test's name appears in the output.
 
-**Turborepo can replay a stale test result here.** Some of these tests read files outside the workspace, such as the
+**Potential stale cache entry.** A dry run confirmed the input gap. No stale pass was observed. Some of these tests read files outside the workspace, such as the
 generated skills in `ai-plugins/`, but the inputs Turborepo hashes for `agent-tooling#test:run` are all inside it. After
 changing only such a file, run `npm run agents:test`, which does not go through Turborepo.
 
