@@ -1,7 +1,7 @@
 import * as T from "three/webgpu";
 import { reactorScene } from "./scene";
 import { position, framingDistance } from "./owners";
-import { warmup, sampleCount, cameraOffset, summarize } from "../benchmark/frames";
+import { benchmarkClock, cameraOffset } from "../benchmark/frames";
 
 export async function render(
     canvas: HTMLCanvasElement,
@@ -60,28 +60,24 @@ export async function render(
         selected = -1,
         active = -1;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const samples: number[] = [];
+    const clock = bench ? benchmarkClock(document) : undefined;
     const target = new T.Vector3();
     const backend = "isWebGPUBackend" in renderer.backend ? "WebGPU" : "WebGL 2";
     function draw(now: number) {
         if (bench && document.hidden) {
-            samples.length = 0;
-            frame = 0;
             request = requestAnimationFrame(draw);
             return;
         }
         const elapsed = Math.min(100, now - last);
-        const time = bench ? frame / 60 : reduced.matches ? 0 : now / 1000;
+        const time = clock ? clock.frame / 60 : reduced.matches ? 0 : now / 1000;
         const distance = framingDistance(camera.aspect);
-        if (bench) {
-            const offset = cameraOffset(frame);
+        if (clock) {
+            const offset = cameraOffset(clock.frame);
             camera.position.set(offset.x, 0, distance + offset.z);
             camera.lookAt(0, 0, 0);
-            if (frame > warmup) {
-                samples.push(now - last);
-            }
-            if (samples.length === sampleCount) {
-                const { fps, p95 } = summarize(samples);
+            const result = clock.tick(now);
+            if (result) {
+                const { fps, p95 } = result;
                 report(backend + " · 1920 × 1080 · " + fps.toFixed(1) + " FPS · p95 " + p95.toFixed(1) + " ms");
                 return;
             }
@@ -111,6 +107,7 @@ export async function render(
             active = preview >= 0 ? preview : selection;
         },
         dispose: () => {
+            clock?.dispose();
             cancelAnimationFrame(request);
             observer.disconnect();
             canvas.removeEventListener("pointermove", hover);
