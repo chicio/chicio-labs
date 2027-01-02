@@ -131,6 +131,7 @@ describe("content", () => {
             expect(agenticDelivery?.projects.map((covered) => covered.id)).toEqual([
                 "chicio-labs-sdlc",
                 "chicio-labs-knowledge",
+                "knowledge-browser",
                 "mutation-testing",
                 "agent-tooling",
             ]);
